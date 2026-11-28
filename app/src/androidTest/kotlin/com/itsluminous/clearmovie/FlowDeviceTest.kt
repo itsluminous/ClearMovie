@@ -230,7 +230,13 @@ class FlowDeviceTest {
             compose.onNodeWithText(s(R.string.home_start_blank)).performClick()
             itemsShown(photos = 2, videos = 1)
 
-            // Zoom lives in the bar shown with nothing selected (with Fit all): zoom first, then select.
+            // Zoom lives in the bar shown with nothing selected (with Fit all): zoom first, then select. From Fit all:
+            // the editor opens at a closer scale (cm-timeline-default-zoom), and two steps closer from there leave the
+            // video under the row's "+" on a 320 dp phone.
+            compose
+                .onNode(hasScrollToNodeAction() and hasAnyAncestor(hasTestTag(BAR_TAG)))
+                .performScrollToNode(hasTestTag(barActionTag(EditAction.FIT_ALL)))
+            compose.onNodeWithTag(barActionTag(EditAction.FIT_ALL)).performClick()
             repeat(2) { compose.onNodeWithTag(ZOOM_IN_TAG).performClick() }
             compose.onNode(hasContentDescription(s(R.string.editor_item_video) + ",", substring = true)).performClick()
             // The bar holds more buttons than fit (Transition and Animation come early): scroll to Speed.
