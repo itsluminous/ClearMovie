@@ -159,8 +159,8 @@ object TimelineZoom {
         val scale = clampScale(state.msPerDp / factor, totalMs, widthDp)
         val scroll = (focusTime - focusXDp * scale).coerceIn(0.0, maxScrollMs(scale, totalMs, widthDp))
         val fitted = scale >= fitAllMsPerDp(totalMs, widthDp) * (1 - EPSILON)
-        // A pinch that changes nothing (two fingers resting, a pinch out at fit all) is not the user's own zoom: the
-        // opening zoom stays the opening zoom, so a long video added next is not squeezed.
+        // A pinch the clamp turns into no change (a pinch out at fit all, in at the closest) is not the user's own
+        // zoom: the opening zoom stays the opening zoom, so a long video added next is not squeezed.
         val kept = state.opening && same(scale, state.msPerDp)
         return ZoomState(scale, if (fitted) 0.0 else scroll, fitAll = fitted, opening = kept)
     }

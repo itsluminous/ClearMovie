@@ -203,17 +203,30 @@ class OpeningZoomScreenTest {
         assertThat(h.state!!.zoom!!.msPerDp).isWithin(1e-9).of(zoomed.msPerDp)
     }
 
-    @Test
-    fun `at the opening zoom each photo is one picture, and a selected photo gets its plus on both sides on screen`() {
-        val h = show(EditorHarness(longVideo, null))
+    /** Each photo's strip is one picture ("<zoom step>:<pictures>" ends ":1"), not one and a sliver of a second. */
+    private fun assertOnePicturePerPhoto() {
         compose.mainClock.advanceTimeBy(500)
         compose.waitForIdle()
         for (p in listOf("p1", "p2")) {
             val node = compose.onAllNodesWithTag(thumbTag(ClipId(p)), useUnmergedTree = true)[0].fetchSemanticsNode()
             val plan = (listOf(node) + node.children).firstNotNullOfOrNull { it.config.getOrElseNullable(ThumbPlanKey) { null } }
-            // "<zoom step>:<pictures>": one picture, not one and a sliver of a second.
             assertThat(plan).endsWith(":1")
         }
+    }
+
+    @Test
+    fun `held sideways, at the opening zoom each photo is still one picture`() {
+        // The slimmer rows of a window under 480 dp tall: 75 dp pictures, and the zoom step's scale (1.5 apart) would
+        // plan a 96 dp photo as 117 dp, two pictures.
+        size = DpSize(891.dp, 411.dp)
+        show(EditorHarness(longVideo, null))
+        assertOnePicturePerPhoto()
+    }
+
+    @Test
+    fun `at the opening zoom each photo is one picture, and a selected photo gets its plus on both sides on screen`() {
+        val h = show(EditorHarness(longVideo, null))
+        assertOnePicturePerPhoto()
         // Photo 2 selected: its "+" before and after are whole on screen, past its trim handles.
         compose.runOnIdle { h.state!!.selected = ClipId("p2") }
         compose.waitForIdle()

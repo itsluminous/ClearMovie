@@ -1061,7 +1061,7 @@ private fun barActions(
             ClipActions.forSelection(
                 kind,
                 canZoomIn = zoom?.let { it.msPerDp > closestMsPerDp(slots, spanWidth) * 1.0001 } ?: true,
-                canZoomOut = zoom != null && !zoom.fitAll && !atWidest(slots, zoom, spanWidth),
+                canZoomOut = zoom == null || (!zoom.fitAll && !atWidest(slots, zoom, spanWidth)),
             )
         // A video with no photos or videos yet shows one big "Add photos and videos" over the timeline:
         // the bar leaves out its own, so there is one control for it, not two.

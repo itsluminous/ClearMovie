@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,14 +135,20 @@ fun ThumbStripContent(
         val cellDp = (maxHeight.value * 4.0 / 3).coerceAtLeast(32.0)
         val bucket = ThumbPlan.bucketOf(msPerDp)
         var settled by remember(clip.id) { mutableStateOf(bucket) }
+        // The scale itself when the zoom settled: the number of pictures follows the width the item is drawn at,
+        // not its zoom step's (a step spans 1.5 times), or a 3 s photo at the opening zoom on a phone held
+        // sideways would be planned 117 dp wide and drawn as two half pictures.
+        val latestMsPerDp by rememberUpdatedState(msPerDp)
+        var settledScale by remember(clip.id) { mutableStateOf(msPerDp) }
         LaunchedEffect(bucket) {
             delay(ThumbPlan.SETTLE_MS)
             settled = bucket
+            settledScale = latestMsPerDp
         }
         // Planned for the settled zoom only, so a pinch in progress asks for nothing new: the
         // cells are stretched to the live width until the zoom holds still.
         val settledMsPerDp = ThumbPlan.msPerDpOf(settled)
-        val cells = ThumbPlan.cells(clip.durationMs / settledMsPerDp, cellDp)
+        val cells = ThumbPlan.cells(clip.durationMs / settledScale, cellDp)
         // Each cell's time from the width it is drawn at: past MAX_CELLS a cell is wider than planned, and a long
         // video's last cells would otherwise show pictures from its first part.
         val drawnCellDp = clip.durationMs / settledMsPerDp / cells

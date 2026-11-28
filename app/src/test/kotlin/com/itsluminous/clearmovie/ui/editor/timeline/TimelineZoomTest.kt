@@ -235,7 +235,7 @@ class TimelineZoomTest {
 
     @Test
     fun `a pinch that changes nothing keeps the opening zoom, and a stored scroll is clamped to a new length`() {
-        // A short video opens at fit all; two fingers resting or a pinch out there change nothing.
+        // A short video opens at fit all; a pinch out there (or one of exactly no change) changes nothing.
         val short = 9_000L
         val opened = TimelineZoom.opening(short, width)
         assertThat(TimelineZoom.zoomAround(opened, 1.0, 100.0, short, width).opening).isTrue()
