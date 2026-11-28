@@ -2,7 +2,10 @@ package com.itsluminous.clearmovie.ui
 
 import android.app.Activity
 import android.content.res.Configuration
+import android.hardware.display.DisplayManager
+import android.util.DisplayMetrics
 import android.util.Log
+import android.view.Display
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -30,10 +34,13 @@ import com.itsluminous.clearmovie.ClearMovieApplication
 import com.itsluminous.clearmovie.MainActivity
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.domain.model.PresetId
+import com.itsluminous.clearmovie.ui.home.HOME_LIST_TAG
 import com.itsluminous.clearmovie.ui.home.NEW_PRESET_TAG
+import com.itsluminous.clearmovie.ui.layout.WindowClass
 import com.itsluminous.clearmovie.ui.preset.PRESET_CAPTION_CHANGE_TAG
 import com.itsluminous.clearmovie.ui.preset.PRESET_CREATE_NAME_TAG
 import com.itsluminous.clearmovie.ui.preset.PRESET_CREATE_TAG
+import com.itsluminous.clearmovie.ui.preset.PRESET_EDIT_LIST_TAG
 import com.itsluminous.clearmovie.ui.preset.PRESET_NAME_TAG
 import com.itsluminous.clearmovie.ui.preset.PRESET_SAVE_TAG
 import com.itsluminous.clearmovie.ui.preset.PRESET_WORDS_TAG
@@ -49,16 +56,16 @@ import org.junit.runner.RunWith
  * A preset's own caption words typed on a phone (cm-preset-caption-keyboard): Home > New preset >
  * Create > Change caption style, the words field, Done and Save, and the preset keeps the words.
  *
- * The screen is set to a common phone's, 1080 x 2340 at 440 dpi (851 dp tall), upright or held
+ * The screen is set to a common phone's, 393 x 851 dp (1080 x 2340 at 440 dpi), upright or held
  * sideways: upright, with the on-screen keyboard up, the space left is under 480 dp, the height
  * that used to turn Edit preset into its sideways layout, which took the field being typed in away
  * with its focus and closed the keyboard as soon as it opened. Held sideways the keyboard leaves
  * about a line under the top bar, which must show the words.
  *
- * It changes the device's screen size and density (`wm size`, `wm density`) and, on a device with a
- * hardware keyboard, `show_ime_with_hard_keyboard`, and puts each back after every test (the values
- * it found are logged under [TAG]); a run stopped midway leaves them changed: `adb shell wm size
- * reset`, `adb shell wm density reset` put the screen back.
+ * It changes the device's screen size and density (`wm size`, `wm density`), and on a device with
+ * a hardware keyboard sets `show_ime_with_hard_keyboard`; it puts each back after every test (the
+ * values it found are logged under [TAG]). A run stopped midway leaves them changed: `adb shell wm
+ * size reset` and `adb shell wm density reset` put the screen back.
  */
 @RunWith(AndroidJUnit4::class)
 class PresetCaptionKeyboardDeviceTest {
@@ -131,6 +138,7 @@ class PresetCaptionKeyboardDeviceTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             openNewPreset(scenario, onName = { typeWithKeyboard(scenario, PRESET_CREATE_NAME_TAG, FIRST_KEYBOARD_TIMEOUT_MS) })
             typeWithKeyboard(scenario, PRESET_NAME_TAG)
+            assumeOldLayoutSwap(scenario)
             openWords(scenario)
             typeWithKeyboard(scenario, PRESET_WORDS_TAG)
             typeOnKeyboard()
@@ -165,22 +173,36 @@ class PresetCaptionKeyboardDeviceTest {
     }
 
     /**
-     * The common phone's screen, upright or sideways, in place before the app starts: a screen that changed under
-     * a running app would recreate its screen in the middle of the test.
+     * The common phone's screen in dp, 393 x 851 upright or 851 x 393 sideways (1080 x 2340 at 440 dpi), set before
+     * the app starts so its screen is not recreated in the middle of the test. It is made at 120 dpi, 295 x 638,
+     * because an emulator cuts a forced size down: Android 10 to twice its screen's width and height, Android 16
+     * to three times its longer side, and CI's emulators have a 320 x 640 screen.
      */
     private fun phone(upright: Boolean) {
-        val (width, height) = if (upright) 1080 to 2340 else 2340 to 1080
-        shell("wm size ${width}x$height")
-        shell("wm density $PHONE_DPI")
+        val (size, dpi) = screen(upright)
+        shell("wm size ${size.first}x${size.second}")
+        shell("wm density $dpi")
+        awaitPhone(upright)
+    }
+
+    private fun screen(upright: Boolean) = (if (upright) PHONE_SHORT to PHONE_LONG else PHONE_LONG to PHONE_SHORT) to PHONE_DPI
+
+    /** Waits until the screen is [phone]'s, and fails, saying what it got, if the device would not take it. */
+    private fun awaitPhone(upright: Boolean) {
+        val (size, dpi) = screen(upright)
+        val (width, height) = size
+        val display = app.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
+
+        // The display's whole size, as the window manager lays it out now.
+        @Suppress("DEPRECATION")
+        fun metrics() = DisplayMetrics().also { display.getRealMetrics(it) }
+
+        fun ready() = metrics().let { it.densityDpi == dpi && it.widthPixels == width && it.heightPixels == height }
         val end = System.currentTimeMillis() + TIMEOUT_MS
-        while (System.currentTimeMillis() < end) {
-            val metrics =
-                android.content.res.Resources
-                    .getSystem()
-                    .displayMetrics
-            if (metrics.densityDpi == PHONE_DPI && metrics.widthPixels == width) break
-            Thread.sleep(100)
-        }
+        while (!ready() && System.currentTimeMillis() < end) Thread.sleep(100)
+        val metrics = metrics()
+        check(ready()) { "screen is ${metrics.widthPixels}x${metrics.heightPixels} at ${metrics.densityDpi} dpi, not ${width}x$height" }
+        Log.i(TAG, "screen ${metrics.widthPixels}x${metrics.heightPixels} at ${metrics.densityDpi} dpi")
         Thread.sleep(SETTLE_MS)
     }
 
@@ -188,6 +210,22 @@ class PresetCaptionKeyboardDeviceTest {
     private fun assumeKeyboard() {
         val imm = app.getSystemService(InputMethodManager::class.java)
         assumeTrue("this device has no on-screen keyboard", imm.enabledInputMethodList.isNotEmpty())
+    }
+
+    /**
+     * Only where the keyboard leaves Edit preset under 480 dp of height, the height under which it used to swap to
+     * its sideways layout: on a phone whose keyboard leaves more, the test would pass without the fix too.
+     */
+    private fun <A : Activity> assumeOldLayoutSwap(scenario: ActivityScenario<A>) {
+        // The list's top is 16 dp below the top of Edit preset's content.
+        val contentTop =
+            compose
+                .onNodeWithTag(PRESET_EDIT_LIST_TAG)
+                .fetchSemanticsNode()
+                .positionInWindow.y - 16 * density
+        val leftDp = (keyboardTop(scenario) - contentTop) / density
+        Log.i(TAG, "the keyboard leaves Edit preset $leftDp dp")
+        assumeTrue("the keyboard leaves Edit preset $leftDp dp, not under 480", leftDp < WindowClass.MEDIUM_HEIGHT.value)
     }
 
     /** [WORDS] typed on the on-screen keyboard (as its keys send them), into the focused field. */
@@ -248,9 +286,14 @@ class PresetCaptionKeyboardDeviceTest {
         scenario: ActivityScenario<A>,
         onName: () -> Unit = { compose.onNodeWithTag(PRESET_CREATE_NAME_TAG).performClick() },
     ) {
-        waitFor(hasTestTag(NEW_PRESET_TAG))
+        // Home is a lazy grid: on a short screen New preset is composed only once it is scrolled to.
+        waitFor(hasTestTag(HOME_LIST_TAG))
         focusApp(scenario)
-        compose.onNodeWithTag(NEW_PRESET_TAG).performScrollTo().performClick()
+        // The presets are read after the list first shows: until they are, there is no New preset to scroll to.
+        compose.waitUntil(TIMEOUT_MS) {
+            runCatching { compose.onNodeWithTag(HOME_LIST_TAG).performScrollToNode(hasTestTag(NEW_PRESET_TAG)) }.isSuccess
+        }
+        compose.onNodeWithTag(NEW_PRESET_TAG).performClick()
         waitFor(hasTestTag(PRESET_CREATE_NAME_TAG))
         onName()
         compose.onNodeWithTag(PRESET_CREATE_NAME_TAG).performTextInput(NAME)
@@ -277,7 +320,7 @@ class PresetCaptionKeyboardDeviceTest {
         waitFor(hasTestTag(PRESET_SAVE_TAG))
         compose.onNodeWithTag(PRESET_SAVE_TAG).performScrollTo().performClick()
         // Save goes back Home once the preset is written.
-        waitFor(hasTestTag(NEW_PRESET_TAG))
+        waitFor(hasTestTag(HOME_LIST_TAG))
     }
 
     /** The words the preset made by this test keeps for a new caption. */
@@ -392,6 +435,8 @@ class PresetCaptionKeyboardDeviceTest {
         const val LINE_TOP_DP = 24f
         const val LINE_BOTTOM_DP = 48f
         const val SETTLE_MS = 1_500L
-        const val PHONE_DPI = 440
+        const val PHONE_DPI = 120
+        const val PHONE_SHORT = 295
+        const val PHONE_LONG = 638
     }
 }
