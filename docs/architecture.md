@@ -695,8 +695,26 @@ the screen; the playhead is saved by `EditorViewModel`.
   read in order. `HindiModel` comes from the phone's total memory: under
   3.4 GB the small recognizer only, from 3.4 GB the light model, from
   7 GB (phones sold with 8 GB) also the rescoring files, which a phone below
-  that never takes in. Hindi asks for the best model the phone runs, unless
-  a Hindi recognizer is already there; Settings > Storage offers the rest.
+  that never takes in. Hindi asks for a model only when no Hindi recognizer
+  is there yet. On a phone that runs Hindi HD (cm-hindi-hd-choice), the pack
+  dialog then offers `HindiModel.choices`: Hindi HD (the best the phone runs,
+  recommended and picked first) or standard Hindi, each with what it adds to
+  the download; the files follow the pick (`VoiceTools.missingFor`, never
+  more than the phone runs), and the pick is kept with the screen. A phone
+  that runs only the small model is not asked. Settings > Storage shows Hindi
+  HD (Download, which asks first with the pack dialog's own notice for no
+  room, no connection, mobile data or a metered connection,
+  `PackDownloadNotice`; or Remove, which takes its model and rescoring files
+  and keeps its voices file) and, on a phone that runs Hindi HD, standard
+  Hindi (Download the same way, to switch back; Remove once Hindi HD is
+  there). The download worker tags its work with the file names it fetches
+  (`voice_pack_file:<name>`), so each row shows only its own download. The
+  dialog recommends Hindi HD unless only standard Hindi fits; Download takes
+  the files of the Hindi shown picked, and only then drops what was
+  downloaded of the other one's files. Each Storage row is a label with its
+  value at the end (sizes in primary, statuses in onSurfaceVariant, both
+  titleMedium, read with the label as one by TalkBack), and supporting lines
+  in bodyMedium.
   The phonemizer reads numbers as Hindi words (years 1100-1999 in
   hundreds; a leading zero or more than nine digits digit by digit) and an
   anusvara after a short vowel before a stop as that stop's nasal.

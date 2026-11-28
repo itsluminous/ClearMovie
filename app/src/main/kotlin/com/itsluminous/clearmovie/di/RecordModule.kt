@@ -128,6 +128,22 @@ object RecordModule {
 
         override fun hindiHdMissing() = tools.hindiHdMissing()
 
+        override fun missingFor(
+            speech: SpokenLanguage?,
+            voice: VoiceChoice?,
+            hindi: HindiModel,
+        ) = tools.missingFor(speech, voice, hindi)
+
+        override fun hindiOnPhone() = tools.hindiOnPhone()
+
+        override fun removeHindi(model: HindiModel) = tools.removeHindi(model)
+
+        override fun standardHindiMissing() = tools.standardHindiMissing()
+
+        override fun clearDownloadsOf(files: List<VoicePackFile>) = tools.clearDownloadsOf(files)
+
+        override fun roomNeeded(files: List<VoicePackFile>) = tools.roomNeeded(files)
+
         override fun notAdded() = tools.notAdded()
 
         override fun pieceFile(name: String) = tools.pieceFile(name)

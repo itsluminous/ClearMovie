@@ -12,6 +12,15 @@ import java.security.MessageDigest
 import java.util.Collections
 import java.util.zip.ZipInputStream
 
+/** The Hindi recognizers on the phone (cm-hindi-hd-choice): the room Hindi HD's and standard Hindi's take, 0 when not added. */
+data class HindiOnPhone(
+    val hdBytes: Long = 0,
+    val standardBytes: Long = 0,
+) {
+    val hd: Boolean get() = hdBytes > 0
+    val standard: Boolean get() = standardBytes > 0
+}
+
 /** What adding voice pack files did. */
 data class PackAddResult(
     /** The pack files that were added. */
@@ -101,19 +110,50 @@ class VoicePackStore(
 
     /**
      * The files still to add to voice words (in [voice], when it needs Hindi HD's voices file),
-     * and to recognize speech in [speech] (null: typed words only). Hindi asks for the best
-     * recognizer this phone runs, unless one is already here.
+     * and to recognize speech in [speech] (null: typed words only). Hindi asks for [hindi]'s
+     * recognizer (cm-hindi-hd-choice: the one the user picked; by default the best this phone
+     * runs, and never more than that), unless one is already here.
      */
     fun missing(
         speech: SpokenLanguage?,
         voice: VoiceChoice? = null,
+        hindi: HindiModel = hindiModel,
     ): List<VoicePackFile> {
         if (!supported) return emptyList()
         val want =
             manifest.needed(abi, if (speech == SpokenLanguage.HINDI) null else speech).toMutableSet()
         if (voice?.needsHd == true) want += manifest.files.filter { it.part == VoicePackFile.VOICES_HI_HD }
-        if (speech == SpokenLanguage.HINDI && !hindiReady()) want += manifest.hindiSpeech(hindiModel)
+        if (speech == SpokenLanguage.HINDI && !hindiReady()) want += manifest.hindiSpeech(minOf(hindi, hindiModel))
         return manifest.files.filter { it in want && fits(it) && !isAdded(it) }
+    }
+
+    /** The Hindi recognizers here and the room each takes (cm-hindi-hd-choice), as the app's manifest lists them. */
+    fun hindiOnPhone(): HindiOnPhone {
+        fun bytes(parts: Set<String>) = manifest.files.filter { it.part in parts && isAdded(it) }.sumOf { it.unpackedBytes }
+        return HindiOnPhone(
+            hdBytes = if (partAdded(VoicePackFile.SPEECH_HI_HD)) bytes(VoicePackFile.HINDI_HD_SPEECH_PARTS) else 0L,
+            standardBytes = bytes(setOf(VoicePackFile.SPEECH_HI)),
+        )
+    }
+
+    /**
+     * Removes one Hindi recognizer (cm-hindi-hd-choice): standard Hindi for [HindiModel.SMALL],
+     * otherwise Hindi HD's (its model and rescoring files; its voices file, with the two extra
+     * Indian voices, stays). Each marker goes before its folders, so a removal cut short leaves
+     * the part missing, never half there and counted as added.
+     */
+    fun removeHindi(model: HindiModel) {
+        val parts = if (model == HindiModel.SMALL) setOf(VoicePackFile.SPEECH_HI) else VoicePackFile.HINDI_HD_SPEECH_PARTS
+        val files = manifest.files.filter { it.part in parts }
+        for (f in files) marker(f).delete()
+        // What was downloaded of them, kept for Try again, goes too: nothing will add it now.
+        clearDownloadsOf(files)
+        for (folder in parts.flatMap { VoicePackFile.foldersOf(it) }) {
+            val d = File(root, folder)
+            d.walkTopDown().forEach { it.setWritable(true, true) }
+            d.deleteRecursively()
+        }
+        File(root, VoicePackFile.HD_MODEL).takeIf { it.isDirectory && it.list().isNullOrEmpty() }?.delete()
     }
 
     /** Hindi HD's files this phone runs and does not have yet, with the base files it needs; empty where its memory runs only the small model. */
@@ -122,6 +162,19 @@ class VoicePackStore(
         val hd = manifest.hindiSpeech(hindiModel).filter { it.part != VoicePackFile.SPEECH_HI }
         if (hd.isEmpty() || hd.all(::isAdded)) return emptyList()
         val want = (manifest.needed(abi, null) + hd).toSet()
+        return manifest.files.filter { it in want && fits(it) && !isAdded(it) }
+    }
+
+    /**
+     * Standard Hindi's files (cm-hindi-hd-choice), with the base files it needs, still to add on a phone
+     * that runs Hindi HD, whether or not Hindi HD is here: what Settings downloads to switch back to it.
+     * Empty where the phone runs only standard Hindi (it is asked for when Hindi is needed), or it is here.
+     */
+    fun standardHindiMissing(): List<VoicePackFile> {
+        if (!supported || hindiModel == HindiModel.SMALL) return emptyList()
+        val standard = manifest.hindiSpeech(HindiModel.SMALL)
+        if (standard.isEmpty() || standard.all(::isAdded)) return emptyList()
+        val want = (manifest.needed(abi, null) + standard).toSet()
         return manifest.files.filter { it in want && fits(it) && !isAdded(it) }
     }
 
@@ -252,6 +305,17 @@ class VoicePackStore(
     /** Removes downloads that were stopped (Cancel). */
     fun clearDownloads() {
         downloadDir.deleteRecursively()
+    }
+
+    /** Removes what was downloaded of [files] only (cm-hindi-hd-choice): the other files' downloads stay, to carry on from. */
+    fun clearDownloadsOf(files: List<VoicePackFile>) {
+        for (f in files) {
+            downloadFile(f).delete()
+            f.pieces.forEach {
+                pieceFile(it.file).delete()
+                piecePart(it.file).delete()
+            }
+        }
     }
 
     /**

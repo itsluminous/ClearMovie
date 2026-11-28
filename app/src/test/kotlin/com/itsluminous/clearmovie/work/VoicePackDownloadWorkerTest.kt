@@ -41,6 +41,19 @@ class VoicePackDownloadWorkerTest {
     }
 
     @Test
+    fun `a download names the files it fetches from its tags, for Settings' rows`() {
+        val tags = setOf("worker", VoicePackDownloadWorker.FILE_TAG + "speech-hindi-hd.zip")
+        val names = setOf("speech-hindi-hd.zip")
+        val p = PackProgress(1, 2)
+        val running = WorkInfo(id, WorkInfo.State.RUNNING, tags, Data.EMPTY, VoicePackDownloadWorker.progressData(p))
+        assertThat(VoicePackDownloadWorker.stateOf(WorkInfo(id, WorkInfo.State.ENQUEUED, tags)))
+            .isEqualTo(PackDownloadState.Waiting(id.toString(), names))
+        assertThat(VoicePackDownloadWorker.stateOf(running)).isEqualTo(PackDownloadState.Running(id.toString(), p, names))
+        assertThat(VoicePackDownloadWorker.stateOf(WorkInfo(id, WorkInfo.State.FAILED, tags)))
+            .isEqualTo(PackDownloadState.Failed(id.toString(), PackDownloadError.FAILED, 0, names))
+    }
+
+    @Test
     fun `progress is in whole percent`() {
         assertThat(VoicePackDownloadWorker.percent(PackProgress(0, 0))).isEqualTo(0)
         assertThat(VoicePackDownloadWorker.percent(PackProgress(1, 3))).isEqualTo(33)

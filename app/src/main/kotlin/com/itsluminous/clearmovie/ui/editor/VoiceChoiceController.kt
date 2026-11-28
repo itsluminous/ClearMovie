@@ -5,7 +5,6 @@ import com.itsluminous.clearmovie.data.voice.PackDownloadError
 import com.itsluminous.clearmovie.data.voice.PackDownloadState
 import com.itsluminous.clearmovie.data.voice.PackDownloads
 import com.itsluminous.clearmovie.data.voice.VoiceFailure
-import com.itsluminous.clearmovie.data.voice.VoicePackStore
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.AudioClip
 import com.itsluminous.clearmovie.domain.model.ClipId
@@ -25,9 +24,9 @@ import com.itsluminous.clearmovie.domain.model.recordingClip
 import com.itsluminous.clearmovie.domain.model.setTypedVoice
 import com.itsluminous.clearmovie.domain.model.setVoiceOver
 import com.itsluminous.clearmovie.domain.model.useOwnVoice
+import com.itsluminous.clearmovie.domain.voice.HindiModel
 import com.itsluminous.clearmovie.domain.voice.Phrases
 import com.itsluminous.clearmovie.domain.voice.VoicePackFile
-import com.itsluminous.clearmovie.domain.voice.roomToDownload
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -120,10 +119,30 @@ data class PackAsk(
     val steps: Boolean = false,
     val speech: SpokenLanguage? = null,
     val room: Long = 0,
-) {
-    /** Whether the files include Hindi HD's recognizer (cm-hindi-voices): the dialog says so. */
-    val hindiHd: Boolean get() = files.any { it.part == VoicePackFile.SPEECH_HI_HD || it.part == VoicePackFile.SPEECH_HI_HD_RESCORE }
-}
+    /**
+     * The Hindi speech recognition the files bring, when the dialog lets the user choose it
+     * (cm-hindi-hd-choice: a phone that runs Hindi HD, getting Hindi words for the first time);
+     * null when there is nothing to choose.
+     */
+    val hindi: HindiModel? = null,
+    /** What there is to choose between, Hindi HD first; empty when [hindi] is null. */
+    val hindiOptions: List<HindiOption> = emptyList(),
+    /**
+     * The option the dialog recommends, and picks until the user does: Hindi HD, unless the phone
+     * has not got the room for it and has the room for standard Hindi. Null when [hindi] is.
+     */
+    val hindiRecommended: HindiModel? = null,
+)
+
+/**
+ * One Hindi speech recognition the pack dialog offers (cm-hindi-hd-choice): the bytes it adds to
+ * the files every option downloads, and whether those bring Hindi HD's two extra Indian voices.
+ */
+data class HindiOption(
+    val model: HindiModel,
+    val bytes: Long,
+    val withVoices: Boolean = false,
+)
 
 /**
  * The voice choice of the editor (cm-voice-choice): the voice and language
@@ -265,8 +284,10 @@ class VoiceChoiceController(
     fun downloadPack() {
         val current = askState.value ?: return
         if (!available || current.files.isEmpty()) return
-        // Room is checked again on each tap: the user may have freed some since the dialog opened.
-        val ask = current.copy(steps = false, room = roomFor(current.files))
+        // Room is checked again on each tap: the user may have freed some since the dialog opened. With a
+        // Hindi choice, the files are those of the Hindi shown picked, whatever the room now recommends.
+        val base = if (current.hindi != null) ask(current.speech, shown = current.hindi) else current
+        val ask = base.copy(steps = false, room = roomFor(base.files))
         if (ask.room > 0) {
             leaveFailure()
             watched = null
@@ -279,6 +300,10 @@ class VoiceChoiceController(
         // Shown at once; the worker's own state follows.
         downloadState.value = PackDownloadState.Waiting(PENDING)
         watched = PENDING
+        // The other Hindi's own files, downloaded in part before, are not needed now (cm-hindi-hd-choice).
+        val dropped =
+            current.hindiOptions.filter { it.model != ask.hindi }.flatMap { o -> askFiles(current.speech, o.model) } - ask.files.toSet()
+        if (dropped.isNotEmpty()) scope.launch(io) { tools.clearDownloadsOf(dropped) }
         downloads.start(ask.files)
     }
 
@@ -302,6 +327,30 @@ class VoiceChoiceController(
     /** The best Hindi recognizer this phone runs (cm-hindi-voices): the dialog says when it is the lighter one. */
     val hindiModel get() = tools.hindiModel
 
+    private val hindiPickState = MutableStateFlow<HindiModel?>(null)
+
+    /**
+     * The Hindi speech recognition the user picked in the dialog (cm-hindi-hd-choice); null until they
+     * pick one. Kept for the next dialogs of this editor, and saved with the screen.
+     */
+    val hindiPick: StateFlow<HindiModel?> = hindiPickState.asStateFlow()
+
+    /**
+     * Picks the Hindi speech recognition to download; the dialog's files and sizes follow at once.
+     * Ignored while a download runs. After a download stopped, the dialog leaves its error for the
+     * new pick. What was downloaded of the other pick's files stays, so picking it again carries on
+     * from there; it goes once a download of this pick starts.
+     */
+    fun chooseHindi(model: HindiModel) {
+        val current = askState.value ?: return
+        if (current.hindi == null || current.hindi == model || current.hindiOptions.none { it.model == model }) return
+        val d = downloadState.value
+        if (d is PackDownloadState.Waiting || d is PackDownloadState.Running) return
+        hindiPickState.value = model
+        leaveFailure()
+        askState.value = ask(current.speech, current.steps)
+    }
+
     /** The browser fallback: the steps to download the files from GitHub's page and add them. */
     fun useBrowser() {
         leaveFailure()
@@ -312,29 +361,62 @@ class VoiceChoiceController(
      * The files the dialog offers: what is missing for [speech] (null: voicing only), together with the
      * words file of the language in use, so the first download is the only one most people need.
      */
-    private fun askFiles(speech: SpokenLanguage?): List<VoicePackFile> {
+    private fun askFiles(
+        speech: SpokenLanguage?,
+        hindi: HindiModel = HindiModel.chosen(tools.hindiModel, hindiPickState.value),
+    ): List<VoicePackFile> {
         val manifest = tools.manifest ?: return emptyList()
         val voice = choiceState.value
-        val wanted = (tools.missing(speech, voice) + tools.missing(speech ?: languageState.value, voice)).toSet()
+        val wanted = (tools.missingFor(speech, voice, hindi) + tools.missingFor(speech ?: languageState.value, voice, hindi)).toSet()
         return manifest.files.filter { it in wanted }
     }
 
-    /** How many more bytes the phone must free before [files] can be downloaded and added (0: none). */
-    private fun roomFor(files: List<VoicePackFile>): Long {
-        val partial =
-            files.sumOf { f ->
-                val onDisk =
-                    if (f.pieces.isEmpty()) {
-                        listOfNotNull(
-                            tools.downloadFile(f),
-                        )
-                    } else {
-                        f.pieces.mapNotNull { tools.pieceFile(it.file) }
-                    }
-                onDisk.sumOf { if (it.isFile) it.length() else 0L }
+    /**
+     * The dialog for [speech]: its files, with the Hindi speech recognition the user picked (by
+     * default the recommended one) and the choice itself when the files differ by it, and the room
+     * they need (cm-hindi-hd-choice).
+     */
+    private fun ask(
+        speech: SpokenLanguage?,
+        steps: Boolean = false,
+        /** The Hindi the dialog shows picked, which wins over a recommendation worked out again. */
+        shown: HindiModel? = null,
+    ): PackAsk {
+        val choices = HindiModel.choices(tools.hindiModel)
+        val options = choices.associateWith { askFiles(speech, it) }
+        val common = options.values.reduce { a, b -> a.intersect(b.toSet()).toList() }.toSet()
+        if (options.values.none { it.any { f -> f !in common } }) {
+            val files = options.getValue(choices.first())
+            return PackAsk(files, steps, speech, roomFor(files))
+        }
+        val rooms = options.mapValues { (_, f) -> roomFor(f) }
+        // Hindi HD, unless only standard Hindi fits on the phone now.
+        val recommended =
+            if (rooms.getValue(choices.first()) > 0 &&
+                rooms.getValue(HindiModel.SMALL) == 0L
+            ) {
+                HindiModel.SMALL
+            } else {
+                choices.first()
             }
-        return (roomToDownload(files, VoicePackStore.SPARE_BYTES) - partial - tools.freeBytes()).coerceAtLeast(0)
+        val chosen = (shown ?: hindiPickState.value)?.let { HindiModel.chosen(tools.hindiModel, it) } ?: recommended
+        return PackAsk(
+            options.getValue(chosen),
+            steps,
+            speech,
+            rooms.getValue(chosen),
+            hindi = chosen,
+            hindiOptions =
+                options.map { (m, f) ->
+                    val extra = f.filter { it !in common }
+                    HindiOption(m, extra.sumOf { it.bytes }, extra.any { it.part == VoicePackFile.VOICES_HI_HD })
+                },
+            hindiRecommended = recommended,
+        )
     }
+
+    /** How many more bytes the phone must free before [files] can be downloaded and added (0: none). */
+    private fun roomFor(files: List<VoicePackFile>): Long = tools.roomNeeded(files)
 
     /** The choice for the next recording or typed words. Choosing a voice without the pack asks for it first. */
     fun choose(voice: VoiceChoice) {
@@ -382,20 +464,24 @@ class VoiceChoiceController(
             return false
         }
         if (tools.missing(speech, choiceState.value).isEmpty()) return true
-        val files = askFiles(speech)
-        askState.value = PackAsk(files, speech = speech, room = roomFor(files))
+        askState.value = ask(speech)
         return false
     }
 
-    /** Brings back the pack dialog saved with the screen (the app may be stopped while the user downloads). */
+    /** Brings back the Hindi speech recognition picked in this editor, saved with the screen (cm-hindi-hd-choice). */
+    fun restoreHindiPick(hindi: HindiModel?) {
+        if (hindi != null) hindiPickState.value = hindi
+    }
+
+    /** Brings back the pack dialog saved with the screen (the app may be stopped while the user downloads); the Hindi pick first ([restoreHindiPick]). */
     fun restorePackAsk(
         steps: Boolean,
         speech: SpokenLanguage?,
     ) {
         if (tools.manifest == null || !available) return
         scope.launch {
-            val files = withContext(io) { if (tools.missing(speech, choiceState.value).isEmpty()) emptyList() else askFiles(speech) }
-            if (files.isNotEmpty()) askState.value = PackAsk(files, steps, speech, withContext(io) { roomFor(files) })
+            val restored = withContext(io) { if (tools.missing(speech, choiceState.value).isEmpty()) null else ask(speech, steps) }
+            if (restored != null && restored.files.isNotEmpty()) askState.value = restored
         }
     }
 
@@ -462,8 +548,7 @@ class VoiceChoiceController(
             }
         }
         if (missing.isNotEmpty() && want != null) {
-            val files = withContext(io) { askFiles(want.speech) }
-            askState.value = want.copy(files = files, steps = result != null, room = withContext(io) { roomFor(files) })
+            askState.value = withContext(io) { ask(want.speech, steps = result != null) }
         }
     }
 

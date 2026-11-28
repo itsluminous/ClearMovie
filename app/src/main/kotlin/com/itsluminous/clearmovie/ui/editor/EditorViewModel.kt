@@ -72,6 +72,7 @@ import com.itsluminous.clearmovie.domain.model.setShape
 import com.itsluminous.clearmovie.domain.model.withEffectDefaultsFor
 import com.itsluminous.clearmovie.domain.model.withFrameLoudness
 import com.itsluminous.clearmovie.domain.model.withVideoSound
+import com.itsluminous.clearmovie.domain.voice.HindiModel
 import com.itsluminous.clearmovie.render.media3.MediaResolver
 import com.itsluminous.clearmovie.render.media3.SoundTracks
 import com.itsluminous.clearmovie.render.plan.LoudnessTable
@@ -366,6 +367,8 @@ class EditorViewModel
                 )
                 viewModelScope.launch { c.choice.collect { savedState[KEY_VOICE] = it.id } }
                 viewModelScope.launch { c.language.collect { savedState[KEY_VOICE_LANGUAGE] = it.id } }
+                // The Hindi speech recognition picked in the dialog (cm-hindi-hd-choice), for this editor's next dialogs too.
+                c.restoreHindiPick(HindiModel.entries.firstOrNull { it.name == savedState.get<String>(KEY_PACK_HINDI) })
                 // The pack dialog survives the app being stopped while the user downloads.
                 savedState
                     .get<Boolean>(
@@ -377,6 +380,7 @@ class EditorViewModel
                         savedState[KEY_PACK_SPEECH] = it?.speech?.id
                     }
                 }
+                viewModelScope.launch { c.hindiPick.collect { savedState[KEY_PACK_HINDI] = it?.name } }
             }
 
         /** Records a voice from [atMs] onto voice row [row] (or the first free one). The microphone permission is granted. */
@@ -1233,6 +1237,7 @@ class EditorViewModel
             const val KEY_VOICE_LANGUAGE = "editor_voice_language"
             const val KEY_PACK_STEPS = "editor_voice_pack_steps"
             const val KEY_PACK_SPEECH = "editor_voice_pack_speech"
+            const val KEY_PACK_HINDI = "editor_voice_pack_hindi"
 
             /** The green an extra overlay's window is keyed by when there is no preset frame to copy. */
             val DEFAULT_KEY_GREEN = ArgbColor(0xFF00D922)

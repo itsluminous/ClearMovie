@@ -24,7 +24,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -34,7 +33,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,6 +57,7 @@ import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.files.StorageReport
 import com.itsluminous.clearmovie.domain.model.AppSettings
 import com.itsluminous.clearmovie.domain.model.ThemeMode
+import com.itsluminous.clearmovie.domain.voice.HindiModel
 import com.itsluminous.clearmovie.ui.components.sizeText
 import com.itsluminous.clearmovie.ui.theme.isDynamicColorSupported
 
@@ -102,8 +101,9 @@ fun SettingsRoute(
         voicePackBytes = voicePack,
         onRemoveVoicePack = viewModel::removeVoicePack,
         hindiHd = hindiHd,
-        onDownloadHindiHd = viewModel::downloadHindiHd,
+        onDownloadHindi = viewModel::downloadHindi,
         onCancelDownload = viewModel::cancelDownload,
+        onRemoveHindi = viewModel::removeHindi,
         crashAtMs = crash?.atMs,
         onShareCrash = { crash?.let { shareCrash(context, it.text) } },
     )
@@ -135,6 +135,9 @@ internal fun shareCrash(
 
 /** ClearMovie's page on GitHub, which About's version opens (cm-home-presets). */
 const val PROJECT_PAGE_URL = "https://github.com/itsluminous/ClearMovie"
+
+/** Test tag of Storage's Preset files row. */
+const val SETTINGS_STORAGE_PRESETS_TAG = "settings_storage_presets"
 
 /** Test tag of Storage's Remove voice pack. */
 const val SETTINGS_REMOVE_PACK_TAG = "settings_remove_voice_pack"
@@ -183,8 +186,9 @@ fun SettingsScreen(
     voicePackBytes: Long = 0L,
     onRemoveVoicePack: () -> Unit = {},
     hindiHd: HindiHdOffer? = null,
-    onDownloadHindiHd: () -> Unit = {},
+    onDownloadHindi: (HindiModel) -> Unit = {},
     onCancelDownload: () -> Unit = {},
+    onRemoveHindi: (HindiModel) -> Unit = {},
     /** When ClearMovie last crashed, if a crash is kept: About then offers to share it. */
     crashAtMs: Long? = null,
     onShareCrash: () -> Unit = {},
@@ -262,45 +266,48 @@ fun SettingsScreen(
 
                 if (storage != null) {
                     SectionHeader(stringResource(R.string.settings_section_storage))
-                    StorageLine(stringResource(R.string.settings_storage_presets, sizeText(storage.presetBytes)))
-                    StorageLine(stringResource(R.string.settings_storage_copied, sizeText(storage.projects.sumOf { it.copiedBytes })))
-                    StorageLine(stringResource(R.string.settings_storage_cache, sizeText(storage.cacheBytes)))
+                    StorageRow(
+                        stringResource(R.string.settings_storage_presets),
+                        sizeText(storage.presetBytes),
+                        tag = SETTINGS_STORAGE_PRESETS_TAG,
+                    )
+                    StorageRow(stringResource(R.string.settings_storage_copied), sizeText(storage.projects.sumOf { it.copiedBytes }))
+                    StorageRow(
+                        stringResource(R.string.settings_storage_cache),
+                        sizeText(storage.cacheBytes),
+                        supporting = { StorageNote(stringResource(R.string.settings_storage_cache_note)) },
+                    )
                     if (voicePackBytes > 0) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(end = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(
-                                Modifier.weight(1f),
-                            ) { StorageLine(stringResource(R.string.settings_storage_voice_pack, sizeText(voicePackBytes))) }
-                            var confirm by rememberSaveable { mutableStateOf(false) }
-                            if (confirm) {
-                                AlertDialog(
-                                    onDismissRequest = { confirm = false },
-                                    title = { Text(stringResource(R.string.settings_remove_voice_pack_title)) },
-                                    text = { Text(stringResource(R.string.settings_remove_voice_pack_body, sizeText(voicePackBytes))) },
-                                    confirmButton = {
-                                        TextButton(onClick = {
-                                            confirm = false
-                                            onRemoveVoicePack()
-                                        }) { Text(stringResource(R.string.settings_remove_voice_pack)) }
-                                    },
-                                    dismissButton = {
-                                        TextButton(
-                                            onClick = { confirm = false },
-                                        ) { Text(stringResource(R.string.action_cancel)) }
-                                    },
+                        var confirm by rememberSaveable { mutableStateOf(false) }
+                        // Its size counts the Hindi speech recognition the rows below list on their own.
+                        val hindiListed =
+                            hindiHd != null && hindiHd.model != HindiModel.SMALL && (hindiHd.onPhone.hd || hindiHd.onPhone.standard)
+                        StorageRow(
+                            stringResource(R.string.settings_storage_voice_pack),
+                            sizeText(voicePackBytes),
+                            supporting = { if (hindiListed) StorageNote(stringResource(R.string.settings_storage_voice_pack_includes)) },
+                            actions = {
+                                StorageAction(
+                                    stringResource(R.string.settings_remove_voice_pack),
+                                    { confirm = true },
+                                    SETTINGS_REMOVE_PACK_TAG,
                                 )
-                            }
-                            TextButton(
-                                onClick = { confirm = true },
-                                modifier = Modifier.heightIn(min = 48.dp).testTag(SETTINGS_REMOVE_PACK_TAG),
-                            ) {
-                                Text(stringResource(R.string.settings_remove_voice_pack))
-                            }
+                            },
+                        )
+                        if (confirm) {
+                            RemoveDialog(
+                                title = stringResource(R.string.settings_remove_voice_pack_title),
+                                body = stringResource(R.string.settings_remove_voice_pack_body, sizeText(voicePackBytes)),
+                                onRemove = onRemoveVoicePack,
+                                onDismiss = { confirm = false },
+                            )
                         }
                     }
-                    hindiHd?.let { HindiHdRow(it, onDownloadHindiHd, onCancelDownload) }
+                    hindiHd?.let { offer ->
+                        HindiHdRow(offer, onDownloadHindi, onCancelDownload, onRemoveHindi)
+                        // Where the phone runs Hindi HD, standard Hindi is the other choice (cm-hindi-hd-choice).
+                        if (offer.model != HindiModel.SMALL) StandardHindiRow(offer, onDownloadHindi, onCancelDownload, onRemoveHindi)
+                    }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 }
 
@@ -393,15 +400,6 @@ private fun VersionRow(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-@Composable
-private fun StorageLine(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyLarge,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-    )
 }
 
 @Composable

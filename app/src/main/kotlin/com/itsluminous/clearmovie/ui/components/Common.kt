@@ -25,9 +25,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.itsluminous.clearmovie.R
 
-/** A size such as "1.4 GB", in the phone's own units and digits. */
+/**
+ * A size such as "1.4 GB", in the phone's own units and digits, with a non-breaking
+ * space between the number and its unit, so a sentence never wraps between them.
+ */
 @Composable
-fun sizeText(bytes: Long): String = Formatter.formatShortFileSize(LocalContext.current, bytes)
+fun sizeText(bytes: Long): String = sizeText(LocalContext.current, bytes)
+
+/** [sizeText], outside composition. */
+fun sizeText(
+    context: android.content.Context,
+    bytes: Long,
+): String = Formatter.formatShortFileSize(context, bytes).replace(' ', '\u00A0')
 
 /** A length such as "1:05" (minutes and seconds), from microseconds. */
 @Composable

@@ -119,6 +119,7 @@ class MediaIntakeTest {
         val size =
             android.text.format.Formatter
                 .formatShortFileSize(context, 1_200_000_000)
+                .replace(' ', '\u00A0')
         compose.onNodeWithText(context.resources.getQuantityString(R.plurals.copy_budget_body, 3, 3, size)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.media_access_allow_all)).assertIsDisplayed()
 

@@ -45,6 +45,8 @@ import com.itsluminous.clearmovie.ui.editor.VOICE_LANGUAGE_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_PACK_DIALOG_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_ROWS_TOGGLE_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.rowEndPlusTag
+import com.itsluminous.clearmovie.ui.settings.SETTINGS_HINDI_HD_CONFIRM_DOWNLOAD_TAG
+import com.itsluminous.clearmovie.ui.settings.SETTINGS_HINDI_HD_CONFIRM_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_HINDI_HD_DOWNLOAD_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_HINDI_HD_TAG
 import kotlinx.coroutines.runBlocking
@@ -61,7 +63,8 @@ import java.io.FileOutputStream
  * without the pack: the voice menu with the two new voices, the pack dialog
  * for Hindi words (with its Hindi HD line), and Settings > Storage > Hindi HD
  * for this phone's memory. With `-e hddownload true` it also taps Settings'
- * Download and takes the download's progress and how it ends. Needs
+ * Download, takes the question it asks first (cm-hindi-hd-choice), answers
+ * Download, and takes the download's progress and how it ends. Needs
  * `hdtest/hi-read-1.m4a` under the app's external files. Pictures land in
  * `screens/`.
  */
@@ -199,6 +202,10 @@ class HindiHdScreenshots {
                 compose.onAllNodes(hasTestTag(SETTINGS_HINDI_HD_DOWNLOAD_TAG)).fetchSemanticsNodes().isNotEmpty()
             ) {
                 compose.onNodeWithTag(SETTINGS_HINDI_HD_DOWNLOAD_TAG).performClick()
+                // Settings asks first, with the voice pack's notice for mobile data (cm-hindi-hd-choice).
+                waitFor(hasTestTag(SETTINGS_HINDI_HD_CONFIRM_TAG))
+                shot("$prefix-3b-settings-confirm")
+                compose.onNodeWithTag(SETTINGS_HINDI_HD_CONFIRM_DOWNLOAD_TAG).performClick()
                 // Waits through Compose, so the picture is the row as it is now (a plain sleep leaves the frame stale):
                 // the download's Cancel must show.
                 val cancel = h.context.getString(R.string.action_cancel)
@@ -211,7 +218,7 @@ class HindiHdScreenshots {
                     compose.onAllNodes(hasTestTag(SETTINGS_HINDI_HD_DOWNLOAD_TAG)).fetchSemanticsNodes().isNotEmpty() ||
                         compose
                             .onAllNodes(
-                                hasText(h.context.getString(R.string.settings_hindi_hd_added)),
+                                hasText(h.context.getString(R.string.settings_hindi_hd_added), substring = true),
                             ).fetchSemanticsNodes()
                             .isNotEmpty()
                 }

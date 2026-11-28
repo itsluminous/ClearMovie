@@ -142,6 +142,9 @@ class VoicePackDownloadWorker
             const val UNIQUE_NAME = "voice_pack_download"
 
             const val KEY_FILES = "files"
+
+            /** The tag naming one file a download fetches, before the file's name. */
+            const val FILE_TAG = "voice_pack_file:"
             const val KEY_DONE = "done"
             const val KEY_TOTAL = "total"
             const val KEY_CHECKING = "checking"
@@ -172,9 +175,15 @@ class VoicePackDownloadWorker
             fun stateOf(info: WorkInfo?): PackDownloadState {
                 if (info == null) return PackDownloadState.Idle
                 val id = info.id.toString()
+                // The files it fetches, from its tags (cm-hindi-hd-choice): WorkInfo does not carry the input data.
+                val files =
+                    info.tags
+                        .filter { it.startsWith(FILE_TAG) }
+                        .map { it.removePrefix(FILE_TAG) }
+                        .toSet()
                 return when (info.state) {
                     WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> {
-                        PackDownloadState.Waiting(id)
+                        PackDownloadState.Waiting(id, files)
                     }
 
                     WorkInfo.State.RUNNING -> {
@@ -185,6 +194,7 @@ class VoicePackDownloadWorker
                                 info.progress.getLong(KEY_TOTAL, 0),
                                 info.progress.getBoolean(KEY_CHECKING, false),
                             ),
+                            files,
                         )
                     }
 
@@ -199,6 +209,7 @@ class VoicePackDownloadWorker
                                 .getString(KEY_FAILURE)
                                 ?.let { n -> PackDownloadError.entries.firstOrNull { it.name == n } } ?: PackDownloadError.FAILED,
                             info.outputData.getLong(KEY_MISSING_BYTES, 0),
+                            files,
                         )
                     }
 
@@ -231,6 +242,7 @@ class WorkPackDownloads(
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RETRY_SECONDS, TimeUnit.SECONDS)
+                .apply { files.forEach { addTag(VoicePackDownloadWorker.FILE_TAG + it.file) } }
                 .build()
         // REPLACE also clears an earlier, finished download, so the one followed is always this one. Only
         // started from the dialog while no download runs; a part already downloaded is resumed.

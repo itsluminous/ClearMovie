@@ -16,6 +16,7 @@ import com.itsluminous.clearmovie.domain.voice.PhraseFit
 import com.itsluminous.clearmovie.domain.voice.Phrases
 import com.itsluminous.clearmovie.domain.voice.VoicePackFile
 import com.itsluminous.clearmovie.domain.voice.VoicePackManifest
+import com.itsluminous.clearmovie.domain.voice.roomToDownload
 import java.io.File
 import java.io.InputStream
 
@@ -67,6 +68,48 @@ interface VoiceTools {
 
     /** Hindi HD's files this phone runs and does not have yet, with the base files it needs (empty: none, or it cannot run it). */
     fun hindiHdMissing(): List<VoicePackFile> = emptyList()
+
+    /**
+     * [missing], with Hindi speech recognized by [hindi] (cm-hindi-hd-choice: the one the user
+     * picked, never more than the phone runs) when no Hindi recognizer is here yet. Tools without
+     * Hindi HD have nothing to choose between, so they give [missing].
+     */
+    fun missingFor(
+        speech: SpokenLanguage?,
+        voice: VoiceChoice?,
+        hindi: HindiModel,
+    ): List<VoicePackFile> = missing(speech, voice)
+
+    /** The Hindi recognizers on the phone and the room each takes (cm-hindi-hd-choice). */
+    fun hindiOnPhone(): HindiOnPhone = HindiOnPhone()
+
+    /** Removes one Hindi recognizer: standard Hindi for [HindiModel.SMALL], otherwise Hindi HD's (its two extra voices stay). */
+    fun removeHindi(model: HindiModel) = Unit
+
+    /** Standard Hindi's files, with the base files, still to add on a phone that runs Hindi HD (empty: here, or no choice). */
+    fun standardHindiMissing(): List<VoicePackFile> = emptyList()
+
+    /** Removes what was downloaded of [files] only, leaving the other files' downloads to carry on from. */
+    fun clearDownloadsOf(files: List<VoicePackFile>) = Unit
+
+    /**
+     * How many more bytes the phone must free before [files] can be downloaded and added (0: none):
+     * what they need unpacked, less what is already downloaded of them (pieces still downloading
+     * included, as the download itself counts them) and the free room.
+     */
+    fun roomNeeded(files: List<VoicePackFile>): Long {
+        val partial =
+            files.sumOf { f ->
+                val onDisk =
+                    if (f.pieces.isEmpty()) {
+                        listOfNotNull(downloadFile(f))
+                    } else {
+                        f.pieces.flatMap { listOfNotNull(pieceFile(it.file), piecePart(it.file)) }
+                    }
+                onDisk.sumOf { if (it.isFile) it.length() else 0L }
+            }
+        return (roomToDownload(files, VoicePackStore.SPARE_BYTES) - partial - freeBytes()).coerceAtLeast(0)
+    }
 
     /** Every pack file this phone takes that is not added yet: what a download may add. */
     fun notAdded(): List<VoicePackFile> = (missing(SpokenLanguage.ENGLISH) + missing(SpokenLanguage.HINDI)).distinct()
@@ -208,6 +251,22 @@ class PackVoiceTools(
     override val hindiModel: HindiModel get() = store.hindiModel
 
     override fun hindiHdMissing() = store.hindiHdMissing()
+
+    override fun missingFor(
+        speech: SpokenLanguage?,
+        voice: VoiceChoice?,
+        hindi: HindiModel,
+    ) = store.missing(speech, voice, hindi)
+
+    override fun hindiOnPhone() = store.hindiOnPhone()
+
+    // Under the same lock as recognizing and adding: words are never found with a model being removed,
+    // and a download that stopped never adds a file back into it.
+    override fun removeHindi(model: HindiModel) = synchronized(this) { store.removeHindi(model) }
+
+    override fun standardHindiMissing() = store.standardHindiMissing()
+
+    override fun clearDownloadsOf(files: List<VoicePackFile>) = synchronized(this) { store.clearDownloadsOf(files) }
 
     override fun notAdded() = if (store.supported) store.manifest.files.filter { store.fits(it) && !store.isAdded(it) } else emptyList()
 

@@ -178,6 +178,9 @@ data class VoicePackFile(
         /** Hindi HD's own parts. */
         val HINDI_HD_PARTS = setOf(VOICES_HI_HD, SPEECH_HI_HD, SPEECH_HI_HD_RESCORE)
 
+        /** Hindi HD's speech recognition, without its voices file (cm-hindi-hd-choice): what removing Hindi HD takes away. */
+        val HINDI_HD_SPEECH_PARTS = setOf(SPEECH_HI_HD, SPEECH_HI_HD_RESCORE)
+
         /** GitHub refuses files over 100 MB. */
         const val MAX_FILE_BYTES = 100L * 1000 * 1000
         const val MAX_UNPACKED_BYTES = 400L * 1000 * 1000
@@ -270,6 +273,19 @@ enum class HindiModel {
                 totalMemory >= LIGHT_MIN_MEMORY -> LIGHT
                 else -> SMALL
             }
+
+        /**
+         * What a phone whose memory runs [best] may choose between for Hindi speech
+         * (cm-hindi-hd-choice), the recommended one first: Hindi HD, then standard Hindi.
+         * A phone that runs only the small model has no choice, so it gets just that.
+         */
+        fun choices(best: HindiModel): List<HindiModel> = if (best == SMALL) listOf(SMALL) else listOf(best, SMALL)
+
+        /** The model to get for Hindi speech when the user picked [picked] (null: not asked), on a phone that runs [best]. */
+        fun chosen(
+            best: HindiModel,
+            picked: HindiModel?,
+        ): HindiModel = picked?.takeIf { it in choices(best) } ?: choices(best).first()
     }
 }
 

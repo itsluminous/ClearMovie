@@ -2,10 +2,6 @@ package com.itsluminous.clearmovie.ui.editor
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
-import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
@@ -26,10 +26,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,10 +38,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -57,7 +59,10 @@ import com.itsluminous.clearmovie.domain.model.WordsSource
 import com.itsluminous.clearmovie.domain.voice.HindiModel
 import com.itsluminous.clearmovie.domain.voice.VoicePackManifest
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
+import com.itsluminous.clearmovie.ui.components.PackDownloadNotice
 import com.itsluminous.clearmovie.ui.components.durationText
+import com.itsluminous.clearmovie.ui.components.rememberNetwork
+import com.itsluminous.clearmovie.ui.components.sizeText
 import com.itsluminous.clearmovie.work.VoicePackNotifications
 
 // The voice choice (cm-voice-choice): the dropdowns in a voice row's sheet, the voice item's panel, typed words, and
@@ -401,7 +406,7 @@ internal fun VoicePackDialog(voices: VoiceChoiceController) {
     val downloadBytes = current.files.sumOf { it.bytes }
     val unpacked = current.files.sumOf { it.unpackedBytes }
 
-    fun size(b: Long) = Formatter.formatShortFileSize(context, b).replace(' ', '\u00A0')
+    fun size(b: Long) = sizeText(context, b)
 
     fun open(url: String) {
         val intent = Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -441,24 +446,14 @@ internal fun VoicePackDialog(voices: VoiceChoiceController) {
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Scrolls on a short screen, or with large text: the Hindi choice makes the dialog taller.
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (mode) {
                     PackMode.CONFIRM -> {
                         Text(stringResource(R.string.pack_body, size(downloadBytes), size(unpacked)))
-                        if (current.hindiHd) {
-                            Text(
-                                stringResource(
-                                    if (voices.hindiModel == HindiModel.FULL) R.string.pack_hindi_hd_full else R.string.pack_hindi_hd_light,
-                                ),
-                            )
-                        }
+                        if (current.hindi != null) HindiChoice(current, ::size, voices::chooseHindi)
                         Text(stringResource(R.string.pack_privacy))
-                        when {
-                            current.room > 0 -> PackNotice(stringResource(R.string.pack_error_space, size(current.room)), error = true)
-                            !network.connected -> PackNotice(stringResource(R.string.pack_offline))
-                            network.cellular -> PackNotice(stringResource(R.string.pack_mobile_data, size(downloadBytes)))
-                            network.metered -> PackNotice(stringResource(R.string.pack_metered, size(downloadBytes)))
-                        }
+                        PackDownloadNotice(network, downloadBytes, current.room, ::size, Modifier.testTag(VOICE_PACK_WARNING_TAG))
                         BrowserInstead {
                             open(VoicePackManifest.folderUrl(voices.folderOf(current.files.first())))
                             voices.useBrowser()
@@ -502,6 +497,8 @@ internal fun VoicePackDialog(voices: VoiceChoiceController) {
                     }
 
                     PackMode.ERROR -> {
+                        // The other Hindi stays to choose: standard Hindi may fit where Hindi HD did not.
+                        if (current.hindi != null) HindiChoice(current, ::size, voices::chooseHindi)
                         val error = failed?.error ?: PackDownloadError.FAILED
                         val missing = (failed?.missingBytes?.takeIf { it > 0 } ?: current.room).takeIf { it > 0 }
                         Text(
@@ -585,17 +582,73 @@ internal fun VoicePackDialog(voices: VoiceChoiceController) {
 
 private enum class PackMode { CONFIRM, PROGRESS, ERROR, STEPS }
 
-/** Something to know before downloading: mobile data or no connection (information), or no room ([error]). */
+/** Test tag of the pack dialog's choice of [model] for Hindi speech recognition (cm-hindi-hd-choice). */
+fun hindiOptionTag(model: HindiModel) = "voice_pack_hindi_${model.name.lowercase()}"
+
+/**
+ * The pack dialog's choice of Hindi speech recognition (cm-hindi-hd-choice), on a phone that
+ * runs Hindi HD: Hindi HD (with the two extra Indian voices, when they are not here yet) or
+ * standard Hindi, each with what it adds to the download, and the recommended one marked.
+ * One radio row each; the whole row is the target.
+ */
 @Composable
-private fun PackNotice(
-    text: String,
-    error: Boolean = false,
+private fun HindiChoice(
+    ask: PackAsk,
+    size: (Long) -> String,
+    onChoose: (HindiModel) -> Unit,
 ) {
     Text(
-        text,
-        color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.testTag(VOICE_PACK_WARNING_TAG),
+        stringResource(R.string.pack_hindi_choice_title),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = 8.dp),
     )
+    Column(Modifier.selectableGroup()) {
+        ask.hindiOptions.forEach { option ->
+            val selected = option.model == ask.hindi
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .selectable(selected = selected, onClick = { onChoose(option.model) }, role = Role.RadioButton)
+                    .padding(vertical = 8.dp)
+                    .testTag(hindiOptionTag(option.model)),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                RadioButton(selected = selected, onClick = null)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(if (option.model == HindiModel.SMALL) R.string.pack_hindi_standard else R.string.pack_hindi_hd),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (option.model == ask.hindiRecommended) {
+                            Text(
+                                stringResource(R.string.pack_hindi_recommended),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    Text(
+                        stringResource(
+                            when {
+                                option.model == HindiModel.SMALL -> R.string.pack_hindi_standard_body
+                                option.model == HindiModel.FULL && option.withVoices -> R.string.pack_hindi_hd_full
+                                option.model == HindiModel.FULL -> R.string.pack_hindi_hd_full_plain
+                                option.withVoices -> R.string.pack_hindi_hd_light
+                                else -> R.string.pack_hindi_hd_light_plain
+                            },
+                            size(option.bytes),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
 }
 
 /** The older way, kept as a fallback: download the files in the browser and add them. */
@@ -609,51 +662,6 @@ private fun BrowserInstead(onClick: () -> Unit) {
     ) {
         AutoSizeLabel(stringResource(R.string.pack_use_browser))
     }
-}
-
-/** Whether the phone is online now, whether that is mobile data, and whether it is metered at all, kept up to date. */
-private data class NetworkNow(
-    val connected: Boolean,
-    val cellular: Boolean,
-    val metered: Boolean,
-)
-
-@Composable
-private fun rememberNetwork(): NetworkNow {
-    val context = LocalContext.current
-    val manager = remember(context) { context.getSystemService(ConnectivityManager::class.java) }
-
-    fun now(): NetworkNow {
-        val caps = manager?.let { m -> m.activeNetwork?.let { m.getNetworkCapabilities(it) } }
-        // Validated, as WorkManager waits for: a Wi-Fi sign-in page is not a connection yet.
-        val connected =
-            caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
-                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-        return NetworkNow(
-            connected,
-            connected && caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true,
-            connected && caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) != true,
-        )
-    }
-    var state by remember { mutableStateOf(now()) }
-    DisposableEffect(manager) {
-        val callback =
-            object : ConnectivityManager.NetworkCallback() {
-                override fun onCapabilitiesChanged(
-                    network: Network,
-                    networkCapabilities: NetworkCapabilities,
-                ) {
-                    state = now()
-                }
-
-                override fun onLost(network: Network) {
-                    state = now()
-                }
-            }
-        val registered = runCatching { manager?.registerDefaultNetworkCallback(callback) }.isSuccess && manager != null
-        onDispose { if (registered) runCatching { manager?.unregisterNetworkCallback(callback) } }
-    }
-    return state
 }
 
 private const val TYPED_MAX = 4000

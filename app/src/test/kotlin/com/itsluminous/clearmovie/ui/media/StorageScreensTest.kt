@@ -172,6 +172,7 @@ class StorageScreensTest {
         val size =
             android.text.format.Formatter
                 .formatShortFileSize(context, 1_400_000_000)
+                .replace(' ', '\u00A0')
         rule.onNodeWithText(context.resources.getQuantityString(R.plurals.copy_budget_body, 3, 3, size)).assertIsDisplayed()
         rule.onNodeWithText(s(R.string.media_access_allow_all)).assertIsDisplayed().performClick()
         rule.onNodeWithText(s(R.string.copy_budget_copy_anyway)).assertIsDisplayed().performClick()

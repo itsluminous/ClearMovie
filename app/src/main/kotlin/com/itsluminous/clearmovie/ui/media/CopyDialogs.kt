@@ -1,6 +1,5 @@
 package com.itsluminous.clearmovie.ui.media
 
-import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -24,7 +23,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -32,10 +30,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.media.CopyBudget
 import com.itsluminous.clearmovie.ui.components.ScrollingBody
-
-/** A size such as "1.4 GB", in the phone's own units and digits. */
-@Composable
-private fun sizeText(bytes: Long): String = Formatter.formatShortFileSize(LocalContext.current, bytes)
+import com.itsluminous.clearmovie.ui.components.sizeText
 
 /**
  * The copy budget question (ARCHITECTURE section 9): "These N photos and
