@@ -2,6 +2,7 @@ package com.itsluminous.clearmovie.ui.preset
 
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,20 +10,29 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imeAnimationTarget
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -53,17 +63,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -108,7 +123,12 @@ import com.itsluminous.clearmovie.ui.editor.rememberCaptionFit
 import com.itsluminous.clearmovie.ui.editor.timeline.ThumbSource
 import com.itsluminous.clearmovie.ui.editor.usableCaptionText
 import com.itsluminous.clearmovie.ui.layout.AdaptiveScreen
+import com.itsluminous.clearmovie.ui.layout.safeDrawingBesideKeyboard
 import com.itsluminous.clearmovie.ui.theme.LocalMediaColors
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import java.util.Locale
 
 const val PRESET_EDIT_LIST_TAG = "preset_edit_list"
@@ -232,7 +252,7 @@ fun PresetEditScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun PresetEditContent(
     ui: PresetEditUi,
@@ -353,10 +373,12 @@ private fun PresetEditContent(
                 },
             )
         },
-        snackbarHost = { SnackbarHost(snackbar) },
-        contentWindowInsets = WindowInsets.safeDrawing,
+        // Above the keyboard too: the content's insets below leave it out.
+        snackbarHost = { SnackbarHost(snackbar, Modifier.windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.navigationBars))) },
+        // The keyboard is left to AdaptiveScreen, so the layout stays the same while it is up.
+        contentWindowInsets = WindowInsets.safeDrawingBesideKeyboard,
     ) { padding ->
-        AdaptiveScreen(Modifier.fillMaxSize().padding(padding)) { window ->
+        AdaptiveScreen(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), aboveKeyboard = true) { window ->
             if (preset == null || ui.status == null) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 return@AdaptiveScreen
@@ -398,7 +420,15 @@ private fun PresetEditContent(
                     )
                 }
                 if (window.twoPane) {
-                    Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    // Held sideways the keyboard leaves room for about a line under the top bar: the words get
+                    // the padding's height too while it is up.
+                    val keyboardUp = WindowInsets.isImeVisible
+                    val top by animateDpAsState(if (keyboardUp) 8.dp else 16.dp)
+                    val bottom by animateDpAsState(if (keyboardUp) 0.dp else 16.dp)
+                    Row(
+                        Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = top, bottom = bottom),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
                         BoxWithConstraints(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
                             preview(true, Modifier.width(minOf(maxWidth, maxHeight * aspect)))
                         }
@@ -734,9 +764,16 @@ private val NO_THUMBNAILS: ThumbSource = { _, _ -> null }
 private const val PREVIEW_SHARE = 0.3f
 
 /**
+ * The words field's first line with a little room around it, from the field's top: an outlined field's label
+ * takes 8 dp above its outline and its text starts 16 dp inside it, a 24 dp line (bodyLarge).
+ */
+private val FIRST_LINE = DpRect(left = 0.dp, top = 16.dp, right = 1.dp, bottom = 56.dp)
+
+/**
  * The caption editor's tabs for a preset: the words a new caption starts with, its place, size, font and
  * colour, and the animation it comes in with ([animation], null for none).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ColumnScope.CaptionStyleEditor(
     tab: CaptionTab,
@@ -752,6 +789,47 @@ private fun ColumnScope.CaptionStyleEditor(
     onCancel: () -> Unit,
     onDone: () -> Unit,
 ) {
+    // While the keyboard is up the title and tabs scroll with the words, so the field being typed in
+    // can be scrolled into what is left (a phone held sideways leaves room for little more than a line).
+    // Only modifiers change, never the layout's shape, so the field keeps its focus.
+    val keyboardUp = WindowInsets.isImeVisible
+    val allScroll = rememberScrollState()
+    Column(Modifier.weight(1f, fill = false).then(if (keyboardUp) Modifier.verticalScroll(allScroll) else Modifier)) {
+        CaptionStyleTabs(
+            tab,
+            onTab,
+            preset,
+            style,
+            words,
+            frameWindow,
+            onStyle,
+            onWords,
+            animation,
+            onAnimation,
+            onCancel,
+            onDone,
+            tabScrolls = !keyboardUp,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColumnScope.CaptionStyleTabs(
+    tab: CaptionTab,
+    onTab: (CaptionTab) -> Unit,
+    preset: Preset,
+    style: CaptionStyle,
+    words: String,
+    frameWindow: NormRect,
+    onStyle: (CaptionStyle) -> Unit,
+    onWords: (String) -> Unit,
+    animation: AnimKind?,
+    onAnimation: (AnimKind?) -> Unit,
+    onCancel: () -> Unit,
+    onDone: () -> Unit,
+    tabScrolls: Boolean,
+) {
     PanelTitle(stringResource(R.string.preset_caption_change), onDone = onDone, onCancel = onCancel)
     CaptionTabBar(tab, CaptionTab.PRESET, onTab)
     val shape = LocalCanvasShape.current
@@ -765,9 +843,34 @@ private fun ColumnScope.CaptionStyleEditor(
         )
     val latestStyle by rememberUpdatedState(style)
     val restyle: (CaptionStyle) -> Unit = { onStyle(fit(latestStyle, it)) }
-    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+    val tabScroll = rememberScrollState()
+    Column(
+        Modifier
+            .then(if (tabScrolls) Modifier.weight(1f, fill = false).verticalScroll(tabScroll) else Modifier)
+            .padding(vertical = 8.dp),
+    ) {
         when (tab) {
             CaptionTab.WORDS -> {
+                // Once the keyboard has come up (not again as it changes height), the first line of the words is
+                // brought into what it leaves: held sideways that is about a line under the top bar.
+                val inView = remember { BringIntoViewRequester() }
+                var focused by remember { mutableStateOf(false) }
+                val ime = WindowInsets.ime
+                val imeTarget = WindowInsets.imeAnimationTarget
+                val density = LocalDensity.current
+                LaunchedEffect(focused) {
+                    if (!focused) return@LaunchedEffect
+                    snapshotFlow { imeTarget.getBottom(density) > 0 }
+                        .distinctUntilChanged()
+                        .filter { it }
+                        .collectLatest {
+                            snapshotFlow { ime.getBottom(density) == imeTarget.getBottom(density) }.first { it }
+                            // The space above the keyboard is laid out a frame after the keyboard's last move.
+                            withFrameNanos { }
+                            withFrameNanos { }
+                            inView.bringIntoView(with(density) { FIRST_LINE.toRect() })
+                        }
+                }
                 OutlinedTextField(
                     value = words,
                     onValueChange = { onWords(usableCaptionText(it)) },
@@ -778,7 +881,12 @@ private fun ColumnScope.CaptionStyleEditor(
                     minLines = 2,
                     maxLines = 4,
                     textStyle = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.fillMaxWidth().testTag(PRESET_WORDS_TAG),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .bringIntoViewRequester(inView)
+                            .onFocusChanged { focused = it.isFocused }
+                            .testTag(PRESET_WORDS_TAG),
                 )
             }
 
