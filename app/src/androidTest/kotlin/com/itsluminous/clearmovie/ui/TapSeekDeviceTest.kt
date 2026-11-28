@@ -50,6 +50,7 @@ import com.itsluminous.clearmovie.export.ExportHarness
 import com.itsluminous.clearmovie.ui.editor.EDITOR_POPUP_TAG
 import com.itsluminous.clearmovie.ui.editor.PLAY_TAG
 import com.itsluminous.clearmovie.ui.editor.TIME_TAG
+import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_MAIN_ROW_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_ROWS_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_ROWS_TOGGLE_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.clipTag
@@ -180,6 +181,9 @@ class TapSeekDeviceTest {
             assertThat(project.mainClips.mapNotNull { it.transitionToNext }).isEmpty()
             val photo = project.mainClips.first { it is PhotoClip }
             val slot = requireNotNull(project.mainSlot(photo.id))
+            // The editor opens at a normal scale (cm-timeline-default-zoom), not with the whole video on screen, so
+            // the view followed play to the end, past the photo: scrolled back to it by hand, as a person would.
+            scrollBackTo(clipTag(photo.id))
             press(clipTag(photo.id))
             waitForTime(Range.closed(slot.startMs * 1000, slot.endMs * 1000 - 1))
             val landed = positionUs()
@@ -188,6 +192,29 @@ class TapSeekDeviceTest {
             assertThat(playing()).isFalse()
             assertThat(positionUs()).isWithin(TIME_STEP_US).of(landed)
         }
+    }
+
+    /**
+     * Swipes the timeline back towards the video's start until [tag] shows at least 48 dp of itself, a scroll by
+     * hand along the time (quick, so never a hold that would move an item).
+     */
+    private fun scrollBackTo(tag: String) {
+        val enough = 48 * context.resources.displayMetrics.density
+        repeat(SCROLL_TRIES) {
+            val box = live(tag)?.boundsInWindow
+            if (box != null && box.width >= enough) return
+            val row = live(TIMELINE_MAIN_ROW_TAG) ?: error("no MAIN row")
+            val r = row.boundsInWindow
+            val origin = row.positionOnScreen - row.positionInWindow
+            val y = (origin.y + r.center.y).toInt()
+            val from = (origin.x + r.left + r.width * 0.2f).toInt()
+            val to = (origin.x + r.left + r.width * 0.9f).toInt()
+            automation.executeShellCommand("input swipe $from $y $to $y 250").use { pfd ->
+                ParcelFileDescriptor.AutoCloseInputStream(pfd).readBytes()
+            }
+            runFor(500)
+        }
+        error("$tag is still off screen after $SCROLL_TRIES swipes")
     }
 
     /** Presses Play once the editor has its video (Play is enabled then), and waits until it plays. */
@@ -408,5 +435,8 @@ class TapSeekDeviceTest {
 
         /** How near the end counts as there (the last progress report). */
         const val END_SLACK_US = 300_000L
+
+        /** Swipes back along the time before giving up: a swipe moves the view most of the timeline's width. */
+        const val SCROLL_TRIES = 20
     }
 }
