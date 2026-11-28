@@ -23,11 +23,13 @@ import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.addFrameFrom
 import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.domain.model.insertAt
+import com.itsluminous.clearmovie.domain.model.mainLayout
 import com.itsluminous.clearmovie.render.plan.PreviewSchedule
 import com.itsluminous.clearmovie.render.plan.RenderPlanBuilder
 import com.itsluminous.clearmovie.testing.AtSize
 import com.itsluminous.clearmovie.testing.ScreenSize
 import com.itsluminous.clearmovie.ui.editor.timeline.InsertSide
+import com.itsluminous.clearmovie.ui.editor.timeline.TimelineZoom
 import com.itsluminous.clearmovie.ui.theme.ClearMovieTheme
 
 /**
@@ -60,6 +62,17 @@ class EditorHarness(
     fun catchUp(): Boolean {
         project = behind.removeFirstOrNull() ?: return false
         return true
+    }
+
+    /**
+     * Shows the whole video (Fit all), for a test laid out at that zoom: the editor opens at a normal scale
+     * instead (cm-timeline-default-zoom), so a long project's later items start off screen. Call it once the
+     * screen is shown, then wait for idle.
+     */
+    fun fitAll() {
+        val screen = checkNotNull(state) { "show the screen first" }
+        val width = checkNotNull(screen.spanWidth) { "the timeline is not measured yet" }
+        screen.zoom = TimelineZoom.fitAll(project.mainLayout().lastOrNull()?.endMs ?: 0L, width)
     }
 
     /** Stands in for a process death: the view model's session (and its undo history) starts again. */

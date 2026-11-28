@@ -382,9 +382,12 @@ fun TimelineView(
         val spanWidth = (maxWidth.value - metrics.headerDp - START_PAD_DP - END_PAD_DP).coerceAtLeast(1.0)
         // Never a scale stored for another length or width: a 20-minute video drawn at an empty video's scale
         // is too wide for Compose to lay out (cm-crash-after-media-pick).
-        val z = zoom?.let { TimelineZoom.forLayout(it, totalMs, spanWidth) } ?: TimelineZoom.fitAll(totalMs, spanWidth)
+        // Before the editor has a zoom of its own, the opening zoom (cm-timeline-default-zoom): a normal scale from
+        // 0:00, not the whole video squeezed in, so a long video leaves its photos a thumbnail wide.
+        val z = zoom?.let { TimelineZoom.forLayout(it, totalMs, spanWidth) } ?: TimelineZoom.opening(totalMs, spanWidth)
         LaunchedEffect(spanWidth) { onSpanWidth(spanWidth) }
-        // A new width (rotation) or length (an edit): the same zoom, clamped; fit all stays fit all.
+        // A new width (rotation) or length (an edit): the same zoom, clamped; fit all stays fit all, and the opening
+        // zoom is worked out again until the user zooms.
         LaunchedEffect(spanWidth, totalMs, zoom == null) {
             val clamped = TimelineZoom.reclamp(z, totalMs, spanWidth)
             if (zoom == null || clamped != zoom) onZoom(clamped)

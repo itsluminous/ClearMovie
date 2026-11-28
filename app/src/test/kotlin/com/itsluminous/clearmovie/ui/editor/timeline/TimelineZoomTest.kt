@@ -162,4 +162,74 @@ class TimelineZoomTest {
         val fine = ZoomState(1_000.0, 2_000.0, fitAll = false)
         assertThat(TimelineZoom.forLayout(fine, long, width)).isSameInstanceAs(fine)
     }
+
+    @Test
+    fun `the opening zoom shows a long video at 32 dp a second from 0_00, not squeezed to fit`() {
+        // A 5-minute video with four 3 s photos (cm-timeline-default-zoom): at fit all each photo was 3 dp.
+        val long = 5 * 60_000L + 4 * 3_000L
+        val z = TimelineZoom.opening(long, width)
+        assertThat(1000 / z.msPerDp).isWithin(1e-9).of(TimelineZoom.OPENING_DP_PER_SECOND)
+        assertThat(z.scrollMs).isEqualTo(0.0)
+        assertThat(z.fitAll).isFalse()
+        assertThat(z.opening).isTrue()
+        // A photo of the default length is one whole 96 dp thumbnail (72 dp tall, 4:3).
+        assertThat(3_000 / z.msPerDp).isWithin(1e-9).of(96.0)
+        assertThat(1000 / TimelineZoom.fitAllMsPerDp(long, width) * 3).isLessThan(4.0)
+        // The same scale on any width: a wider window just shows more of the video.
+        assertThat(TimelineZoom.opening(long, 900.0).msPerDp).isWithin(1e-9).of(z.msPerDp)
+    }
+
+    @Test
+    fun `a video that fits at the opening scale opens at fit all`() {
+        // 9 s at 32 dp a second is 288 dp: it fits 300 dp, so it is fit all (stretched like Fit all, as before).
+        val short = 9_000L
+        val z = TimelineZoom.opening(short, width)
+        assertThat(z.fitAll).isTrue()
+        assertThat(z.opening).isTrue()
+        assertThat(z.msPerDp).isWithin(1e-9).of(TimelineZoom.fitAllMsPerDp(short, width))
+        assertThat(z.scrollMs).isEqualTo(0.0)
+        // One second more than fits is no longer fit all, and is at the opening scale.
+        val justOver = TimelineZoom.opening(10_000L, width)
+        assertThat(justOver.fitAll).isFalse()
+        assertThat(justOver.msPerDp).isWithin(1e-9).of(TimelineZoom.openingScaleMsPerDp)
+        // An empty video (the editor before its project arrives) is fit all of nothing.
+        assertThat(TimelineZoom.opening(0L, width).fitAll).isTrue()
+    }
+
+    @Test
+    fun `a very long video opens no closer than MAX_SPAN_DP allows`() {
+        val hour = 60 * 60_000L
+        val z = TimelineZoom.opening(hour, width)
+        assertThat(hour / z.msPerDp).isWithin(1e-6).of(TimelineZoom.MAX_SPAN_DP)
+        assertThat(z.fitAll).isFalse()
+    }
+
+    @Test
+    fun `the opening zoom is worked out again for a new length or width until the user zooms`() {
+        // Opened while the project was still empty, then a long video arrives: the opening scale, not fit all.
+        val empty = TimelineZoom.reclamp(TimelineZoom.opening(0L, width), 0L, width)
+        val long = 5 * 60_000L
+        val arrived = TimelineZoom.reclamp(empty, long, width)
+        assertThat(arrived.opening).isTrue()
+        assertThat(arrived.msPerDp).isWithin(1e-9).of(TimelineZoom.openingScaleMsPerDp)
+        // The layout in the frame it arrives already uses that scale.
+        assertThat(TimelineZoom.forLayout(empty, long, width).msPerDp).isWithin(1e-9).of(TimelineZoom.openingScaleMsPerDp)
+        // A scroll along the video is kept (clamped) through an edit or a rotation.
+        val scrolled = TimelineZoom.scrollBy(arrived, 2_000.0, long, width)
+        assertThat(scrolled.opening).isTrue()
+        val edited = TimelineZoom.reclamp(scrolled, long - 30_000, 600.0)
+        assertThat(edited.opening).isTrue()
+        assertThat(edited.scrollMs).isWithin(1e-6).of(scrolled.scrollMs)
+        assertThat(TimelineZoom.forLayout(scrolled, long, width)).isSameInstanceAs(scrolled)
+        // A zoom (pinch or button) is the user's own: no longer the opening zoom, kept on the next edit.
+        val zoomedIn = TimelineZoom.zoomButton(arrived, zoomIn = true, playheadMs = 0.0, totalMs = long, widthDp = width)
+        assertThat(zoomedIn.opening).isFalse()
+        assertThat(TimelineZoom.reclamp(zoomedIn, long + 60_000, width).msPerDp).isWithin(1e-9).of(zoomedIn.msPerDp)
+        // Zoom out still reaches fit all, and Fit all is not the opening zoom either.
+        var out = arrived
+        repeat(20) { out = TimelineZoom.zoomButton(out, zoomIn = false, playheadMs = 0.0, totalMs = long, widthDp = width) }
+        assertThat(out.fitAll).isTrue()
+        assertThat(out.opening).isFalse()
+        assertThat(TimelineZoom.fitAll(long, width).opening).isFalse()
+    }
 }

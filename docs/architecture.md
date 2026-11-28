@@ -553,6 +553,14 @@ the screen; the playhead is saved by `EditorViewModel`.
   its type icon and name. MAIN shows each item with a thumbnail strip
   (re-planned per zoom step by `ThumbPlan`, the old pictures drawn until the
   new ones load), its type and length, and trim handles on the selected item.
+  The editor opens at a normal scale (`TimelineZoom.opening`, cm-timeline-default-zoom):
+  32 dp a second from 0:00, so a 3 s photo is one whole 96 dp thumbnail even
+  beside a long video, and the rest is a scroll away; a video that fits the
+  width at that scale opens at fit all. Until the user zooms (a pinch, a zoom
+  button, Fit all) a new length or width works it out again (`ZoomState.opening`),
+  so media taken in after the editor shows, or a long video added later, is
+  not squeezed to fit. Every opening of a video starts there; the zoom is not
+  kept with the project, only with the screen (a rotation, a process death).
   Every row has its own "+" floating over its right edge, its 48 dp touch
   area flush with the timeline's edge, the same place on every row; items
   run on under it, and held or dragged there they are still the item. It

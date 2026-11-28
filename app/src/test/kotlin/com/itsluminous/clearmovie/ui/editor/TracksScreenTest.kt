@@ -569,6 +569,8 @@ class TracksScreenTest {
     @Test
     fun `at fit all the first and last items still get both side plus, wholly on screen`() {
         val h = show(project, ScreenSize.COMPACT)
+        h.fitAll()
+        compose.waitForIdle()
         assertThat(h.state!!.zoom!!.fitAll).isTrue()
         assertBothSidesShown(h, "p5")
         assertBothSidesShown(h, "p1")

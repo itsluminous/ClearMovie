@@ -182,6 +182,7 @@ class EditorScreenState(
                         s.panel?.otherRow,
                         s.panel?.frameFrom,
                         s.panel?.takeOver?.value,
+                        s.zoom?.opening,
                     )
                 },
                 restore = { saved ->
@@ -211,7 +212,7 @@ class EditorScreenState(
                     EditorScreenState(
                         selected = (v[0] as String?)?.let { runCatching { ClipId(it) }.getOrNull() },
                         panel = panel,
-                        zoom = msPerDp?.let { ZoomState(it, v[5] as Double, v[6] as Boolean) },
+                        zoom = msPerDp?.let { ZoomState(it, v[5] as Double, v[6] as Boolean, v.getOrNull(19) as Boolean? ?: false) },
                         allRowsRequested = v[7] as Boolean,
                         corner = runCatching { PopupCorner.valueOf(v[8] as String) }.getOrDefault(PopupCorner.BOTTOM_END),
                         selectedRow = (v.getOrNull(9) as String?)?.let { runCatching { TrackId(it) }.getOrNull() },

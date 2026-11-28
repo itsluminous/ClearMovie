@@ -8,12 +8,17 @@ import kotlin.math.min
  * The timeline's zoom and horizontal scroll (ARCHITECTURE section 11.7).
  * [msPerDp] is the scale; [scrollMs] is the time at the left edge of the
  * time span. [fitAll] stays set while the user has asked for the whole video
- * on screen, so a rotation or a longer video keeps it fitted.
+ * on screen, so a rotation or a longer video keeps it fitted. [opening] is set
+ * while the zoom is still the one the editor opened with
+ * ([TimelineZoom.opening]): until the user zooms, a new length or width works
+ * it out again, so photos added to a video, or a long video added to an empty
+ * one, are shown at that normal scale rather than squeezed to fit.
  */
 data class ZoomState(
     val msPerDp: Double,
     val scrollMs: Double = 0.0,
     val fitAll: Boolean = true,
+    val opening: Boolean = false,
 ) {
     /** The x (dp, from the left of the time span) of [timeMs]. */
     fun xOf(timeMs: Double): Double = (timeMs - scrollMs) / msPerDp
@@ -29,6 +34,11 @@ data class ZoomState(
  * - **Fit all** (the widest scale): the whole video across the width, but
  *   never so stretched that one second spans more than 40% of it (a very
  *   short video).
+ * - **Opening** (the zoom the editor opens with): one second spans
+ *   [OPENING_DP_PER_SECOND], so a photo of the default length is a whole
+ *   thumbnail wide and a long video does not squeeze the photos around it;
+ *   the view starts at 0:00 and scrolls for the rest. A video that fits the
+ *   width at that scale is shown at fit all instead (the widest scale).
  * - **Close-up** (the narrowest): one second spans 240 dp, unless that would
  *   make the whole video wider than [MAX_SPAN_DP] (a video of more than about
  *   2 minutes): then the whole video at [MAX_SPAN_DP] is as close as it goes.
@@ -38,6 +48,13 @@ data class ZoomState(
  */
 object TimelineZoom {
     const val CLOSE_UP_DP_PER_SECOND = 240.0
+
+    /**
+     * The opening scale: 32 dp a second. A photo of the default 3 s
+     * (Project.DEFAULT_PHOTO_MS) is 96 dp, one whole thumbnail on the 72 dp
+     * MAIN row (a thumbnail is 4:3), and a phone held upright shows about 10 s.
+     */
+    const val OPENING_DP_PER_SECOND = 32.0
 
     /**
      * The widest the whole video is ever laid out, in dp. Compose cannot
@@ -63,6 +80,8 @@ object TimelineZoom {
     private const val EPSILON = 1e-6
 
     val closeUpMsPerDp: Double get() = 1000.0 / CLOSE_UP_DP_PER_SECOND
+
+    val openingScaleMsPerDp: Double get() = 1000.0 / OPENING_DP_PER_SECOND
 
     /** The scale that fits [totalMs] into [widthDp]. */
     fun fitAllMsPerDp(
@@ -102,6 +121,24 @@ object TimelineZoom {
         totalMs: Long,
         widthDp: Double,
     ): ZoomState = ZoomState(fitAllMsPerDp(totalMs, widthDp), 0.0, fitAll = true)
+
+    /**
+     * The zoom the editor opens with: [OPENING_DP_PER_SECOND] from 0:00, or fit
+     * all when the whole video fits at that scale, and never closer than
+     * [minMsPerDp] (a video of more than about 15 minutes). It stays the
+     * opening zoom (worked out again for a new length or width) until the user
+     * zooms.
+     */
+    fun opening(
+        totalMs: Long,
+        widthDp: Double,
+        scrollMs: Double = 0.0,
+    ): ZoomState {
+        val scale = clampScale(openingScaleMsPerDp, totalMs, widthDp)
+        val fitted = scale >= fitAllMsPerDp(totalMs, widthDp) * (1 - EPSILON)
+        val scroll = if (fitted) 0.0 else scrollMs.coerceIn(0.0, maxScrollMs(scale, totalMs, widthDp))
+        return ZoomState(scale, scroll, fitAll = fitted, opening = true)
+    }
 
     /**
      * Zooms by [factor] (above 1 zooms in) around [focusXDp], the x of the
@@ -197,6 +234,10 @@ object TimelineZoom {
         totalMs: Long,
         widthDp: Double,
     ): ZoomState {
+        if (state.opening) {
+            val opened = opening(totalMs, widthDp)
+            return if (opened.msPerDp == state.msPerDp) state else opened.copy(scrollMs = state.scrollMs)
+        }
         if (state.fitAll) return fitAll(totalMs, widthDp).copy(scrollMs = state.scrollMs)
         val scale = clampScale(state.msPerDp, totalMs, widthDp)
         return if (scale == state.msPerDp) state else state.copy(msPerDp = scale)
@@ -204,13 +245,15 @@ object TimelineZoom {
 
     /**
      * The same zoom for a new width or a new video length (a rotation, an
-     * edit): fit all stays fit all, any other scale and scroll are clamped.
+     * edit): the opening zoom is worked out again (its scroll kept where it
+     * can be), fit all stays fit all, any other scale and scroll are clamped.
      */
     fun reclamp(
         state: ZoomState,
         totalMs: Long,
         widthDp: Double,
     ): ZoomState {
+        if (state.opening) return opening(totalMs, widthDp, state.scrollMs)
         if (state.fitAll) return fitAll(totalMs, widthDp)
         val scale = clampScale(state.msPerDp, totalMs, widthDp)
         val fitted = scale >= fitAllMsPerDp(totalMs, widthDp) * (1 - EPSILON)

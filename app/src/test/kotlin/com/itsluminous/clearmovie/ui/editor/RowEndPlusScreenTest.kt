@@ -254,6 +254,9 @@ class RowEndPlusScreenTest {
         val h = EditorHarness(project, Fixtures.preset)
         compose.setContent { h.At(ScreenSize.EXPANDED, 2f) }
         compose.waitForIdle()
+        // At fit all, as the last photo's check below says.
+        h.fitAll()
+        compose.waitForIdle()
         val textRow = h.project.rowOf(h.project.captionId("hello"))
         at(h, 5000)
         val row = bounds(rowTag(textRow.value))

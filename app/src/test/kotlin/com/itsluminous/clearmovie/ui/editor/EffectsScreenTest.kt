@@ -203,6 +203,8 @@ class EffectsScreenTest {
     @Test
     fun `tapping the junction marker opens that transition`() {
         val h = show(project.setTransition(ClipId("v2"), Transition(TransitionKind.CIRCLE, 1000)))
+        h.fitAll()
+        compose.waitForIdle()
         val boundary = h.project.mainClips.indexOfFirst { it.id == ClipId("v2") } + 1
         compose.onNodeWithTag(markerTag(boundary)).performClick()
         compose.waitForIdle()
@@ -219,6 +221,8 @@ class EffectsScreenTest {
                 .setTransition(ClipId("v2"), Transition(TransitionKind.SLIDE_UP, 1000))
                 .setTransition(ClipId("p3"), Transition(TransitionKind.WIPE_LEFT, 1000))
         val h = show(withAll)
+        h.fitAll()
+        compose.waitForIdle()
         val boundaries = listOf("p1", "v2", "p3").map { id -> h.project.mainClips.indexOfFirst { it.id == ClipId(id) } + 1 }
         var markersSeen = 0
         // Fit all, then two and five steps closer.

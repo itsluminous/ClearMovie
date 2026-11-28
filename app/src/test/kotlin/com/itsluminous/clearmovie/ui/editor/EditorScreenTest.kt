@@ -345,6 +345,9 @@ class EditorScreenTest {
     @Test
     fun `pinching zooms around the fingers, and what is under them stays within 2 dp`() {
         forEachSize { _, h ->
+            // From fit all, so v4 is on screen at every size.
+            h.fitAll()
+            compose.waitForIdle()
             val tile = compose.onNodeWithTag(clipTag(ClipId("v4")))
             val before = tile.bounds()
             val timeline = compose.onNodeWithTag(TIMELINE_TAG).fetchSemanticsNode().boundsInRoot
@@ -373,6 +376,8 @@ class EditorScreenTest {
     @Test
     fun `thumbnails are planned again for the new zoom`() {
         val h = show(ScreenSize.COMPACT)
+        h.fitAll()
+        compose.waitForIdle()
         val node = compose.onAllNodesWithTag(thumbTag(ClipId("v4")), useUnmergedTree = true)[0]
         val before = node.thumbPlan()
         bar(EditAction.ZOOM_IN).performClick()
@@ -392,8 +397,18 @@ class EditorScreenTest {
     @Test
     fun `Zoom in, Zoom out and Fit all change the scale by 1_5 and back`() {
         forEachSize { _, h ->
+            // The editor opens at the normal scale (cm-timeline-default-zoom), not fit all: this 31 s video is wider
+            // than the timeline at every size, so Zoom out and Fit all are there to use.
+            val opened = h.state!!.zoom!!
+            assertThat(opened.opening).isTrue()
+            assertThat(opened.fitAll).isFalse()
+            assertThat(1000 / opened.msPerDp).isWithin(1e-6).of(TimelineZoom.OPENING_DP_PER_SECOND)
+            bar(EditAction.ZOOM_OUT).assertIsEnabled()
+            bar(EditAction.FIT_ALL).assertIsEnabled().performClick()
+            compose.waitForIdle()
             val fit = h.state!!.zoom!!
             assertThat(fit.fitAll).isTrue()
+            assertThat(fit.opening).isFalse()
             bar(EditAction.ZOOM_OUT).assertIsNotEnabled()
             bar(EditAction.ZOOM_IN).performClick()
             val zoomed = h.state!!.zoom!!
@@ -531,6 +546,8 @@ class EditorScreenTest {
     @Test
     fun `the plus after an item opens the chooser, and a gallery pick goes in right after it`() {
         forEachSize { _, h ->
+            h.fitAll()
+            compose.waitForIdle()
             h.galleryAnswer = listOf(Fixtures.photo("g1"), Fixtures.video("g2"))
             selectItem(h, "v2")
             compose
@@ -571,6 +588,8 @@ class EditorScreenTest {
     @Test
     fun `a colour card goes in after the intro from the plus on the boundary`() {
         val h = show(ScreenSize.EXPANDED)
+        h.fitAll()
+        compose.waitForIdle()
         // The intro selected: its "+" after it is on boundary 1, between the intro and the first photo.
         repeat(3) { bar(EditAction.ZOOM_IN).performClick() }
         h.state!!.zoom = h.state!!.zoom!!.copy(scrollMs = 0.0)
@@ -598,6 +617,8 @@ class EditorScreenTest {
     @Test
     fun `a long-press then a drag moves an item, and the model order follows`() {
         forEachSize { _, h ->
+            h.fitAll()
+            compose.waitForIdle()
             repeat(2) { bar(EditAction.ZOOM_IN).performClick() }
             h.state!!.zoom = h.state!!.zoom!!.copy(scrollMs = 6000.0)
             compose.waitForIdle()
@@ -781,6 +802,9 @@ class EditorScreenTest {
                 "Happy birthday",
             )
         val h = show(ScreenSize.COMPACT, h = harness(project.addToMain(listOf(card))))
+        // The card is last: at fit all it is on screen.
+        h.fitAll()
+        compose.waitForIdle()
         val node = compose.onNodeWithTag(clipTag(ClipId("card"))).fetchSemanticsNode()
         val description = node.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].single()
         assertThat(description).startsWith(context.getString(R.string.timeline_text_card_named, "Happy birthday"))
