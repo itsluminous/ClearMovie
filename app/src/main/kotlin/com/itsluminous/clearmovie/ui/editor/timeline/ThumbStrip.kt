@@ -140,7 +140,10 @@ fun ThumbStripContent(
         // sideways would be planned 117 dp wide and drawn as two half pictures.
         val latestMsPerDp by rememberUpdatedState(msPerDp)
         var settledScale by remember(clip.id) { mutableStateOf(msPerDp) }
-        LaunchedEffect(bucket) {
+        // Settled again when the live width would take another number of pictures, even within one zoom step (a
+        // pinch that ends in the step it started in); a photo's pictures are all the same one, so this loads nothing.
+        val liveCells = ThumbPlan.cells(clip.durationMs / msPerDp, cellDp)
+        LaunchedEffect(bucket, liveCells) {
             delay(ThumbPlan.SETTLE_MS)
             settled = bucket
             settledScale = latestMsPerDp

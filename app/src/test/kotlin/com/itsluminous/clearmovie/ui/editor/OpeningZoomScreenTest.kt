@@ -25,10 +25,13 @@ import com.itsluminous.clearmovie.domain.model.Fixtures
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
 import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.domain.model.mainLayout
 import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_TAG
+import com.itsluminous.clearmovie.ui.editor.timeline.ThumbPlan
 import com.itsluminous.clearmovie.ui.editor.timeline.ThumbPlanKey
 import com.itsluminous.clearmovie.ui.editor.timeline.TimelineZoom
+import com.itsluminous.clearmovie.ui.editor.timeline.ZoomState
 import com.itsluminous.clearmovie.ui.editor.timeline.clipTag
 import com.itsluminous.clearmovie.ui.editor.timeline.plusTag
 import com.itsluminous.clearmovie.ui.editor.timeline.thumbTag
@@ -207,11 +210,12 @@ class OpeningZoomScreenTest {
     private fun assertOnePicturePerPhoto() {
         compose.mainClock.advanceTimeBy(500)
         compose.waitForIdle()
-        for (p in listOf("p1", "p2")) {
-            val node = compose.onAllNodesWithTag(thumbTag(ClipId(p)), useUnmergedTree = true)[0].fetchSemanticsNode()
-            val plan = (listOf(node) + node.children).firstNotNullOfOrNull { it.config.getOrElseNullable(ThumbPlanKey) { null } }
-            assertThat(plan).endsWith(":1")
-        }
+        for (p in listOf("p1", "p2")) assertThat(planOf(p)).endsWith(":1")
+    }
+
+    private fun planOf(id: String): String? {
+        val node = compose.onAllNodesWithTag(thumbTag(ClipId(id)), useUnmergedTree = true)[0].fetchSemanticsNode()
+        return (listOf(node) + node.children).firstNotNullOfOrNull { it.config.getOrElseNullable(ThumbPlanKey) { null } }
     }
 
     @Test
@@ -220,6 +224,22 @@ class OpeningZoomScreenTest {
         // plan a 96 dp photo as 117 dp, two pictures.
         size = DpSize(891.dp, 411.dp)
         show(EditorHarness(longVideo, null))
+        assertOnePicturePerPhoto()
+    }
+
+    @Test
+    fun `a zoom that ends in the step it started in still re-counts the pictures`() {
+        // Held sideways (75 dp pictures): at 21.4 ms a dp a 3 s photo is 140 dp, two pictures; the opening scale
+        // (31.25) is in the same zoom step, and there the photo is 96 dp, one picture.
+        size = DpSize(891.dp, 411.dp)
+        val h = show(EditorHarness(longVideo, null))
+        compose.runOnIdle { h.state!!.zoom = ZoomState(3_000 / 140.0, 0.0, fitAll = false) }
+        compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
+        assertThat(ThumbPlan.bucketOf(3_000 / 140.0)).isEqualTo(ThumbPlan.bucketOf(TimelineZoom.openingScaleMsPerDp))
+        assertThat(planOf("p1")).endsWith(":2")
+        compose.runOnIdle { h.state!!.zoom = TimelineZoom.opening(longVideo.mainLayout().last().endMs, h.state!!.spanWidth!!) }
+        compose.waitForIdle()
         assertOnePicturePerPhoto()
     }
 
