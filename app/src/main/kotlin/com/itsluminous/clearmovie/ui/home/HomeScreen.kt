@@ -2,7 +2,6 @@ package com.itsluminous.clearmovie.ui.home
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,6 +40,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -60,9 +60,10 @@ import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.project.ProjectSummary
 import com.itsluminous.clearmovie.domain.model.PresetId
 import com.itsluminous.clearmovie.domain.model.ProjectId
+import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
+import com.itsluminous.clearmovie.ui.components.labelHeight
 import com.itsluminous.clearmovie.ui.layout.AdaptiveScreen
 import com.itsluminous.clearmovie.ui.preset.presetName
-import com.itsluminous.clearmovie.ui.theme.LocalMediaColors
 
 /** Test tag of the home screen's scrolling grid. */
 const val HOME_LIST_TAG = "home_list"
@@ -88,10 +89,11 @@ const val SHARE_HEADER_TAG = "share_header"
 
 /**
  * Home and preset pick (ARCHITECTURE section 11.1): "Make a new video", then
- * a large card per preset (with "N files missing, tap to fix" when a file is
+ * a card per preset (with "N files missing, tap to fix" when a file is
  * gone), Start without a preset and New preset; with no presets yet, New
- * preset comes first (cm-home-presets). Then "My videos". Every card under
- * "Make a new video" is one height (that of the tallest), so none stands out.
+ * preset comes first (cm-home-presets). Then "My videos". Every card is a
+ * [HomeCard], a video's size (cm-home-preset-size); every card under "Make
+ * a new video" is one height (that of the tallest), so none stands out.
  * One column on a phone held upright, two or three on wider windows.
  * Stateless.
  *
@@ -143,7 +145,7 @@ fun HomeScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { padding ->
         AdaptiveScreen(Modifier.fillMaxSize().padding(padding)) { window ->
-            // Wide windows get more columns, but never so narrow that a preset's name breaks.
+            // Wide windows get more columns, but never so narrow that a card's words are squeezed onto many lines.
             val columns = (maxWidth / MIN_CARD_WIDTH).toInt().coerceIn(1, window.columns)
             val enabled = !busy && share?.ready != false
             val newPreset = onNewPreset?.takeIf { share == null }
@@ -153,25 +155,38 @@ fun HomeScreen(
             val cards =
                 buildList {
                     presets.orEmpty().forEach {
-                        add(CardWords(presetName(it.preset), presetLine(it.state), edit != null, it.state is PresetCard.State.Missing))
+                        add(
+                            CardWords(
+                                presetName(it.preset),
+                                presetLine(it.state),
+                                trailing = edit != null,
+                            ),
+                        )
                     }
-                    val blank = CardWords(stringResource(R.string.home_start_blank), stringResource(R.string.home_start_blank_body))
-                    val new = newPreset?.let { CardWords(stringResource(R.string.preset_new), stringResource(R.string.preset_new_body)) }
+                    val blank =
+                        CardWords(stringResource(R.string.home_start_blank), stringResource(R.string.home_start_blank_body), label = true)
+                    val new =
+                        newPreset?.let {
+                            CardWords(
+                                stringResource(R.string.preset_new),
+                                stringResource(R.string.preset_new_body),
+                                label = true,
+                            )
+                        }
                     if (noPresets && new != null) add(new)
                     add(blank)
                     if (!noPresets && new != null) add(new)
                 }
-            val cardWidth = (maxWidth - 32.dp - 16.dp * (columns - 1)) / columns
-            val layout = rememberCardLayout(cards, cardWidth)
+            val cardHeight = rememberCardHeight(cards, maxWidth, columns)
             Column(Modifier.fillMaxSize()) {
                 // Busy, the shared items not ready, or the presets still being read.
                 if (busy || share?.ready == false || presets == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns),
                     state = rememberLazyGridState(),
-                    contentPadding = PaddingValues(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(LIST_PADDING),
+                    horizontalArrangement = Arrangement.spacedBy(LIST_GAP),
+                    verticalArrangement = Arrangement.spacedBy(LIST_GAP),
                     modifier = Modifier.fillMaxSize().testTag(HOME_LIST_TAG),
                 ) {
                     if (share != null) {
@@ -191,7 +206,7 @@ fun HomeScreen(
                                         body = stringResource(R.string.preset_new_body),
                                         icon = R.drawable.ic_add,
                                         enabled = !busy,
-                                        layout = layout,
+                                        minHeight = cardHeight,
                                         tag = NEW_PRESET_TAG,
                                         onClick = newPreset,
                                     )
@@ -204,12 +219,12 @@ fun HomeScreen(
                             PresetCardView(
                                 card,
                                 enabled = enabled,
-                                layout = layout,
+                                minHeight = cardHeight,
                                 onClick = { onPreset(card.preset.id) },
                                 onEdit = edit?.let { { it(card.preset.id) } },
                             )
                         }
-                        item(key = "blank") { BlankCard(enabled = enabled, layout = layout, onClick = onStartBlank) }
+                        item(key = "blank") { BlankCard(enabled = enabled, minHeight = cardHeight, onClick = onStartBlank) }
                         if (!noPresets) newPresetCard()
                     }
                     if (share != null) return@LazyVerticalGrid
@@ -299,24 +314,39 @@ private fun Heading(
 private fun PresetCardView(
     card: PresetCard,
     enabled: Boolean,
-    layout: CardLayout,
+    minHeight: Dp,
     onClick: () -> Unit,
     onEdit: (() -> Unit)?,
 ) {
-    Card(
+    val name = presetName(card.preset)
+    val warn = card.state is PresetCard.State.Missing
+    HomeCard(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-    ) {
-        val name = presetName(card.preset)
-        CardBody(layout, {
-            Thumb(card.thumbnail?.let { { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) } })
-        }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PresetWords(card, name, Modifier.weight(1f))
-                if (onEdit != null) {
-                    IconButton(onClick = onEdit, enabled = enabled, modifier = Modifier.testTag(presetEditTag(card.preset.id))) {
+        minHeight = minHeight,
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        leading = {
+            when {
+                // A file is missing: the warning takes the picture's place, so the line under the name keeps its room.
+                warn -> LeadingIcon(R.drawable.ic_warning, tint = MaterialTheme.colorScheme.error)
+
+                card.thumbnail != null -> Thumb(card.thumbnail.asImageBitmap())
+
+                // No files yet, so no picture: a picture's place.
+                else -> LeadingIcon(R.drawable.ic_image)
+            }
+        },
+        title = { NameText(name) },
+        supporting = {
+            SupportingText(
+                presetLine(card.state),
+                if (warn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+        },
+        trailing =
+            onEdit?.let {
+                {
+                    IconButton(onClick = it, enabled = enabled, modifier = Modifier.testTag(presetEditTag(card.preset.id))) {
                         Icon(
                             painterResource(R.drawable.ic_edit),
                             contentDescription = stringResource(R.string.preset_edit_for, name),
@@ -324,39 +354,8 @@ private fun PresetCardView(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PresetWords(
-    card: PresetCard,
-    name: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier) {
-        Text(name, style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(WORDS_GAP))
-        val line = presetLine(card.state)
-        val warn = card.state is PresetCard.State.Missing
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (warn) {
-                Icon(
-                    painterResource(R.drawable.ic_warning),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(WARNING_ICON),
-                )
-                Spacer(Modifier.width(WARNING_GAP))
-            }
-            Text(
-                line,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (warn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-        }
-    }
+            },
+    )
 }
 
 /** The line under a preset's name: ready, needs setup, or how many files are missing. */
@@ -371,7 +370,7 @@ private fun presetLine(state: PresetCard.State): String =
 @Composable
 private fun BlankCard(
     enabled: Boolean,
-    layout: CardLayout,
+    minHeight: Dp,
     onClick: () -> Unit,
 ) {
     ActionCard(
@@ -379,7 +378,7 @@ private fun BlankCard(
         body = stringResource(R.string.home_start_blank_body),
         icon = R.drawable.ic_photo_library,
         enabled = enabled,
-        layout = layout,
+        minHeight = minHeight,
         tag = BLANK_TAG,
         onClick = onClick,
     )
@@ -392,28 +391,21 @@ private fun ActionCard(
     body: String,
     icon: Int,
     enabled: Boolean,
-    layout: CardLayout,
+    minHeight: Dp,
     tag: String,
     onClick: () -> Unit,
 ) {
-    Card(
+    HomeCard(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.fillMaxWidth().testTag(tag),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    ) {
-        CardBody(layout, { Thumb(null, icon = icon) }) {
-            Column {
-                Text(title, style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(WORDS_GAP))
-                Text(
-                    body,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
+        minHeight = minHeight,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.testTag(tag),
+        leading = { LeadingIcon(icon) },
+        // The app's own words: drawn smaller before they take a second line, as a label is.
+        title = { AutoSizeLabel(title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium) },
+        supporting = { SupportingText(body, MaterialTheme.colorScheme.onSurfaceVariant) },
+    )
 }
 
 @Composable
@@ -424,127 +416,170 @@ private fun VideoCard(
 ) {
     val context = LocalContext.current
     val date = remember(video.updatedAt) { DateUtils.formatDateTime(context, video.updatedAt, DateUtils.FORMAT_SHOW_DATE) }
-    Card(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp)) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painterResource(R.drawable.ic_movie),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(40.dp),
-            )
-            Spacer(Modifier.width(16.dp))
+    HomeCard(
+        onClick = onClick,
+        enabled = enabled,
+        minHeight = CARD_MIN_HEIGHT,
+        containerColor = null,
+        leading = { MovieIcon() },
+        title = { NameText(video.name ?: stringResource(R.string.home_video_draft, date)) },
+        supporting = { SupportingText(stringResource(R.string.home_video_edited, date), MaterialTheme.colorScheme.onSurfaceVariant) },
+    )
+}
+
+/**
+ * One card on Home (cm-home-preset-size): a preset, Start without a
+ * preset, New preset and a video are all this card, so they are one size:
+ * a 40 dp picture or icon, then the name in titleMedium (it wraps when it
+ * must, and is never cut) over a line of bodyMedium (it shrinks first), at least
+ * [CARD_MIN_HEIGHT] tall, and [minHeight] when the cards it sits with need
+ * more. A [trailing] button (a preset's Edit) sits in the card's end
+ * padding, so its icon ends as far from the edge as the words do
+ * elsewhere. [containerColor] null keeps the card's default colour.
+ */
+@Composable
+private fun HomeCard(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    minHeight: Dp,
+    containerColor: Color?,
+    leading: @Composable () -> Unit,
+    title: @Composable () -> Unit,
+    supporting: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    Card(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.fillMaxWidth(),
+        colors = containerColor?.let { CardDefaults.cardColors(containerColor = it) } ?: CardDefaults.cardColors(),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = maxOf(minHeight, CARD_MIN_HEIGHT))
+                .padding(start = CARD_PADDING, end = if (trailing != null) TRAILING_END_PADDING else CARD_PADDING)
+                .padding(vertical = CARD_PADDING),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(LEADING_SIZE), contentAlignment = Alignment.Center) { leading() }
+            Spacer(Modifier.width(LEADING_GAP))
             Column(Modifier.weight(1f)) {
-                Text(video.name ?: stringResource(R.string.home_video_draft, date), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(R.string.home_video_edited, date),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                title()
+                supporting()
             }
+            trailing?.invoke()
         }
     }
+}
+
+/** A preset's or a video's name: the user's own words, so it wraps when it must rather than shrinking, and is never cut. */
+@Composable
+private fun NameText(name: String) {
+    Text(name, style = MaterialTheme.typography.titleMedium)
+}
+
+/**
+ * The line under a card's name, in the app's own words (Ready, Changed on a date, what a card does): as a
+ * label, it is drawn smaller before it takes a second line, so a card stays a video card's height wherever it can.
+ */
+@Composable
+private fun SupportingText(
+    text: String,
+    color: Color,
+) {
+    AutoSizeLabel(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, color = color)
+}
+
+/** A 24 dp icon in the card's 40 dp picture slot, as big on screen as a video card's film. */
+@Composable
+private fun LeadingIcon(
+    icon: Int,
+    tint: Color = MaterialTheme.colorScheme.primary,
+) {
+    Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(ICON_SIZE))
+}
+
+/** A video card's film. Its drawing has room around it (it is the app icon's), so it fills the whole 40 dp slot. */
+@Composable
+private fun MovieIcon() {
+    Icon(
+        painterResource(R.drawable.ic_movie),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(LEADING_SIZE),
+    )
 }
 
 /** The words of one card under "Make a new video", for working out their one height. */
 private data class CardWords(
     val title: String,
     val body: String,
+    /** The title is the app's own words, drawn with [AutoSizeLabel]; a name, drawn as it is, otherwise. */
+    val label: Boolean = false,
     /** The card has an Edit button beside its words. */
     val trailing: Boolean = false,
-    /** A warning sign leads the body line. */
-    val warn: Boolean = false,
 )
 
 /**
- * How the cards under "Make a new video" are laid out, all alike: the
- * picture beside the words when every card's title fits beside it on one
- * line, the picture above the words otherwise (a narrow phone, large text),
- * so a name never breaks into a column of single words; and one [height],
- * the tallest card's, for all of them.
+ * The one height of the cards under "Make a new video", [columns] to a row
+ * in a list [listWidth] wide: [CARD_MIN_HEIGHT], a video card's, unless one
+ * card's words need more (large text, a long name, a long line in Hindi),
+ * and then that card's, so none stands out.
  */
-private data class CardLayout(
-    val stacked: Boolean,
-    val height: Dp,
-)
-
 @Composable
-private fun rememberCardLayout(
+private fun rememberCardHeight(
     cards: List<CardWords>,
-    cardWidth: Dp,
-): CardLayout {
+    listWidth: Dp,
+    columns: Int,
+): Dp {
     val measurer = rememberTextMeasurer()
-    val title = MaterialTheme.typography.titleLarge
-    val body = MaterialTheme.typography.bodyLarge
+    val title = MaterialTheme.typography.titleMedium
+    val body = MaterialTheme.typography.bodyMedium
     val density = LocalDensity.current
-    return remember(cards, cardWidth, title, body, density) {
+    return remember(cards, listWidth, columns, title, body, density) {
         with(density) {
-            val inner = cardWidth - CARD_PADDING * 2
-            val thumbHeight = THUMB_WIDTH * 9f / 16f
-
-            fun Dp.px() = roundToPx().coerceAtLeast(1)
-            val stacked =
-                cards.any { c ->
-                    val titleWidth =
-                        measurer
-                            .measure(c.title, title)
-                            .size.width
-                            .toDp()
-                    THUMB_WIDTH + PICTURE_GAP + titleWidth + (if (c.trailing) EDIT_BUTTON else 0.dp) > inner
-                }
-            val height =
-                cards.maxOfOrNull { c ->
-                    val words = (if (stacked) inner else inner - THUMB_WIDTH - PICTURE_GAP) - (if (c.trailing) EDIT_BUTTON else 0.dp)
-                    val limit = Constraints(maxWidth = words.px())
+            // In whole pixels, as the grid and each padding round them: the grid shares out what is left after its
+            // padding and gaps, giving the pixels left over to its first cells, so this floor is the narrowest cell;
+            // then each card's paddings round on their own.
+            val gridPx = listWidth.roundToPx() - LIST_PADDING.roundToPx() * 2 - LIST_GAP.roundToPx() * (columns - 1)
+            val cellPx = gridPx / columns
+            cards
+                .maxOfOrNull { c ->
+                    val endPx = if (c.trailing) EDIT_BUTTON.roundToPx() + TRAILING_END_PADDING.roundToPx() else CARD_PADDING.roundToPx()
+                    val wordsPx =
+                        (cellPx - CARD_PADDING.roundToPx() - LEADING_SIZE.roundToPx() - LEADING_GAP.roundToPx() - endPx)
+                            .coerceAtLeast(
+                                1,
+                            )
                     val titleHeight =
-                        measurer
-                            .measure(c.title, title, constraints = limit)
-                            .size.height
-                            .toDp()
-                    val bodyLimit = Constraints(maxWidth = (words - if (c.warn) WARNING_ICON + WARNING_GAP else 0.dp).px())
-                    val bodyHeight =
-                        measurer
-                            .measure(c.body, body, constraints = bodyLimit)
-                            .size.height
-                            .toDp()
-                    val wordsHeight = titleHeight + WORDS_GAP + maxOf(bodyHeight, WARNING_ICON)
-                    CARD_PADDING * 2 + if (stacked) thumbHeight + STACK_GAP + wordsHeight else maxOf(thumbHeight, wordsHeight)
-                } ?: 0.dp
-            CardLayout(stacked, height)
+                        if (c.label) {
+                            labelHeight(measurer, c.title, title, wordsPx)
+                        } else {
+                            measurer.measure(c.title, title, constraints = Constraints.fixedWidth(wordsPx)).size.height
+                        }
+                    val bodyHeight = labelHeight(measurer, c.body, body, wordsPx)
+                    val wordsHeight = (titleHeight + bodyHeight).toDp()
+                    CARD_PADDING * 2 + maxOf(wordsHeight, LEADING_SIZE, if (c.trailing) EDIT_BUTTON else 0.dp)
+                }?.coerceAtLeast(CARD_MIN_HEIGHT) ?: CARD_MIN_HEIGHT
         }
     }
 }
 
-/** A card's picture and its words, as [layout] says; centred in the card's height. */
-@Composable
-private fun CardBody(
-    layout: CardLayout,
-    picture: @Composable () -> Unit,
-    words: @Composable () -> Unit,
-) {
-    Box(Modifier.fillMaxWidth().heightIn(min = layout.height).padding(CARD_PADDING), contentAlignment = Alignment.CenterStart) {
-        if (!layout.stacked) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                picture()
-                Spacer(Modifier.width(PICTURE_GAP))
-                words()
-            }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(STACK_GAP)) {
-                picture()
-                words()
-            }
-        }
-    }
-}
-
+/** Every Home card is at least this tall: a video card with a one-line name. */
+private val CARD_MIN_HEIGHT = 80.dp
 private val CARD_PADDING = 16.dp
-private val PICTURE_GAP = 16.dp
-private val STACK_GAP = 16.dp
-private val WORDS_GAP = 4.dp
-private val WARNING_ICON = 24.dp
-private val WARNING_GAP = 8.dp
 
-private val THUMB_WIDTH = 112.dp
+/** The end padding beside a 48 dp Edit button: its 24 dp icon then ends 16 dp from the card's edge, as the words do. */
+private val TRAILING_END_PADDING = 4.dp
+private val LEADING_SIZE = 40.dp
+private val LEADING_GAP = 16.dp
+private val ICON_SIZE = 24.dp
+
+/** The list's padding and the gap between its cards. */
+private val LIST_PADDING = 16.dp
+private val LIST_GAP = 16.dp
 
 /** The room a preset card's Edit button takes beside its name. */
 private val EDIT_BUTTON = 48.dp
@@ -558,25 +593,13 @@ fun presetEditTag(id: PresetId) = "preset_edit_${id.value}"
 /** Test tag of the Start without a preset card. */
 const val BLANK_TAG = "start_blank"
 
-/** A 16:9 picture well: the preset's frame, or an icon. */
+/** A preset's picture, as big as a video card's film: a frame from its intro (or frame), cropped to the slot. */
 @Composable
-private fun Thumb(
-    picture: (@Composable () -> Unit)?,
-    icon: Int = R.drawable.ic_movie,
-) {
-    val media = LocalMediaColors.current
-    Box(
-        Modifier
-            .width(THUMB_WIDTH)
-            .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(8.dp))
-            .background(media.previewBackground),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (picture != null) {
-            picture()
-        } else {
-            Icon(painterResource(icon), contentDescription = null, tint = media.onPreviewBackground, modifier = Modifier.size(36.dp))
-        }
-    }
+private fun Thumb(picture: ImageBitmap) {
+    Image(
+        picture,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.size(LEADING_SIZE).clip(RoundedCornerShape(8.dp)),
+    )
 }

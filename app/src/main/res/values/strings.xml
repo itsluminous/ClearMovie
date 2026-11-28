@@ -110,7 +110,7 @@
     <string name="home_preset_ready">Ready</string>
     <string name="home_preset_needs_setup">Set up its files first</string>
     <string name="home_start_blank">Start without a preset</string>
-    <string name="home_start_blank_body">Only your photos and videos, with no intro, frame or ending</string>
+    <string name="home_start_blank_body">Only your photos and videos</string>
     <string name="home_my_videos">My videos</string>
     <!-- An unnamed video. %1$s is the date it was last changed, such as 14 Nov. -->
     <string name="home_video_draft">Video, %1$s</string>
@@ -652,7 +652,7 @@
 
     <!-- cm-preset-manager: making, editing and deleting presets. -->
     <string name="preset_new">New preset</string>
-    <string name="preset_new_body">Your own intro, frame, ending and caption style</string>
+    <string name="preset_new_body">Your own intro, frame and ending</string>
     <string name="preset_edit">Edit preset</string>
     <string name="preset_edit_for">Edit %1$s</string>
     <string name="preset_name_needed">Type a name for this preset</string>

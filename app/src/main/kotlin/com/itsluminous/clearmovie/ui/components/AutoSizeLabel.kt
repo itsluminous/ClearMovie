@@ -128,6 +128,27 @@ fun rememberLabelLinesPx(
     }
 }
 
+/**
+ * How tall, in pixels, an [AutoSizeLabel] of [text] in [style] is when it is
+ * [widthPx] wide: it picks its size the way the label does (one line, in
+ * steps of half a point down to [MIN_LABEL_FONT_SIZE], else two lines at
+ * that size) and measures the label at it. For a layout that sizes a box to
+ * hold a label before the label is drawn.
+ */
+fun labelHeight(
+    measurer: TextMeasurer,
+    text: String,
+    style: TextStyle,
+    widthPx: Int,
+): Int {
+    val plain = unspaced(style)
+    val width = Constraints.fixedWidth(widthPx.coerceIn(1, MAX_MEASURE_PX))
+
+    fun layout(size: TextUnit) = measurer.measure(text, plain.copy(fontSize = size), maxLines = MAX_LABEL_LINES, constraints = width)
+    val size = pickSize(fullSize(style), width.maxWidth) { layout(it).let { l -> l.lineCount == 1 && !l.hasVisualOverflow } }
+    return layout(size).size.height
+}
+
 private fun fitsOnOneLine(
     measurer: TextMeasurer,
     text: String,

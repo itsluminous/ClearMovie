@@ -450,8 +450,10 @@ the same.
 ## Screens and navigation
 
 Home (the presets, Start without a preset, New preset, My videos; with no
-presets yet, New preset first, then Start without a preset; every card one
-height) leads to preset setup or
+presets yet, New preset first, then Start without a preset; every card is
+the one `HomeCard`, a video card's size, 80 dp at the usual text size, with a
+40 dp picture or icon (cm-home-preset-size), and the cards above My videos
+take the height of the tallest when large text needs more) leads to preset setup or
 repair when a file is not ready (a missing file never crashes: it opens the
 repair heading), then preset review (Play, Replace or Skip for this video for
 the intro, frame and ending; the choices rebuild the new draft from the
