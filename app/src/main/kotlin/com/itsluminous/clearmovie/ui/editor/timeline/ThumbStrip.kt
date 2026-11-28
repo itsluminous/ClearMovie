@@ -43,7 +43,6 @@ import com.itsluminous.clearmovie.domain.model.MainClip
 import com.itsluminous.clearmovie.domain.model.PhotoClip
 import com.itsluminous.clearmovie.domain.model.VideoClip
 import kotlinx.coroutines.delay
-import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.pow
@@ -65,12 +64,21 @@ object ThumbPlan {
 
     fun msPerDpOf(bucket: Int): Double = BUCKET_RATIO.pow(bucket)
 
+    /**
+     * How many pictures across [widthDp]: the nearest whole number of [cellDp] cells, each then stretched or
+     * shrunk a little to fill it, so a photo a little wider than one cell is one picture, not one and a sliver of
+     * a second (a 3 s photo at the editor's opening zoom, cm-timeline-default-zoom).
+     */
     fun cells(
         widthDp: Double,
         cellDp: Double,
-    ): Int = ceil(widthDp / cellDp).toInt().coerceIn(1, MAX_CELLS)
+    ): Int = (widthDp / cellDp).roundToInt().coerceIn(1, MAX_CELLS)
 
-    /** The file time (ms) each cell shows; photos and cards have one picture (0). */
+    /**
+     * The file time (ms) each cell shows; photos and cards have one picture (0). [cellDp] is the width each cell
+     * is drawn at (the item's width over [cells]), so the cells span the whole item even when [MAX_CELLS] makes
+     * them wider than planned (a long video).
+     */
     fun frameTimes(
         clip: MainClip,
         cells: Int,
@@ -134,7 +142,10 @@ fun ThumbStripContent(
         // cells are stretched to the live width until the zoom holds still.
         val settledMsPerDp = ThumbPlan.msPerDpOf(settled)
         val cells = ThumbPlan.cells(clip.durationMs / settledMsPerDp, cellDp)
-        val times = remember(clip, cells, settled) { ThumbPlan.frameTimes(clip, cells, cellDp, settledMsPerDp) }
+        // Each cell's time from the width it is drawn at: past MAX_CELLS a cell is wider than planned, and a long
+        // video's last cells would otherwise show pictures from its first part.
+        val drawnCellDp = clip.durationMs / settledMsPerDp / cells
+        val times = remember(clip, cells, settled) { ThumbPlan.frameTimes(clip, cells, drawnCellDp, settledMsPerDp) }
         val loaded = remember(clip) { mutableStateMapOf<Long, Bitmap>() }
         LaunchedEffect(clip, times) {
             for (t in times.distinct()) {

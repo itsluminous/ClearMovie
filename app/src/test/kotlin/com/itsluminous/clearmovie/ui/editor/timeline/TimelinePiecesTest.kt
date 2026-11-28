@@ -159,6 +159,34 @@ class TimelinePiecesTest {
     }
 
     @Test
+    fun `a strip has the nearest whole number of pictures, so a 3 s photo at the opening zoom is one`() {
+        val photoDp = 3_000 / TimelineZoom.openingScaleMsPerDp
+        // The 72 dp MAIN row's strip is 64 dp tall (85 dp pictures); a phone held sideways has a 56 dp strip (75 dp).
+        assertThat(ThumbPlan.cells(photoDp, 64 * 4.0 / 3)).isEqualTo(1)
+        assertThat(ThumbPlan.cells(photoDp, 56 * 4.0 / 3)).isEqualTo(1)
+        // Rounded, not rounded up: one and a half pictures is two, a little over one is one, never none.
+        assertThat(ThumbPlan.cells(150.0, 100.0)).isEqualTo(2)
+        assertThat(ThumbPlan.cells(110.0, 100.0)).isEqualTo(1)
+        assertThat(ThumbPlan.cells(10.0, 100.0)).isEqualTo(1)
+        assertThat(ThumbPlan.cells(1e9, 100.0)).isEqualTo(ThumbPlan.MAX_CELLS)
+    }
+
+    @Test
+    fun `a long video's pictures run to its end even when the cells are capped`() {
+        // 5 minutes at the opening zoom is 9,600 dp: more than MAX_CELLS pictures of 85 dp, so each is drawn wider.
+        val v = VideoClip(ClipId("v"), Fixtures.media("v"), sourceDurationMs = 300_000)
+        val msPerDp = TimelineZoom.openingScaleMsPerDp
+        val widthDp = 300_000 / msPerDp
+        val cells = ThumbPlan.cells(widthDp, 64 * 4.0 / 3)
+        assertThat(cells).isEqualTo(ThumbPlan.MAX_CELLS)
+        val times = ThumbPlan.frameTimes(v, cells, widthDp / cells, msPerDp)
+        // The last picture is from the video's last part, not from 2:48 as when the planned width set the step.
+        assertThat(times.last()).isAtLeast(280_000L)
+        assertThat(times).isInOrder()
+        assertThat(times.distinct().size).isAtMost(ThumbPlan.MAX_FRAMES)
+    }
+
+    @Test
     fun `a looped video's thumbnails repeat with the loop`() {
         val v = VideoClip(ClipId("v"), Fixtures.media("v"), sourceDurationMs = 2000, loops = 3)
         val times = ThumbPlan.frameTimes(v, cells = 6, cellDp = 50.0, msPerDp = 20.0)

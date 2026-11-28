@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -26,8 +27,11 @@ import com.itsluminous.clearmovie.domain.model.ProjectFactory
 import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_TAG
+import com.itsluminous.clearmovie.ui.editor.timeline.ThumbPlanKey
 import com.itsluminous.clearmovie.ui.editor.timeline.TimelineZoom
 import com.itsluminous.clearmovie.ui.editor.timeline.clipTag
+import com.itsluminous.clearmovie.ui.editor.timeline.plusTag
+import com.itsluminous.clearmovie.ui.editor.timeline.thumbTag
 import com.itsluminous.clearmovie.ui.theme.ClearMovieTheme
 import org.junit.Rule
 import org.junit.Test
@@ -197,5 +201,49 @@ class OpeningZoomScreenTest {
         compose.waitForIdle()
         assertThat(h.state!!.zoom!!.opening).isFalse()
         assertThat(h.state!!.zoom!!.msPerDp).isWithin(1e-9).of(zoomed.msPerDp)
+    }
+
+    @Test
+    fun `at the opening zoom each photo is one picture, and a selected photo gets its plus on both sides on screen`() {
+        val h = show(EditorHarness(longVideo, null))
+        compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
+        for (p in listOf("p1", "p2")) {
+            val node = compose.onAllNodesWithTag(thumbTag(ClipId(p)), useUnmergedTree = true)[0].fetchSemanticsNode()
+            val plan = (listOf(node) + node.children).firstNotNullOfOrNull { it.config.getOrElseNullable(ThumbPlanKey) { null } }
+            // "<zoom step>:<pictures>": one picture, not one and a sliver of a second.
+            assertThat(plan).endsWith(":1")
+        }
+        // Photo 2 selected: its "+" before and after are whole on screen, past its trim handles.
+        compose.runOnIdle { h.state!!.selected = ClipId("p2") }
+        compose.waitForIdle()
+        val i =
+            h.project.main.clips
+                .indexOfFirst { it.id == ClipId("p2") }
+        val dp = compose.density.density
+        val t = compose.onNodeWithTag(TIMELINE_TAG).fetchSemanticsNode().boundsInRoot
+        for (tag in listOf(plusTag(i), plusTag(i + 1))) {
+            val b = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertThat(b.left).isAtLeast(t.left + 48 * dp - 1)
+            assertThat(b.right).isAtMost(t.right + 1)
+            assertThat((b.right - b.left) / dp).isAtLeast(47.5f)
+        }
+        // The opening zoom is still the opening zoom: selecting moved the view only as far as the "+" needed.
+        assertThat(h.state!!.zoom!!.opening).isTrue()
+    }
+
+    @Test
+    fun `Zoom out and Fit all are off whenever the whole video is already on screen`() {
+        // A short video opens at fit all; selecting its first photo moves the view past the start for its "+",
+        // which leaves fit all by its flag, but not by its scale: Zoom out and Fit all would do nothing.
+        val short = Fixtures.blankWith(Fixtures.photo("p1"), Fixtures.photo("p2"), Fixtures.photo("p3"))
+        val h = show(EditorHarness(short, null))
+        compose.runOnIdle { h.state!!.selected = ClipId("p1") }
+        compose.waitForIdle()
+        compose.runOnIdle { h.state!!.selected = null }
+        compose.waitForIdle()
+        bar(EditAction.ZOOM_OUT).assertIsNotEnabled()
+        bar(EditAction.FIT_ALL).assertIsNotEnabled()
+        bar(EditAction.ZOOM_IN).assertIsEnabled()
     }
 }

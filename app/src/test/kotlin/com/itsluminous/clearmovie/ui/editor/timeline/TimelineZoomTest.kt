@@ -232,4 +232,26 @@ class TimelineZoomTest {
         assertThat(out.opening).isFalse()
         assertThat(TimelineZoom.fitAll(long, width).opening).isFalse()
     }
+
+    @Test
+    fun `a pinch that changes nothing keeps the opening zoom, and a stored scroll is clamped to a new length`() {
+        // A short video opens at fit all; two fingers resting or a pinch out there change nothing.
+        val short = 9_000L
+        val opened = TimelineZoom.opening(short, width)
+        assertThat(TimelineZoom.zoomAround(opened, 1.0, 100.0, short, width).opening).isTrue()
+        val pinchedOut = TimelineZoom.zoomAround(opened, 0.5, 100.0, short, width)
+        assertThat(pinchedOut.opening).isTrue()
+        // So a long video added next still opens out at the normal scale.
+        assertThat(TimelineZoom.reclamp(pinchedOut, 5 * 60_000L, width).msPerDp).isWithin(1e-9).of(TimelineZoom.openingScaleMsPerDp)
+        // A pinch that does change the scale is the user's own.
+        val long = 5 * 60_000L
+        assertThat(TimelineZoom.zoomAround(TimelineZoom.opening(long, width), 1.2, 100.0, long, width).opening).isFalse()
+        // Scrolled to 4:50 of a long video, then the video is cut to 9 s: the layout zoom is fit all from 0:00 at
+        // once, not the old scroll past the new end.
+        val far = TimelineZoom.opening(long, width, 290_000.0)
+        assertThat(far.scrollMs).isGreaterThan(200_000.0)
+        val laid = TimelineZoom.forLayout(far, short, width)
+        assertThat(laid.fitAll).isTrue()
+        assertThat(laid.scrollMs).isEqualTo(0.0)
+    }
 }

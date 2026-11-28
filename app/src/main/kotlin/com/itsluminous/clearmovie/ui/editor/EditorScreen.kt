@@ -988,6 +988,19 @@ private fun closestMsPerDp(
     spanWidth: Double?,
 ): Double = spanWidth?.let { TimelineZoom.minMsPerDp(slots.lastOrNull()?.endMs ?: 0L, it) } ?: TimelineZoom.closeUpMsPerDp
 
+/**
+ * Whether [zoom] is already the widest scale (fit all), whatever its flag says: a view moved past an end for a
+ * selected item's "+" leaves fit all by its flag, not by its scale, and Zoom out and Fit all would do nothing there.
+ */
+private fun atWidest(
+    slots: List<MainSlot>,
+    zoom: ZoomState,
+    spanWidth: Double?,
+): Boolean {
+    val width = spanWidth ?: return false
+    return zoom.msPerDp >= TimelineZoom.fitAllMsPerDp(slots.lastOrNull()?.endMs ?: 0L, width) * (1 - 1e-4)
+}
+
 /** Fit all: the whole video across the timeline. */
 private fun fitAll(
     state: EditorScreenState,
@@ -1048,7 +1061,7 @@ private fun barActions(
             ClipActions.forSelection(
                 kind,
                 canZoomIn = zoom?.let { it.msPerDp > closestMsPerDp(slots, spanWidth) * 1.0001 } ?: true,
-                canZoomOut = zoom?.fitAll != true,
+                canZoomOut = zoom != null && !zoom.fitAll && !atWidest(slots, zoom, spanWidth),
             )
         // A video with no photos or videos yet shows one big "Add photos and videos" over the timeline:
         // the bar leaves out its own, so there is one control for it, not two.

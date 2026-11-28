@@ -554,8 +554,9 @@ the screen; the playhead is saved by `EditorViewModel`.
   (re-planned per zoom step by `ThumbPlan`, the old pictures drawn until the
   new ones load), its type and length, and trim handles on the selected item.
   The editor opens at a normal scale (`TimelineZoom.opening`, cm-timeline-default-zoom):
-  32 dp a second from 0:00, so a 3 s photo is one whole 96 dp thumbnail even
-  beside a long video, and the rest is a scroll away; a video that fits the
+  32 dp a second from 0:00, so a 3 s photo is 96 dp, one whole picture (a
+  strip has the nearest whole number of pictures, each stretched a little to
+  fill it), even beside a long video, and the rest is a scroll away; a video that fits the
   width at that scale opens at fit all. Until the user zooms (a pinch, a zoom
   button, Fit all) a new length or width works it out again (`ZoomState.opening`),
   so media taken in after the editor shows, or a long video added later, is

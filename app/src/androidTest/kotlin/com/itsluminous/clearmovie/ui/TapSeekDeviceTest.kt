@@ -195,16 +195,17 @@ class TapSeekDeviceTest {
     }
 
     /**
-     * Swipes the timeline back towards the video's start until [tag] shows at least 48 dp of itself, a scroll by
-     * hand along the time (quick, so never a hold that would move an item).
+     * Swipes the timeline back towards the video's start until [tag] is wholly on screen and clear of the row's own
+     * "+" at the right edge (48 dp), so a tap on its middle is a tap on it: a scroll by hand along the time (quick,
+     * so never a hold that would move an item).
      */
     private fun scrollBackTo(tag: String) {
-        val enough = 48 * context.resources.displayMetrics.density
+        val dp = context.resources.displayMetrics.density
         repeat(SCROLL_TRIES) {
-            val box = live(tag)?.boundsInWindow
-            if (box != null && box.width >= enough) return
             val row = live(TIMELINE_MAIN_ROW_TAG) ?: error("no MAIN row")
             val r = row.boundsInWindow
+            val box = live(tag)?.boundsInWindow
+            if (box != null && box.width > 0f && box.left >= r.left && box.right <= r.right - 48 * dp) return
             val origin = row.positionOnScreen - row.positionInWindow
             val y = (origin.y + r.center.y).toInt()
             val from = (origin.x + r.left + r.width * 0.2f).toInt()
