@@ -12,6 +12,9 @@ import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * One voice recording: the microphone's sound, encoded as AAC into an M4A
@@ -24,12 +27,19 @@ import java.nio.ByteOrder
  * [RecordingSync]). [finish] ends it at a moment (the tap on Stop, the end
  * of the video, an interruption), keeping every frame captured up to then.
  *
+ * Pause both (cm-record-pauses) holds the file: [pauseAt] keeps the sound up
+ * to the tap and lets go of the microphone; [resume]
+ * opens a new one ([nextMic]) and [continueAt] says when the picture moved
+ * again, and the file goes on with the sound captured then, with no gap.
+ *
  * Only [target] is written; the caller moves it to its final name.
  */
 class VoiceRecorder(
-    private val mic: MicSource,
+    mic: MicSource,
     private val target: File,
     private val nanoTime: () -> Long = System::nanoTime,
+    /** A new microphone for [resume]; null when this recording cannot be paused. */
+    private val nextMic: (() -> MicSource)? = null,
 ) {
     /** What a recording came to. */
     data class Result(
@@ -49,11 +59,23 @@ class VoiceRecorder(
         val durationMs: Long get() = if (frames <= 0) 0 else RecordingSync.msOf(frames + ENCODER_DELAY_FRAMES, sampleRate)
     }
 
+    /** The microphone recording now (a new one after each [resume]). */
+    @Volatile
+    private var mic: MicSource = mic
+
     @Volatile
     private var startNs: Long? = null
 
     @Volatile
     private var endNs: Long? = null
+
+    /** Pause both asked: the sound is kept up to this moment, then the microphone goes. */
+    @Volatile
+    private var cutNs: Long? = null
+
+    /** When the picture moved again after [resume]: the file goes on with the sound captured then. */
+    @Volatile
+    private var resumedNs: Long? = null
 
     @Volatile
     private var running = false
@@ -62,14 +84,47 @@ class VoiceRecorder(
     private var result: Result? = null
     private var thread: Thread? = null
 
+    /**
+     * Waits (blocking, up to [timeoutMs]) until this recording has let go of its microphone: at
+     * Pause voice's end, before a new item opens another, so two are never open at once.
+     */
+    fun awaitMicOff(timeoutMs: Long = JOIN_MS) {
+        lock.withLock {
+            val until = nanoTime() + timeoutMs * 1_000_000
+            while (!micOff && thread != null) {
+                val left = (until - nanoTime()) / 1_000_000
+                if (left <= 0) break
+                changed.await(left, TimeUnit.MILLISECONDS)
+            }
+        }
+    }
+
+    /** Guarded by [lock]: the last session let go of its microphone (set again when [resume] hands over a new one). */
+    private var micOff = false
+
+    /** True once the recording thread has ended (finished, cancelled, or the microphone failed or was taken). */
+    val ended: Boolean get() = done
+
+    @Volatile
+    private var done = false
+
     /** True once the microphone failed while recording, or Android silenced it (a call). */
     val interrupted: Boolean get() = micFailed || mic.silenced
 
     @Volatile
     private var micFailed = false
 
-    private val lock = Any()
+    private val lock = ReentrantLock()
+
+    /** Signalled when [held], [handed] or the end changes. */
+    private val changed = lock.newCondition()
     private var cancelled = false
+
+    /** Guarded by [lock]: the recording thread has let go of the microphone after [pauseAt], and waits. */
+    private var held = false
+
+    /** Guarded by [lock]: the microphone [resume] opened, for the recording thread to take. */
+    private var handed: MicSource? = null
 
     /**
      * Opens the microphone and starts capturing. False when it cannot be
@@ -77,7 +132,7 @@ class VoiceRecorder(
      * and the microphone stays closed).
      */
     fun start(): Boolean =
-        synchronized(lock) {
+        lock.withLock {
             check(thread == null) { "A recorder records once" }
             if (cancelled) return false
             if (!mic.start()) {
@@ -99,17 +154,70 @@ class VoiceRecorder(
     }
 
     /**
+     * Pause both (cm-record-pauses): the sound captured up to [wallNs] (the
+     * tap) is kept, and then the microphone is let go of. The file stays open
+     * for [resume].
+     */
+    fun pauseAt(wallNs: Long) {
+        lock.withLock {
+            if (held || cutNs != null || endNs != null || !running) return
+            cutNs = wallNs
+        }
+    }
+
+    /**
+     * After [pauseAt]: opens a new microphone, so the file can go on from the
+     * moment given to [continueAt]. Blocks while it opens. False when it cannot
+     * be opened (another app holds it), or the recording ended meanwhile; the
+     * file stays held then.
+     */
+    fun resume(): Boolean {
+        val make = nextMic ?: return false
+        lock.withLock {
+            val until = nanoTime() + JOIN_MS * 1_000_000
+            while (!held && cutNs != null && running && !done && !cancelled && endNs == null) {
+                val left = (until - nanoTime()) / 1_000_000
+                if (left <= 0) break
+                changed.await(left, TimeUnit.MILLISECONDS)
+            }
+            if (!held || handed != null || cancelled || endNs != null) return false
+        }
+        val m = make()
+        if (!m.start()) {
+            m.release()
+            return false
+        }
+        lock.withLock {
+            if (!held || handed != null || cancelled || endNs != null) {
+                m.release()
+                return false
+            }
+            resumedNs = null
+            micOff = false
+            handed = m
+            changed.signalAll()
+        }
+        return true
+    }
+
+    /** The moment, after [resume], the picture moved again: the file goes on with the sound captured then. */
+    fun continueAt(wallNs: Long) {
+        if (resumedNs == null) resumedNs = wallNs
+    }
+
+    /**
      * Ends the recording at [wallNs] (by default now) and waits for the file
      * to be written. Frames captured up to that moment are kept, even those
      * still in the microphone's buffer. When [startAt] was never called the
-     * file starts at [fallbackStartNs], or at the first frame.
+     * file starts at [fallbackStartNs], or at the first frame. Held by Pause
+     * both, the file ends where it was held.
      */
     fun finish(
         wallNs: Long = nanoTime(),
         fallbackStartNs: Long? = null,
     ): Result {
         if (startNs == null) startNs = fallbackStartNs ?: Long.MIN_VALUE
-        endNs = wallNs
+        endAt(wallNs)
         val t = thread
         if (t != null) {
             t.join(JOIN_MS)
@@ -121,13 +229,25 @@ class VoiceRecorder(
         return result ?: Result(0, mic.sampleRate, ok = false, timestamps = "none")
     }
 
+    /**
+     * Says the recording ends at [wallNs], without waiting: a microphone [resume] is opening is then
+     * never handed over, and a held recording stops waiting. [finish] still writes the file.
+     */
+    fun endAt(wallNs: Long) {
+        lock.withLock {
+            endNs = wallNs
+            changed.signalAll()
+        }
+    }
+
     /** Stops at once (or keeps the microphone from opening, if [start] has not run yet) and deletes what was written. */
     fun cancel() {
         val t =
-            synchronized(lock) {
+            lock.withLock {
                 cancelled = true
                 running = false
                 endNs = nanoTime()
+                changed.signalAll()
                 thread
             }
         t?.join(JOIN_MS)
@@ -138,61 +258,26 @@ class VoiceRecorder(
 
     private val rate = mic.sampleRate
 
-    /** Frame and capture time from the microphone, or the earliest-arrival estimate. */
+    /** Frame and capture time from the microphone, or the earliest-arrival estimate (one microphone session). */
     private var anchorFrame = 0L
     private var anchorNs = 0L
     private var haveAnchor = false
     private var micStamps = false
     private var bestArrival = Long.MAX_VALUE
 
+    /** Whether any session's timestamps were estimated from arrival times. */
+    private var estimated = false
+
     private fun record() {
-        val buffer = ShortArray(CHUNK_FRAMES)
-        val pending = ArrayDeque<Pair<Long, ShortArray>>()
-        var read = 0L
-        var keepFrom: Long? = null
         val encoder = AacEncoder(target, rate)
         var ok = false
         try {
             encoder.open()
-            while (running) {
-                val n = mic.read(buffer)
-                if (n < 0) {
-                    micFailed = true
-                    break
-                }
-                if (n == 0) continue
-                val first = read
-                read += n
-                noteArrival(read, nanoTime())
-                val chunk = buffer.copyOf(n)
-                val start = startNs
-                if (keepFrom == null && start != null && haveAnchor) {
-                    keepFrom = if (start == Long.MIN_VALUE) 0 else frameAt(start) + ENCODER_DELAY_FRAMES
-                }
-                val end = endNs?.let { frameAt(it) + ENCODER_DELAY_FRAMES }
-                val from = keepFrom
-                if (from == null) {
-                    pending.addLast(first to chunk)
-                    // At most a few seconds are held back: the countdown and the player's start.
-                    while (pending.size * CHUNK_FRAMES > MAX_PENDING_FRAMES) pending.removeFirst()
-                } else {
-                    while (pending.isNotEmpty()) {
-                        val (f, c) = pending.removeFirst()
-                        encoder.feed(f, c, from, end)
-                    }
-                    encoder.feed(first, chunk, from, end)
-                }
-                if (end != null && read >= end) break
-                // A wrong timestamp must never keep the recording going long after Stop.
-                if (endNs?.let { nanoTime() - it > LATE_STOP_NS } == true) break
-                if (mic.silenced) break
-            }
-            // Stopped before the start was known (Stop in the first moment): keep what can be placed.
-            val start = startNs
-            if (keepFrom == null && start != null) {
-                val from = if (start == Long.MIN_VALUE || !haveAnchor) 0 else frameAt(start) + ENCODER_DELAY_FRAMES
-                val end = endNs?.let { if (haveAnchor) frameAt(it) + ENCODER_DELAY_FRAMES else null }
-                for ((f, c) in pending) encoder.feed(f, c, from, end)
+            var first = true
+            // One session per microphone: the first, then one after each Pause both.
+            while (session(encoder, first)) {
+                mic = holdForNext() ?: break
+                first = false
             }
             ok = encoder.close()
         } catch (e: IOException) {
@@ -205,10 +290,129 @@ class VoiceRecorder(
         } finally {
             encoder.release()
             mic.release()
+            lock.withLock {
+                handed?.release()
+                handed = null
+                held = false
+                done = true
+                micOff = true
+                changed.signalAll()
+            }
         }
-        val timestamps = if (micStamps) "microphone" else "arrival"
+        val timestamps = if (estimated) "arrival" else "microphone"
         Log.i(TAG, "Recorded ${encoder.written} frames at $rate Hz; timestamps from $timestamps; ok=$ok")
         result = Result(if (ok) encoder.written else 0, rate, ok && encoder.written > 0, timestamps)
+    }
+
+    /**
+     * Records one microphone session into [encoder]: the first from [startNs], a later one from
+     * [resumedNs]. True when it ended at Pause both (the file goes on), false at the end.
+     */
+    private fun session(
+        encoder: AacEncoder,
+        first: Boolean,
+    ): Boolean {
+        val m = mic
+        anchorFrame = 0
+        anchorNs = 0
+        haveAnchor = false
+        micStamps = false
+        bestArrival = Long.MAX_VALUE
+        val buffer = ShortArray(CHUNK_FRAMES)
+        val pending = ArrayDeque<Pair<Long, ShortArray>>()
+        var read = 0L
+        var keepFrom: Long? = null
+        var paused = false
+
+        fun soundStart(): Long? = if (first) startNs else resumedNs
+
+        // The first frame kept; a session that began after its sound's start gets silence for what it missed.
+        fun firstKept(start: Long): Long {
+            if (start == Long.MIN_VALUE || !haveAnchor) return 0
+            val from = RecordingSync.keepFromFrame(frameAt(start), first, ENCODER_DELAY_FRAMES)
+            if (from < 0) encoder.silence(minOf(-from, MAX_SILENCE_FRAMES))
+            return from.coerceAtLeast(0)
+        }
+
+        // Pause both cuts exactly at its moment; the end keeps the priming's worth more.
+        fun endFrame(): Long? =
+            cutNs?.let { RecordingSync.keepUntilFrame(frameAt(it), atPause = true, ENCODER_DELAY_FRAMES) }
+                ?: endNs?.let { RecordingSync.keepUntilFrame(frameAt(it), atPause = false, ENCODER_DELAY_FRAMES) }
+        while (running) {
+            val n = m.read(buffer)
+            if (n < 0) {
+                micFailed = true
+                break
+            }
+            if (n == 0) continue
+            val firstFrame = read
+            read += n
+            noteArrival(read, nanoTime())
+            val chunk = buffer.copyOf(n)
+            val start = soundStart()
+            if (keepFrom == null && start != null && haveAnchor) keepFrom = firstKept(start)
+            val end = endFrame()
+            val from = keepFrom
+            pending.addLast(firstFrame to chunk)
+            if (from == null) {
+                // At most a few seconds are held back: the countdown and the player's start.
+                while (pending.size * CHUNK_FRAMES > MAX_PENDING_FRAMES) pending.removeFirst()
+            } else {
+                // The newest frames wait a moment, so a pause that reaches the recorder a little after its moment
+                // still cuts there.
+                while (pending.isNotEmpty() && read - pending.first().let { it.first + it.second.size } >= HOLDBACK_FRAMES) {
+                    val (f, c) = pending.removeFirst()
+                    encoder.feed(f, c, from, end)
+                }
+            }
+            if (end != null && read >= end) {
+                paused = cutNs != null
+                break
+            }
+            // A wrong timestamp must never keep the recording going long after Stop or a pause.
+            if ((cutNs ?: endNs)?.let { nanoTime() - it > LATE_STOP_NS } == true) {
+                paused = cutNs != null
+                break
+            }
+            if (m.silenced) break
+        }
+        // The microphone goes at once, before what is held back is encoded.
+        m.release()
+        lock.withLock {
+            micOff = true
+            changed.signalAll()
+        }
+        // What is still held back; stopped before the start was known (Stop in the first moment), what can be placed.
+        val start = soundStart()
+        val from = keepFrom ?: start?.let(::firstKept)
+        if (from != null) {
+            val end = if (haveAnchor) endFrame() else null
+            for ((f, c) in pending) encoder.feed(f, c, from, end)
+        }
+        if (!micStamps) estimated = estimated || haveAnchor
+        Log.i(
+            TAG,
+            "Session ${if (first) "first" else "after a pause"}: read $read frames, kept from ${keepFrom ?: -1}, ${encoder.written} in the file",
+        )
+        return paused && running
+    }
+
+    /** After Pause both (the session let go of its microphone): waits for [resume]'s, or for the end. Null at the end. */
+    private fun holdForNext(): MicSource? {
+        lock.withLock {
+            cutNs = null
+            held = true
+            changed.signalAll()
+            while (handed == null && endNs == null && running && !cancelled) changed.await(HOLD_WAIT_MS, TimeUnit.MILLISECONDS)
+            held = false
+            val next = handed
+            handed = null
+            if (endNs != null || !running || cancelled) {
+                next?.release()
+                return null
+            }
+            return next
+        }
     }
 
     private fun noteArrival(
@@ -311,6 +515,17 @@ class VoiceRecorder(
                     written += n / 2
                 }
                 drain(endOfStream = false)
+            }
+        }
+
+        /** Encodes [frames] frames of silence (a microphone session that began after its sound's start). */
+        fun silence(frames: Long) {
+            var left = frames
+            val zeros = ShortArray(CHUNK_FRAMES)
+            while (left > 0) {
+                val n = minOf(left, CHUNK_FRAMES.toLong()).toInt()
+                feed(0, zeros, 0, n.toLong())
+                left -= n
             }
         }
 
@@ -417,6 +632,15 @@ class VoiceRecorder(
         internal const val ENCODER_STALL_NS = 2_500_000_000L
         private const val JOIN_MS = 3_000L
         private const val LATE_STOP_NS = 1_500_000_000L
+
+        /** The newest frames wait this long before they are encoded: a pause that arrives late can still cut that far back. */
+        private const val HOLDBACK_FRAMES = AudioRecordMic.SAMPLE_RATE / 5L
+
+        /** How often a recording held by Pause both looks again whether it ended. */
+        private const val HOLD_WAIT_MS = 250L
+
+        /** At most this much silence is put in for a microphone that started late: a wrong timestamp, else. */
+        private const val MAX_SILENCE_FRAMES = AudioRecordMic.SAMPLE_RATE.toLong()
 
         /**
          * Frames the AAC encoder puts before the sound (its priming), which

@@ -62,7 +62,7 @@ import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.addFrameFrom
-import com.itsluminous.clearmovie.domain.model.addRecording
+import com.itsluminous.clearmovie.domain.model.addRecordings
 import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.domain.model.chooseShape
@@ -339,12 +339,14 @@ class EditorViewModel
                 engine,
                 recordings,
                 projectId,
-                place = { clip, row -> if (edit { addRecording(clip, row) }) clip.id else null },
-                onPlaced = { id ->
-                    // With a voice chosen, its words are found and shown to check (cm-voice-choice); its panel opens
-                    // at once, so the words being found show where the recording panel was (cm-voice-progress).
-                    val finding = voices.afterRecording(id)
-                    viewModelScope.launch { eventChannel.send(if (finding) EditorEvent.CheckWords(id) else EditorEvent.Inserted(id)) }
+                // All the items of one recording (cm-record-pauses) are one change, so one undo step.
+                place = { clips, row -> edit { addRecordings(clips, row) } },
+                onPlaced = { ids ->
+                    // With a voice chosen, their words are found and shown to check (cm-voice-choice); the first one's
+                    // panel opens at once, so the words being found show where the recording panel was (cm-voice-progress).
+                    val finding = voices.afterRecording(ids)
+                    val first = ids.first()
+                    viewModelScope.launch { eventChannel.send(if (finding) EditorEvent.CheckWords(first) else EditorEvent.Inserted(first)) }
                 },
                 onNote = { note -> viewModelScope.launch { eventChannel.send(EditorEvent.Recorded(note)) } },
             )
@@ -416,6 +418,18 @@ class EditorViewModel
 
         /** Stop: what was recorded goes on the timeline. */
         fun stopRecording() = voice.stop()
+
+        /** Pause voice (cm-record-pauses): the microphone stops, the video plays on. */
+        fun pauseVoice() = voice.pauseVoice()
+
+        /** Resume voice: a new voice item from where the video is then. */
+        fun resumeVoice() = voice.resumeVoice()
+
+        /** Pause both: the microphone and the video stop. */
+        fun pauseBoth() = voice.pauseBoth()
+
+        /** Resume after Pause both: the same voice item carries on, lined up. */
+        fun resumeBoth() = voice.resume()
 
         /** Cancel: nothing is kept. */
         fun cancelRecording() = voice.cancel()

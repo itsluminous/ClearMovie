@@ -497,7 +497,16 @@
     <string name="record_countdown_body">रिकॉर्डिंग %1$s से शुरू होगी। आपके बोलते समय वीडियो की अपनी आवाज़ बंद रहेगी।</string>
     <string name="record_recording">रिकॉर्ड हो रहा है</string>
     <string name="record_progress">%1$s से शुरू। वीडियो का %2$s बाकी।</string>
-    <string name="record_stop">रिकॉर्डिंग रोकें</string>
+    <string name="record_stop">रिकॉर्डिंग खत्म करें</string>
+    <string name="record_pause_voice">आवाज़ रोकें</string>
+    <string name="record_pause_both">दोनों रोकें</string>
+    <string name="record_resume_voice">आवाज़ फिर शुरू करें</string>
+    <string name="record_resume">फिर शुरू करें</string>
+    <string name="record_voice_paused">आवाज़ रुकी है</string>
+    <string name="record_paused">वीडियो और आवाज़ रुके हैं</string>
+    <string name="record_voice_paused_body">आपकी आवाज़ बंद है। वीडियो का %1$s बाकी।</string>
+    <string name="record_paused_body">यहीं से आगे चलेगा। वीडियो का %1$s बाकी।</string>
+    <string name="record_starting">माइक्रोफ़ोन चालू हो रहा है</string>
     <string name="record_saving">रिकॉर्डिंग सेव हो रही है</string>
     <string name="mic_title">माइक्रोफ़ोन इस्तेमाल करें?</string>
     <string name="mic_body">ClearMovie आपकी आवाज़ तभी रिकॉर्ड करता है जब इस स्क्रीन पर \"रिकॉर्ड हो रहा है\" लिखा हो। रिकॉर्डिंग इसी फ़ोन पर, ClearMovie के अंदर रहती है और कभी फ़ोन से बाहर नहीं जाती: ClearMovie इंटरनेट सिर्फ़ एक बार, आवाज़ पैक डाउनलोड करने के लिए इस्तेमाल करता है।</string>

@@ -13,7 +13,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +28,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -43,6 +46,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -53,13 +57,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.domain.model.TrackId
+import com.itsluminous.clearmovie.domain.record.RecordingTake
+import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
 import com.itsluminous.clearmovie.ui.components.durationText
+import com.itsluminous.clearmovie.ui.components.rememberLabelLines
 
 // "Record voice" on a voice row (cm-record-voice): the microphone question and the recording panel.
 
@@ -67,6 +75,10 @@ const val RECORDING_PANEL_TAG = "recording_panel"
 const val RECORDING_STOP_TAG = "recording_stop"
 const val RECORDING_CANCEL_TAG = "recording_cancel"
 const val RECORDING_DISCARD_TAG = "recording_discard"
+const val RECORDING_PAUSE_VOICE_TAG = "recording_pause_voice"
+const val RECORDING_RESUME_VOICE_TAG = "recording_resume_voice"
+const val RECORDING_PAUSE_BOTH_TAG = "recording_pause_both"
+const val RECORDING_RESUME_TAG = "recording_resume"
 const val MIC_RATIONALE_TAG = "mic_rationale"
 const val MIC_CONTINUE_TAG = "mic_continue"
 const val MIC_OFF_TAG = "mic_off"
@@ -163,24 +175,35 @@ internal fun rememberRecordVoice(onStart: (TrackId, Long) -> Unit): (TrackId, Lo
     }
 }
 
+/** What the recording panel's buttons do (cm-record-voice, cm-record-pauses). */
+internal class RecordingActions(
+    val onStop: () -> Unit,
+    val onCancel: () -> Unit,
+    val onPauseVoice: () -> Unit,
+    val onResumeVoice: () -> Unit,
+    val onPauseBoth: () -> Unit,
+    val onResume: () -> Unit,
+)
+
 /**
  * The recording panel, in place of the bar while a voice is recorded: the
  * countdown, then a red dot with the time said so far, where it started and
- * how much video is left, a large Stop and Cancel. The panel keeps its size
- * from the countdown to the recording, so nothing moves as the user starts
- * to speak. Cancel after a few seconds of speaking asks first. Nothing else
- * on the screen can be used meanwhile (see [EditorScreen]'s `recording`).
+ * how much video is left; Pause voice and Pause both (cm-record-pauses),
+ * which turn into Resume voice and Resume; and a large Stop and Cancel. The
+ * panel keeps its size from the countdown to the recording and through the
+ * pauses, so nothing moves as the user starts to speak. Cancel after a few
+ * seconds of speaking asks first. Nothing else on the screen can be used
+ * meanwhile (see [EditorScreen]'s `recording`).
  */
 @Composable
 internal fun RecordingPanel(
     ui: RecordingUi,
-    onStop: () -> Unit,
-    onCancel: () -> Unit,
+    actions: RecordingActions,
     modifier: Modifier = Modifier,
 ) {
     var confirmCancel by rememberSaveable { mutableStateOf(false) }
     val cancel = {
-        if (ui is RecordingUi.Recording && ui.elapsedMs >= CONFIRM_CANCEL_AFTER_MS) confirmCancel = true else onCancel()
+        if (ui is RecordingUi.Recording && ui.elapsedMs >= CONFIRM_CANCEL_AFTER_MS) confirmCancel = true else actions.onCancel()
     }
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.fillMaxWidth().testTag(RECORDING_PANEL_TAG)) {
         Column(
@@ -206,22 +229,77 @@ internal fun RecordingPanel(
                         modifier = Modifier.semantics { contentDescription = said },
                     )
                     Body(stringResource(R.string.record_countdown_body, start))
-                    Buttons(recording = false, onStop, cancel)
+                    Buttons(null, actions, cancel)
                 }
 
                 is RecordingUi.Recording -> {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = announce) {
-                        Box(Modifier.size(12.dp).background(MaterialTheme.colorScheme.error, CircleShape))
+                        when {
+                            ui.starting -> {
+                                Icon(
+                                    painterResource(R.drawable.ic_record_voice),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(HEADING_ICON),
+                                )
+                            }
+
+                            ui.mode == RecordingTake.Mode.VOICE -> {
+                                Box(Modifier.size(12.dp).background(MaterialTheme.colorScheme.error, CircleShape))
+                            }
+
+                            ui.mode == RecordingTake.Mode.VIDEO_ONLY -> {
+                                Icon(
+                                    painterResource(R.drawable.ic_mic_off),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(HEADING_ICON),
+                                )
+                            }
+
+                            else -> {
+                                Icon(
+                                    painterResource(R.drawable.ic_pause),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(HEADING_ICON),
+                                )
+                            }
+                        }
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.record_recording), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(
+                                when (if (ui.starting) null else ui.mode) {
+                                    null -> R.string.record_starting
+                                    RecordingTake.Mode.VOICE -> R.string.record_recording
+                                    RecordingTake.Mode.VIDEO_ONLY -> R.string.record_voice_paused
+                                    RecordingTake.Mode.PAUSED -> R.string.record_paused
+                                },
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
                     }
                     Text(
                         // Rounded as the playhead's time is, so the two read alike.
                         durationText(ui.elapsedMs * 1000),
                         style = MaterialTheme.typography.displayMedium,
                     )
-                    Body(stringResource(R.string.record_progress, start, durationText(ui.leftMs * 1000)))
-                    Buttons(recording = true, onStop, cancel)
+                    Body(
+                        when (ui.mode) {
+                            RecordingTake.Mode.VOICE -> {
+                                stringResource(R.string.record_progress, start, durationText(ui.leftMs * 1000))
+                            }
+
+                            RecordingTake.Mode.VIDEO_ONLY -> {
+                                stringResource(
+                                    R.string.record_voice_paused_body,
+                                    durationText(ui.leftMs * 1000),
+                                )
+                            }
+
+                            RecordingTake.Mode.PAUSED -> {
+                                stringResource(R.string.record_paused_body, durationText(ui.leftMs * 1000))
+                            }
+                        },
+                    )
+                    Buttons(ui, actions, cancel)
                 }
 
                 is RecordingUi.Saving -> {
@@ -243,7 +321,7 @@ internal fun RecordingPanel(
                 TextButton(
                     onClick = {
                         confirmCancel = false
-                        onCancel()
+                        actions.onCancel()
                     },
                     modifier = Modifier.testTag(RECORDING_DISCARD_TAG),
                 ) { Text(stringResource(R.string.record_discard)) }
@@ -264,38 +342,161 @@ private fun Body(text: String) {
     )
 }
 
-/** Cancel and Stop, the same row throughout: Stop shows from the countdown, and works once the recording runs. */
+/** One of the panel's buttons: what it does, its words, its icon and its test tag (null: shown, not in use yet). */
+private class PanelButton(
+    val label: String,
+    val icon: Int?,
+    val tag: String,
+    val onClick: () -> Unit,
+)
+
+/**
+ * The pauses above, Cancel and Stop below, the same two rows throughout:
+ * they show from the countdown ([ui] null) and work once the recording
+ * runs, the pauses once the picture has started ([RecordingUi.Recording.ready]).
+ * Pause voice turns into Resume voice; Pause both into Resume, which is then
+ * the only pause there is. Every label fits its button the same way, shrinking
+ * and then taking a second line, and the buttons of a row stay one height.
+ */
 @Composable
 private fun Buttons(
-    recording: Boolean,
-    onStop: () -> Unit,
+    ui: RecordingUi.Recording?,
+    actions: RecordingActions,
     onCancel: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag(RECORDING_CANCEL_TAG)) {
-            Text(stringResource(R.string.action_cancel), textAlign = TextAlign.Center)
+    val mode = ui?.mode ?: RecordingTake.Mode.VOICE
+    val ready = ui?.ready == true
+    val pauses =
+        when (mode) {
+            RecordingTake.Mode.VOICE -> {
+                listOf(
+                    PanelButton(
+                        stringResource(R.string.record_pause_voice),
+                        R.drawable.ic_mic_off,
+                        RECORDING_PAUSE_VOICE_TAG,
+                        actions.onPauseVoice,
+                    ),
+                    PanelButton(
+                        stringResource(R.string.record_pause_both),
+                        R.drawable.ic_pause,
+                        RECORDING_PAUSE_BOTH_TAG,
+                        actions.onPauseBoth,
+                    ),
+                )
+            }
+
+            RecordingTake.Mode.VIDEO_ONLY -> {
+                listOf(
+                    PanelButton(
+                        stringResource(R.string.record_resume_voice),
+                        R.drawable.ic_record_voice,
+                        RECORDING_RESUME_VOICE_TAG,
+                        actions.onResumeVoice,
+                    ),
+                    PanelButton(
+                        stringResource(R.string.record_pause_both),
+                        R.drawable.ic_pause,
+                        RECORDING_PAUSE_BOTH_TAG,
+                        actions.onPauseBoth,
+                    ),
+                )
+            }
+
+            RecordingTake.Mode.PAUSED -> {
+                listOf(PanelButton(stringResource(R.string.record_resume), R.drawable.ic_play, RECORDING_RESUME_TAG, actions.onResume))
+            }
         }
-        Button(
-            onClick = onStop,
-            enabled = recording,
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
-            modifier =
-                Modifier
-                    .weight(
-                        1f,
-                    ).heightIn(min = 56.dp)
-                    .then(if (recording) Modifier.testTag(RECORDING_STOP_TAG) else Modifier),
-        ) {
-            Icon(painterResource(R.drawable.ic_stop), contentDescription = null, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.record_stop), textAlign = TextAlign.Center)
+    val ends =
+        listOf(
+            PanelButton(stringResource(R.string.action_cancel), null, RECORDING_CANCEL_TAG, onCancel),
+            PanelButton(stringResource(R.string.record_stop), R.drawable.ic_stop, RECORDING_STOP_TAG, actions.onStop),
+        )
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val density = LocalDensity.current
+        val style = MaterialTheme.typography.labelLarge
+        // Two buttons a row, each less its padding, icon and gap; the Resume row's one button uses the same size.
+        val labelWidth = (maxWidth - ROW_GAP) / 2 - BUTTON_PADDING * 2 - ICON_SIZE - ICON_GAP
+        // Measured over every state's labels, so the panel keeps its height as the pauses turn into resumes.
+        val everyLabel =
+            listOf(
+                stringResource(R.string.record_pause_voice),
+                stringResource(R.string.record_resume_voice),
+                stringResource(R.string.record_pause_both),
+                stringResource(R.string.record_resume),
+            ) + ends.map { it.label }
+        val lines = rememberLabelLines(everyLabel, style, labelWidth, density)
+        Column(verticalArrangement = Arrangement.spacedBy(ROW_GAP)) {
+            ButtonRow(pauses, lines, style) { b, m ->
+                FilledTonalButton(
+                    onClick = b.onClick,
+                    enabled = ready,
+                    contentPadding = PaddingValues(horizontal = BUTTON_PADDING),
+                    modifier = m.then(if (ready) Modifier.testTag(b.tag) else Modifier),
+                ) { ButtonContent(b, lines, style) }
+            }
+            ButtonRow(ends, lines, style) { b, m ->
+                if (b.tag == RECORDING_CANCEL_TAG) {
+                    OutlinedButton(
+                        onClick = b.onClick,
+                        contentPadding = PaddingValues(horizontal = BUTTON_PADDING),
+                        modifier = m.testTag(RECORDING_CANCEL_TAG),
+                    ) { ButtonContent(b, lines, style) }
+                } else {
+                    val recording = ui != null
+                    Button(
+                        onClick = b.onClick,
+                        enabled = recording,
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError,
+                            ),
+                        contentPadding = PaddingValues(horizontal = BUTTON_PADDING),
+                        modifier = m.then(if (recording) Modifier.testTag(RECORDING_STOP_TAG) else Modifier),
+                    ) { ButtonContent(b, lines, style) }
+                }
+            }
         }
     }
 }
+
+/** A row of [buttons], spread evenly, one height. */
+@Composable
+private fun ButtonRow(
+    buttons: List<PanelButton>,
+    lines: Int,
+    style: TextStyle,
+    button: @Composable (PanelButton, Modifier) -> Unit,
+) {
+    // Room for the labels' lines, so a second line on one button gives every button of the panel the same height.
+    val minHeight = with(LocalDensity.current) { maxOf(BUTTON_HEIGHT, (style.lineHeight * lines).toDp() + BUTTON_V_PADDING * 2) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ROW_GAP)) {
+        for (b in buttons) button(b, Modifier.weight(1f).heightIn(min = minHeight))
+    }
+}
+
+@Composable
+private fun ButtonContent(
+    b: PanelButton,
+    lines: Int,
+    style: TextStyle,
+) {
+    b.icon?.let {
+        Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(ICON_SIZE))
+        Spacer(Modifier.width(ICON_GAP))
+    }
+    AutoSizeLabel(b.label, style = style, textAlign = TextAlign.Center, lines = lines)
+}
+
+private val ROW_GAP = 8.dp
+private val BUTTON_PADDING = 16.dp
+private val BUTTON_V_PADDING = 8.dp
+private val BUTTON_HEIGHT = 56.dp
+private val ICON_SIZE = 24.dp
+private val ICON_GAP = 8.dp
+
+/** The heading's icon for a pause, the size of the buttons' icons. */
+private val HEADING_ICON = ICON_SIZE
 
 /** Cancel asks first once this much has been said. */
 private const val CONFIRM_CANCEL_AFTER_MS = 3_000L

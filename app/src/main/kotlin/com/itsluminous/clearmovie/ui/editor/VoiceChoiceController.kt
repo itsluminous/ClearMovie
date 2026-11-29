@@ -649,6 +649,8 @@ class VoiceChoiceController(
         leaveFailure()
         preselected = false
         choiceState.value = VoiceChoice.NONE
+        checkNext.clear()
+        checking = null
         dismissTrouble()
         if (workState.value is VoiceWork.Recognizing || workState.value is VoiceWork.Voicing) quietStop = true
         stop()
@@ -774,12 +776,104 @@ class VoiceChoiceController(
      * A recording just went on the timeline: with a voice chosen, its words are found and shown to
      * check. True when they are being found now (its panel can open at once, to show that).
      */
-    fun afterRecording(clipId: ClipId): Boolean {
+    fun afterRecording(clipId: ClipId): Boolean = afterRecording(listOf(clipId))
+
+    /**
+     * The items of one recording just went on the timeline, in the order they were said (Pause voice
+     * makes several, cm-record-pauses): with a voice chosen, the words of all of them are found in one
+     * job ([recognizeAll]) and each waits for that voice. True when they are being found now (the
+     * first item's panel can open at once, to show that).
+     */
+    fun afterRecording(clipIds: List<ClipId>): Boolean {
         val voice = choiceState.value
+        val first = clipIds.firstOrNull() ?: return false
         if (voice == VoiceChoice.NONE || !voicesOn) return false
-        pending[clipId] = voice
-        recognize(clipId, languageState.value, voice)
-        return (workState.value as? VoiceWork.Recognizing)?.clipId == clipId
+        checkNext.clear()
+        checking = null
+        clipIds.forEach { pending[it] = voice }
+        if (clipIds.size == 1) recognize(first, languageState.value, voice) else recognizeAll(clipIds, languageState.value, voice)
+        return (workState.value as? VoiceWork.Recognizing)?.clipId == first
+    }
+
+    /** The other items of the last recording (cm-record-pauses) whose words are checked next, in the order said. */
+    private val checkNext = ArrayDeque<ClipId>()
+
+    /** The item of that recording whose panel was opened to check its words; its voice made, the next one's opens. */
+    private var checking: ClipId? = null
+
+    /**
+     * Finds the words of the items of one recording (cm-record-pauses) in one job, in the order they
+     * were said. They go in together (one undo step) as words waiting for a voice, the first item's
+     * panel opens to check them, and once its voice is made the next item's opens ([showNext]).
+     */
+    private fun recognizeAll(
+        clipIds: List<ClipId>,
+        language: SpokenLanguage,
+        /** The voice the words are for: what the pack dialog asks for besides the recognizer. */
+        voice: VoiceChoice,
+    ) {
+        val clips = clipIds.mapNotNull { id -> audio(id)?.takeIf { it.media is MediaRef.Copied } }
+        val first = clips.firstOrNull()?.id ?: return
+        if (workState.value != null) return onNote(VoiceNote.BUSY)
+        if (!askForPack(language, voice)) return
+        launchJob(
+            VoiceWork.Recognizing(first),
+            VoiceTrouble(first, finding = true),
+            retry = { recognizeAll(clipIds, language, voice) },
+            body = { show ->
+                clips.mapIndexed { i, clip ->
+                    tools.recognize(projectId, clip.media as MediaRef.Copied, language) { f ->
+                        // One bar for them all; before the engine reports, the items done so far.
+                        val done = if (f.isNaN()) (if (i == 0) null else i.toFloat() / clips.size) else (i + f) / clips.size
+                        show(VoiceWork.Recognizing(first, done))
+                    }
+                }
+            },
+        ) { found ->
+            // Only the items unchanged meanwhile take their words.
+            val fresh =
+                clips.zip(found).filter { (clip, _) ->
+                    audio(clip.id).let { it != null && it.media == clip.media && it.voiceOver == clip.voiceOver }
+                }
+            if (fresh.isEmpty()) return@launchJob onNote(VoiceNote.CHANGED_MEANWHILE)
+            if (fresh.all { it.second.isEmpty() }) onNote(VoiceNote.NO_WORDS)
+            val ok =
+                edit {
+                    fresh.fold(this) { p, (clip, words) ->
+                        p.setVoiceOver(clip.id, VoiceOver(VoiceChoice.NONE, language, WordsSource.SPOKEN, words))
+                    }
+                }
+            if (ok) {
+                if (fresh.any { it.second.isNotEmpty() }) outcomeFlow.trySend(VoiceOutcome.WORDS_FOUND)
+                // The items with words are checked in turn, from the first; with none, the first opens to say so.
+                val worded = fresh.filter { it.second.isNotEmpty() }.map { it.first.id }
+                val first = worded.firstOrNull() ?: fresh.first().first.id
+                checkNext.clear()
+                checkNext.addAll(worded.drop(1))
+                checking = first
+                onCheckWords(first)
+            } else {
+                onNote(VoiceNote.FAILED)
+            }
+        }
+    }
+
+    /**
+     * The voice of [done] was made: when it was the item of a recording being checked in turn, the
+     * next item of it with words waiting for a voice opens to check (cm-record-pauses).
+     */
+    private fun showNext(done: ClipId) {
+        checkNext.remove(done)
+        if (done != checking) return
+        checking = null
+        while (checkNext.isNotEmpty()) {
+            val next = checkNext.removeFirst()
+            val clip = audio(next) ?: continue
+            if (pending[next] == null || clip.voiceOver?.phrases.isNullOrEmpty()) continue
+            checking = next
+            onCheckWords(next)
+            return
+        }
     }
 
     /**
@@ -928,10 +1022,13 @@ class VoiceChoiceController(
         if (voice == VoiceChoice.NONE) {
             if (!typed) {
                 pending.remove(clipId)
-                edit {
-                    val kept = clip.voiceOver?.copy(phrases = words, language = language, voice = VoiceChoice.NONE, generated = null)
-                    (if (kept != null) setVoiceOver(clipId, kept) else this).useOwnVoice(clipId)
-                }
+                val kept =
+                    edit {
+                        val over = clip.voiceOver?.copy(phrases = words, language = language, voice = VoiceChoice.NONE, generated = null)
+                        (if (over != null) setVoiceOver(clipId, over) else this).useOwnVoice(clipId)
+                    }
+                // Kept as recorded: the next item of its recording opens to check, as after a voice made.
+                if (kept) showNext(clipId)
             }
             return
         }
@@ -966,6 +1063,7 @@ class VoiceChoiceController(
             if (ok) {
                 pending.remove(clipId)
                 outcomeFlow.trySend(VoiceOutcome.VOICE_MADE)
+                showNext(clipId)
             } else {
                 onNote(VoiceNote.FAILED)
             }

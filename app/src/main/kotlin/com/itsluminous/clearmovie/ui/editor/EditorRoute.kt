@@ -463,7 +463,20 @@ fun EditorRoute(
             snackbar = snackbar,
             recording =
                 recording?.let { now ->
-                    { m -> RecordingPanel(now, onStop = viewModel::stopRecording, onCancel = viewModel::cancelRecording, modifier = m) }
+                    { m ->
+                        RecordingPanel(
+                            now,
+                            RecordingActions(
+                                onStop = viewModel::stopRecording,
+                                onCancel = viewModel::cancelRecording,
+                                onPauseVoice = viewModel::pauseVoice,
+                                onResumeVoice = viewModel::resumeVoice,
+                                onPauseBoth = viewModel::pauseBoth,
+                                onResume = viewModel::resumeBoth,
+                            ),
+                            modifier = m,
+                        )
+                    }
                 },
         )
     }

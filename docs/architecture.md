@@ -647,7 +647,37 @@ the screen; the playhead is saved by `EditorViewModel`.
   taking the sound (the preview pauses, `LayeredPreviewEngine.pausedBySystem`),
   a phone call taking the microphone, or the app going to the background,
   and keeps what was said up to then. While it runs the panel shows the
-  time, a large Stop and Cancel, and the rest of the editor takes no touches.
+  time, Pause voice and Pause both, a large Stop and Cancel, and the rest of
+  the editor takes no touches.
+  The two pauses (cm-record-pauses, `RecordingTake` in `domain.record`, which
+  says where each item starts and where its sound is cut): Pause voice lets
+  go of the microphone while the video plays on, and ends the item there;
+  Resume voice opens a new microphone and a new file, and the new item starts
+  where the picture was once the microphone was on, so the voice row gets
+  separate items and no item of silence between them. Pause both pauses the preview and the
+  microphone: `VoiceRecorder.pauseAt` keeps the sound up to the
+  tap and lets go of the microphone (before it encodes the last 200 ms it
+  held back), the file staying open; Resume opens a new one (`resume`),
+  plays the preview, and the file goes on with the sound captured as the
+  picture moved again (`continueAt`, found as at the start), so it stays one
+  item with no gap, lined up. Cut at the tap, nothing said before it is lost;
+  a hold-up of the picture before it stays in the item as it was said, as in
+  a recording without a pause. Resume voice opens its microphone only once
+  the item before has let go of its own (`awaitMicOff`), and the new item
+  starts where the latest readings of the preview put the picture then
+  (`RecordingSync.positionAt`); the panel says "Starting the microphone"
+  meanwhile. Resume after the voice was paused first plays the video on with
+  the voice still off, as the user had it. A call while
+  the voice is paused pauses the preview, which ends the recording and keeps
+  its items, as it does while recording; with both paused nothing runs for a
+  call to stop, and the recording waits for Resume or Stop. The items
+  are cut where the next one starts (`recordingClips`) and go in as one
+  change (`addRecordings`, each after the first preferring the row the one
+  before went to), so one undo takes them all away; with a voice chosen,
+  their words are found in one job, the first item with words opens to check
+  them, and each Make voice (or No change) there opens the next one; closing
+  a panel leaves the rest with their words waiting for that voice, as a
+  single recording's are.
   The clip goes at the
   playhead, never moved in time, on the voice row it was asked from when it
   is free, else the first free voice row, else a new one (`addRecording`),

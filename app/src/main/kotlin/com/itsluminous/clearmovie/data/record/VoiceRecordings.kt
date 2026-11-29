@@ -41,8 +41,8 @@ class VoiceRecordings(
         return Pending(ref, AppFiles.partFileFor(file), file)
     }
 
-    /** A recorder writing [pending]'s part file from a new microphone source. */
-    fun recorder(pending: Pending): VoiceRecorder = VoiceRecorder(mics.create(), pending.part)
+    /** A recorder writing [pending]'s part file from a new microphone source (and another after each Pause both). */
+    fun recorder(pending: Pending): VoiceRecorder = VoiceRecorder(mics.create(), pending.part, nextMic = mics::create)
 
     /** Gives a complete recording its final name. False when it could not (the part file is then deleted). */
     fun keep(pending: Pending): Boolean {

@@ -74,6 +74,62 @@ object RecordingSync {
         return anchorFrame + ((wallNs - anchorNs).toDouble() * sampleRate / NANOS).roundToLong()
     }
 
+    /**
+     * The picture playing steadily after it was seen to start (cm-record-pauses): it showed
+     * [startUs] of the video at [startNs] on the monotonic clock. One Play while recording is one
+     * run; Pause both ends it, and Resume starts the next.
+     */
+    data class Run(
+        val startNs: Long,
+        val startUs: Long,
+    ) {
+        /** Where the picture is at [wallNs], playing steadily. */
+        fun positionUs(wallNs: Long): Long = startUs + (wallNs - startNs) / 1000
+
+        /** When the picture showed [positionUs]; never before the run started. */
+        fun wallNsAt(positionUs: Long): Long = startNs + (positionUs - startUs).coerceAtLeast(0) * 1000
+    }
+
+    /**
+     * Where the picture is at [wallNs], from the latest readings of the preview while it plays
+     * ([samples], cm-record-pauses): each says where it would be then at steady playback, and the
+     * median of those is taken, so one late reading changes nothing. Null without readings.
+     */
+    fun positionAt(
+        samples: List<Sample>,
+        wallNs: Long,
+    ): Long? {
+        val at = samples.map { it.positionUs + (wallNs - it.wallNs) / 1000 }.sorted()
+        if (at.isEmpty()) return null
+        val mid = at.size / 2
+        return if (at.size % 2 == 1) at[mid] else at[mid - 1] + (at[mid] - at[mid - 1]) / 2
+    }
+
+    /**
+     * The first frame of a microphone session (frames counted from its own start) that a recording
+     * keeps, when [startFrame] is the frame captured as the picture showed. The file's first session
+     * also drops the encoder's priming ([encoderDelayFrames]), which every player plays as silence in
+     * front of it; a later session (after Pause both, cm-record-pauses) carries the file on from
+     * exactly that frame. Below 0 the session started late: that many frames of silence go first.
+     */
+    fun keepFromFrame(
+        startFrame: Long,
+        firstSession: Boolean,
+        encoderDelayFrames: Long,
+    ): Long = if (firstSession) startFrame + encoderDelayFrames else startFrame
+
+    /**
+     * The frame a microphone session's sound ends before, when [endFrame] was captured as it
+     * ended: at Pause both exactly there, so the file goes on from that moment after Resume; at the
+     * end of the recording [encoderDelayFrames] later, as the file's first frames were, so the last
+     * words are not cut off.
+     */
+    fun keepUntilFrame(
+        endFrame: Long,
+        atPause: Boolean,
+        encoderDelayFrames: Long,
+    ): Long = if (atPause) endFrame else endFrame + encoderDelayFrames
+
     /** How long [frames] at [sampleRate] last, in milliseconds (rounded down). */
     fun msOf(
         frames: Long,

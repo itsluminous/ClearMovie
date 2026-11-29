@@ -131,4 +131,70 @@ class RecordingTest {
         assertThat(p.recordingsInUse()).containsExactly(file.relPath, other.relPath)
         assertThat(p.deleteClip(ClipId("other")).recordingsInUse()).containsExactly(file.relPath)
     }
+
+    private fun piece(
+        token: String,
+        startMs: Long,
+        ms: Long,
+    ) = RecordedPiece(MediaRef.Copied(VoiceRecordingFiles.nameFor(token)), startMs, ms)
+
+    @Test
+    fun `the items of one recording each start where they were said and never overlap (cm-record-pauses)`() {
+        val clips =
+            recordingClips(
+                listOf(
+                    piece("bbbb2222bbbb2222", 9_250, 3_046),
+                    piece("aaaa1111aaaa1111", 2_000, 3_046),
+                    // Said 0.02 s before the item before it ended (its last frames): cut there, not moved.
+                    piece("cccc3333cccc3333", 12_280, 4_000),
+                ),
+                videoEndMs = 15_000,
+                ids = ids,
+            )
+        assertThat(clips.map { it.startMs }).containsExactly(2_000L, 9_250L, 12_280L).inOrder()
+        assertThat(clips.map { it.durationMs }).containsExactly(3_046L, 3_030L, 2_720L).inOrder()
+        assertThat(clips.map { (it.media as MediaRef.Copied).relPath.substring(6, 10) }).containsExactly("aaaa", "bbbb", "cccc").inOrder()
+        // Each plays its file from its start: what was said lines up with the picture it was said over.
+        assertThat(clips.all { it.trimStartMs == 0L && it.sourceDurationMs >= it.durationMs }).isTrue()
+    }
+
+    @Test
+    fun `an item too short to play is left out, and one item is just the clip of a recording`() {
+        val clips = recordingClips(listOf(piece("aaaa1111aaaa1111", 1_000, 50), piece("bbbb2222bbbb2222", 3_000, 2_000)), 20_000, ids)
+        assertThat(clips.map { it.startMs }).containsExactly(3_000L)
+        val one = recordingClips(listOf(piece("aaaa1111aaaa1111", 4_000, 3_000)), 20_000, ids).single()
+        val clip = recordingClip(one.id, one.media as MediaRef.Copied, 4_000, 3_000, 20_000)
+        assertThat(one).isEqualTo(clip)
+        assertThat(recordingClips(emptyList(), 20_000, ids)).isEmpty()
+    }
+
+    @Test
+    fun `the items of one recording go on one row together, as one undo step`() {
+        val clips =
+            recordingClips(
+                listOf(
+                    piece("aaaa1111aaaa1111", 1_000, 2_000),
+                    piece("bbbb2222bbbb2222", 6_000, 2_000),
+                    piece("cccc3333cccc3333", 11_000, 2_000),
+                ),
+                20_000,
+                ids,
+            )
+        val editor = ProjectEditor(twoVoiceRows())
+        assertThat(editor.edit { addRecordings(clips, TrackId("voice2"), it) }).isEqualTo(EditResult.Applied)
+        val row = editor.project.requireTrack(TrackId("voice2"))
+        assertThat(row.clips.map { it.startMs }).containsExactly(1_000L, 6_000L, 11_000L).inOrder()
+        assertThat(editor.undo()).isTrue()
+        assertThat(editor.project.requireTrack(TrackId("voice2")).clips).isEmpty()
+        assertThat(editor.canUndo).isFalse()
+    }
+
+    @Test
+    fun `when the asked-for row is busy for the first item, the later items follow it to the row it went to`() {
+        // voice2 is busy at 1-4 s: the first item goes to voice1, and the next follows it there though voice2 is free then.
+        val busy = twoVoiceRows().addRecording(recording("old", 1_000, 3_000), TrackId("voice2"), ids)
+        val clips = recordingClips(listOf(piece("aaaa1111aaaa1111", 2_000, 1_000), piece("bbbb2222bbbb2222", 8_000, 1_000)), 20_000, ids)
+        val p = busy.addRecordings(clips, TrackId("voice2"), ids).assertValid()
+        assertThat(clips.map { p.trackOf(it.id)!!.id }).containsExactly(TrackId("voice1"), TrackId("voice1"))
+    }
 }

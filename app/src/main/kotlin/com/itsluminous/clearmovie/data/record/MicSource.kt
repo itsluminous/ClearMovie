@@ -39,6 +39,7 @@ interface MicSource {
     /** True once Android silenced this recording (a phone call took the microphone). */
     val silenced: Boolean
 
+    /** Lets go of the microphone. A recording may call it more than once (at the end of each part, and at the end). */
     fun release()
 }
 

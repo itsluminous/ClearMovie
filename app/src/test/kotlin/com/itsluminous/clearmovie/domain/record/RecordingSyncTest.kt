@@ -114,4 +114,56 @@ class RecordingSyncTest {
         assertThat(at(4_200, 1_000_000)).isTrue()
         assertThat(at(5_200, 3_000_000)).isTrue()
     }
+
+    @Test
+    fun `a file's first session drops the encoder's priming, a later one carries the file on from its exact frame`() {
+        // The first session: frame 44100 was captured as the picture showed, so the file (after its 2048 frames of
+        // priming) starts with frame 44100 + 2048.
+        assertThat(RecordingSync.keepFromFrame(44_100, firstSession = true, encoderDelayFrames = 2048)).isEqualTo(46_148)
+        // After Pause both, the file goes on with the frame captured as the picture moved again.
+        assertThat(RecordingSync.keepFromFrame(8_000, firstSession = false, encoderDelayFrames = 2048)).isEqualTo(8_000)
+        // A microphone that started after that moment: below 0, that much silence goes first.
+        assertThat(RecordingSync.keepFromFrame(-300, firstSession = false, encoderDelayFrames = 2048)).isEqualTo(-300)
+    }
+
+    @Test
+    fun `a pause cuts at the frame captured then, the end keeps the priming's worth more`() {
+        assertThat(RecordingSync.keepUntilFrame(88_200, atPause = true, encoderDelayFrames = 2048)).isEqualTo(88_200)
+        assertThat(RecordingSync.keepUntilFrame(88_200, atPause = false, encoderDelayFrames = 2048)).isEqualTo(90_248)
+    }
+
+    @Test
+    fun `two seconds before a pause and one after it play as three seconds, lined up with the picture`() {
+        // Session one: the picture started at 10 s, the frame captured then is 22050 (the microphone started 0.5 s
+        // before). Held at 2 s of picture: cut at the frame captured at 12 s.
+        val rate = 44_100
+        val ns = 1_000_000_000L
+        val run1 = RecordingSync.Run(10 * ns, 0)
+        val from1 = RecordingSync.keepFromFrame(RecordingSync.frameAt(run1.startNs, 0, 9 * ns + ns / 2, rate), true, 2048)
+        val until1 = RecordingSync.keepUntilFrame(RecordingSync.frameAt(run1.wallNsAt(2_000_000), 0, 9 * ns + ns / 2, rate), true, 2048)
+        // Session two: a new microphone from 30 s; the picture moves again at 30.2 s; Stop at 31.2 s.
+        val from2 = RecordingSync.keepFromFrame(RecordingSync.frameAt(30 * ns + ns / 5, 0, 30 * ns, rate), false, 2048)
+        val until2 = RecordingSync.keepUntilFrame(RecordingSync.frameAt(31 * ns + ns / 5, 0, 30 * ns, rate), false, 2048)
+        // The file: the priming, then both sessions' frames, with nothing between them.
+        val frames = 2048 + (until1 - from1) + (until2 - from2)
+        assertThat(frames).isEqualTo(3L * rate + 2048)
+        // The pause falls 2 s into the file, where the picture was held.
+        assertThat(2048 + (until1 - from1)).isEqualTo(2L * rate)
+    }
+
+    @Test
+    fun `the picture's place now is the median of what the latest readings say, so one late reading changes nothing`() {
+        val readings =
+            listOf(
+                Sample(100 * ms, 3_000_000),
+                Sample(150 * ms, 3_050_000),
+                // Read late: says 80 ms less than it should.
+                Sample(200 * ms, 3_020_000),
+                Sample(250 * ms, 3_150_000),
+                Sample(300 * ms, 3_200_000),
+            )
+        assertThat(RecordingSync.positionAt(readings, 400 * ms)).isEqualTo(3_300_000)
+        assertThat(RecordingSync.positionAt(readings.take(2), 400 * ms)).isEqualTo(3_300_000)
+        assertThat(RecordingSync.positionAt(emptyList(), 400 * ms)).isNull()
+    }
 }

@@ -64,3 +64,49 @@ fun Project.addRecording(
     val row = preferred?.let(::track)?.takeIf { it.type == TrackType.AUDIO && it.audioRole == AudioRole.VOICE }
     return if (row != null) addToTrack(row.id, clip, clip.startMs, ids) else addTimedClip(clip, AudioRole.VOICE, ids)
 }
+
+/** One voice item a recording made (cm-record-pauses): [media] plays from [startMs] of the video, [recordedMs] long. */
+data class RecordedPiece(
+    val media: MediaRef.Copied,
+    val startMs: Long,
+    val recordedMs: Long,
+)
+
+/**
+ * The clips for the items of one recording (cm-record-pauses), in the order
+ * they were said: each at its own start, cut where the next one starts (so
+ * they never overlap and fit one voice row) and where the video ends
+ * ([videoEndMs]). An item too short to play is left out, so the result may
+ * be shorter than [pieces]; [RecordedPiece.media] tells which are in.
+ */
+fun recordingClips(
+    pieces: List<RecordedPiece>,
+    videoEndMs: Long,
+    ids: IdSource = RandomIds,
+): List<AudioClip> {
+    val ordered = pieces.sortedBy { it.startMs }
+    return ordered.mapIndexedNotNull { i, piece ->
+        val end = ordered.getOrNull(i + 1)?.startMs?.coerceAtMost(videoEndMs) ?: videoEndMs
+        recordingClip(ids.clipId(), piece.media, piece.startMs, piece.recordedMs, end)
+    }
+}
+
+/**
+ * Puts the items of one recording on the timeline (cm-record-pauses), each
+ * at its own start ([addRecording]); after the first, each prefers the row
+ * the one before it went to, so the items of one recording stay together
+ * when there is room. One change, so one undo step takes them all away.
+ */
+fun Project.addRecordings(
+    clips: List<AudioClip>,
+    preferred: TrackId?,
+    ids: IdSource = RandomIds,
+): Project {
+    var row = preferred
+    var project = this
+    for (clip in clips) {
+        project = project.addRecording(clip, row, ids)
+        row = project.trackOf(clip.id)?.id ?: row
+    }
+    return project
+}

@@ -35,6 +35,10 @@ import com.itsluminous.clearmovie.ui.editor.MIC_CONTINUE_TAG
 import com.itsluminous.clearmovie.ui.editor.MIC_RATIONALE_TAG
 import com.itsluminous.clearmovie.ui.editor.PREVIEW_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORDING_PANEL_TAG
+import com.itsluminous.clearmovie.ui.editor.RECORDING_PAUSE_BOTH_TAG
+import com.itsluminous.clearmovie.ui.editor.RECORDING_PAUSE_VOICE_TAG
+import com.itsluminous.clearmovie.ui.editor.RECORDING_RESUME_TAG
+import com.itsluminous.clearmovie.ui.editor.RECORDING_RESUME_VOICE_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORDING_STOP_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORD_OPTION
 import com.itsluminous.clearmovie.ui.editor.insertOptionTag
@@ -54,7 +58,8 @@ import java.io.FileOutputStream
  * Evidence screenshots of Record voice (cm-record-voice), by hand only
  * (`-e screenshots <prefix>`, optional `-e landscape true`): the voice row's
  * add menu, the microphone explanation (when the permission is not granted
- * yet), the countdown, the recording panel and the placed clip. Theme,
+ * yet), the countdown, the recording panel, its two pauses (cm-record-pauses:
+ * the voice paused, then both) and the placed clip. Theme,
  * language and font size are set on the device beforehand. Pictures go to
  * the app's files/screens folder.
  */
@@ -113,8 +118,8 @@ class RecordVoiceScreenshots {
                 .let { it.copy(tracks = it.tracks.map { t -> if (t.id == TrackId("talk")) t.copy(clips = listOf(earlier)) else t }) }
                 .addRow(TrackType.AUDIO, AudioRole.VOICE, id = voiceRow)
         assertThat(runBlocking { h.app.projectRepository.createDraft(project, inEditor = true) }).isTrue()
-        val mic = FakeMic()
-        RecordModule.testMics = MicSources { mic }
+        // A new microphone each time one is opened, as the app's are (Resume opens another).
+        RecordModule.testMics = MicSources { FakeMic() }
         val askFirst = ContextCompat.checkSelfPermission(h.context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
         ActivityScenario.launch(MainActivity::class.java).use {
             waitFor(hasTestTag(PREVIEW_TAG))
@@ -140,6 +145,21 @@ class RecordVoiceScreenshots {
             waitFor(hasTestTag(RECORDING_STOP_TAG), 20_000)
             Thread.sleep(2_500)
             shot("$prefix-4-recording")
+            // The two pauses (cm-record-pauses): the voice paused while the video plays on, then both paused.
+            if (compose.onAllNodes(hasTestTag(RECORDING_PAUSE_VOICE_TAG)).fetchSemanticsNodes().isNotEmpty()) {
+                compose.onNodeWithTag(RECORDING_PAUSE_VOICE_TAG).performClick()
+                waitFor(hasTestTag(RECORDING_RESUME_VOICE_TAG))
+                shot("$prefix-4b-voice-paused")
+                compose.onNodeWithTag(RECORDING_PAUSE_BOTH_TAG).performClick()
+                waitFor(hasTestTag(RECORDING_RESUME_TAG))
+                shot("$prefix-4c-both-paused")
+                // Resume plays the video on with the voice still paused, as it was; Resume voice records again.
+                compose.onNodeWithTag(RECORDING_RESUME_TAG).performClick()
+                waitFor(hasTestTag(RECORDING_RESUME_VOICE_TAG), 20_000)
+                compose.onNodeWithTag(RECORDING_RESUME_VOICE_TAG).performClick()
+                waitFor(hasTestTag(RECORDING_PAUSE_VOICE_TAG), 20_000)
+                Thread.sleep(1_500)
+            }
             // Stop (unless the video already ended, which stops it too).
             runCatching { compose.onNodeWithTag(RECORDING_STOP_TAG).performClick() }
             compose.waitUntil(20_000) {

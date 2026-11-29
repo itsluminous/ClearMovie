@@ -505,7 +505,16 @@
     <string name="record_countdown_body">Recording %1$s se shuru hogi. Aapke bolte samay video ki apni awaaz band rahegi.</string>
     <string name="record_recording">Recording ho rahi hai</string>
     <string name="record_progress">%1$s se shuru. Video ka %2$s baaki.</string>
-    <string name="record_stop">Recording rokein</string>
+    <string name="record_stop">Recording khatam karein</string>
+    <string name="record_pause_voice">Voice rokein</string>
+    <string name="record_pause_both">Dono rokein</string>
+    <string name="record_resume_voice">Voice phir shuru karein</string>
+    <string name="record_resume">Phir shuru karein</string>
+    <string name="record_voice_paused">Voice ruki hai</string>
+    <string name="record_paused">Video aur voice ruke hain</string>
+    <string name="record_voice_paused_body">Aapki awaaz band hai. Video ka %1$s baaki.</string>
+    <string name="record_paused_body">Yahin se aage chalega. Video ka %1$s baaki.</string>
+    <string name="record_starting">Microphone chalu ho raha hai</string>
     <string name="record_saving">Recording save ho rahi hai</string>
     <string name="mic_title">Microphone use karein?</string>
     <string name="mic_body">ClearMovie aapki awaaz tabhi record karta hai jab is screen par \"Recording ho rahi hai\" likha ho. Recording isi phone par, ClearMovie ke andar rehti hai aur kabhi phone se bahar nahin jaati: ClearMovie internet sirf ek baar, awaaz pack download karne ke liye use karta hai.</string>
