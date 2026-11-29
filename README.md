@@ -96,8 +96,8 @@ What ClearMovie on `main` does:
   preset keeps a caption style (words, place, size, font, colour, outline, band and the
   animation it comes in with) that new captions start from, with a live preview, a
   Fill or fit choice for new photos and videos, a default animation for new photos, a
-  default transition between new items, and a
-  default voice for new voice recordings, each of which can still be changed in the editor.
+  default transition between new items, and a default voice for new voice recordings,
+  each of which can still be changed in the editor.
 - **Set up the frame** - tap the frame's screen colour (like a green screen) to remove it, and
   drag the picture area to where your photos and videos should show. A frame item on the
   timeline has Colour and Area buttons to change them for one video.
@@ -119,9 +119,9 @@ What ClearMovie on `main` does:
   (trim, fill or fit, split, speed, loop, photo duration, volume, text, transition, animation,
   replace, delete). It scrolls sideways when there are more.
 - **Fill or fit** - the second button on every photo and video, picture-in-picture ones too:
-  fill the frame, fit over a blurred copy of itself (a video's copy moves with it, in the
-  preview and in the saved video), or fit with black bars. A preset can set which one new
-  photos and videos start with.
+  fill the frame, fit over a blurred copy of itself, or fit with black bars. A video's
+  blurred copy moves with it, in the preview and in the saved video. A preset can set which
+  one new photos and videos start with.
 - **Captions** - start from the preset's position, font and size, then change any of
   them. Drag a caption's box to move it, or a handle on its edge to make it wider or
   narrower; the words wrap again at their size. Hindi (Devanagari) and English fonts are
@@ -155,11 +155,10 @@ What ClearMovie on `main` does:
   ClearMovie asks whether to download Hindi HD or the smaller standard Hindi, and suggests
   Hindi HD when there is room for it. To change the choice later, Settings > Storage has a
   row for each, with Download, and Remove where removing it still leaves one Hindi on the
-  phone. Download there asks first, and says when you are
-  on mobile data. A phone with 8 GB of memory or more gets the most accurate
-  model (about 1.6 GB to download), and one with 4 GB or more a lighter one (about
-  350 MB). A phone with less keeps the standard Hindi recognition, and can still use the
-  two extra voices.
+  phone. Download there asks first, and says when you are on mobile data. A phone with 8 GB
+  of memory or more gets the most accurate model (about 1.6 GB to download), and one with
+  4 GB or more a lighter one (about 350 MB). A phone with less keeps the standard Hindi
+  recognition, and can still use the two extra voices.
 - **Light and dark, with your colours** - follows your phone's dark mode, takes its
   colours from your wallpaper on Android 12+, and has a themed icon.
 - **Portrait and landscape** - in the editor, landscape puts the preview on the left and the
