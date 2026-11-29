@@ -26,6 +26,7 @@ import com.itsluminous.clearmovie.data.project.ProjectRepository
 import com.itsluminous.clearmovie.data.record.VoiceRecordings
 import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
 import com.itsluminous.clearmovie.data.voice.PackDownloads
+import com.itsluminous.clearmovie.data.voice.VoiceSources
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.ArgbColor
 import com.itsluminous.clearmovie.domain.model.AudioClip
@@ -100,6 +101,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
@@ -303,6 +305,8 @@ class EditorViewModel
         private val packDownloads: PackDownloads = PackDownloads.NONE,
         /** Settings' Change voice (cm-voice-toggle). */
         private val voiceChange: VoiceChangeSetting = VoiceChangeSetting.ON,
+        /** The voice sources besides the pack (cm-voice-phone-tts). */
+        private val voiceSources: VoiceSources = VoiceSources.NONE,
     ) : ViewModel() {
         val projectId: ProjectId = ProjectId(requireNotNull(savedState.get<String>(Routes.ARG_PROJECT)))
 
@@ -365,12 +369,19 @@ class EditorViewModel
                 downloads = packDownloads,
                 // Read at launch, so known by now; until it is, the sheet shows no voice.
                 changeVoice = voiceChange.peek(),
+                others = voiceSources.list,
             ).also { c ->
                 c.restore(
                     VoiceChoice.fromId(savedState.get<String>(KEY_VOICE)),
                     SpokenLanguage.fromId(savedState.get<String>(KEY_VOICE_LANGUAGE)),
                 )
-                viewModelScope.launch { c.choice.collect { savedState[KEY_VOICE] = it.id } }
+                // A voice still waiting for the phone's voices to be listed is what is kept meanwhile.
+                viewModelScope.launch {
+                    combine(c.choice, c.restoring) { chosen, waiting -> waiting ?: chosen }.collect {
+                        savedState[KEY_VOICE] =
+                            it.id
+                    }
+                }
                 viewModelScope.launch { c.language.collect { savedState[KEY_VOICE_LANGUAGE] = it.id } }
                 // The Hindi speech recognition picked in the dialog (cm-hindi-hd-choice), for this editor's next dialogs too.
                 c.restoreHindiPick(HindiModel.entries.firstOrNull { it.name == savedState.get<String>(KEY_PACK_HINDI) })
@@ -378,11 +389,18 @@ class EditorViewModel
                 savedState
                     .get<Boolean>(
                         KEY_PACK_STEPS,
-                    )?.let { c.restorePackAsk(it, SpokenLanguage.fromId(savedState.get<String>(KEY_PACK_SPEECH))) }
+                    )?.let {
+                        c.restorePackAsk(
+                            it,
+                            SpokenLanguage.fromId(savedState.get<String>(KEY_PACK_SPEECH)),
+                            VoiceChoice.fromId(savedState.get<String>(KEY_PACK_VOICE)),
+                        )
+                    }
                 viewModelScope.launch {
                     c.packAsk.collect {
                         savedState[KEY_PACK_STEPS] = it?.steps
                         savedState[KEY_PACK_SPEECH] = it?.speech?.id
+                        savedState[KEY_PACK_VOICE] = it?.voice?.id
                     }
                 }
                 viewModelScope.launch { c.hindiPick.collect { savedState[KEY_PACK_HINDI] = it?.name } }
@@ -1246,6 +1264,7 @@ class EditorViewModel
             const val KEY_VOICE_LANGUAGE = "editor_voice_language"
             const val KEY_PACK_STEPS = "editor_voice_pack_steps"
             const val KEY_PACK_SPEECH = "editor_voice_pack_speech"
+            const val KEY_PACK_VOICE = "editor_voice_pack_voice"
             const val KEY_PACK_HINDI = "editor_voice_pack_hindi"
 
             /** The green an extra overlay's window is keyed by when there is no preset frame to copy. */

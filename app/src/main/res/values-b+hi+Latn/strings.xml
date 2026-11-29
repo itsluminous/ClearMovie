@@ -26,7 +26,7 @@
     <string name="settings_section_language">Bhasha</string>
     <string name="settings_section_voice">Awaaz</string>
     <string name="settings_voice_change">Swar badlein</string>
-    <string name="settings_voice_change_summary">Aapki recording, ya type kiye shabd, doosre swar mein sunai de sakte hain. Iske liye free awaaz pack lagta hai.</string>
+    <string name="settings_voice_change_summary">Aapki recording, ya type kiye shabd, doosri awaaz mein sunai de sakte hain: free awaaz pack ki kisi awaaz mein, ya phone mein pehle se maujood awaaz mein.</string>
     <string name="language_system">Phone ki bhasha</string>
     <string name="language_name_native">Hinglish</string>
 
@@ -716,6 +716,16 @@
     <string name="voice_indian_female_2">Bharatiya mahila awaaz 2</string>
     <string name="voice_american_male">American purush awaaz</string>
     <string name="voice_american_female">American mahila awaaz</string>
+    <string name="voice_phone_hindi">Phone ki awaaz, Hindi</string>
+    <string name="voice_phone_indian_english">Phone ki awaaz, Bharatiya English</string>
+    <string name="voice_phone_british_english">Phone ki awaaz, British English</string>
+    <string name="voice_phone_american_english">Phone ki awaaz, American English</string>
+    <string name="voice_gone">Yeh awaaz ab is phone par nahin chalti. Koi doosri awaaz chunein.</string>
+    <string name="voice_numbered">%1$s %2$d</string>
+    <string name="voice_words_not_on_phone">Yeh phone recording ke shabd nahin dhoondh sakta. Iske bajaay shabd likhein.</string>
+    <string name="voice_group_phone">Is phone par</string>
+    <string name="voice_group_pack">Awaaz pack</string>
+    <string name="voice_pack_not_on_phone">Awaaz pack ki awaazein is phone par nahin chaltin. Phone ki apni awaazein chalti hain.</string>
     <string name="voice_language_english">English</string>
     <string name="voice_language_hindi">Hindi</string>
     <string name="voice_not_on_phone">Is phone par doosri awaazein nahin chaltin.</string>

@@ -18,7 +18,7 @@
     <string name="settings_section_language">भाषा</string>
     <string name="settings_section_voice">आवाज़</string>
     <string name="settings_voice_change">स्वर बदलें</string>
-    <string name="settings_voice_change_summary">आपकी रिकॉर्डिंग, या टाइप किए शब्द, दूसरे स्वर में सुनाई दे सकते हैं। इसके लिए मुफ़्त आवाज़ पैक लगता है।</string>
+    <string name="settings_voice_change_summary">आपकी रिकॉर्डिंग, या टाइप किए शब्द, दूसरी आवाज़ में सुनाई दे सकते हैं: मुफ़्त आवाज़ पैक की किसी आवाज़ में, या फ़ोन में पहले से मौजूद आवाज़ में।</string>
     <string name="language_system">फ़ोन की भाषा</string>
     <string name="language_name_native">हिन्दी</string>
 
@@ -708,6 +708,16 @@
     <string name="voice_indian_female_2">भारतीय महिला आवाज़ 2</string>
     <string name="voice_american_male">अमेरिकी पुरुष आवाज़</string>
     <string name="voice_american_female">अमेरिकी महिला आवाज़</string>
+    <string name="voice_phone_hindi">फ़ोन की आवाज़, हिन्दी</string>
+    <string name="voice_phone_indian_english">फ़ोन की आवाज़, भारतीय अंग्रेज़ी</string>
+    <string name="voice_phone_british_english">फ़ोन की आवाज़, ब्रिटिश अंग्रेज़ी</string>
+    <string name="voice_phone_american_english">फ़ोन की आवाज़, अमेरिकी अंग्रेज़ी</string>
+    <string name="voice_gone">यह आवाज़ अब इस फ़ोन पर नहीं चलती। कोई दूसरी आवाज़ चुनें।</string>
+    <string name="voice_numbered">%1$s %2$d</string>
+    <string name="voice_words_not_on_phone">यह फ़ोन रिकॉर्डिंग के शब्द नहीं ढूँढ सकता। इसके बजाय शब्द लिखें।</string>
+    <string name="voice_group_phone">इस फ़ोन पर</string>
+    <string name="voice_group_pack">आवाज़ पैक</string>
+    <string name="voice_pack_not_on_phone">आवाज़ पैक की आवाज़ें इस फ़ोन पर नहीं चलतीं। फ़ोन की अपनी आवाज़ें चलती हैं।</string>
     <string name="voice_language_english">अंग्रेज़ी</string>
     <string name="voice_language_hindi">हिन्दी</string>
     <string name="voice_not_on_phone">इस फ़ोन पर दूसरी आवाज़ें नहीं चलतीं।</string>

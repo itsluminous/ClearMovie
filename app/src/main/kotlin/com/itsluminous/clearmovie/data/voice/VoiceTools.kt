@@ -2,7 +2,6 @@ package com.itsluminous.clearmovie.data.voice
 
 import android.util.Log
 import com.itsluminous.clearmovie.data.files.AppFiles
-import com.itsluminous.clearmovie.data.record.VoiceRecorder
 import com.itsluminous.clearmovie.data.record.VoiceRecordings
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.ProjectId
@@ -12,7 +11,6 @@ import com.itsluminous.clearmovie.domain.model.VoicePhrase
 import com.itsluminous.clearmovie.domain.voice.HeardWord
 import com.itsluminous.clearmovie.domain.voice.HindiModel
 import com.itsluminous.clearmovie.domain.voice.Phonemizer
-import com.itsluminous.clearmovie.domain.voice.PhraseFit
 import com.itsluminous.clearmovie.domain.voice.Phrases
 import com.itsluminous.clearmovie.domain.voice.VoicePackFile
 import com.itsluminous.clearmovie.domain.voice.VoicePackManifest
@@ -35,7 +33,16 @@ data class SpokenVoice(
 class VoiceFailure(
     val reason: Reason,
 ) : Exception(reason.name) {
-    enum class Reason { NO_PACK, NO_ENGINE, NO_WORDS, TOO_LONG, FAILED }
+    enum class Reason {
+        NO_PACK,
+        NO_ENGINE,
+        NO_WORDS,
+        TOO_LONG,
+        FAILED,
+
+        /** The phone voice chosen is not on this phone, or no longer works offline (cm-voice-phone-tts). */
+        NO_VOICE,
+    }
 }
 
 /**
@@ -44,7 +51,13 @@ class VoiceFailure(
  * used only to download the voice pack itself ([PackDownloader]). Call off
  * the main thread.
  */
-interface VoiceTools {
+interface VoiceTools : VoiceSource {
+    /** The voice pack's voices (cm-voice-phone-tts: it is one [VoiceSource] of several). */
+    override val kind: VoiceChoice.Source get() = VoiceChoice.Source.PACK
+
+    /** The pack's voices, where the phone can run it (offered whether or not the pack is added yet). */
+    override fun voices(): List<VoiceChoice> = if (supported && engineWorks != false) VoiceChoice.PACK else emptyList()
+
     /** The pack this version of the app takes, or null when it has none. */
     val manifest: VoicePackManifest?
 
@@ -167,16 +180,8 @@ interface VoiceTools {
         progress: (Float) -> Unit = {},
     ): List<VoicePhrase>
 
-    /**
-     * [phrases] spoken in [voice] into a new file of project [projectId]. A
-     * recording's phrases keep their times and the file is [lengthMs] long
-     * (the recording's own length); typed phrases ([lengthMs] null) are
-     * spoken one after another and get their times here. [progress] gets the
-     * share of the phrases said, from 0 once the voices are loaded to 1, and
-     * NaN between the steps of getting ready (no figure yet); it may throw
-     * to stop the job there.
-     */
-    fun speak(
+    /** One of the pack's voices speaking [phrases] ([VoiceSource.speak]). */
+    override fun speak(
         projectId: ProjectId,
         phrases: List<VoicePhrase>,
         voice: VoiceChoice,
@@ -314,7 +319,7 @@ class PackVoiceTools(
             lexiconCache = null
         }
 
-    override fun checkEngine(): Boolean = synchronized(this) { store.missing(null).isEmpty() && engine.load() }
+    override fun checkEngine(): Boolean = synchronized(this) { store.engineAdded() && engine.load() }
 
     override fun recognize(
         projectId: ProjectId,
@@ -324,7 +329,8 @@ class PackVoiceTools(
     ): List<VoicePhrase> =
         synchronized(this) {
             val t = Steps()
-            if (store.missing(language).isNotEmpty()) throw VoiceFailure(VoiceFailure.Reason.NO_PACK)
+            // Finding words needs the engine and the language's recognizer, never the voices file.
+            if (store.missing(language, voices = false).isNotEmpty()) throw VoiceFailure(VoiceFailure.Reason.NO_PACK)
             if (!engine.load()) throw VoiceFailure(VoiceFailure.Reason.NO_ENGINE)
             val engineMs = t.lap()
             progress(Float.NaN)
@@ -354,7 +360,7 @@ class PackVoiceTools(
         progress: (Float) -> Unit,
     ): SpokenVoice =
         synchronized(this) {
-            require(voice != VoiceChoice.NONE && voice.speaks(language)) { "That voice can't say these words" }
+            require(voice.source == VoiceChoice.Source.PACK && voice.speaks(language)) { "That voice can't say these words" }
             val said = phrases.filter { it.text.isNotBlank() }
             if (said.isEmpty()) throw VoiceFailure(VoiceFailure.Reason.NO_WORDS)
             val t = Steps()
@@ -369,115 +375,40 @@ class PackVoiceTools(
             val lexicon = lexicon()
             val phonemizer = Phonemizer({ lexicon[it] }, VoiceEngine.tokens(store.ttsDir))
             val byRule = mutableListOf<String>()
-            val spoken = mutableListOf<Pair<ShortArray, PhraseFit>>()
-            val rate: Int
             val dictionaryMs = t.lap()
             progress(Float.NaN)
             var voicesMs = 0L
-            engine.speaker().use { speaker ->
-                rate = speaker.rate
-                voicesMs = t.lap()
-                progress(0f)
-                val ph =
-                    said.map {
-                        val r = if (language == SpokenLanguage.HINDI) phonemizer.hindi(it.text) else phonemizer.english(it.text)
-                        byRule += r.byRule
-                        r.phonemes
-                    }
-                ph.forEachIndexed { i, p ->
-                    var audio = speaker.speakLong(p, voice.speaker, 1f)
-                    var fit = PhraseFit(1f, false)
-                    if (lengthMs != null) {
-                        val next = said.getOrNull(i + 1)?.startMs ?: lengthMs
-                        fit = PhraseFit.of(audio.size * 1000L / rate, next - said[i].startMs - PhraseFit.BREATH_MS)
-                        if (fit.speed > 1f) audio = speaker.speakLong(p, voice.speaker, fit.speed)
-                    }
-                    spoken += audio to fit
-                    progress((i + 1f) / said.size * PHRASES_SHARE)
+            // The voices are released before the file is made (Kokoro alone grows to about 800 MB).
+            val spoken =
+                engine.speaker().use { speaker ->
+                    voicesMs = t.lap()
+                    progress(0f)
+                    val ph =
+                        said.map {
+                            val r = if (language == SpokenLanguage.HINDI) phonemizer.hindi(it.text) else phonemizer.english(it.text)
+                            byRule += r.byRule
+                            r.phonemes
+                        }
+                    val phrases =
+                        object : PhraseVoice {
+                            override val rate: Int = speaker.rate
+
+                            override fun say(
+                                index: Int,
+                                speed: Float,
+                            ) = speaker.speakLong(ph[index], voice.speaker, speed)
+                        }
+                    SpokenVoices.say(said, lengthMs, phrases, progress)
                 }
-            }
             val phrasesMs = t.lap()
-            // Typed words start after the encoder's priming (which writeAac leaves out), so their first sound is kept.
-            val lead = VoiceRecorder.ENCODER_DELAY_FRAMES * 1000 / rate + 1
-            val starts =
-                if (lengthMs ==
-                    null
-                ) {
-                    Phrases.placeTyped(spoken.map { it.first.size * 1000L / rate }).map { it + lead }
-                } else {
-                    said.map { it.startMs }
-                }
-            val total =
-                lengthMs ?: (starts.last() + spoken.last().first.size * 1000L / rate + Phrases.TYPED_GAP_MS)
-            val buffer = ShortArray((total * rate / 1000).toInt() + 1)
-            spoken.forEachIndexed { i, (audio, _) ->
-                val at = (starts[i] * rate / 1000).toInt()
-                // A phrase that still runs into the next one ends where it starts, with a short fade.
-                val end =
-                    minOf(
-                        audio.size,
-                        (starts.getOrNull(i + 1)?.let { (it - starts[i]) * rate / 1000 }?.toInt() ?: audio.size),
-                        buffer.size - at,
-                    )
-                val fade = rate * FADE_MS / 1000
-                for (k in 0 until end) {
-                    val g = if (end < audio.size && k > end - fade) (end - k).toFloat() / fade else 1f
-                    buffer[at + k] = (audio[k] * g).toInt().toShort()
-                }
-            }
-            val pending = recordings.newRecording(projectId)
-            val ok = writeAac(buffer, rate, pending.part)
-            // The last point Stop can take effect: a voice stopped now is not kept.
-            val stopped = runCatching { progress(1f) }.exceptionOrNull()
-            if (stopped != null || !ok || !recordings.keep(pending)) {
-                recordings.discard(pending)
-                throw stopped ?: VoiceFailure(VoiceFailure.Reason.FAILED)
-            }
+            val result = SpokenVoices.write(projectId, said, lengthMs, spoken, recordings, byRule, progress)
             Log.i(
                 TAG,
                 "Voice made in ${t.totalMs} ms: engine $engineMs, dictionary $dictionaryMs, voices $voicesMs, " +
-                    "phrases $phrasesMs, file ${t.lap()}; $total ms long",
+                    "phrases $phrasesMs, file ${t.lap()}; ${result.lengthMs} ms long",
             )
-            SpokenVoice(
-                pending.ref,
-                said.mapIndexed { i, p -> p.copy(startMs = starts[i]) },
-                total,
-                byRule.distinct(),
-                spoken.indices.filter { i ->
-                    starts.getOrNull(i + 1)?.let { spoken[i].first.size * 1000L / rate > it - starts[i] } == true
-                },
-            )
+            result
         }
-
-    /**
-     * Writes [pcm] as AAC-LC in M4A. The encoder's priming plays as silence
-     * at the start, so the first frames of [pcm] are left out to match:
-     * the words then land at their times, as in a recording.
-     */
-    private fun writeAac(
-        pcm: ShortArray,
-        rate: Int,
-        file: java.io.File,
-    ): Boolean {
-        val encoder = VoiceRecorder.AacEncoder(file, rate)
-        return try {
-            encoder.open()
-            val skip = VoiceRecorder.ENCODER_DELAY_FRAMES
-            var at = 0L
-            val chunk = VoiceRecorder.CHUNK_FRAMES
-            while (at < pcm.size) {
-                val n = minOf(chunk.toLong(), pcm.size - at).toInt()
-                encoder.feed(at, pcm.copyOfRange(at.toInt(), at.toInt() + n), from = skip, end = null)
-                at += n
-            }
-            encoder.close()
-        } catch (e: Exception) {
-            file.delete()
-            false
-        } finally {
-            encoder.release()
-        }
-    }
 
     /** How long each step of a job took, for the log. */
     private class Steps {
@@ -496,10 +427,6 @@ class PackVoiceTools(
     companion object {
         private const val TAG = "VoiceTools"
         const val ASR_RATE = 16_000
-
-        /** The share of a voice's progress for saying its phrases; the rest is writing its file. */
-        private const val PHRASES_SHARE = 0.9f
-        private const val FADE_MS = 30
 
         /** The longest voice item the engine takes (memory grows with length). */
         const val MAX_MS = 10L * 60 * 1000

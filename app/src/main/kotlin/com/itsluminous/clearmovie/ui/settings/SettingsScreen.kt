@@ -280,14 +280,13 @@ fun SettingsScreen(
 
                 if (voiceChange != null) {
                     SectionHeader(stringResource(R.string.settings_section_voice))
+                    // Also where the voice pack cannot run (cm-voice-phone-tts): the phone's own voices may, and the
+                    // switch hides them too. The pack's own rows below still follow whether it runs.
                     SwitchRow(
                         title = stringResource(R.string.settings_voice_change),
-                        summary =
-                            stringResource(
-                                if (voiceChangeSupported) R.string.settings_voice_change_summary else R.string.voice_not_on_phone,
-                            ),
-                        checked = voiceChangeSupported && voiceChange,
-                        enabled = voiceChangeSupported,
+                        summary = stringResource(R.string.settings_voice_change_summary),
+                        checked = voiceChange,
+                        enabled = true,
                         onCheckedChange = onVoiceChange,
                         modifier = Modifier.testTag(SETTINGS_VOICE_CHANGE_TAG),
                     )

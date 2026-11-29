@@ -46,9 +46,11 @@ class ProjectMigrations(
          * frame's `volumeDb`, the level of the frame video's own sound. 7
          * (cm-voice-ducking): Lower for talk (`lowerWhenTalking`,
          * `lowerToDb`) on photo-and-video rows too. 8 (cm-voice-choice): a
-         * voice item's words spoken in another voice (`voiceOver`).
+         * voice item's words spoken in another voice (`voiceOver`). 9
+         * (cm-voice-phone-tts): a voice may be one of the phone's own
+         * (`phone:...`).
          */
-        const val CURRENT_VERSION = 8
+        const val CURRENT_VERSION = 9
 
         /**
          * 1 to 2: nothing to rewrite. A version 1 caption has no `attachedTo`,
@@ -88,6 +90,10 @@ class ProjectMigrations(
          * every voice item plays its recording as before. An older app
          * refuses a version 8 file rather than play a recording in place of
          * the voice the user chose without a word.
+         *
+         * 8 to 9: nothing to rewrite. Every older voice is one of the voice
+         * pack's, which version 9 reads the same. An older app refuses a
+         * version 9 file rather than fail on a phone voice it does not know.
          */
         val APP_STEPS: Map<Int, (JsonObject) -> JsonObject> =
             mapOf(
@@ -98,6 +104,7 @@ class ProjectMigrations(
                 5 to { old -> old },
                 6 to { old -> old },
                 7 to { old -> old },
+                8 to { old -> old },
             )
     }
 }

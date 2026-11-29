@@ -12,6 +12,7 @@ import com.itsluminous.clearmovie.data.preset.PresetStatus
 import com.itsluminous.clearmovie.data.preset.PresetStore
 import com.itsluminous.clearmovie.data.preset.SlotStatus
 import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
+import com.itsluminous.clearmovie.data.voice.VoiceSources
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.AnimKind
 import com.itsluminous.clearmovie.domain.model.AnimSlot
@@ -30,6 +31,7 @@ import com.itsluminous.clearmovie.domain.model.Transition
 import com.itsluminous.clearmovie.domain.model.TransitionKind
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.refitBox
+import com.itsluminous.clearmovie.ui.editor.VoiceMenu
 import com.itsluminous.clearmovie.ui.frame.keyedPicture
 import com.itsluminous.clearmovie.ui.navigation.Routes
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -68,8 +70,10 @@ data class PresetEditUi(
     val draftVoice: VoiceChoice? = null,
     /** A new default fit for new photos and videos (cm-fit-type), null while unchanged. */
     val draftFit: Fit? = null,
-    /** False where the voice pack cannot run on this phone: the default voice is off, and ignored here. */
+    /** False where the voice pack cannot run on this phone: its voices are not offered, and ignored here. */
     val voiceAvailable: Boolean = false,
+    /** The phone's own offline voices (cm-voice-phone-tts), once listed: offered too. */
+    val phoneVoices: List<VoiceChoice> = emptyList(),
     /**
      * Settings' Change voice (cm-voice-toggle): off, the Default voice card is hidden and new
      * recordings are kept in the user's own voice, whatever voice the preset keeps.
@@ -98,6 +102,9 @@ data class PresetEditUi(
 
     /** How new photos and videos fill the frame: the draft's, else the preset's. */
     val fit: Fit get() = draftFit ?: preset?.defaultFit ?: Fit.FILL_CROP
+
+    /** The voices the Default voice card offers. */
+    val voiceMenu: VoiceMenu get() = VoiceMenu(pack = if (voiceAvailable) VoiceChoice.PACK else emptyList(), others = phoneVoices)
 
     /** The default voice: the draft's, else the preset's. */
     val voice: VoiceChoice get() = draftVoice ?: preset?.voice ?: VoiceChoice.NONE
@@ -151,6 +158,8 @@ class PresetEditViewModel
         private val frameStills: FrameStills,
         voiceTools: VoiceTools,
         voiceChange: VoiceChangeSetting = VoiceChangeSetting.ON,
+        /** The voice sources besides the pack (cm-voice-phone-tts). */
+        private val voiceSources: VoiceSources = VoiceSources.NONE,
     ) : ViewModel() {
         val presetId: PresetId = PresetId(requireNotNull(savedState.get<String>(Routes.ARG_PRESET)))
 
@@ -178,9 +187,18 @@ class PresetEditViewModel
         private var job: Job? = null
         private var stillFor: String? = null
 
+        /** Whether the other sources' voices are listed, or being listed. */
+        private var listing = false
+
         init {
             refresh()
-            viewModelScope.launch { voiceChange.on.collect { on -> uiState.update { it.copy(voiceChange = on) } } }
+            viewModelScope.launch {
+                voiceChange.on.collect { on ->
+                    uiState.update { it.copy(voiceChange = on) }
+                    // The phone's engines are started only while Change voice is on, once.
+                    if (on) listVoices()
+                }
+            }
         }
 
         /** Reads the preset and its files again: called whenever the screen shows (setup may have changed a file). */
@@ -252,9 +270,21 @@ class PresetEditViewModel
             uiState.update { it.copy(draftEffects = effects) }
         }
 
+        /** Lists the other sources' voices (the phone's own), once, off the main thread. */
+        private fun listVoices() {
+            if (listing || voiceSources.list.isEmpty()) return
+            listing = true
+            viewModelScope.launch {
+                val lists = withContext(Dispatchers.IO) { voiceSources.list.map { s -> runCatching { s.voices() }.getOrNull() } }
+                uiState.update { it.copy(phoneVoices = lists.flatMap { l -> l.orEmpty() }) }
+                // A source that could not list its voices now is asked again the next time Change voice is read.
+                if (lists.any { it == null }) listing = false
+            }
+        }
+
         /** The voice a new voice recording starts in ([VoiceChoice.NONE] for No change); kept as it is where voices are off. */
         fun setVoice(voice: VoiceChoice) {
-            if (!uiState.value.voiceAvailable || !uiState.value.voiceChange) return
+            if (!uiState.value.voiceChange || !uiState.value.voiceMenu.has(voice)) return
             savedState[KEY_VOICE] = voice.id
             uiState.update { it.copy(draftVoice = voice) }
         }

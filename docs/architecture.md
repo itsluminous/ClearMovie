@@ -12,7 +12,7 @@ their imports.
 | --- | --- | --- |
 | `domain.model` | The project and preset model (below), `ThemeMode`, `AppSettings`: pure Kotlin | `android.*`, `androidx.*`, or any other app layer |
 | `render.plan` | `RenderPlanBuilder` and the `RenderPlan` it makes, and the preview's `PreviewSchedule`: pure Kotlin | `android.*`, `androidx.*`, Media3, or any other app layer but `domain` |
-| `domain.voice` | The voice choice's rules (cm-voice-choice): `Phrases` and `PhraseFit` (a recording's words as timed phrases, and fitting each voiced phrase before the next), `Phonemizer` (English through the pack's dictionary, unknown words by rule, numbers as words; Hindi through `HindiPhonemes`), `VoicePackManifest`: pure Kotlin | `android.*`, `androidx.*`, or any other app layer |
+| `domain.voice` | The voice choice's rules (cm-voice-choice): `Phrases` and `PhraseFit` (a recording's words as timed phrases, and fitting each voiced phrase before the next), `Phonemizer` (English through the pack's dictionary, unknown words by rule, numbers as words; Hindi through `HindiPhonemes`), `VoicePackManifest`; `PhoneVoices` (which of the phone's own voices are offered, cm-voice-phone-tts): pure Kotlin | `android.*`, `androidx.*`, or any other app layer |
 | `domain.record` | `RecordingSync`: lining a voice recording up with the picture: pure Kotlin | `android.*`, `androidx.*`, or any other app layer |
 | `domain.export` | The export's rules: the three sizes (`ExportQuality`), the free-space rule, the gallery file name, the time left: pure Kotlin | `android.*`, `androidx.*`, or any other app layer |
 | `render.media3` | The Media3 mapping: `CompositionFactory`, the GL effects, the gain processor, `RenderExporter`, `VideoExport` (hardware first, then software) | |
@@ -22,7 +22,7 @@ their imports.
 | `data.project` | `ProjectRepository` (autosave, named save, recovery), `AutosaveGuard`, `NewVideos` (new drafts), `ShareDrafts` (a share's pending draft), `ProjectMedia` (a project's files) | `ui` |
 | `data.preset` | `PresetStore`, the key-colour check, `LoudnessMeter`, `MediaProbe` | `ui` |
 | `data.media` | `MediaAccess`, `MediaResolver`, `MediaCopier`, `CopyBudget`, `MediaPermissions`, persisted grants, `newMainItems` (picked items to clips); for shares `ShareLinks`, `ShareTypes`, `CaptureOrder` and `CaptureDates`, `PendingShare` | `ui` |
-| `data.voice` | `VoicePackStore` (the voice pack on the phone, and taking in downloaded files), `VoiceEngine` (Vosk and Kokoro from the pack), `VoiceTools` / `PackVoiceTools` (a recording's words, and words to a new voice file); the pack download (cm-voice-pack-download): `PackDownloader` (the only code that uses the network), `PackDownloadJob`, `PackDownloads` | `ui` |
+| `data.voice` | `VoicePackStore` (the voice pack on the phone, and taking in downloaded files), `VoiceEngine` (Vosk and Kokoro from the pack), `VoiceTools` / `PackVoiceTools` (a recording's words, and words to a new voice file); `VoiceSource` and `VoiceSources` (where voices come from), `SpokenVoices` (the phrase fitting and file every source shares), `PhoneVoiceSource`, `PhoneTts` / `AndroidPhoneTts` and `Wav` (the phone's own voices, cm-voice-phone-tts); the pack download (cm-voice-pack-download): `PackDownloader` (the only code that uses the network), `PackDownloadJob`, `PackDownloads` | `ui` |
 | `data.record` | `VoiceRecorder` (microphone to AAC in M4A), `MicSource` and `AudioRecordMic`, `VoiceRecordings` (the files, and removing unused ones) | `ui` |
 | `data.files` | `AppFiles` (where files live), `SafeFileName`, `StorageUsage` | `ui` |
 | `data.export` | `ExportStore`: the export's hidden-then-shown entry in `Movies/ClearMovie` | `ui` |
@@ -770,6 +770,56 @@ the screen; the playhead is saved by `EditorViewModel`.
   default voice (`keepPresetVoice`). With it off, Storage shows the voice
   pack only while it is on the phone, and Hindi HD and standard Hindi only
   while they are, with Remove and nothing to download (`canDownload`).
+- **Voice sources and the phone's own voices** (cm-voice-phone-tts).
+  `VoiceChoice` is a sealed interface: `BuiltInVoice` (No change and the
+  pack's speakers, the ids as before) and `PhoneVoice`, one of the phone's
+  text-to-speech voices, stored as `phone:<locale>:<engine>:<voice>`
+  (`hi-IN`, `en-IN`, `en-GB` or `en-US`; a malformed or unknown id is
+  refused as an unknown enum value was; schema 9). A `VoiceSource` speaks
+  the voices of its `kind`: `VoiceTools` (the pack) and the `VoiceSources`
+  list from `RecordModule`, today `PhoneVoiceSource`; a new source (Piper,
+  Gemini) adds its own kind of `VoiceChoice` and goes into that list
+  (`usesPack` is true for No change and the pack only). The controller asks
+  the voice's own source to speak it, and every source makes its file
+  through `SpokenVoices` (each phrase at its time, up to 1.3x faster,
+  AAC-LC in M4A), so the plan, loudness and ducking treat them alike.
+  `VoiceMenu` is the one list every voice dropdown reads: No change, the
+  pack's voices where it runs, then the other sources' voices, under "Voice
+  pack" and "On this phone" headers when both show; a long name shrinks,
+  then takes two lines. "Spoken in" shows whenever there is a voice, and
+  moves a phone voice to the phone's voice for the other language.
+  The phone's voices are listed (TextToSpeech, which the manifest's
+  `<queries>` for `TTS_SERVICE` lets the app see) only while Change voice
+  is on, once per editor or Edit preset screen, and again when a sheet or
+  panel opens if an engine could not be read. Only engines that came with
+  the phone (a system app, updated or not) are offered, and no other is
+  ever started. Only offline voices are (`PhoneVoices.offline`: not
+  `isNetworkConnectionRequired`, no `networkTts` or `notInstalled`
+  feature, and not Google's language alias `legacySetLanguageVoice`;
+  Google lists `networkTimeoutMs` and `networkRetriesCount` on every voice,
+  its `-local` ones too, so those do not count), checked again before each
+  phrase with its locale, so the words go to that engine app on the phone.
+  Each is named by its language and region, numbered when the phone has
+  several ("Phone voice, Hindi 2"), since engines do not say whether a
+  voice is male or female. `AndroidPhoneTts` writes each phrase with
+  `synthesizeToFile` (with the older on-phone hints) into
+  `cacheDir/phone-voice/`, a file per phrase opened by the app (the engine
+  gets only the descriptor) and stopped past 35 MB; `Wav` reads it back
+  (mono or stereo up to 48 kHz, PCM 8 to 32 bits or float, mixed to mono)
+  and it is deleted; a rate the AAC encoder may not take is resampled up to
+  the next one. Typed words in a phone voice need nothing from the pack; a
+  recording's words still need its engine and recognizer, never its voices
+  file (`VoicePackStore.missing` with `voices` false), and where the pack
+  cannot run the field says so before recording. Settings' Change voice
+  works where the pack cannot run, since the phone's voices may. A voice
+  the phone no longer has is told once (`VOICE_GONE`); an engine that could
+  not be reached offers Try again; an item already made in it plays its
+  file. `VoiceRecorder.AacEncoder` ends every file with four AAC frames of
+  silence not counted as sound: Android 14's `c2.android.aac.encoder` drops
+  about three frames at the end, which made voice files shorter than their
+  items. Tested with a fake engine (`RecordModule.testPhoneTts`, debug
+  builds only): `PhoneVoiceDeviceTest`; `PhoneTtsRealCheck` (`-e
+  cm.phonetts true`) renders with the device's real engine.
 - **Voice pack download** (cm-voice-pack-download). The internet is used
   for this alone. Download in the pack dialog starts the unique
   `VoicePackDownloadWorker` (WorkManager, a `dataSync` foreground worker

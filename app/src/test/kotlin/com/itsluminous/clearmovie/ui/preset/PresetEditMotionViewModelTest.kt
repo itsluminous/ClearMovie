@@ -12,12 +12,21 @@ import com.itsluminous.clearmovie.data.media.MediaStoreGateway
 import com.itsluminous.clearmovie.data.preset.PresetParts
 import com.itsluminous.clearmovie.data.preset.PresetStore
 import com.itsluminous.clearmovie.data.preset.PresetStoreTest
+import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
+import com.itsluminous.clearmovie.data.voice.SpokenVoice
+import com.itsluminous.clearmovie.data.voice.VoiceSource
+import com.itsluminous.clearmovie.data.voice.VoiceSources
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.AnimKind
+import com.itsluminous.clearmovie.domain.model.PhoneLocale
+import com.itsluminous.clearmovie.domain.model.PhoneVoice
 import com.itsluminous.clearmovie.domain.model.PresetId
+import com.itsluminous.clearmovie.domain.model.ProjectId
+import com.itsluminous.clearmovie.domain.model.SpokenLanguage
 import com.itsluminous.clearmovie.domain.model.Transition
 import com.itsluminous.clearmovie.domain.model.TransitionKind
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
+import com.itsluminous.clearmovie.domain.model.VoicePhrase
 import com.itsluminous.clearmovie.testing.FakeMediaProvider
 import com.itsluminous.clearmovie.testing.FakeOtherAppProvider
 import com.itsluminous.clearmovie.testing.fileDatabase
@@ -89,8 +98,10 @@ class PresetEditMotionViewModelTest {
     private fun viewModel(
         state: SavedStateHandle,
         voices: VoiceTools = VOICES,
+        sources: VoiceSources = VoiceSources.NONE,
+        change: VoiceChangeSetting = VoiceChangeSetting.ON,
     ): PresetEditViewModel {
-        val vm = runBlocking(main) { PresetEditViewModel(state, store, { _, _, _ -> null }, voices) }
+        val vm = runBlocking(main) { PresetEditViewModel(state, store, { _, _, _ -> null }, voices, change, sources) }
         await(vm) { it.preset != null }
         return vm
     }
@@ -202,7 +213,66 @@ class PresetEditMotionViewModelTest {
         assertThat(vm.ui.value.voice).isEqualTo(VoiceChoice.NONE)
     }
 
+    @Test
+    fun `the phone's own voices are offered as a default too, also where the pack cannot run, and kept`() {
+        // cm-voice-phone-tts.
+        val hindi = PhoneVoice(PhoneLocale.HINDI, "com.google.android.tts", "hi-in-x-hia-local")
+        var listed = 0
+        val phone =
+            object : VoiceSource {
+                override val kind = VoiceChoice.Source.PHONE
+
+                override fun voices(): List<VoiceChoice>? {
+                    listed++
+                    return listOf(hindi)
+                }
+
+                override fun speak(
+                    projectId: ProjectId,
+                    phrases: List<VoicePhrase>,
+                    voice: VoiceChoice,
+                    language: SpokenLanguage,
+                    lengthMs: Long?,
+                    progress: (Float) -> Unit,
+                ): SpokenVoice = error("not in this test")
+            }
+        val id = made()
+        val state = SavedStateHandle(mapOf(Routes.ARG_PRESET to id.value))
+        val vm = viewModel(state, VoiceTools.NONE, VoiceSources(listOf(phone)))
+        await(vm) { it.phoneVoices.isNotEmpty() }
+        assertThat(
+            vm.ui.value.voiceMenu
+                .all(),
+        ).containsExactly(VoiceChoice.NONE, hindi).inOrder()
+        runBlocking(main) { vm.setVoice(VoiceChoice.BRITISH_MALE) }
+        assertThat(vm.ui.value.draftVoice).isNull()
+        runBlocking(main) { vm.setVoice(hindi) }
+        assertThat(vm.ui.value.voice).isEqualTo(hindi)
+        // Kept with the screen by its id.
+        val again = viewModel(state, VoiceTools.NONE, VoiceSources(listOf(phone)))
+        assertThat(again.ui.value.voice).isEqualTo(hindi)
+        runBlocking(main) { again.save("Shaadi", "") }
+        await(again) { it.draftVoice == null && !it.busy }
+        assertThat(runBlocking { store.definition(id) }!!.preset.voice).isEqualTo(hindi)
+        // Change voice off: the phone's engines are not started.
+        val before = listed
+        val off = viewModel(SavedStateHandle(mapOf(Routes.ARG_PRESET to made().value)), VOICES, VoiceSources(listOf(phone)), OFF)
+        Thread.sleep(200)
+        assertThat(listed).isEqualTo(before)
+        assertThat(off.ui.value.phoneVoices).isEmpty()
+    }
+
     private companion object {
+        /** Settings' Change voice, off. */
+        val OFF: VoiceChangeSetting =
+            object : VoiceChangeSetting {
+                override val on = kotlinx.coroutines.flow.flowOf(false)
+
+                override fun peek() = false
+
+                override suspend fun set(on: Boolean) = Unit
+            }
+
         /** Voices that can run (the pack's files need not be there: the choice never asks for them). */
         val VOICES: VoiceTools =
             object : VoiceTools by VoiceTools.NONE {

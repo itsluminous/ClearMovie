@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.ui.editor.VoiceChoiceField
+import com.itsluminous.clearmovie.ui.editor.VoiceMenu
 
 const val PRESET_VOICE_TAG = "preset_voice"
 const val PRESET_VOICE_CHOICE_TAG = "preset_default_voice"
@@ -22,14 +23,15 @@ const val PRESET_VOICE_CHOICE_TAG = "preset_default_voice"
 /**
  * The preset's default voice (cm-preset-voice-default): the voice a new
  * voice recording in its videos starts in, chosen from the Record voice
- * sheet's own list. Where the voice pack cannot run on this phone the
- * choice is off and shows No change, which is what recordings get here;
- * the preset keeps the voice it has.
+ * sheet's own list ([menu]: the pack's voices where it runs, and the phone's
+ * own offline voices, cm-voice-phone-tts). A voice this phone does not offer
+ * shows as No change, which is what recordings get here; the preset keeps
+ * the voice it has.
  */
 @Composable
 internal fun VoiceDefaultCard(
     voice: VoiceChoice,
-    available: Boolean,
+    menu: VoiceMenu,
     onVoice: (VoiceChoice) -> Unit,
 ) {
     Card(
@@ -47,8 +49,8 @@ internal fun VoiceDefaultCard(
             )
             VoiceChoiceField(
                 label = stringResource(R.string.voice_in_video),
-                voice = if (available) voice else VoiceChoice.NONE,
-                available = available,
+                voice = if (menu.has(voice)) voice else VoiceChoice.NONE,
+                menu = menu,
                 tag = PRESET_VOICE_CHOICE_TAG,
                 onVoice = onVoice,
             )

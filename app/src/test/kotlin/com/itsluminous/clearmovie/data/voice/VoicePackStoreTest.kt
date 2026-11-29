@@ -1,7 +1,10 @@
 package com.itsluminous.clearmovie.data.voice
 
 import com.google.common.truth.Truth.assertThat
+import com.itsluminous.clearmovie.domain.model.PhoneLocale
+import com.itsluminous.clearmovie.domain.model.PhoneVoice
 import com.itsluminous.clearmovie.domain.model.SpokenLanguage
+import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.voice.VoicePackFile
 import com.itsluminous.clearmovie.domain.voice.VoicePackManifest
 import org.junit.Rule
@@ -82,6 +85,30 @@ class VoicePackStoreTest {
         s.remove()
         assertThat(s.anyAdded()).isFalse()
         assertThat(s.missing(null)).hasSize(2)
+    }
+
+    @Test
+    fun `a phone voice needs nothing for typed words, and only the engine and recognizer for spoken ones`() {
+        // cm-voice-phone-tts: the phone's own voice says the words; the pack only finds them.
+        val s = store()
+        val phone = PhoneVoice(PhoneLocale.INDIAN_ENGLISH, "com.google.android.tts", "en-in-x-ene-local")
+        assertThat(s.missing(null, phone)).isEmpty()
+        assertThat(s.missing(SpokenLanguage.ENGLISH, phone).map { it.file }).containsExactly("engine-x86_64.zip", "speech-english.zip")
+        assertThat(
+            s.missing(SpokenLanguage.ENGLISH, voices = false).map { it.file },
+        ).containsExactly("engine-x86_64.zip", "speech-english.zip")
+        // The pack's voices, and No change, still ask for the voices file as before.
+        assertThat(s.missing(null, VoiceChoice.INDIAN_FEMALE).map { it.file }).containsExactly("voices.zip", "engine-x86_64.zip")
+        assertThat(s.missing(null, VoiceChoice.NONE).map { it.file }).containsExactly("voices.zip", "engine-x86_64.zip")
+        assertThat(s.engineAdded()).isFalse()
+        s.add(listOf({ engine.inputStream() }, { english.inputStream() }))
+        assertThat(s.engineAdded()).isTrue()
+        assertThat(s.missing(SpokenLanguage.ENGLISH, phone)).isEmpty()
+        assertThat(s.missing(SpokenLanguage.ENGLISH).map { it.file }).containsExactly("voices.zip")
+        // Another phone's engine is not this phone's.
+        val arm = VoicePackStore(tmp.newFolder("arm"), manifest, "arm64-v8a") { Long.MAX_VALUE }
+        arm.add(listOf({ engine.inputStream() }))
+        assertThat(arm.engineAdded()).isFalse()
     }
 
     @Test

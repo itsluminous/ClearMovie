@@ -12,10 +12,14 @@ import com.itsluminous.clearmovie.data.files.AppFiles
 import com.itsluminous.clearmovie.data.record.AudioRecordMic
 import com.itsluminous.clearmovie.data.record.MicSources
 import com.itsluminous.clearmovie.data.record.VoiceRecordings
+import com.itsluminous.clearmovie.data.voice.AndroidPhoneTts
 import com.itsluminous.clearmovie.data.voice.PackDownloader
 import com.itsluminous.clearmovie.data.voice.PackDownloads
 import com.itsluminous.clearmovie.data.voice.PackVoiceTools
+import com.itsluminous.clearmovie.data.voice.PhoneTts
+import com.itsluminous.clearmovie.data.voice.PhoneVoiceSource
 import com.itsluminous.clearmovie.data.voice.VoicePackStore
+import com.itsluminous.clearmovie.data.voice.VoiceSources
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.ProjectId
@@ -55,6 +59,13 @@ object RecordModule {
      */
     @Volatile
     var testVoiceTools: VoiceTools? = null
+
+    /**
+     * A test may put its own text-to-speech in place of the phone's (cm-voice-phone-tts: the
+     * emulator has no engine); null in the app, and never read in a release build.
+     */
+    @Volatile
+    var testPhoneTts: PhoneTts? = null
 
     @OptIn(UnstableApi::class)
     @Provides
@@ -184,6 +195,8 @@ object RecordModule {
             progress: (Float) -> Unit,
         ) = tools.recognize(projectId, media, language, progress)
 
+        override fun voices() = tools.voices()
+
         override fun speak(
             projectId: ProjectId,
             phrases: List<VoicePhrase>,
@@ -192,6 +205,22 @@ object RecordModule {
             lengthMs: Long?,
             progress: (Float) -> Unit,
         ) = tools.speak(projectId, phrases, voice, language, lengthMs, progress)
+    }
+
+    /**
+     * The voice sources besides the pack (cm-voice-phone-tts): the phone's own offline voices. A
+     * new source (Piper, Gemini) is added to this list.
+     */
+    @Provides
+    @Singleton
+    fun provideVoiceSources(
+        @ApplicationContext context: Context,
+        recordings: VoiceRecordings,
+    ): VoiceSources {
+        val phone = AndroidPhoneTts(context)
+        // The test seam only in a debug build (device tests); a release build uses the phone's engines directly.
+        val tts: () -> PhoneTts = if (BuildConfig.DEBUG) ({ testPhoneTts ?: phone }) else ({ phone })
+        return VoiceSources(listOf(PhoneVoiceSource(tts, recordings, File(context.cacheDir, "phone-voice"))))
     }
 
     /** The one class that uses the internet: it downloads voice pack files (cm-voice-pack-download). */

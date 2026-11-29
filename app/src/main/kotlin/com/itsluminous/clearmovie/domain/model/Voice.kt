@@ -1,52 +1,69 @@
 package com.itsluminous.clearmovie.domain.model
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 /**
  * The voices a voice item can be spoken in (cm-voice-choice). [NONE] is "No
- * change": the item plays the recording as it was made. Every other voice is
- * one of the bundled voice pack's speakers ([speaker], a Kokoro voice), so an
- * id sounds the same on every phone; a preset can store one as its default.
- * The labels live in the app's strings, keyed by [id].
+ * change": the item plays the recording as it was made. The other voices
+ * come from a [Source] (cm-voice-phone-tts): the bundled voice pack's
+ * speakers ([BuiltInVoice], a Kokoro voice each, so an id sounds the same on
+ * every phone), or one of the phone's own text-to-speech voices
+ * ([PhoneVoice], which only the phone it is on may have). A voice is stored
+ * by its [id]; a preset can store one as its default. A new source adds its
+ * own kind of voice here and to [Source]. The labels live in the app's strings.
  */
-@Serializable
-enum class VoiceChoice(
-    val id: String,
-    val gender: Gender?,
-    val accent: Accent?,
-    /** The speaker in the voice pack, or -1 for [NONE]. */
-    val speaker: Int,
+@Serializable(with = VoiceChoiceSerializer::class)
+sealed interface VoiceChoice {
+    /** The stored name of this voice. */
+    val id: String
+
+    /** A short name for test tags and logs (an enum's own name for [BuiltInVoice]). */
+    val name: String
+
+    /** Where the voice is made. */
+    val source: Source
+
+    /** Whether the voice is known to be male or female (null: No change, or not known). */
+    val gender: Gender? get() = null
+
+    /** The voice pack's accent (null for every other voice). */
+    val accent: Accent? get() = null
+
+    /** The speaker in the voice pack, or -1 for a voice that is not one of its speakers. */
+    val speaker: Int get() = -1
+
     /** Whether this voice is in Hindi HD's voices file only (cm-hindi-voices). */
-    val needsHd: Boolean = false,
-) {
-    @SerialName("none")
-    NONE("none", null, null, -1),
+    val needsHd: Boolean get() = false
 
-    @SerialName("british_male")
-    BRITISH_MALE("british_male", Gender.MALE, Accent.BRITISH, 26),
+    /**
+     * Whether making this voice takes the voice pack's voices file: the pack's own speakers, and No
+     * change (finding words for it asks for the voices too, so a voice can be made from them next).
+     * A voice from elsewhere needs nothing from the pack for typed words, and only its speech
+     * recognizer for spoken ones.
+     */
+    val usesPack: Boolean get() = source == Source.NONE || source == Source.PACK
 
-    @SerialName("british_female")
-    BRITISH_FEMALE("british_female", Gender.FEMALE, Accent.BRITISH, 21),
+    /** Whether this voice can say words in [language] ("No change" always can: it says nothing new). */
+    fun speaks(language: SpokenLanguage): Boolean
 
-    @SerialName("indian_male")
-    INDIAN_MALE("indian_male", Gender.MALE, Accent.INDIAN, 33),
+    /** This voice, or for [language] it cannot say, the Indian voice of the same gender (No change stays). */
+    fun forLanguage(language: SpokenLanguage): VoiceChoice =
+        when {
+            speaks(language) -> this
+            gender == Gender.MALE -> BuiltInVoice.INDIAN_MALE
+            else -> BuiltInVoice.INDIAN_FEMALE
+        }
 
-    @SerialName("indian_female")
-    INDIAN_FEMALE("indian_female", Gender.FEMALE, Accent.INDIAN, 31),
-
-    @SerialName("indian_male_2")
-    INDIAN_MALE_2("indian_male_2", Gender.MALE, Accent.INDIAN, 34, needsHd = true),
-
-    @SerialName("indian_female_2")
-    INDIAN_FEMALE_2("indian_female_2", Gender.FEMALE, Accent.INDIAN, 32, needsHd = true),
-
-    @SerialName("american_male")
-    AMERICAN_MALE("american_male", Gender.MALE, Accent.AMERICAN, 16),
-
-    @SerialName("american_female")
-    AMERICAN_FEMALE("american_female", Gender.FEMALE, Accent.AMERICAN, 3),
-    ;
+    /** Where a voice is made: nowhere (No change), the voice pack, or the phone's own text-to-speech. */
+    enum class Source { NONE, PACK, PHONE }
 
     enum class Gender { MALE, FEMALE }
 
@@ -59,26 +76,140 @@ enum class VoiceChoice(
         AMERICAN(setOf(SpokenLanguage.ENGLISH)),
     }
 
-    /** This voice, or for [language] it cannot say, the Indian voice of the same gender (No change stays). */
-    fun forLanguage(language: SpokenLanguage): VoiceChoice =
-        when {
-            speaks(language) -> this
-            gender == Gender.MALE -> INDIAN_MALE
-            else -> INDIAN_FEMALE
-        }
+    companion object {
+        val NONE: VoiceChoice get() = BuiltInVoice.NONE
+        val BRITISH_MALE: VoiceChoice get() = BuiltInVoice.BRITISH_MALE
+        val BRITISH_FEMALE: VoiceChoice get() = BuiltInVoice.BRITISH_FEMALE
+        val INDIAN_MALE: VoiceChoice get() = BuiltInVoice.INDIAN_MALE
+        val INDIAN_FEMALE: VoiceChoice get() = BuiltInVoice.INDIAN_FEMALE
+        val INDIAN_MALE_2: VoiceChoice get() = BuiltInVoice.INDIAN_MALE_2
+        val INDIAN_FEMALE_2: VoiceChoice get() = BuiltInVoice.INDIAN_FEMALE_2
+        val AMERICAN_MALE: VoiceChoice get() = BuiltInVoice.AMERICAN_MALE
+        val AMERICAN_FEMALE: VoiceChoice get() = BuiltInVoice.AMERICAN_FEMALE
 
-    /** Whether this voice can say words in [language] ("No change" always can: it says nothing new). */
-    fun speaks(language: SpokenLanguage): Boolean = accent?.languages?.contains(language) ?: true
+        /** No change and the voice pack's voices, in menu order: No change first. */
+        val entries: List<VoiceChoice> get() = BuiltInVoice.entries
+
+        /** The voice pack's voices to offer, in menu order, after No change. */
+        val MENU: List<VoiceChoice> get() = BuiltInVoice.entries
+
+        /** The voice pack's own voices, without No change. */
+        val PACK: List<VoiceChoice> get() = BuiltInVoice.entries.filter { it != BuiltInVoice.NONE }
+
+        /** The voice with [id], or null for an id this version does not know (or a malformed one). */
+        fun fromId(id: String?): VoiceChoice? = BuiltInVoice.entries.firstOrNull { it.id == id } ?: PhoneVoice.fromId(id)
+
+        /** The voice pack's voices that can say words in [language], No change first. */
+        fun forLanguage(language: SpokenLanguage): List<VoiceChoice> = MENU.filter { it.speaks(language) }
+    }
+}
+
+/** No change and the voice pack's speakers (cm-voice-choice). */
+enum class BuiltInVoice(
+    override val id: String,
+    override val gender: VoiceChoice.Gender?,
+    override val accent: VoiceChoice.Accent?,
+    override val speaker: Int,
+    override val needsHd: Boolean = false,
+) : VoiceChoice {
+    NONE("none", null, null, -1),
+    BRITISH_MALE("british_male", VoiceChoice.Gender.MALE, VoiceChoice.Accent.BRITISH, 26),
+    BRITISH_FEMALE("british_female", VoiceChoice.Gender.FEMALE, VoiceChoice.Accent.BRITISH, 21),
+    INDIAN_MALE("indian_male", VoiceChoice.Gender.MALE, VoiceChoice.Accent.INDIAN, 33),
+    INDIAN_FEMALE("indian_female", VoiceChoice.Gender.FEMALE, VoiceChoice.Accent.INDIAN, 31),
+    INDIAN_MALE_2("indian_male_2", VoiceChoice.Gender.MALE, VoiceChoice.Accent.INDIAN, 34, needsHd = true),
+    INDIAN_FEMALE_2("indian_female_2", VoiceChoice.Gender.FEMALE, VoiceChoice.Accent.INDIAN, 32, needsHd = true),
+    AMERICAN_MALE("american_male", VoiceChoice.Gender.MALE, VoiceChoice.Accent.AMERICAN, 16),
+    AMERICAN_FEMALE("american_female", VoiceChoice.Gender.FEMALE, VoiceChoice.Accent.AMERICAN, 3),
+    ;
+
+    override val source: VoiceChoice.Source get() = if (this == NONE) VoiceChoice.Source.NONE else VoiceChoice.Source.PACK
+
+    override fun speaks(language: SpokenLanguage): Boolean = accent?.languages?.contains(language) ?: true
+}
+
+/** The languages and regions of the phone's own voices the app offers (cm-voice-phone-tts), in menu order. */
+enum class PhoneLocale(
+    /** The BCP 47 tag stored in a [PhoneVoice]'s id. */
+    val tag: String,
+    val language: SpokenLanguage,
+) {
+    HINDI("hi-IN", SpokenLanguage.HINDI),
+    INDIAN_ENGLISH("en-IN", SpokenLanguage.ENGLISH),
+    BRITISH_ENGLISH("en-GB", SpokenLanguage.ENGLISH),
+    AMERICAN_ENGLISH("en-US", SpokenLanguage.ENGLISH),
+    ;
 
     companion object {
-        /** The voices to offer, in menu order: No change first. */
-        val MENU: List<VoiceChoice> = entries.toList()
+        fun fromTag(tag: String): PhoneLocale? = entries.firstOrNull { it.tag == tag }
+    }
+}
 
-        /** The voice with [id], or null for an id this version does not know. */
-        fun fromId(id: String?): VoiceChoice? = entries.firstOrNull { it.id == id }
+/**
+ * One of the phone's own text-to-speech voices (cm-voice-phone-tts): voice [voiceName] of the
+ * engine app [engine], which says words in [locale]'s language only. Stored as
+ * `phone:<locale>:<engine>:<voice>`; only voices that work without the internet are offered.
+ * Another phone, or this one after the voice was removed, may not have it: an item already made
+ * in it still plays its file, and only making it again needs the voice.
+ */
+data class PhoneVoice(
+    val locale: PhoneLocale,
+    val engine: String,
+    val voiceName: String,
+) : VoiceChoice {
+    init {
+        require(ENGINE.matches(engine)) { "engine name" }
+        require(VOICE.matches(voiceName)) { "voice name" }
+    }
 
-        /** The voices that can say words in [language], No change first. */
-        fun forLanguage(language: SpokenLanguage): List<VoiceChoice> = MENU.filter { it.speaks(language) }
+    override val id: String get() = "$PREFIX${locale.tag}:$engine:$voiceName"
+    override val name: String get() = "phone_" + voiceName.lowercase().replace(Regex("[^a-z0-9]"), "_")
+    override val source: VoiceChoice.Source get() = VoiceChoice.Source.PHONE
+
+    override fun speaks(language: SpokenLanguage): Boolean = language == locale.language
+
+    override fun toString(): String = name
+
+    companion object {
+        private const val PREFIX = "phone:"
+
+        /** An Android package name. */
+        private val ENGINE = Regex("[A-Za-z][A-Za-z0-9_]{0,49}(\\.[A-Za-z0-9_]{1,50}){1,9}")
+
+        /** A voice name as engines give them (`hi-in-x-hia-local`): no colons, no spaces. */
+        private val VOICE = Regex("[A-Za-z0-9._#@+-]{1,100}")
+
+        /** The voice for [engine]'s [voiceName] in [locale], or null for a name the app cannot store. */
+        fun of(
+            locale: PhoneLocale,
+            engine: String,
+            voiceName: String,
+        ): PhoneVoice? = if (ENGINE.matches(engine) && VOICE.matches(voiceName)) PhoneVoice(locale, engine, voiceName) else null
+
+        /** The phone voice stored as [id], or null for anything else (the id comes from untrusted JSON). */
+        fun fromId(id: String?): PhoneVoice? {
+            if (id == null || !id.startsWith(PREFIX) || id.length > 300) return null
+            val parts = id.removePrefix(PREFIX).split(':')
+            if (parts.size != 3) return null
+            val locale = PhoneLocale.fromTag(parts[0]) ?: return null
+            return of(locale, parts[1], parts[2])
+        }
+    }
+}
+
+/** A voice stored as its id; an id this version does not know is refused, as an unknown enum value was. */
+object VoiceChoiceSerializer : KSerializer<VoiceChoice> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("com.itsluminous.clearmovie.VoiceChoice", PrimitiveKind.STRING)
+
+    override fun serialize(
+        encoder: Encoder,
+        value: VoiceChoice,
+    ) = encoder.encodeString(value.id)
+
+    override fun deserialize(decoder: Decoder): VoiceChoice {
+        val id = decoder.decodeString()
+        return VoiceChoice.fromId(id) ?: throw SerializationException("unknown voice")
     }
 }
 

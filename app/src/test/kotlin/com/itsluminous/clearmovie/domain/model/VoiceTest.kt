@@ -197,7 +197,7 @@ class VoiceTest {
     }
 
     @Test
-    fun `a voice is saved at schema 8, read back the same, and a schema 7 voice item reads as a plain recording`() {
+    fun `a voice is saved at the current schema, read back the same, and a schema 7 voice item reads as a plain recording`() {
         val codec = ProjectCodec()
         val voiced =
             withRecording().setVoiceOver(
@@ -205,7 +205,7 @@ class VoiceTest {
                 VoiceOver(VoiceChoice.INDIAN_MALE, SpokenLanguage.HINDI, WordsSource.SPOKEN, words, made),
             )
         val text = codec.encode(voiced)
-        assertThat(text).contains("\"schemaVersion\": 8")
+        assertThat(text).contains("\"schemaVersion\": ${ProjectMigrations.CURRENT_VERSION}")
         assertThat(text).contains("\"voice\": \"indian_male\"")
         assertThat(text).contains("\"language\": \"hi\"")
         val back = codec.decode(text) as ProjectDecodeResult.Ok
@@ -247,7 +247,7 @@ class VoiceTest {
                 .voiceOver
                 ?.phrases,
         ).isEqualTo(words)
-        val older = codec.encode(withRecording()).replace("\"schemaVersion\": 8", "\"schemaVersion\": 7")
+        val older = codec.encode(withRecording()).replace("\"schemaVersion\": ${ProjectMigrations.CURRENT_VERSION}", "\"schemaVersion\": 7")
         val read = codec.decode(older) as ProjectDecodeResult.Ok
         assertThat(read.fromVersion).isEqualTo(7)
         assertThat(read.project.rec().voiceOver).isNull()

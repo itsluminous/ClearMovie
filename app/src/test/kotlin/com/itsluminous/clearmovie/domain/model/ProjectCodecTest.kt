@@ -33,7 +33,7 @@ class ProjectCodecTest {
 
     @Test
     fun `golden fixtures round-trip byte for byte`() {
-        for (name in listOf("rich-v8.json", "blank-v8.json")) {
+        for (name in listOf("rich-v9.json", "blank-v9.json")) {
             val text = fixture(name)
             assertThat(codec.encode(ok(text).project)).isEqualTo(text)
         }
@@ -48,7 +48,7 @@ class ProjectCodecTest {
             assertThat(result.repaired).isFalse()
             assertThat(result.project.shape).isEqualTo(CanvasShape.LANDSCAPE)
             assertThat(result.project.askShape).isFalse()
-            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v8.json"))
+            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v9.json"))
         }
     }
 
@@ -59,7 +59,7 @@ class ProjectCodecTest {
             val result = ok(fixture("$name-v3.json"))
             assertThat(result.fromVersion).isEqualTo(3)
             assertThat(result.repaired).isFalse()
-            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v8.json"))
+            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v9.json"))
             val captions =
                 result.project.tracks
                     .flatMap { it.clips }
@@ -160,7 +160,7 @@ class ProjectCodecTest {
             val result = ok(fixture("$name-v5.json"))
             assertThat(result.fromVersion).isEqualTo(5)
             assertThat(result.repaired).isFalse()
-            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v8.json"))
+            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v9.json"))
             val frames =
                 result.project.tracks
                     .flatMap { it.clips }
@@ -178,7 +178,18 @@ class ProjectCodecTest {
             val result = ok(text)
             assertThat(result.fromVersion).isEqualTo(6)
             assertThat(result.repaired).isFalse()
-            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v8.json"))
+            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v9.json"))
+        }
+    }
+
+    @Test
+    fun `a schema 8 project reads exactly as before and saves at the current schema`() {
+        // cm-voice-phone-tts: schema 9 lets a voice be one of the phone's own. Every schema 8 voice is the pack's.
+        for (name in listOf("rich", "blank")) {
+            val result = ok(fixture("$name-v8.json"))
+            assertThat(result.fromVersion).isEqualTo(8)
+            assertThat(result.repaired).isFalse()
+            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v9.json"))
         }
     }
 
@@ -242,8 +253,8 @@ class ProjectCodecTest {
     fun `the rich fixture is the project the test builds`() {
         // If the model changes shape, this fails before the byte comparison
         // hides why; regenerate the fixture only for an intended change.
-        assertThat(ok(fixture("rich-v8.json")).project).isEqualTo(Fixtures.richProject())
-        assertThat(codec.encode(Fixtures.richProject())).isEqualTo(fixture("rich-v8.json"))
+        assertThat(ok(fixture("rich-v9.json")).project).isEqualTo(Fixtures.richProject())
+        assertThat(codec.encode(Fixtures.richProject())).isEqualTo(fixture("rich-v9.json"))
     }
 
     @Test
@@ -253,7 +264,7 @@ class ProjectCodecTest {
             val result = ok(fixture(name))
             assertThat(result.fromVersion).isEqualTo(1)
             assertThat(result.repaired).isFalse()
-            assertThat(codec.encode(result.project)).startsWith("{\n    \"schemaVersion\": 8,")
+            assertThat(codec.encode(result.project)).startsWith("{\n    \"schemaVersion\": 9,")
         }
         val rich = ok(fixture("rich-v1.json")).project
         assertThat(rich).isEqualTo(Fixtures.richProjectV1())
@@ -267,7 +278,7 @@ class ProjectCodecTest {
         assertThat(ok(codec.encode(rich)).project).isEqualTo(rich)
         // The app's chain starts at schema 1.
         assertThat(ProjectMigrations().oldestVersion).isEqualTo(1)
-        assertThat(ProjectMigrations.CURRENT_VERSION).isEqualTo(8)
+        assertThat(ProjectMigrations.CURRENT_VERSION).isEqualTo(9)
     }
 
     @Test
@@ -424,7 +435,7 @@ class ProjectCodecTest {
 
     @Test
     fun `a project from a newer app is refused`() {
-        val newer = fixture("blank-v8.json").replace("\"schemaVersion\": 8", "\"schemaVersion\": 9")
+        val newer = fixture("blank-v9.json").replace("\"schemaVersion\": 9", "\"schemaVersion\": 10")
         assertThat(failed(newer)).isEqualTo(ProjectDecodeResult.Reason.NEWER_VERSION)
     }
 

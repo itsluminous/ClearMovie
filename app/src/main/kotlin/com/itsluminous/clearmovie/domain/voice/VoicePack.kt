@@ -78,14 +78,19 @@ data class VoicePackManifest(
     fun pieceBySha(sha256: String): Pair<VoicePackFile, VoicePackPiece>? =
         files.firstNotNullOfOrNull { f -> f.pieces.firstOrNull { it.sha256.equals(sha256, ignoreCase = true) }?.let { f to it } }
 
-    /** The files a phone with [abi] needs to voice words, and to recognize speech in [speech] (null: typed words only). */
+    /**
+     * The files a phone with [abi] needs to voice words in the pack's voices, and to recognize
+     * speech in [speech] (null: typed words only). Without [voices] (cm-voice-phone-tts: another
+     * source voices them) the voices file is left out.
+     */
     fun needed(
         abi: String,
         speech: SpokenLanguage?,
+        voices: Boolean = true,
     ): List<VoicePackFile> =
         files.filter { f ->
             when (f.part) {
-                VoicePackFile.VOICES -> true
+                VoicePackFile.VOICES -> voices
                 VoicePackFile.ENGINE -> f.abi == abi
                 VoicePackFile.SPEECH_EN -> speech == SpokenLanguage.ENGLISH
                 VoicePackFile.SPEECH_HI -> speech == SpokenLanguage.HINDI

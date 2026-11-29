@@ -246,8 +246,13 @@ class VoiceRecorder(
         private var muxer: MediaMuxer? = null
         private var track = -1
         private val info = MediaCodec.BufferInfo()
+
+        /** Frames of sound fed so far (the [close] padding not counted). */
         var written = 0L
             private set
+
+        /** Frames handed to the encoder, the padding included: their timestamps. */
+        private var fed = 0L
         private var muxed = 0
 
         fun open() {
@@ -301,22 +306,34 @@ class VoiceRecorder(
                     slice.limit(slice.position() + n)
                     input.put(slice)
                     bytes.position(bytes.position() + n)
-                    c.queueInputBuffer(index, 0, n, RecordingSync.ptsUs(written, rate), 0)
+                    c.queueInputBuffer(index, 0, n, RecordingSync.ptsUs(fed, rate), 0)
+                    fed += n / 2
                     written += n / 2
                 }
                 drain(endOfStream = false)
             }
         }
 
-        /** Ends the stream and writes the file; true when it is complete. */
+        /**
+         * Ends the stream and writes the file; true when it is complete. [TAIL_PAD_FRAMES] of silence go
+         * in first, not counted in [written]: Android 14's `c2.android.aac.encoder` drops about three
+         * frames at the end of its input (cm-voice-phone-tts, seen on an Android 14 image), and the file
+         * must never be shorter than the frames written, or an export refuses the item ("A clip is
+         * longer than its file"). Where nothing is dropped the file only ends in that much silence.
+         */
         fun close(): Boolean {
             val c = codec ?: return false
+            if (written > 0) {
+                val real = written
+                feed(0, ShortArray(TAIL_PAD_FRAMES), 0, null)
+                written = real
+            }
             var queued = false
             repeat(EOS_TRIES) {
                 if (!queued) {
                     val index = c.dequeueInputBuffer(TIMEOUT_US)
                     if (index >= 0) {
-                        c.queueInputBuffer(index, 0, 0, RecordingSync.ptsUs(written, rate), MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                        c.queueInputBuffer(index, 0, 0, RecordingSync.ptsUs(fed, rate), MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                         queued = true
                     }
                 }
@@ -383,6 +400,9 @@ class VoiceRecorder(
         private const val TAG = "VoiceRecorder"
         private const val NANOS = 1_000_000_000L
         const val CHUNK_FRAMES = 1024
+
+        /** Silence after the last frame of a file ([AacEncoder.close]): four AAC frames. */
+        internal const val TAIL_PAD_FRAMES = 4 * 1024
         private const val MAX_PENDING_FRAMES = 10 * AudioRecordMic.SAMPLE_RATE
         private const val BIT_RATE = 96_000
         private const val TIMEOUT_US = 10_000L

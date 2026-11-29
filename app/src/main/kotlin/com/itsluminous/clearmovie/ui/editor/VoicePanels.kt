@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,7 +23,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -36,22 +39,34 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.voice.PackDownloadError
 import com.itsluminous.clearmovie.data.voice.PackDownloadState
 import com.itsluminous.clearmovie.domain.model.AudioClip
+import com.itsluminous.clearmovie.domain.model.BuiltInVoice
 import com.itsluminous.clearmovie.domain.model.Limits
+import com.itsluminous.clearmovie.domain.model.PhoneLocale
+import com.itsluminous.clearmovie.domain.model.PhoneVoice
 import com.itsluminous.clearmovie.domain.model.SpokenLanguage
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.VoicePhrase
@@ -59,6 +74,8 @@ import com.itsluminous.clearmovie.domain.model.WordsSource
 import com.itsluminous.clearmovie.domain.voice.HindiModel
 import com.itsluminous.clearmovie.domain.voice.VoicePackManifest
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
+import com.itsluminous.clearmovie.ui.components.MAX_LABEL_LINES
+import com.itsluminous.clearmovie.ui.components.MIN_LABEL_FONT_SIZE
 import com.itsluminous.clearmovie.ui.components.PackDownloadNotice
 import com.itsluminous.clearmovie.ui.components.durationText
 import com.itsluminous.clearmovie.ui.components.rememberNetwork
@@ -82,19 +99,67 @@ const val VOICE_PACK_BROWSER_TAG = "voice_pack_browser"
 const val VOICE_PACK_WARNING_TAG = "voice_pack_warning"
 const val TYPE_WORDS_OPTION = "type_words"
 
-/** A voice's name, as the menu shows it. */
+/** A voice's name, as the menu shows it (a phone voice without its number, [voiceLabel]). */
 fun VoiceChoice.labelRes(): Int =
     when (this) {
-        VoiceChoice.NONE -> R.string.voice_none
-        VoiceChoice.BRITISH_MALE -> R.string.voice_british_male
-        VoiceChoice.BRITISH_FEMALE -> R.string.voice_british_female
-        VoiceChoice.INDIAN_MALE -> R.string.voice_indian_male
-        VoiceChoice.INDIAN_FEMALE -> R.string.voice_indian_female
-        VoiceChoice.INDIAN_MALE_2 -> R.string.voice_indian_male_2
-        VoiceChoice.INDIAN_FEMALE_2 -> R.string.voice_indian_female_2
-        VoiceChoice.AMERICAN_MALE -> R.string.voice_american_male
-        VoiceChoice.AMERICAN_FEMALE -> R.string.voice_american_female
+        is BuiltInVoice -> {
+            when (this) {
+                BuiltInVoice.NONE -> R.string.voice_none
+                BuiltInVoice.BRITISH_MALE -> R.string.voice_british_male
+                BuiltInVoice.BRITISH_FEMALE -> R.string.voice_british_female
+                BuiltInVoice.INDIAN_MALE -> R.string.voice_indian_male
+                BuiltInVoice.INDIAN_FEMALE -> R.string.voice_indian_female
+                BuiltInVoice.INDIAN_MALE_2 -> R.string.voice_indian_male_2
+                BuiltInVoice.INDIAN_FEMALE_2 -> R.string.voice_indian_female_2
+                BuiltInVoice.AMERICAN_MALE -> R.string.voice_american_male
+                BuiltInVoice.AMERICAN_FEMALE -> R.string.voice_american_female
+            }
+        }
+
+        is PhoneVoice -> {
+            when (locale) {
+                PhoneLocale.HINDI -> R.string.voice_phone_hindi
+                PhoneLocale.INDIAN_ENGLISH -> R.string.voice_phone_indian_english
+                PhoneLocale.BRITISH_ENGLISH -> R.string.voice_phone_british_english
+                PhoneLocale.AMERICAN_ENGLISH -> R.string.voice_phone_american_english
+            }
+        }
     }
+
+/**
+ * The group [voice] starts in [options] (cm-voice-phone-tts): the voice pack's first voice and the
+ * phone's first, named only when the menu has both, so a novice sees where each comes from.
+ */
+@Composable
+private fun voiceGroup(
+    voice: VoiceChoice,
+    options: List<VoiceChoice>,
+    menu: VoiceMenu,
+): String? {
+    if (menu.pack.isEmpty() || menu.others.isEmpty()) return null
+    val first = options.firstOrNull { it.source == voice.source }
+    return when {
+        first != voice -> null
+        voice.source == VoiceChoice.Source.PACK -> stringResource(R.string.voice_group_pack)
+        voice.source == VoiceChoice.Source.PHONE -> stringResource(R.string.voice_group_phone)
+        else -> null
+    }
+}
+
+/**
+ * A voice's name in [menu] (cm-voice-phone-tts): a phone voice is named by its language and region,
+ * with a number when the phone has more than one of them ("Phone voice, Hindi 2"), since engines do
+ * not say whether a voice is male or female.
+ */
+@Composable
+fun voiceLabel(
+    voice: VoiceChoice,
+    menu: VoiceMenu,
+): String {
+    val base = stringResource(voice.labelRes())
+    val n = (voice as? PhoneVoice)?.let(menu::number) ?: return base
+    return stringResource(R.string.voice_numbered, base, n)
+}
 
 private fun SpokenLanguage.labelRes(): Int =
     when (this) {
@@ -102,7 +167,11 @@ private fun SpokenLanguage.labelRes(): Int =
         SpokenLanguage.HINDI -> R.string.voice_language_hindi
     }
 
-/** A Material exposed dropdown: a read-only field that opens a menu of [options]. */
+/**
+ * A Material exposed dropdown: a read-only field that opens a menu of [options]. A long value or
+ * item first shrinks to fit (to 10 sp), then takes a second line ([AutoSizeLabel]). [group] names
+ * the group an option starts (shown above it as a header, after a divider), or null.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun <T> Dropdown(
@@ -115,24 +184,47 @@ private fun <T> Dropdown(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     supporting: String? = null,
+    group: @Composable (T) -> String? = { null },
 ) {
     var open by remember { mutableStateOf(false) }
+    val shown = name(value)
     ExposedDropdownMenuBox(expanded = open && enabled, onExpandedChange = { if (enabled) open = it }, modifier = modifier) {
-        OutlinedTextField(
-            value = name(value),
-            onValueChange = {},
-            readOnly = true,
-            enabled = enabled,
-            singleLine = true,
-            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            supportingText = supporting?.let { { Text(it) } },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
-            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled).testTag(tag),
-        )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // The value's room: the field less its 16dp start padding, the trailing icon's 48dp and the 4dp beside it.
+            val style = fittedStyle(shown, LocalTextStyle.current, maxWidth - 16.dp - 48.dp - 4.dp)
+            OutlinedTextField(
+                value = shown,
+                onValueChange = {},
+                readOnly = true,
+                enabled = enabled,
+                singleLine = style.fit == FieldFit.FITS,
+                maxLines = MAX_LABEL_LINES,
+                textStyle = style.style,
+                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                supportingText = supporting?.let { { Text(it) } },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
+                modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled).testTag(tag),
+            )
+        }
         ExposedDropdownMenu(expanded = open && enabled, onDismissRequest = { open = false }) {
-            options.forEach { o ->
+            options.forEachIndexed { i, o ->
+                group(o)?.let { g ->
+                    if (i > 0) HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    Text(
+                        g,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier =
+                            Modifier
+                                .padding(ExposedDropdownMenuDefaults.ItemContentPadding)
+                                .padding(vertical = 8.dp)
+                                .semantics { heading() },
+                    )
+                }
                 DropdownMenuItem(
-                    text = { Text(name(o), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    text = { AutoSizeLabel(name(o), Modifier.fillMaxWidth()) },
                     onClick = {
                         open = false
                         onPick(o)
@@ -145,55 +237,113 @@ private fun <T> Dropdown(
     }
 }
 
+/** How a dropdown's value is drawn: at [style]'s size when it fits on one line ([fit] [FITS]), else smaller. */
+private class FieldFit(
+    val style: TextStyle,
+    val fit: Int,
+) {
+    companion object {
+        const val FITS = 0
+        const val SHRUNK = 1
+    }
+}
+
 /**
- * One voice dropdown with every voice, No change first, under [label]: the
+ * [text] in [style] if it fits [width] on one line; else the largest size, in half points down to
+ * [MIN_LABEL_FONT_SIZE], at which it does; else that smallest size, on up to two lines.
+ */
+@Composable
+private fun fittedStyle(
+    text: String,
+    style: TextStyle,
+    width: Dp,
+): FieldFit {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(text, style, width, density) {
+        // Two pixels in hand, as the labels keep: the field's paddings round either way.
+        val px = (with(density) { width.roundToPx() } - 2).coerceAtLeast(1)
+
+        fun fits(s: TextStyle) =
+            measurer.measure(text, s, maxLines = 1, constraints = Constraints(maxWidth = px)).let { !it.hasVisualOverflow }
+        if (!style.fontSize.isSp || fits(style)) return@remember FieldFit(style, FieldFit.FITS)
+        var size = style.fontSize.value
+        while (size - 0.5f >= MIN_LABEL_FONT_SIZE.value) {
+            size -= 0.5f
+            val s = style.copy(fontSize = size.sp, lineHeight = (size * 1.25f).sp)
+            if (fits(s)) return@remember FieldFit(s, FieldFit.SHRUNK)
+        }
+        FieldFit(style.copy(fontSize = MIN_LABEL_FONT_SIZE, lineHeight = (MIN_LABEL_FONT_SIZE.value * 1.25f).sp), FieldFit.SHRUNK)
+    }
+}
+
+/**
+ * One voice dropdown with every voice of [menu], No change first, under [label]: the
  * Record voice sheet's own field, for a preset's default voice
- * (cm-preset-voice-default). Off, with the sheet's note, where [available] is false.
+ * (cm-preset-voice-default). Off, with the sheet's note, where it offers no voice.
  */
 @Composable
 internal fun VoiceChoiceField(
     label: String,
     voice: VoiceChoice,
-    available: Boolean,
+    menu: VoiceMenu,
     tag: String,
     onVoice: (VoiceChoice) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val options = menu.all()
     Dropdown(
         label = label,
         value = voice,
-        options = VoiceChoice.MENU,
-        name = { stringResource(it.labelRes()) },
+        options = options,
+        name = { voiceLabel(it, menu) },
         tag = tag,
         onPick = onVoice,
         modifier = modifier,
-        enabled = available,
-        supporting = if (available) null else stringResource(R.string.voice_not_on_phone),
+        enabled = menu.any,
+        supporting = if (menu.any) null else stringResource(R.string.voice_not_on_phone),
+        group = { voiceGroup(it, options, menu) },
     )
 }
 
-/** "Voice in the video" and "Spoken in", side by side when there is room. */
+/**
+ * "Voice in the video" and, whenever there is a voice to choose, "Spoken in" (the voices listed are
+ * those that say it), one above the other.
+ */
 @Composable
 internal fun VoiceFields(
     voice: VoiceChoice,
     language: SpokenLanguage,
-    available: Boolean,
+    menu: VoiceMenu,
     onVoice: (VoiceChoice) -> Unit,
     onLanguage: (SpokenLanguage) -> Unit,
     allowNone: Boolean = true,
+    /** For a recording (the sheet, or a recorded item): where its words cannot be found, that is said. */
+    forRecording: Boolean = true,
 ) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val options = menu.forLanguage(language, allowNone)
         Dropdown(
             label = stringResource(R.string.voice_in_video),
             value = voice,
-            options = VoiceChoice.forLanguage(language).filter { allowNone || it != VoiceChoice.NONE },
-            name = { stringResource(it.labelRes()) },
+            options = options,
+            name = { voiceLabel(it, menu) },
             tag = VOICE_CHOICE_TAG,
             onPick = onVoice,
-            enabled = available,
-            supporting = if (available) null else stringResource(R.string.voice_not_on_phone),
+            enabled = menu.any,
+            supporting =
+                when {
+                    !menu.any -> stringResource(R.string.voice_not_on_phone)
+
+                    // A phone voice where the pack cannot run: typed words only, said before a recording is made.
+                    forRecording && !voice.usesPack && menu.pack.isEmpty() -> stringResource(R.string.voice_words_not_on_phone)
+
+                    else -> null
+                },
+            group = { voiceGroup(it, options, menu) },
         )
-        if (available && voice != VoiceChoice.NONE) {
+        // Always while there is a voice to choose, so a language whose voices are all elsewhere can be left again.
+        if (menu.any) {
             Dropdown(
                 label = stringResource(R.string.voice_spoken_in),
                 value = language,
@@ -215,8 +365,9 @@ internal fun VoiceFields(
 internal fun VoiceSheetFields(voices: VoiceChoiceController) {
     val voice by voices.choice.collectAsState()
     val language by voices.language.collectAsState()
-    val available by voices.availability.collectAsState()
-    VoiceFields(voice, language, available, voices::choose, voices::speakIn)
+    val menu by voices.menu.collectAsState()
+    LaunchedEffect(Unit) { voices.refreshVoices() }
+    VoiceFields(voice, language, menu, voices::choose, voices::speakIn)
 }
 
 /** The panel of a voice item: its voice, the words it says (to check or type), and Make voice. */
@@ -231,12 +382,13 @@ internal fun VoiceItemPanel(
     var language by rememberSaveable(clip.id.value) { mutableStateOf(over?.language ?: voices.language.value) }
     // The item's voice. Words waiting for a voice offer the one they were found for, a new item the sheet's;
     // an item set to "My recording" shows that.
-    var voice by rememberSaveable(clip.id.value) {
+    val menu by voices.menu.collectAsState()
+    var voice by rememberSaveable(clip.id.value, stateSaver = VoiceSaver) {
         mutableStateOf(
             when {
-                over == null -> voices.choice.value.forLanguage(language)
+                over == null -> voices.menu.value.fallback(voices.choice.value, language)
                 over.voice != VoiceChoice.NONE -> over.voice
-                else -> voices.pendingVoice(clip.id)?.forLanguage(language) ?: VoiceChoice.NONE
+                else -> voices.pendingVoice(clip.id)?.let { voices.menu.value.fallback(it, language) } ?: VoiceChoice.NONE
             },
         )
     }
@@ -264,18 +416,20 @@ internal fun VoiceItemPanel(
     VoiceFields(
         voice,
         language,
-        available,
+        menu,
         onVoice = {
             voice = it
-            // The words are here: only the voices and engine are needed.
-            if (it != VoiceChoice.NONE) voices.askForPack(if (phrases.isEmpty()) language else null)
+            // The words are here: only the voices and engine are needed (nothing for a phone voice).
+            if (it != VoiceChoice.NONE) voices.askForPack(if (phrases.isEmpty()) language else null, it)
         },
         onLanguage = {
             language = it
-            voice = voice.forLanguage(it)
+            voice = menu.fallback(voice, it)
         },
         allowNone = !typed,
+        forRecording = !typed,
     )
+    LaunchedEffect(Unit) { voices.refreshVoices() }
     if (voice != VoiceChoice.NONE || phrases.isNotEmpty()) {
         Text(
             stringResource(R.string.voice_accuracy_note),
@@ -298,7 +452,7 @@ internal fun VoiceItemPanel(
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!typed) {
             OutlinedButton(
-                onClick = { voices.recognize(clip.id, language) },
+                onClick = { voices.recognize(clip.id, language, voice) },
                 enabled = !busy && available,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) { Text(stringResource(R.string.voice_find_words), maxLines = 2) }
@@ -315,6 +469,9 @@ internal fun VoiceItemPanel(
     }
 }
 
+/** Keeps a voice item panel's voice with the screen by its id (cm-voice-phone-tts: a phone voice is not an enum). */
+private val VoiceSaver = Saver<VoiceChoice, String>(save = { it.id }, restore = { VoiceChoice.fromId(it) ?: VoiceChoice.NONE })
+
 /** Type the words: what the voice should say, said as a new item from the sheet's time. */
 @Composable
 internal fun TypeWordsPanel(
@@ -325,6 +482,12 @@ internal fun TypeWordsPanel(
 ) {
     val chosen by voices.choice.collectAsState()
     val chosenLanguage by voices.language.collectAsState()
+    val menu by voices.menu.collectAsState()
+    // Typed words need a voice: the sheet's, else the first one offered (an Indian voice where there is none).
+    val typedVoice =
+        chosen.takeIf { it != VoiceChoice.NONE && it.speaks(chosenLanguage) }
+            ?: menu.forLanguage(chosenLanguage, allowNone = false).firstOrNull()
+            ?: VoiceChoice.INDIAN_FEMALE
     var text by rememberSaveable { mutableStateOf("") }
     val work by voices.work.collectAsState()
     val at = open.atMs ?: playheadMs
@@ -332,12 +495,13 @@ internal fun TypeWordsPanel(
     // said, the panel stays with the words (cm-voice-progress).
     PanelTitle(stringResource(R.string.voice_type_words), onDone = null, onCancel = onDone)
     VoiceFields(
-        chosen.takeIf { it != VoiceChoice.NONE } ?: VoiceChoice.INDIAN_FEMALE,
+        typedVoice,
         chosenLanguage,
-        voices.availability.collectAsState().value,
+        menu,
         onVoice = voices::choose,
         onLanguage = voices::speakIn,
         allowNone = false,
+        forRecording = false,
     )
     OutlinedTextField(
         value = text,
@@ -350,11 +514,8 @@ internal fun TypeWordsPanel(
     )
     VoiceStatusLine(voices, null)
     Button(
-        onClick = {
-            val v = chosen.takeIf { it != VoiceChoice.NONE && it.speaks(chosenLanguage) } ?: VoiceChoice.INDIAN_FEMALE
-            voices.makeTyped(open.trackId, at, text, v, chosenLanguage)
-        },
-        enabled = work == null && text.isNotBlank() && voices.availability.collectAsState().value,
+        onClick = { voices.makeTyped(open.trackId, at, text, typedVoice, chosenLanguage) },
+        enabled = work == null && text.isNotBlank() && menu.has(typedVoice) && typedVoice != VoiceChoice.NONE,
         modifier =
             Modifier
                 .fillMaxWidth()

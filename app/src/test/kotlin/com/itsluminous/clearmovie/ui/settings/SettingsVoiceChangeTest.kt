@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -168,14 +169,15 @@ class SettingsVoiceChangeTest {
     }
 
     @Test
-    fun `where voices cannot run the switch is off, cannot be turned on, and says why`() {
+    fun `where the voice pack cannot run the switch still works, for the phone's own voices, and no Hindi download shows`() {
+        // cm-voice-phone-tts: the phone's own voices may run where the pack cannot, and the switch hides them too.
         show(on = true, packBytes = 0, hindi = offer(), supported = false)
         assertThat(shown(SETTINGS_HINDI_HD_TAG)).isFalse()
         compose
             .onNodeWithTag(SETTINGS_VOICE_CHANGE_TAG)
             .performScrollTo()
-            .assertIsOff()
-            .assertIsNotEnabled()
-        compose.onNodeWithText(string(R.string.voice_not_on_phone)).assertIsDisplayed()
+            .assertIsOn()
+            .assertIsEnabled()
+        compose.onNodeWithText(string(R.string.settings_voice_change_summary)).assertIsDisplayed()
     }
 }

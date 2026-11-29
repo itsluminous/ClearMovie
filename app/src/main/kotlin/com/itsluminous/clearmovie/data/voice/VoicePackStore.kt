@@ -105,6 +105,9 @@ class VoicePackStore(
     /** Whether Hindi HD's voices file, with the two extra Indian voices, is here. */
     fun hdVoicesReady(): Boolean = partAdded(VoicePackFile.VOICES_HI_HD)
 
+    /** Whether the engine for this phone's processor type is here (cm-voice-phone-tts: a phone voice's words need no voices file). */
+    fun engineAdded(): Boolean = manifest.files.any { it.part == VoicePackFile.ENGINE && fits(it) && isAdded(it) }
+
     /** Whether a Hindi recognizer is here: the small one or Hindi HD. */
     fun hindiReady(): Boolean = partAdded(VoicePackFile.SPEECH_HI) || partAdded(VoicePackFile.SPEECH_HI_HD)
 
@@ -112,16 +115,19 @@ class VoicePackStore(
      * The files still to add to voice words (in [voice], when it needs Hindi HD's voices file),
      * and to recognize speech in [speech] (null: typed words only). Hindi asks for [hindi]'s
      * recognizer (cm-hindi-hd-choice: the one the user picked; by default the best this phone
-     * runs, and never more than that), unless one is already here.
+     * runs, and never more than that), unless one is already here. Without [voices] (a voice
+     * that is not the pack's, cm-voice-phone-tts) only the engine and recognizer for [speech]
+     * are asked for, and typed words need nothing.
      */
     fun missing(
         speech: SpokenLanguage?,
         voice: VoiceChoice? = null,
         hindi: HindiModel = hindiModel,
+        voices: Boolean = voice?.usesPack ?: true,
     ): List<VoicePackFile> {
-        if (!supported) return emptyList()
+        if (!supported || (!voices && speech == null)) return emptyList()
         val want =
-            manifest.needed(abi, if (speech == SpokenLanguage.HINDI) null else speech).toMutableSet()
+            manifest.needed(abi, if (speech == SpokenLanguage.HINDI) null else speech, voices).toMutableSet()
         if (voice?.needsHd == true) want += manifest.files.filter { it.part == VoicePackFile.VOICES_HI_HD }
         if (speech == SpokenLanguage.HINDI && !hindiReady()) want += manifest.hindiSpeech(minOf(hindi, hindiModel))
         return manifest.files.filter { it in want && fits(it) && !isAdded(it) }

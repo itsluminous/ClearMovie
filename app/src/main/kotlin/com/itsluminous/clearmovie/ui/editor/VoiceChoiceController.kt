@@ -5,6 +5,7 @@ import com.itsluminous.clearmovie.data.voice.PackDownloadError
 import com.itsluminous.clearmovie.data.voice.PackDownloadState
 import com.itsluminous.clearmovie.data.voice.PackDownloads
 import com.itsluminous.clearmovie.data.voice.VoiceFailure
+import com.itsluminous.clearmovie.data.voice.VoiceSource
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.AudioClip
 import com.itsluminous.clearmovie.domain.model.ClipId
@@ -36,9 +37,12 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -105,6 +109,15 @@ enum class VoiceNote {
     BUSY,
     SOME_CUT,
     TOO_LONG,
+
+    /** The phone voice chosen is not on this phone, or no longer works offline (cm-voice-phone-tts). */
+    VOICE_GONE,
+
+    /** A phone voice was chosen for a recording, but the pack that finds its words cannot run on this phone. */
+    WORDS_NOT_ON_THIS_PHONE,
+
+    /** The voice pack's engine cannot run here, but other voices (the phone's own) still can. */
+    PACK_NOT_ON_THIS_PHONE,
 }
 
 /**
@@ -132,6 +145,8 @@ data class PackAsk(
      * has not got the room for it and has the room for standard Hindi. Null when [hindi] is.
      */
     val hindiRecommended: HindiModel? = null,
+    /** The voice the files are for (cm-voice-phone-tts: another source's voice needs no voices file); null: the sheet's. */
+    val voice: VoiceChoice? = null,
 )
 
 /**
@@ -169,6 +184,8 @@ class VoiceChoiceController(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     /** Settings' Change voice as first known: null until the editor has read it ([setChangeVoice]). */
     changeVoice: Boolean? = true,
+    /** The voice sources besides the pack (cm-voice-phone-tts: the phone's own voices), in menu order. */
+    private val others: List<VoiceSource> = emptyList(),
 ) {
     private val changeVoiceState = MutableStateFlow(changeVoice)
 
@@ -225,9 +242,108 @@ class VoiceChoiceController(
 
     private val availableState = MutableStateFlow(tools.supported && tools.engineWorks != false)
 
-    /** False where the voice pack cannot run (its processor has no engine, or the engine did not load): only "No change" is offered. */
+    /**
+     * False where the voice pack cannot run (its processor has no engine, or the engine did not load): its voices
+     * are not offered, and no words can be found. Other sources' voices may still be ([menu]).
+     */
     val availability: StateFlow<Boolean> = availableState.asStateFlow()
     val available: Boolean get() = availableState.value
+
+    private val menuState = MutableStateFlow(VoiceMenu(pack = if (available) tools.voices() else emptyList()))
+
+    /** The voices to offer (cm-voice-phone-tts): the pack's where it runs, then the other sources' once listed. */
+    val menu: StateFlow<VoiceMenu> = menuState.asStateFlow()
+
+    /** Whether the other sources' voices were listed (they are, once Change voice is known to be on). */
+    private var listed = others.isEmpty()
+    private var listing = false
+
+    private val waitingState = MutableStateFlow<Pair<VoiceChoice, Boolean>?>(null)
+
+    /** Another source's voice to choose once the voices are listed (saved with the screen, or the preset's), and whether it is the preset's. */
+    private var waiting: Pair<VoiceChoice, Boolean>?
+        get() = waitingState.value
+        set(v) {
+            waitingState.value = v
+        }
+
+    /** The voice the sheet starts at once the voices are listed: what to keep with the screen meanwhile. */
+    val restoring: StateFlow<VoiceChoice?> = waitingState.map { it?.first }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    private fun refreshMenu() {
+        menuState.value = menuState.value.copy(pack = if (available) tools.voices() else emptyList())
+    }
+
+    /**
+     * Lists the other sources' voices, once, off the main thread (the phone's engines are started
+     * for it), and then chooses a voice that waited for them if it is there. A source that could
+     * not list its voices now leaves the listing open: the next sheet or panel asks again, and
+     * meanwhile its voices are left to the source to check as it speaks.
+     */
+    private fun listOthers() {
+        if (listed || listing || !voicesOn) return
+        listing = true
+        scope.launch {
+            val lists = withContext(io) { others.map { s -> runCatching { s.voices() }.getOrNull() } }
+            menuState.value = menuState.value.copy(others = lists.flatMap { it.orEmpty() })
+            listing = false
+            if (lists.any { it == null }) return@launch
+            listed = true
+            val (voice, preset) = waiting ?: return@launch
+            waiting = null
+            // Only while the user has not picked a voice or language meanwhile.
+            if (voicesOn && choiceState.value == VoiceChoice.NONE) applyVoice(voice, preset)
+        }
+    }
+
+    /**
+     * Starts the choice at [voice] (a saved or preset voice, not one picked now), if it is offered: a pack
+     * voice where the pack runs, in the sheet's language; another source's voice once listed, with its
+     * own language. [preset]: it is the preset's default ([preselect]).
+     */
+    private fun applyVoice(
+        voice: VoiceChoice,
+        preset: Boolean,
+    ) {
+        when (voice.source) {
+            VoiceChoice.Source.NONE -> {
+                return
+            }
+
+            VoiceChoice.Source.PACK -> {
+                if (!available) return
+                choiceState.value = voice.forLanguage(languageState.value)
+            }
+
+            else -> {
+                if (!listed) {
+                    waiting = voice to preset
+                    return
+                }
+                if (voice !in menuState.value.others) return
+                SpokenLanguage.entries.firstOrNull(voice::speaks)?.let { languageState.value = it }
+                choiceState.value = voice
+            }
+        }
+        if (preset) preselected = true
+    }
+
+    /**
+     * Whether [voice] may be spoken here: the pack's voices always (their files are asked for), another
+     * source's only once listed and among its voices (a stored id from an older engine, or another
+     * phone, is not), or before the listing ends (the source checks the voice itself as it speaks).
+     */
+    private fun offered(voice: VoiceChoice): Boolean = voice.usesPack || !listed || voice in menuState.value.others
+
+    /** The source that speaks [voice], or null when none here does. */
+    private fun sourceOf(voice: VoiceChoice): VoiceSource? =
+        if (voice.source ==
+            tools.kind
+        ) {
+            tools
+        } else {
+            others.firstOrNull { it.kind == voice.source }
+        }
 
     /** The voice a recording's words were found for, until a voice is made from them (kept only while the editor is open). */
     private val pending = mutableMapOf<ClipId, VoiceChoice>()
@@ -252,6 +368,7 @@ class VoiceChoiceController(
 
     init {
         scope.launch { downloads.state.collect(::onDownload) }
+        listOthers()
     }
 
     /** The editor closed: a "not enough room" file kept for Try again goes, since no one can try again now. */
@@ -309,7 +426,7 @@ class VoiceChoiceController(
         if (!available || current.files.isEmpty()) return
         // Room is checked again on each tap: the user may have freed some since the dialog opened. With a
         // Hindi choice, the files are those of the Hindi shown picked, whatever the room now recommends.
-        val base = if (current.hindi != null) ask(current.speech, shown = current.hindi) else current
+        val base = if (current.hindi != null) ask(current.speech, shown = current.hindi, voice = current.voice) else current
         val ask = base.copy(steps = false, room = roomFor(base.files))
         if (ask.room > 0) {
             leaveFailure()
@@ -325,7 +442,14 @@ class VoiceChoiceController(
         watched = PENDING
         // The other Hindi's own files, downloaded in part before, are not needed now (cm-hindi-hd-choice).
         val dropped =
-            current.hindiOptions.filter { it.model != ask.hindi }.flatMap { o -> askFiles(current.speech, o.model) } - ask.files.toSet()
+            current.hindiOptions.filter { it.model != ask.hindi }.flatMap { o ->
+                askFiles(
+                    current.speech,
+                    o.model,
+                    current.voice ?: choiceState.value,
+                )
+            } -
+                ask.files.toSet()
         if (dropped.isNotEmpty()) scope.launch(io) { tools.clearDownloadsOf(dropped) }
         downloads.start(ask.files)
     }
@@ -371,7 +495,7 @@ class VoiceChoiceController(
         if (d is PackDownloadState.Waiting || d is PackDownloadState.Running) return
         hindiPickState.value = model
         leaveFailure()
-        askState.value = ask(current.speech, current.steps)
+        askState.value = ask(current.speech, current.steps, voice = current.voice)
     }
 
     /** The browser fallback: the steps to download the files from GitHub's page and add them. */
@@ -387,9 +511,9 @@ class VoiceChoiceController(
     private fun askFiles(
         speech: SpokenLanguage?,
         hindi: HindiModel = HindiModel.chosen(tools.hindiModel, hindiPickState.value),
+        voice: VoiceChoice = choiceState.value,
     ): List<VoicePackFile> {
         val manifest = tools.manifest ?: return emptyList()
-        val voice = choiceState.value
         val wanted = (tools.missingFor(speech, voice, hindi) + tools.missingFor(speech ?: languageState.value, voice, hindi)).toSet()
         return manifest.files.filter { it in wanted }
     }
@@ -404,13 +528,15 @@ class VoiceChoiceController(
         steps: Boolean = false,
         /** The Hindi the dialog shows picked, which wins over a recommendation worked out again. */
         shown: HindiModel? = null,
+        /** The voice the files are for (null: the sheet's). */
+        voice: VoiceChoice? = null,
     ): PackAsk {
         val choices = HindiModel.choices(tools.hindiModel)
-        val options = choices.associateWith { askFiles(speech, it) }
+        val options = choices.associateWith { askFiles(speech, it, voice ?: choiceState.value) }
         val common = options.values.reduce { a, b -> a.intersect(b.toSet()).toList() }.toSet()
         if (options.values.none { it.any { f -> f !in common } }) {
             val files = options.getValue(choices.first())
-            return PackAsk(files, steps, speech, roomFor(files))
+            return PackAsk(files, steps, speech, roomFor(files), voice = voice)
         }
         val rooms = options.mapValues { (_, f) -> roomFor(f) }
         // Hindi HD, unless only standard Hindi fits on the phone now.
@@ -435,6 +561,7 @@ class VoiceChoiceController(
                     HindiOption(m, extra.sumOf { it.bytes }, extra.any { it.part == VoicePackFile.VOICES_HI_HD })
                 },
             hindiRecommended = recommended,
+            voice = voice,
         )
     }
 
@@ -443,17 +570,22 @@ class VoiceChoiceController(
 
     /** The choice for the next recording or typed words. Choosing a voice without the pack asks for it first. */
     fun choose(voice: VoiceChoice) {
-        if (!available || !voicesOn) return
+        // Only a voice the menu offers: the pack's where it runs, another source's once listed.
+        if (!voicesOn || !menuState.value.has(voice)) return
         preselected = false
-        val v = voice.forLanguage(languageState.value)
+        waiting = null
+        val v = menuState.value.fallback(voice, languageState.value)
         choiceState.value = v
         // The voices and engine; the speech file for the language is asked for when a recording's words are found.
-        if (v != VoiceChoice.NONE) askForPack(null)
+        // A phone voice needs nothing from the pack for typed words.
+        if (v != VoiceChoice.NONE) askForPack(null, v)
     }
 
     fun speakIn(language: SpokenLanguage) {
+        // The user's own pick: a voice still waiting for the listing no longer overrides it.
+        waiting = null
         languageState.value = language
-        choiceState.value = choiceState.value.forLanguage(language)
+        choiceState.value = menuState.value.fallback(choiceState.value, language)
     }
 
     /**
@@ -467,9 +599,8 @@ class VoiceChoiceController(
     fun preselect(voice: VoiceChoice?) {
         keepPresetVoice(voice)
         if (voice == null || voice == VoiceChoice.NONE) return
-        if (!available || voicesOff) return
-        choiceState.value = voice.forLanguage(languageState.value)
-        preselected = true
+        if (voicesOff) return
+        applyVoice(voice, preset = true)
     }
 
     /** The preset's default voice this editor was opened with ([preselect]), while it has not been dropped. */
@@ -483,13 +614,16 @@ class VoiceChoiceController(
         if (voice != null && voice != VoiceChoice.NONE) presetVoice = voice
     }
 
+    /** A voice sheet or panel opened: lists the other sources' voices if that has not worked yet. */
+    fun refreshVoices() = listOthers()
+
     /** Restores the choice saved with the screen. */
     fun restore(
         voice: VoiceChoice?,
         language: SpokenLanguage?,
     ) {
         language?.let { languageState.value = it }
-        if (available && !voicesOff) voice?.let { choiceState.value = it.forLanguage(languageState.value) }
+        if (voice != null && !voicesOff) applyVoice(voice, preset = false)
     }
 
     /**
@@ -503,9 +637,11 @@ class VoiceChoiceController(
         val was = changeVoiceState.value
         changeVoiceState.value = on
         if (on) {
+            listOthers()
             if (was == false && choiceState.value == VoiceChoice.NONE) preselect(presetVoice)
             return
         }
+        waiting = null
         askState.value = null
         // A download this editor started goes on (Storage keeps it removable), but is no longer its to report.
         downloadFor = null
@@ -518,17 +654,30 @@ class VoiceChoiceController(
         stop()
     }
 
-    /** Shows the pack dialog when files are missing to voice words (and, with [speech], to find them); true when nothing is. */
-    fun askForPack(speech: SpokenLanguage?): Boolean {
+    /**
+     * Shows the pack dialog when files are missing to voice words in [voice] (and, with [speech], to find
+     * them); true when nothing is. Another source's voice (cm-voice-phone-tts) needs nothing for typed
+     * words, and only the engine and recognizer to find spoken ones.
+     */
+    fun askForPack(
+        speech: SpokenLanguage?,
+        voice: VoiceChoice = choiceState.value,
+    ): Boolean {
         // Change voice off, or not read yet: nothing that needs the pack runs, and it is never offered.
         if (!voicesOn) return false
+        if (!voice.usesPack && speech == null) return true
         val manifest = tools.manifest
         if (!available || manifest == null) {
-            if (tools.supported && manifest != null) onNote(VoiceNote.NOT_ON_THIS_PHONE)
+            // Another source's voice says typed words here, but the words of a recording cannot be found.
+            if (!voice.usesPack) {
+                onNote(VoiceNote.WORDS_NOT_ON_THIS_PHONE)
+            } else if (tools.supported && manifest != null) {
+                onNote(VoiceNote.NOT_ON_THIS_PHONE)
+            }
             return false
         }
-        if (tools.missing(speech, choiceState.value).isEmpty()) return true
-        askState.value = ask(speech)
+        if (tools.missing(speech, voice).isEmpty()) return true
+        askState.value = ask(speech, voice = voice)
         return false
     }
 
@@ -541,10 +690,13 @@ class VoiceChoiceController(
     fun restorePackAsk(
         steps: Boolean,
         speech: SpokenLanguage?,
+        /** The voice the dialog was for (null: the sheet's). */
+        voice: VoiceChoice? = null,
     ) {
         if (tools.manifest == null || !available || voicesOff) return
         scope.launch {
-            val restored = withContext(io) { if (tools.missing(speech, choiceState.value).isEmpty()) null else ask(speech, steps) }
+            val v = voice ?: choiceState.value
+            val restored = withContext(io) { if (tools.missing(speech, v).isEmpty()) null else ask(speech, steps, voice = voice) }
             if (restored != null && restored.files.isNotEmpty() && voicesOn) askState.value = restored
         }
     }
@@ -588,7 +740,8 @@ class VoiceChoiceController(
         want: PackAsk?,
         result: PackAddResult?,
     ) {
-        val missing = withContext(io) { tools.missing(want?.speech, choiceState.value) }
+        val voice = want?.voice ?: choiceState.value
+        val missing = withContext(io) { tools.missing(want?.speech, voice) }
         // Told now, not after the first voice, when the engine cannot run here.
         val works = if (missing.isEmpty() || tools.missing(null).isEmpty()) withContext(io) { tools.checkEngine() } else true
         // Only the pack's own work: a download ending while words are found must not blank their status (cm-voice-progress).
@@ -613,7 +766,7 @@ class VoiceChoiceController(
             }
         }
         if (missing.isNotEmpty() && want != null && voicesOn) {
-            askState.value = withContext(io) { ask(want.speech, steps = result != null) }
+            askState.value = withContext(io) { ask(want.speech, steps = result != null, voice = want.voice) }
         }
     }
 
@@ -625,7 +778,7 @@ class VoiceChoiceController(
         val voice = choiceState.value
         if (voice == VoiceChoice.NONE || !voicesOn) return false
         pending[clipId] = voice
-        recognize(clipId, languageState.value)
+        recognize(clipId, languageState.value, voice)
         return (workState.value as? VoiceWork.Recognizing)?.clipId == clipId
     }
 
@@ -727,11 +880,13 @@ class VoiceChoiceController(
     fun recognize(
         clipId: ClipId,
         language: SpokenLanguage,
+        /** The voice the words are for: what the pack dialog asks for besides the recognizer. */
+        voice: VoiceChoice = choiceState.value,
     ) {
         val clip = audio(clipId) ?: return
         val media = clip.media as? MediaRef.Copied ?: return
         if (workState.value != null) return onNote(VoiceNote.BUSY)
-        if (!askForPack(language)) return
+        if (!askForPack(language, voice)) return
         clip.voiceOver
             ?.voice
             ?.takeIf { it != VoiceChoice.NONE }
@@ -739,7 +894,7 @@ class VoiceChoiceController(
         launchJob(
             VoiceWork.Recognizing(clipId),
             VoiceTrouble(clipId, finding = true),
-            retry = { recognize(clipId, language) },
+            retry = { recognize(clipId, language, voice) },
             body = { show ->
                 tools.recognize(projectId, media, language) { show(VoiceWork.Recognizing(clipId, it.takeUnless(Float::isNaN))) }
             },
@@ -781,14 +936,15 @@ class VoiceChoiceController(
             return
         }
         if (workState.value != null) return onNote(VoiceNote.BUSY)
-        if (!askForPack(null)) return
+        val source = sourceOf(voice)?.takeIf { offered(voice) } ?: return onNote(VoiceNote.VOICE_GONE)
+        if (!askForPack(null, voice)) return
         if (words.isEmpty()) return onNote(VoiceNote.NO_WORDS)
         launchJob(
             VoiceWork.Voicing(clipId),
             VoiceTrouble(clipId, finding = false),
             retry = { makeVoice(clipId, phrases, voice, language) },
             body = { show ->
-                tools.speak(projectId, words, voice, language, if (typed) null else clip.sourceDurationMs) {
+                source.speak(projectId, words, voice, language, if (typed) null else clip.sourceDurationMs) {
                     show(VoiceWork.Voicing(clipId, it.takeUnless(Float::isNaN)))
                 }
             },
@@ -834,13 +990,18 @@ class VoiceChoiceController(
             onNote(VoiceNote.BUSY)
             return false
         }
-        if (!askForPack(null)) return false
+        val source = sourceOf(voice)?.takeIf { offered(voice) }
+        if (source == null) {
+            onNote(VoiceNote.VOICE_GONE)
+            return false
+        }
+        if (!askForPack(null, voice)) return false
         launchJob(
             VoiceWork.Voicing(null),
             VoiceTrouble(null, finding = false),
             retry = { makeTyped(trackId, atMs, text, voice, language) },
             body = { show ->
-                tools.speak(projectId, phrases, voice, language, null) { show(VoiceWork.Voicing(null, it.takeUnless(Float::isNaN))) }
+                source.speak(projectId, phrases, voice, language, null) { show(VoiceWork.Voicing(null, it.takeUnless(Float::isNaN))) }
             },
         ) { v ->
             val end = project()?.mainLayout()?.lastOrNull()?.endMs ?: 0L
@@ -859,12 +1020,14 @@ class VoiceChoiceController(
         return true
     }
 
-    /** The engine cannot run on this phone: the choice goes off, and only No change stays. */
+    /** The pack's engine cannot run on this phone: a pack voice chosen goes, and only the other sources' voices stay. */
     private fun engineFailed() {
         askState.value = null
         availableState.value = false
-        choiceState.value = VoiceChoice.NONE
-        onNote(VoiceNote.NOT_ON_THIS_PHONE)
+        refreshMenu()
+        if (choiceState.value.usesPack) choiceState.value = VoiceChoice.NONE
+        // Before the other sources are listed it is not known whether they have voices; then their own note is the true one.
+        onNote(if (listed && menuState.value.others.isEmpty()) VoiceNote.NOT_ON_THIS_PHONE else VoiceNote.PACK_NOT_ON_THIS_PHONE)
     }
 
     /** A job failed: said once, or, where trying again may work, kept as [trouble] with Try again. */
@@ -890,6 +1053,10 @@ class VoiceChoiceController(
 
             VoiceFailure.Reason.NO_PACK -> {
                 onNote(VoiceNote.PACK_STILL_MISSING)
+            }
+
+            VoiceFailure.Reason.NO_VOICE -> {
+                onNote(VoiceNote.VOICE_GONE)
             }
 
             else -> {

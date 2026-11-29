@@ -44,6 +44,17 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- cm-voice-phone-tts: the phone's own text-to-speech engines, which
+         Android 11+ hides from apps that do not say they look for them. The
+         app offers only their voices that work without the internet
+         (data/voice/AndroidPhoneTts.kt), and gives them the words to say on
+         the phone. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <!-- allowBackup is false: projects (from cm-storage on) hold links to this
          phone's gallery, which mean nothing on another phone, and settings are
          three switches. Nothing is worth an automatic cloud copy.

@@ -300,7 +300,7 @@ class SettingsViewModel
         val voiceChangeOn: StateFlow<Boolean?> =
             voiceChange.on.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), voiceChange.peek())
 
-        /** False where the voice pack cannot run on this phone: Change voice is then off and cannot be turned on. */
+        /** False where the voice pack cannot run on this phone: its Hindi rows offer no download (Change voice still works, cm-voice-phone-tts). */
         val voiceChangeSupported: Boolean get() = voiceTools.supported && voiceTools.engineWorks != false
 
         /**
