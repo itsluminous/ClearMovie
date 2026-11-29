@@ -386,11 +386,19 @@ players from a `PreviewPlayerFactory` (`ExoPreviewPlayers` in the app), so
 correction, volumes and error handling with fake players. It is owned
 by `EditorViewModel`, so a rotation keeps playing and only the surfaces are
 attached again; the playhead and play state go into the saved state for a
-process death. Two device facts shape it: a player with video effects shows
-nothing after a seek until it plays, so a paused seek plays the frame player
-until its first frame lands; and a TextureView that is never drawn stops taking
-pictures and stalls its player, so a hidden layer is drawn almost transparent
-rather than not at all.
+process death. Only MAIN asks for audio focus. When the system takes the sound
+(a call rings or is answered, another app plays; not when it only lowers it
+for a notification), the engine pauses the whole preview as Pause does, and it
+stays paused when the sound comes back: Play plays on from there
+(cm-call-preview-freeze). Before, only MAIN was held back, and the followers
+played on and were moved back to it every tick, so the same moment was shown
+and heard again and again under a Pause button. While MAIN is held back for
+any other reason (none happens on a phone today), the followers wait with it.
+Two device facts shape it: a player with video effects shows nothing after a
+seek until it plays, so a paused seek plays the frame player until its first
+frame lands; and a TextureView that is never drawn stops taking pictures and
+stalls its player, so a hidden layer is drawn almost transparent rather than
+not at all.
 
 ## Export
 
@@ -635,10 +643,12 @@ the screen; the playhead is saved by `EditorViewModel`.
   `VoiceRecorder` drops every frame before it, plus the AAC encoder's 2048
   frames of priming (46 ms at 44.1 kHz), which players decode as silence at
   the start. The recording ends at Stop, Back, the end of the video, a
-  preview that is moved or held up for more than 3 s, a phone call taking the
-  microphone, or the app going to the background, and keeps what was said
-  up to then. While it runs the panel shows the time, a large Stop and
-  Cancel, and the rest of the editor takes no touches. The clip goes at the
+  preview that is moved or held up for more than 3 s, a call or another app
+  taking the sound (the preview pauses, `LayeredPreviewEngine.pausedBySystem`),
+  a phone call taking the microphone, or the app going to the background,
+  and keeps what was said up to then. While it runs the panel shows the
+  time, a large Stop and Cancel, and the rest of the editor takes no touches.
+  The clip goes at the
   playhead, never moved in time, on the voice row it was asked from when it
   is free, else the first free voice row, else a new one (`addRecording`),
   as one undo step. The file is `voice-<token>.m4a` (mono AAC-LC, 96 kbit/s)

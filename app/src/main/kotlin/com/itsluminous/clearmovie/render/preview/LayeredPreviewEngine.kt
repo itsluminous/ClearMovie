@@ -34,9 +34,11 @@ data class PreviewState(
     val playing: Boolean = false,
     /**
      * Playing, but MAIN (the clock, and the only player that asks for audio
-     * focus) is held back by the system for a moment (focus lost to a call or
-     * an assistant): the video does not move on, so the screen need not stay
-     * on (cm-keep-screen-on).
+     * focus) is held back by the system: the video does not move on, so the
+     * screen need not stay on (cm-keep-screen-on). Never true while paused.
+     * Audio focus lost for a moment (a call, an assistant) pauses the
+     * preview instead (cm-call-preview-freeze), so for that it is true at
+     * most for the moment before the pause.
      */
     val suppressed: Boolean = false,
     /** Index into [PreviewSchedule.main], or -1 with nothing to play. */
@@ -148,6 +150,7 @@ class LayeredPreviewEngine(
         // The videos whose pictures the MAIN and tail surfaces hold, read while their players are still there.
         val held = heldPictures()
         releasePlayers()
+        pausedBySystem = false
         schedule = next
         loads++
         // The old players are gone; their surfaces go with them (new ones attach when the UI makes them).
@@ -254,8 +257,18 @@ class LayeredPreviewEngine(
         if (play) play() else publish()
     }
 
+    /**
+     * True once the preview paused itself because the system took the sound
+     * (a call rang or was answered, another app played),
+     * until the next [play], [pause] or [load]. A voice recording reads it to
+     * say it was cut off (cm-call-preview-freeze).
+     */
+    var pausedBySystem: Boolean = false
+        private set
+
     fun play() {
         checkMainThread()
+        pausedBySystem = false
         val p = main ?: return
         if (p.playbackState == Player.STATE_ENDED) seekTo(0)
         // After the seek, which (stopped at the end) shows the frames' stills as a paused seek does.
@@ -269,6 +282,7 @@ class LayeredPreviewEngine(
 
     fun pause() {
         checkMainThread()
+        pausedBySystem = false
         wake?.cancel()
         wake = null
         allPlayers().forEach { it.playWhenReady = false }
@@ -549,7 +563,9 @@ class LayeredPreviewEngine(
      */
     private fun keepInStep(t: Long) {
         val s = schedule ?: return
-        val playing = isPlaying
+        // Held back by the system, MAIN does not move: a follower playing on would be moved back to it every
+        // tick, showing and sounding the same moment again and again (cm-call-preview-freeze).
+        val playing = isPlaying && main?.playbackSuppressed != true
         var soonest = Long.MAX_VALUE
 
         fun check(
@@ -682,12 +698,14 @@ class LayeredPreviewEngine(
             s.overlays.mapIndexed { i, lane ->
                 overlays.getOrNull(i) != null && lane.entries.getOrNull(lane.indexAt(t)) is LaneEntry.Play
             }
+        val playing = p?.playWhenReady == true && p.playbackState != Player.STATE_ENDED
         stateFlow.value =
             stateFlow.value.copy(
                 positionUs = t,
                 durationUs = s.durationUs,
-                playing = p?.playWhenReady == true && p.playbackState != Player.STATE_ENDED,
-                suppressed = p?.playbackSuppressed == true,
+                playing = playing,
+                // ExoPlayer keeps the reason while paused through a call; only playing can be held back.
+                suppressed = playing && p.playbackSuppressed,
                 mainIndex = p?.currentMediaItemIndex ?: -1,
                 overlayVisible = overlayShown,
             )
@@ -725,7 +743,32 @@ class LayeredPreviewEngine(
             publish()
         }
 
-        override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) = publish()
+        override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
+            // Audio focus lost for a moment (a call rings or is answered, another app plays): only MAIN asks for
+            // focus, so only MAIN stopped, and the frames, sounds and outgoing video played on and were moved back
+            // to it every tick, the same moment over and over, under a Pause button and a stopped time
+            // (cm-call-preview-freeze). It pauses as Pause does; Play starts it again from there. Any other
+            // reason holds the followers while it lasts (keepInStep).
+            if (playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS && isPlaying) {
+                pausedBySystemNow()
+                return
+            }
+            // Held back or let go while playing: the followers wait or play on with MAIN now (keepInStep).
+            if (isPlaying) sync(force = false)
+            publish()
+        }
+
+        override fun onPlayWhenReadyChanged(
+            playWhenReady: Boolean,
+            reason: Int,
+        ) {
+            // Focus lost for good (another app plays music), or refused to a Play (ExoPlayer answers that from its
+            // own thread, after play() has returned): ExoPlayer stops MAIN itself; the followers stop with it at
+            // once rather than at the next tick, and the paused frame is put up as Pause does.
+            // Not when it was not playing (stopped at its end, where ExoPlayer keeps playWhenReady set).
+            val wasPlaying = stateFlow.value.playing
+            if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS && wasPlaying) pausedBySystemNow()
+        }
 
         override fun onPlayerError(error: PlaybackException) {
             // A file that fails mid-play never stops the app: the preview pauses and moves on to
@@ -739,6 +782,11 @@ class LayeredPreviewEngine(
             seekTo(s.main[next].startUs)
             publish()
         }
+    }
+
+    private fun pausedBySystemNow() {
+        pause()
+        pausedBySystem = true
     }
 
     private inner class TailListener(

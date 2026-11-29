@@ -57,7 +57,10 @@ interface PreviewPlayer {
     var playWhenReady: Boolean
     val playbackState: Int
 
-    /** Asked to play but held back by the system (audio focus lost for a moment): it does not move. */
+    /**
+     * Held back by the system (audio focus lost for a moment): asked to play, it does not move. ExoPlayer keeps
+     * this while paused too, until the sound comes back or Play asks for it again.
+     */
     val playbackSuppressed: Boolean get() = false
     val currentMediaItemIndex: Int
     val currentPosition: Long

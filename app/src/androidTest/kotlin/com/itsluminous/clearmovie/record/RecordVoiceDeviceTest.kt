@@ -3,6 +3,9 @@ package com.itsluminous.clearmovie.record
 import android.Manifest
 import android.app.UiAutomation
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.util.Log
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
@@ -10,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.android.ComposeNotIdleException
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -276,6 +280,47 @@ class RecordVoiceDeviceTest {
             }
         } finally {
             automation.setRotation(UiAutomation.ROTATION_UNFREEZE)
+        }
+    }
+
+    @Test
+    fun d_aCallWhileRecordingStopsItAtOnceKeepsWhatWasSaidAndSaysSo() {
+        automation.grantRuntimePermission(h.context.packageName, Manifest.permission.RECORD_AUDIO)
+        val mic = FakeMic()
+        RecordModule.testMics = MicSources { mic }
+        val audio = h.context.getSystemService(AudioManager::class.java)
+        // The sound taken as the phone app takes it when a call rings (cm-call-preview-freeze).
+        val ring =
+            AudioFocusRequest
+                .Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                .setAudioAttributes(
+                    AudioAttributes
+                        .Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                ).setOnAudioFocusChangeListener { }
+                .build()
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                openRecordVoice()
+                waitFor(hasTestTag(RECORDING_STOP_TAG), COUNTDOWN_TIMEOUT_MS)
+                Thread.sleep(RECORD_MS)
+                assertThat(audio.requestAudioFocus(ring)).isEqualTo(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+                // The preview pauses, so the recording ends there and is kept, and the note says it was stopped.
+                compose.waitUntil(TIMEOUT_MS) { clipOnVoiceRow() != null }
+                waitFor(hasText(h.context.getString(R.string.record_kept)))
+                val clip = clipOnVoiceRow()!!
+                Log.i(ExportHarness.TAG, "Recorded ${clip.durationMs} ms before the call")
+                // Ended at the call, not 3 s later when the held-up preview counted as moved.
+                assertThat(clip.durationMs).isAtLeast(RECORD_MS - 500)
+                assertThat(clip.durationMs).isAtMost(RECORD_MS + 1_500)
+                assertThat(mic.released).isTrue()
+                // The preview paused with it: the screen may turn off again.
+                compose.waitUntil(TIMEOUT_MS) { !screenKeptOn(scenario) }
+            }
+        } finally {
+            audio.abandonAudioFocusRequest(ring)
         }
     }
 

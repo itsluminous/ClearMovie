@@ -177,10 +177,12 @@ internal class VoiceRecordingController(
                         val at = sample.positionUs.coerceIn(startUs, durationUs)
                         stateFlow.value = RecordingUi.Recording(startMs, (at - startUs) / 1000, (durationUs - at) / 1000)
                     }
+                    // A call or another app taking the sound pauses the preview (cm-call-preview-freeze): cut off, not ended.
+                    val cut = engine.pausedBySystem
                     val ended = sample.positionUs >= durationUs - END_SLACK_US || !engine.isPlaying
                     val moved = start != null && RecordingSync.leftTheRecording(sample, start, startUs)
                     if (ended || moved || r.interrupted) {
-                        end(keep = true, interrupted = r.interrupted || (moved && !ended), atNs = now)
+                        end(keep = true, interrupted = r.interrupted || cut || (moved && !ended), atNs = now)
                         return@launch
                     }
                     delay(if (start == null) SAMPLE_MS else TICK_MS)

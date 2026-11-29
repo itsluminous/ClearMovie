@@ -104,6 +104,12 @@ class FakePreviewPlayer(
     fun firstFrame() = listeners.forEach { it.onRenderedFirstFrame() }
 
     fun videoSize(size: VideoSize) = listeners.forEach { it.onVideoSizeChanged(size) }
+
+    /** As ExoPlayer answers a Play the system refused the sound to: later, from its own thread, MAIN stopped. */
+    fun refused() {
+        playWhenReady = false
+        listeners.toList().forEach { it.onPlayWhenReadyChanged(false, Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) }
+    }
 }
 
 /** [LayeredPreviewEngine] driven with fake players: playlists, seeks with speed, follow and drift, volume, errors. */
@@ -221,21 +227,147 @@ class LayeredPreviewEngineTest {
         assertThat(engine.state.value.playing).isFalse()
     }
 
+    /** MAIN is held back for [reason], as ExoPlayer reports it: playWhenReady kept, the clock stopped. */
+    private fun holdBack(reason: Int) {
+        main().playbackSuppressed = reason != Player.PLAYBACK_SUPPRESSION_REASON_NONE
+        main().listeners.toList().forEach { it.onPlaybackSuppressionReasonChanged(reason) }
+    }
+
+    /** Puts MAIN 1 s into the photo with the frame player 0.5 s behind it, so a sync would move the frame. */
+    private fun frameBehind(): FakePreviewPlayer {
+        val p1 = project.mainSlot(ClipId("p1"))!!
+        main().currentMediaItemIndex = schedule.mainIndexAt((p1.startMs + 1000) * 1000)
+        main().currentPosition = 1000
+        val frame = overlays().single()
+        val lane = schedule.overlays.single()
+        val laneIndex = lane.indexAt((p1.startMs + 1000) * 1000)
+        frame.currentMediaItemIndex = laneIndex
+        frame.currentPosition = (p1.startMs + 1000 - lane.entries[laneIndex].startUs / 1000) - 500
+        return frame
+    }
+
     @Test
-    fun `playing held back by the system is told apart, so the screen need not stay on (cm-keep-screen-on)`() {
+    fun `a call taking the sound pauses the whole preview, and Play plays it again (cm-call-preview-freeze)`() {
         engine.load(schedule, resolver, startUs = 0, play = false)
         engine.play()
+        val frame = frameBehind()
+        // The phone rings: ExoPlayer holds MAIN back (focus lost for a moment) and keeps playWhenReady.
+        holdBack(Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS)
+        idle()
+        // Paused as Pause pauses: MAIN and the sounds at once, the frame once its paused picture is up (as Pause
+        // does), the state the button and the screen-on hold read, and the flag.
+        assertThat(main().playWhenReady).isFalse()
+        assertThat(sounds().none { it.playWhenReady }).isTrue()
+        frame.firstFrame()
+        scope.advanceTimeBy(STILL_SETTLE_MS)
+        idle()
+        assertThat(live().none { it.playWhenReady }).isTrue()
+        assertThat(engine.isPlaying).isFalse()
+        assertThat(engine.state.value.playing).isFalse()
+        // ExoPlayer keeps the reason while paused through the call (as the fake does); paused is not held back.
         assertThat(engine.state.value.suppressed).isFalse()
-        // Audio focus lost for a moment: ExoPlayer keeps playWhenReady and stops moving.
-        main().playbackSuppressed = true
-        main().listeners.forEach { it.onPlaybackSuppressionReasonChanged(Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) }
+        assertThat(engine.pausedBySystem).isTrue()
+        // While the call goes on nothing is moved back to MAIN again and again (the repeated moment).
+        val seeks = live().sumOf { it.seeks.size }
+        repeat(20) { scope.advanceTimeBy(LayeredPreviewEngine.TICK_MS) }
+        idle()
+        assertThat(live().sumOf { it.seeks.size }).isEqualTo(seeks)
+        // The call ends: ExoPlayer lifts the hold, and the preview stays paused where it stopped.
+        holdBack(Player.PLAYBACK_SUPPRESSION_REASON_NONE)
+        idle()
+        assertThat(live().none { it.playWhenReady }).isTrue()
+        assertThat(engine.state.value.playing).isFalse()
+        // Play: everything plays again from there, and the frame is put back in step.
+        val at = engine.positionUs
+        engine.play()
+        idle()
+        assertThat(engine.pausedBySystem).isFalse()
+        assertThat(engine.positionUs).isEqualTo(at)
+        assertThat(main().playWhenReady).isTrue()
+        assertThat(frame.playWhenReady).isTrue()
+        assertThat(engine.state.value.playing).isTrue()
+    }
+
+    @Test
+    fun `focus lost for good stops the followers at once, as Pause does`() {
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        engine.play()
+        val frame = frameBehind()
+        // Another app plays music: ExoPlayer stops MAIN itself.
+        main().playWhenReady = false
+        main().listeners.toList().forEach {
+            it.onPlayWhenReadyChanged(false, Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS)
+        }
+        // At once, not at the next tick: MAIN and the sounds stop, and the frame plays only to put its paused
+        // picture up, then stops.
+        assertThat(main().playWhenReady).isFalse()
+        assertThat(sounds().none { it.playWhenReady }).isTrue()
+        assertThat(frame.playWhenReady).isTrue()
+        frame.firstFrame()
+        scope.advanceTimeBy(STILL_SETTLE_MS)
+        idle()
+        assertThat(live().none { it.playWhenReady }).isTrue()
+        assertThat(engine.state.value.playing).isFalse()
+        assertThat(engine.pausedBySystem).isTrue()
+        // A pause asked for is not the system's.
+        engine.play()
+        engine.pause()
+        assertThat(engine.pausedBySystem).isFalse()
+    }
+
+    @Test
+    fun `Play refused during a call ends paused with the frame's picture put up`() {
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        val frame = frameBehind()
+        engine.play()
+        // The answer comes a moment later: paused as by the system, the button says Play, and nothing plays once
+        // the frame's paused picture is up.
+        main().refused()
+        idle()
+        assertThat(main().playWhenReady).isFalse()
+        assertThat(engine.state.value.playing).isFalse()
+        assertThat(engine.pausedBySystem).isTrue()
+        assertThat(sounds().none { it.playWhenReady }).isTrue()
+        frame.firstFrame()
+        scope.advanceTimeBy(STILL_SETTLE_MS)
+        idle()
+        assertThat(live().none { it.playWhenReady }).isTrue()
+        // The call over, Play plays.
+        engine.play()
+        assertThat(main().playWhenReady).isTrue()
+        assertThat(engine.state.value.playing).isTrue()
+    }
+
+    @Test
+    fun `focus lost while stopped at the end is not a pause by the system`() {
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        engine.play()
+        // Played to the end: ExoPlayer stops there but keeps playWhenReady set; then another app takes the sound.
+        main().playbackState = Player.STATE_ENDED
+        main().listeners.toList().forEach { it.onPlaybackStateChanged(Player.STATE_ENDED) }
+        main().refused()
+        idle()
+        assertThat(engine.state.value.playing).isFalse()
+        assertThat(engine.pausedBySystem).isFalse()
+    }
+
+    @Test
+    fun `held back for any other reason, the followers wait with MAIN instead of being moved back to it`() {
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        engine.play()
+        val frame = frameBehind()
+        holdBack(Player.PLAYBACK_SUPPRESSION_REASON_UNSUITABLE_AUDIO_OUTPUT)
+        idle()
+        // Not paused (that reason is not a call), but no follower plays on while the clock stands.
         assertThat(engine.state.value.playing).isTrue()
         assertThat(engine.state.value.suppressed).isTrue()
-        // Focus back: it plays on, and says so.
-        main().playbackSuppressed = false
-        main().listeners.forEach { it.onPlaybackSuppressionReasonChanged(Player.PLAYBACK_SUPPRESSION_REASON_NONE) }
+        assertThat(frame.playWhenReady).isFalse()
+        assertThat(sounds().none { it.playWhenReady }).isTrue()
+        // The hold lifts: they play on with MAIN.
+        holdBack(Player.PLAYBACK_SUPPRESSION_REASON_NONE)
+        idle()
         assertThat(engine.state.value.suppressed).isFalse()
-        assertThat(engine.state.value.playing).isTrue()
+        assertThat(frame.playWhenReady).isTrue()
     }
 
     @Test
@@ -556,5 +688,10 @@ class LayeredPreviewEngineTest {
         main().transitionTo(i)
         main().currentPosition = 1000 // 1 s of file at 2x = 0.5 s of video
         assertThat(engine.positionUs).isEqualTo((v2.startMs + 500) * 1000)
+    }
+
+    private companion object {
+        /** More than the engine's wait after a paused frame's first picture before it stops that player. */
+        const val STILL_SETTLE_MS = 400L
     }
 }
