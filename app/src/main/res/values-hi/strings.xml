@@ -193,8 +193,8 @@
     <string name="settings_storage_copied">कॉपी की गई फ़ोटो और वीडियो</string>
     <string name="settings_storage_cache">छोटी तस्वीरें</string>
     <plurals name="home_preset_missing">
-        <item quantity="one">%1$d फ़ाइल नहीं मिली, ठीक करने के लिए टैप करें</item>
-        <item quantity="other">%1$d फ़ाइलें नहीं मिलीं, ठीक करने के लिए टैप करें</item>
+        <item quantity="one">%1$d फ़ाइल नहीं मिली, ठीक करें</item>
+        <item quantity="other">%1$d फ़ाइलें नहीं मिलीं, ठीक करें</item>
     </plurals>
     <plurals name="pick_skipped">
         <item quantity="one">%1$d चीज़ नहीं जोड़ी जा सकी</item>
