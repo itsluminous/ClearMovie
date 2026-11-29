@@ -35,6 +35,8 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Test
 import java.io.InputStream
 import java.util.Collections
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * The voice chosen for a recording made of several items (Pause voice, cm-record-pauses): every item keeps it.
@@ -53,6 +55,10 @@ class RecordPausesVoiceChoiceTest {
         private val made: MediaRef.Copied,
     ) : VoiceTools {
         val recognized: MutableList<MediaRef.Copied> = Collections.synchronizedList(mutableListOf())
+
+        /** Held shut, the words wait until it opens (open unless a test shuts it). */
+        @Volatile
+        var gate = CountDownLatch(0)
         override val manifest =
             VoicePackManifest(VoicePackManifest.NAME, 1, listOf(VoicePackFile("voices.zip", VoicePackFile.VOICES, 1, 1, 1, "a".repeat(64))))
         override val supported = true
@@ -78,6 +84,7 @@ class RecordPausesVoiceChoiceTest {
             language: SpokenLanguage,
             progress: (Float) -> Unit,
         ): List<VoicePhrase> {
+            gate.await(10, TimeUnit.SECONDS)
             recognized += media
             progress(Float.NaN)
             progress(0.5f)
@@ -145,7 +152,10 @@ class RecordPausesVoiceChoiceTest {
         val tools = FakeTools(files.zip(listOf(words("hello"), words("and welcome"), words("thank you"))).toMap(), made)
         val c = controller(tools)
         c.choose(VoiceChoice.INDIAN_MALE)
+        // Held until afterRecording has returned: on a fast worker the job could otherwise end first.
+        tools.gate = CountDownLatch(1)
         val finding = c.afterRecording(ids)
+        tools.gate.countDown()
         waitFor { checked.isNotEmpty() }
         assertThat(finding).isTrue()
         assertThat(tools.recognized).containsExactlyElementsIn(files).inOrder()
