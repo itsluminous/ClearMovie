@@ -15,6 +15,7 @@ import androidx.media3.transformer.Composition
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.test.platform.app.InstrumentationRegistry
+import com.itsluminous.clearmovie.data.media.CodecWatch
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.Preset
 import com.itsluminous.clearmovie.domain.model.PresetParseResult
@@ -53,6 +54,9 @@ import kotlin.math.sqrt
 @UnstableApi
 object RenderHarness {
     const val TAG = "RenderTest"
+
+    /** The longest [decodeAudio] may run: render test outputs are seconds long and decode in well under one. */
+    private const val DECODE_TOTAL_NS = 5L * 60 * 1_000_000_000
 
     val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private val testContext: Context get() = InstrumentationRegistry.getInstrumentation().context
@@ -337,58 +341,67 @@ object RenderHarness {
      */
     fun decodeAudio(file: File): Pcm {
         val extractor = MediaExtractor()
-        extractor.setDataSource(file.absolutePath)
-        val track =
-            (0 until extractor.trackCount).first {
-                extractor
-                    .getTrackFormat(
-                        it,
-                    ).getString(MediaFormat.KEY_MIME)!!
-                    .startsWith("audio/")
-            }
-        extractor.selectTrack(track)
-        val format = extractor.getTrackFormat(track)
-        val codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
-        codec.configure(format, null, null, 0)
-        codec.start()
-        var rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-        // Sized from the track's length plus a tenth of a second, at most 4 MB
-        // up front, so the array rarely has to grow; it doubles if the decoder
-        // gives more.
-        val expected =
-            if (format.containsKey(MediaFormat.KEY_DURATION)) {
-                format.getLong(MediaFormat.KEY_DURATION) * rate / 1_000_000 + rate / 10
-            } else {
-                1L shl 16
-            }
-        var out = FloatArray(expected.coerceIn(1L shl 12, 1L shl 20).toInt())
-        var size = 0
-        var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-        val info = MediaCodec.BufferInfo()
-        var inputDone = false
-        var done = false
+        var codec: MediaCodec? = null
         try {
+            extractor.setDataSource(file.absolutePath)
+            val track =
+                (0 until extractor.trackCount).first {
+                    extractor
+                        .getTrackFormat(
+                            it,
+                        ).getString(MediaFormat.KEY_MIME)!!
+                        .startsWith("audio/")
+                }
+            extractor.selectTrack(track)
+            val format = extractor.getTrackFormat(track)
+            val decoder = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
+            // Kept before configuring, so the finally releases a decoder that fails to configure.
+            codec = decoder
+            decoder.configure(format, null, null, 0)
+            decoder.start()
+            var rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+            // Sized from the track's length plus a tenth of a second, at most 4 MB
+            // up front, so the array rarely has to grow; it doubles if the decoder
+            // gives more.
+            val expected =
+                if (format.containsKey(MediaFormat.KEY_DURATION)) {
+                    format.getLong(MediaFormat.KEY_DURATION) * rate / 1_000_000 + rate / 10
+                } else {
+                    1L shl 16
+                }
+            var out = FloatArray(expected.coerceIn(1L shl 12, 1L shl 20).toInt())
+            var size = 0
+            var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+            val info = MediaCodec.BufferInfo()
+            var inputDone = false
+            var done = false
+            // A decoder that stops making progress (or never ends) fails the test instead of holding the
+            // shard until the job's timeout.
+            val watch = CodecWatch(totalNs = DECODE_TOTAL_NS)
             while (!done) {
+                watch.check()
                 if (!inputDone) {
-                    val i = codec.dequeueInputBuffer(10_000)
+                    val i = decoder.dequeueInputBuffer(10_000)
                     if (i >= 0) {
-                        val buf = codec.getInputBuffer(i)!!
+                        val buf = decoder.getInputBuffer(i)!!
                         val n = extractor.readSampleData(buf, 0)
                         if (n < 0) {
-                            codec.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            decoder.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                             inputDone = true
                         } else {
-                            codec.queueInputBuffer(i, 0, n, extractor.sampleTime, 0)
+                            decoder.queueInputBuffer(i, 0, n, extractor.sampleTime, 0)
                             extractor.advance()
                         }
+                        watch.progressed()
                     }
                 }
-                val o = codec.dequeueOutputBuffer(info, 10_000)
+                val o = decoder.dequeueOutputBuffer(info, 10_000)
+                if (o >= 0 || o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) watch.progressed()
                 if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                    rate = codec.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                    channels = codec.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                    rate = decoder.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                    channels = decoder.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
                 } else if (o >= 0) {
-                    val buf = codec.getOutputBuffer(o)!!.order(ByteOrder.nativeOrder())
+                    val buf = decoder.getOutputBuffer(o)!!.order(ByteOrder.nativeOrder())
                     buf.position(info.offset)
                     buf.limit(info.offset + info.size)
                     val shorts = buf.asShortBuffer()
@@ -398,16 +411,17 @@ object RenderHarness {
                         if (size == out.size) out = out.copyOf(out.size * 2)
                         out[size++] = sum / channels
                     }
-                    codec.releaseOutputBuffer(o, false)
+                    decoder.releaseOutputBuffer(o, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) done = true
                 }
             }
+            return Pcm(rate, if (size == out.size) out else out.copyOf(size))
         } finally {
-            codec.stop()
-            codec.release()
-            extractor.release()
+            // Each on its own, so a broken codec's stop() never skips the releases or hides the error.
+            runCatching { codec?.stop() }
+            runCatching { codec?.release() }
+            runCatching { extractor.release() }
         }
-        return Pcm(rate, if (size == out.size) out else out.copyOf(size))
     }
 
     /**

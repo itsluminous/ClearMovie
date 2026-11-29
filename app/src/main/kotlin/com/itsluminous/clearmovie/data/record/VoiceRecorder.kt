@@ -6,6 +6,7 @@ import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.util.Log
+import com.itsluminous.clearmovie.data.media.CodecWatch
 import com.itsluminous.clearmovie.domain.record.RecordingSync
 import java.io.File
 import java.io.IOException
@@ -260,19 +261,16 @@ class VoiceRecorder(
             muxer = MediaMuxer(file.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             // Android's own AAC encoder, whose priming (ENCODER_DELAY_FRAMES) is known; another only if it is missing.
             val name = MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos.firstOrNull { it.isEncoder && it.name in KNOWN_ENCODERS }?.name
-            codec =
-                (
-                    if (name !=
-                        null
-                    ) {
-                        MediaCodec.createByCodecName(name)
-                    } else {
-                        MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
-                    }
-                ).apply {
-                    configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-                    start()
+            val c =
+                if (name != null) {
+                    MediaCodec.createByCodecName(name)
+                } else {
+                    MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
                 }
+            // Kept before configuring, so release() frees an encoder that fails to configure or start.
+            codec = c
+            c.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            c.start()
         }
 
         /** Encodes the frames of [chunk] (which starts at frame [first]) from [from] and before [end]. */
@@ -289,9 +287,13 @@ class VoiceRecorder(
             for (i in skip until stop) bytes.putShort(chunk[i])
             bytes.flip()
             val c = requireNotNull(codec)
+            // An encoder that stops taking input must not keep the recording thread (or a voice being made) forever.
+            val watch = CodecWatch(stallNs = ENCODER_STALL_NS)
             while (bytes.hasRemaining()) {
+                watch.check()
                 val index = c.dequeueInputBuffer(TIMEOUT_US)
                 if (index >= 0) {
+                    watch.progressed()
                     val input = requireNotNull(c.getInputBuffer(index))
                     input.clear()
                     val n = minOf(input.remaining(), bytes.remaining()) and 1.inv()
@@ -356,6 +358,11 @@ class VoiceRecorder(
                         c.releaseOutputBuffer(index, false)
                         if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) return true
                     }
+
+                    // Another status (the old INFO_OUTPUT_BUFFERS_CHANGED): counted, so a codec repeating it cannot spin here.
+                    else -> {
+                        if (++idle > EOS_TRIES) return false
+                    }
                 }
             }
         }
@@ -363,7 +370,8 @@ class VoiceRecorder(
         fun release() {
             codec?.let {
                 runCatching { it.stop() }
-                it.release()
+                // A broken encoder's release must not skip the muxer's (or, in record(), the microphone's).
+                runCatching { it.release() }
             }
             codec = null
             muxer?.let { runCatching { it.release() } }
@@ -379,6 +387,14 @@ class VoiceRecorder(
         private const val BIT_RATE = 96_000
         private const val TIMEOUT_US = 10_000L
         private const val EOS_TRIES = 200
+
+        /**
+         * How long an encoder may refuse input before the recording ends: under [finish]'s first
+         * join ([JOIN_MS]), so an encoder that stops taking input (its calls still timing out) has let
+         * go of the microphone by the time that join returns; one whose calls block for seconds takes
+         * longer (see [CodecWatch]). A working AAC encoder takes a buffer within milliseconds.
+         */
+        internal const val ENCODER_STALL_NS = 2_500_000_000L
         private const val JOIN_MS = 3_000L
         private const val LATE_STOP_NS = 1_500_000_000L
 

@@ -7,6 +7,9 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.util.Log
+import com.itsluminous.clearmovie.data.media.CodecStalledException
+import com.itsluminous.clearmovie.data.media.CodecWatch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +23,9 @@ import kotlin.coroutines.coroutineContext
  * [MediaProbe] on the platform: `MediaMetadataRetriever` for the facts,
  * [YuvFrameDecoder] for frames, `MediaExtractor` and `MediaCodec` to decode the audio for loudness
  * (at most [MAX_LOUDNESS_US] of it). Any failure gives null or leaves the
- * value out; nothing here throws for a bad file.
+ * value out; nothing here throws for a bad file. A decoder that stops making
+ * progress, or a measurement that runs past [LOUDNESS_TOTAL_NS], leaves the
+ * loudness unknown (null), so the file is still accepted and plays at its own level.
  */
 class AndroidMediaProbe(
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -129,8 +134,13 @@ class AndroidMediaProbe(
             var inputDone = false
             var buffer = FloatArray(0)
             var idleAfterInput = 0
+            // Frames decoded at the current rate: with the input's timestamps, a second cap on how much
+            // is measured, for a file whose timestamps never grow.
+            var heardFrames = 0L
+            val watch = CodecWatch(totalNs = LOUDNESS_TOTAL_NS)
             while (idleAfterInput < MAX_IDLE_POLLS) {
                 coroutineContext.ensureActive()
+                watch.check()
                 if (!inputDone) {
                     val index = decoder.dequeueInputBuffer(TIMEOUT_US)
                     if (index >= 0) {
@@ -143,9 +153,11 @@ class AndroidMediaProbe(
                             decoder.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
                             extractor.advance()
                         }
+                        watch.progressed()
                     }
                 }
                 val out = decoder.dequeueOutputBuffer(info, TIMEOUT_US)
+                if (out >= 0 || out == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) watch.progressed()
                 if (inputDone && out == MediaCodec.INFO_TRY_AGAIN_LATER) idleAfterInput++
                 when {
                     out == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
@@ -156,6 +168,7 @@ class AndroidMediaProbe(
                             f.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
                             f.getInteger(MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_FLOAT
                         meter = null
+                        heardFrames = 0
                     }
 
                     out >= 0 -> {
@@ -174,11 +187,19 @@ class AndroidMediaProbe(
                         m.add(buffer, count)
                         decoder.releaseOutputBuffer(out, false)
                         if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) return m.integratedLufs()
+                        heardFrames += count / channels
+                        if (heardFrames * 1_000_000 / rate > MAX_LOUDNESS_US) return m.integratedLufs()
                     }
                 }
             }
             // A decoder that never signals the end: use what was decoded.
             return meter?.integratedLufs()
+        } catch (e: CodecStalledException) {
+            // Unknown, not a partial measurement: the decoder stopped moving, mostly before the input
+            // ended. (Once it has, the idle polls above usually end the loop first and use what was
+            // decoded, as before; on a device so slow that 300 polls take over 10 s, this does.)
+            Log.w(TAG, "Loudness not measured: ${e.message}")
+            return null
         } finally {
             runCatching { codec?.stop() }
             runCatching { codec?.release() }
@@ -201,5 +222,15 @@ class AndroidMediaProbe(
         const val MAX_LOUDNESS_US = 10L * 60 * 1_000_000
         private const val TIMEOUT_US = 10_000L
         private const val MAX_IDLE_POLLS = 300
+
+        /**
+         * The longest a loudness measurement may run, even while its decoder keeps moving. Measuring
+         * the first 10 minutes (all it ever reads) of a 16-minute video takes about 30 s on the Android
+         * 16 emulator (LongLoudnessTimingTest); 15 minutes leaves 30 times that for a slow, busy phone.
+         * A decoder that stops moving ends far sooner, after [CodecWatch.STALL_NS].
+         */
+        const val LOUDNESS_TOTAL_NS = 15L * 60 * 1_000_000_000
+
+        private const val TAG = "AndroidMediaProbe"
     }
 }

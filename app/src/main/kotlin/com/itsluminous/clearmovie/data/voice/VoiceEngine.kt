@@ -4,6 +4,7 @@ import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.util.Log
+import com.itsluminous.clearmovie.data.media.CodecWatch
 import com.itsluminous.clearmovie.domain.model.SpokenLanguage
 import com.itsluminous.clearmovie.domain.voice.HeardWord
 import com.k2fsa.sherpa.onnx.GenerationConfig
@@ -238,18 +239,22 @@ internal object AudioPcm {
             val format = extractor.getTrackFormat(track)
             if (format.containsKey(MediaFormat.KEY_DURATION) && format.getLong(MediaFormat.KEY_DURATION) > maxMs * 1000) return null
             val codec = MediaCodec.createDecoderByType(requireNotNull(format.getString(MediaFormat.KEY_MIME)))
-            codec.configure(format, null, null, 0)
-            codec.start()
-            var srcRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-            var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-            val mono = ShortArrayBuilder()
-            val info = MediaCodec.BufferInfo()
-            var inputDone = false
-            var idle = 0
+            // From here on inside the try, so the decoder is released whatever fails (a missing key, configure).
             try {
+                var srcRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                val mono = ShortArrayBuilder()
+                val info = MediaCodec.BufferInfo()
+                var inputDone = false
+                var idle = 0
+                // A decoder that stops taking input or giving output must not hang the voice tools either.
+                val watch = CodecWatch()
+                codec.configure(format, null, null, 0)
+                codec.start()
                 while (true) {
                     // A decoder that never ends its stream must not hang the voice tools.
                     check(idle < MAX_IDLE) { "the decoder stopped" }
+                    watch.check()
                     if (!inputDone) {
                         val i = codec.dequeueInputBuffer(TIMEOUT_US)
                         if (i >= 0) {
@@ -261,9 +266,11 @@ internal object AudioPcm {
                                 codec.queueInputBuffer(i, 0, n, extractor.sampleTime, 0)
                                 extractor.advance()
                             }
+                            watch.progressed()
                         }
                     }
                     val o = codec.dequeueOutputBuffer(info, TIMEOUT_US)
+                    if (o >= 0 || o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) watch.progressed()
                     if (o < 0 && inputDone) {
                         idle++
                     } else if (o >= 0) {
@@ -284,11 +291,12 @@ internal object AudioPcm {
                         if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
                     }
                 }
+                return resample(mono.toArray(), srcRate, rate)
             } finally {
                 runCatching { codec.stop() }
-                codec.release()
+                // Never masks the error that ended the decode.
+                runCatching { codec.release() }
             }
-            return resample(mono.toArray(), srcRate, rate)
         } finally {
             extractor.release()
         }
