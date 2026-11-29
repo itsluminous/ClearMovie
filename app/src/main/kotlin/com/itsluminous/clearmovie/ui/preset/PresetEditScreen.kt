@@ -851,8 +851,8 @@ private fun ColumnScope.CaptionStyleTabs(
     ) {
         when (tab) {
             CaptionTab.WORDS -> {
-                // Once the keyboard has come up (not again as it changes height), the first line of the words is
-                // brought into what it leaves: held sideways that is about a line under the top bar.
+                // Once the keyboard has come up (not again as it changes height), the words are brought into what
+                // it leaves: held sideways that is about a line under the top bar.
                 val inView = remember { BringIntoViewRequester() }
                 var focused by remember { mutableStateOf(false) }
                 val ime = WindowInsets.ime
@@ -868,6 +868,8 @@ private fun ColumnScope.CaptionStyleTabs(
                             // The space above the keyboard is laid out a frame after the keyboard's last move.
                             withFrameNanos { }
                             withFrameNanos { }
+                            // All of it where it fits; where it does not, its first line.
+                            inView.bringIntoView()
                             inView.bringIntoView(with(density) { FIRST_LINE.toRect() })
                         }
                 }

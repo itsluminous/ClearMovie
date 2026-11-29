@@ -56,7 +56,7 @@ import org.junit.runner.RunWith
  * A preset's own caption words typed on a phone (cm-preset-caption-keyboard): Home > New preset >
  * Create > Change caption style, the words field, Done and Save, and the preset keeps the words.
  *
- * The screen is set to a common phone's, 393 x 851 dp (1080 x 2340 at 440 dpi), upright or held
+ * The screen is set to a smaller phone's, 393 x 760 dp (1080 x 2090 at 440 dpi), upright or held
  * sideways: upright, with the on-screen keyboard up, the space left is under 480 dp, the height
  * that used to turn Edit preset into its sideways layout, which took the field being typed in away
  * with its focus and closed the keyboard as soon as it opened. Held sideways the keyboard leaves
@@ -136,10 +136,11 @@ class PresetCaptionKeyboardDeviceTest {
         assumeKeyboard()
         phone(upright = true)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            openNewPreset(scenario, onName = { typeWithKeyboard(scenario, PRESET_CREATE_NAME_TAG, FIRST_KEYBOARD_TIMEOUT_MS) })
+            openNewPreset(scenario, onName = { keyboardOnNewPresetName(scenario, whole = true) })
             typeWithKeyboard(scenario, PRESET_NAME_TAG)
             assumeOldLayoutSwap(scenario)
             openWords(scenario)
+            keyboardGoesDown(scenario)
             typeWithKeyboard(scenario, PRESET_WORDS_TAG)
             typeOnKeyboard()
             closeAndSave()
@@ -155,7 +156,7 @@ class PresetCaptionKeyboardDeviceTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             openNewPreset(
                 scenario,
-                onName = { typeWithKeyboard(scenario, PRESET_CREATE_NAME_TAG, FIRST_KEYBOARD_TIMEOUT_MS, whole = false) },
+                onName = { keyboardOnNewPresetName(scenario, whole = false) },
             )
             openWords(scenario)
             typeWithKeyboard(scenario, PRESET_WORDS_TAG, whole = false)
@@ -173,8 +174,8 @@ class PresetCaptionKeyboardDeviceTest {
     }
 
     /**
-     * The common phone's screen in dp, 393 x 851 upright or 851 x 393 sideways (1080 x 2340 at 440 dpi), set before
-     * the app starts so its screen is not recreated in the middle of the test. It is made at 120 dpi, 295 x 638,
+     * A smaller phone's screen in dp, 393 x 760 upright or 760 x 393 sideways (1080 x 2090 at 440 dpi), set before
+     * the app starts so its screen is not recreated in the middle of the test. It is made at 120 dpi, 295 x 570,
      * because an emulator cuts a forced size down: Android 10 to twice its screen's width and height, Android 16
      * to three times its longer side, and CI's emulators have a 320 x 640 screen.
      */
@@ -226,6 +227,29 @@ class PresetCaptionKeyboardDeviceTest {
         val leftDp = (keyboardTop(scenario) - contentTop) / density
         Log.i(TAG, "the keyboard leaves Edit preset $leftDp dp")
         assumeTrue("the keyboard leaves Edit preset $leftDp dp, not under 480", leftDp < WindowClass.MEDIUM_HEIGHT.value)
+    }
+
+    /**
+     * New preset's name, where the keyboard has always stayed up: only where one comes up and takes room there does
+     * the rest of the test run (CI's Android 16 emulator, with its hardware keyboard, shows none with any height).
+     */
+    private fun <A : Activity> keyboardOnNewPresetName(
+        scenario: ActivityScenario<A>,
+        whole: Boolean,
+    ) {
+        tap(scenario, PRESET_CREATE_NAME_TAG)
+        assumeTrue("no on-screen keyboard with any height comes up here", waitForKeyboard(scenario, FIRST_KEYBOARD_TIMEOUT_MS))
+        typeWithKeyboard(scenario, PRESET_CREATE_NAME_TAG, whole = whole)
+    }
+
+    /** The keyboard goes down by itself once the field it was up for has gone (Change caption style replaces it). */
+    private fun <A : Activity> keyboardGoesDown(scenario: ActivityScenario<A>) {
+        val end = System.currentTimeMillis() + KEYBOARD_TIMEOUT_MS
+        while (keyboardUp(scenario) && System.currentTimeMillis() < end) Thread.sleep(100)
+        assertWithMessage("keyboard down once its field has gone").that(keyboardUp(scenario)).isFalse()
+        // Its closing has finished too, as it has by the time a user's finger reaches the next field.
+        Thread.sleep(SETTLE_MS)
+        compose.waitForIdle()
     }
 
     /** [WORDS] typed on the on-screen keyboard (as its keys send them), into the focused field. */
@@ -345,7 +369,11 @@ class PresetCaptionKeyboardDeviceTest {
 
     private fun <A : Activity> keyboardUp(scenario: ActivityScenario<A>): Boolean {
         var up = false
-        scenario.onActivity { up = ViewCompat.getRootWindowInsets(it.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true }
+        // Up and taking room: an emulator with a hardware keyboard can report a keyboard with no height.
+        scenario.onActivity {
+            val insets = ViewCompat.getRootWindowInsets(it.window.decorView)
+            up = insets?.isVisible(WindowInsetsCompat.Type.ime()) == true && insets.getInsets(WindowInsetsCompat.Type.ime()).bottom > 0
+        }
         return up
     }
 
@@ -437,6 +465,6 @@ class PresetCaptionKeyboardDeviceTest {
         const val SETTLE_MS = 1_500L
         const val PHONE_DPI = 120
         const val PHONE_SHORT = 295
-        const val PHONE_LONG = 638
+        const val PHONE_LONG = 570
     }
 }
