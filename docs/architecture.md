@@ -205,7 +205,9 @@ Rendering has two layers, both under `render`:
   in and out, gentle zoom (Ken Burns) on photos, pop, bounce and pulse on
   text) and is the one source the export shader, the preview and the
   picker's moving tiles draw. Photos and videos go into the frame's window while the preset
-  frame row is on; picture in picture goes in its corner of the window. The
+  frame row is on; picture in picture goes in its corner of the window, a
+  16:9 box it fills or fits by its own fit, as MAIN's items do, with the
+  white border round the box. The
   frame repeats and its last copy is cut. A spoken ending shows the last item's
   last frame. Sound is planned per row with a `GainEnvelope` in each item's own
   time: volume, loudness normalisation, fades, an equal-power crossfade (a
@@ -350,7 +352,12 @@ lays it out for players:
   a new voice recording starts in, from the Record voice sheet's own list
   (`VoiceChoiceField`); `preset.json` keeps it as `defaultVoice`, a
   `VoiceChoice` id written only when it is not No change, and a file without
-  one, or with an id this version does not know, reads as No change. A project
+  one, or with an id this version does not know, reads as No change. Its
+  Fill or fit card (cm-fit-type), on New preset too, sets `Preset.defaultFit`,
+  how new photos and videos fill the frame: Fill, Fit with a blurred
+  background, or Fit with black bars (`FitOptions`, the editor's own three
+  fits); `preset.json` has always kept it as `defaultFit`, and a file without
+  one reads as Fill. A project
   copies the preset's defaults when it is made (the voice as
   `Project.defaultVoice`, left out of the JSON while null, so older projects
   keep their bytes and schema), so a later change to the preset reaches only
@@ -765,8 +772,15 @@ the screen; the playhead is saved by `EditorViewModel`.
   functions, since native code is not bound by the network security config.
 - **Fit with blur.** The export blurs the background with a separable
   Gaussian at an eighth of the window (`BlurPasses`, two passes before
-  `PlacementEffect`'s own); the preview draws the picture shrunk and stretched
-  behind the fitted one.
+  `PlacementEffect`'s own), from every frame of a video; the preview draws the
+  picture shrunk and stretched behind the fitted one. For a video it takes
+  that picture from the player's own surface (`TextureView.getBitmap` at a
+  small size, about 15 times a second while playing, and for 3 s after a
+  stopped seek; shrunk off the main thread and redrawn only when it changes),
+  so the background follows the video as the export's does (cm-fit-type).
+  After a new item or a stopped seek a read counts only once the surface's
+  timestamp has moved, so its last picture of an earlier moment is never
+  taken; until then the background is the item's first frame.
 
 ## Persistence
 

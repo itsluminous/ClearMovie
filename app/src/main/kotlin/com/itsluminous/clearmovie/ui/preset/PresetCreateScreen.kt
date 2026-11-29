@@ -47,6 +47,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.domain.model.CanvasShape
+import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.PresetId
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
 
@@ -74,6 +75,7 @@ fun PresetCreateRoute(
         onEnding = viewModel::setEnding,
         onShape = viewModel::setShape,
         onCopyFiles = viewModel::setCopyFiles,
+        onFit = viewModel::setFit,
         onCreate = viewModel::create,
         onBack = onBack,
     )
@@ -81,7 +83,8 @@ fun PresetCreateRoute(
 
 /**
  * A new preset (cm-preset-manager): its name, and which parts it has (an
- * intro, a frame, and a spoken, video or no ending), then Create. The parts
+ * intro, a frame, and a spoken, video or no ending), its shape, how new
+ * photos and videos fill the frame (cm-fit-type), then Create. The parts
  * cannot change later, which the screen says. Stateless.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,6 +99,7 @@ fun PresetCreateScreen(
     onBack: () -> Unit,
     onShape: (CanvasShape) -> Unit = {},
     onCopyFiles: (Boolean) -> Unit = {},
+    onFit: (Fit) -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -157,6 +161,7 @@ fun PresetCreateScreen(
                     }
                 }
                 PresetShapeCard(ui.shape, enabled = true, onShape = onShape)
+                FitDefaultCard(ui.fit, onFit)
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                     Column(Modifier.padding(vertical = 8.dp).fillMaxWidth()) {
                         PartSwitch(stringResource(R.string.preset_copy_title), ui.copyFiles, "copy", onCopyFiles)

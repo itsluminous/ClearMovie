@@ -337,6 +337,7 @@ internal fun onTimedAction(
         EditAction.ANIMATION -> state.panel = OpenPanel(Panel.ANIMATION, id)
         EditAction.DURATION -> state.panel = OpenPanel(Panel.DURATION, id)
         EditAction.POSITION -> state.panel = OpenPanel(Panel.PIP_PLACE, id)
+        EditAction.FIT -> state.panel = OpenPanel(Panel.FIT, id)
         EditAction.ROTATE -> actions.edit { rotate(id) }
         EditAction.TRIM -> state.panel = OpenPanel(if (clip is AudioClip) Panel.SOUND_TRIM else Panel.TRIM, id)
         EditAction.VOLUME -> state.panel = OpenPanel(Panel.VOLUME, id)

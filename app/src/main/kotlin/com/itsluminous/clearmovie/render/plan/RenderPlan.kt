@@ -192,10 +192,15 @@ sealed interface Placement {
         val rotation: Rotation = Rotation.R0,
     ) : Placement
 
-    /** Picture in picture: cover-cropped into [rect], with a thin white border. */
+    /**
+     * Picture in picture: into [rect] by [fit] (cm-fit-type: cover-cropped, or
+     * all of it over its own blurred copy or black), with a thin white border
+     * around [rect].
+     */
     data class Pip(
         val rect: NormRect,
         val rotation: Rotation = Rotation.R0,
+        val fit: Fit = Fit.FILL_CROP,
     ) : Placement
 
     /** Stretched into [rect]: a caption bitmap drawn at its box size. */

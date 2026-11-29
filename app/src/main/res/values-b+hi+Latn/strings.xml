@@ -289,7 +289,7 @@
     <string name="action_split">Split karein</string>
     <string name="action_speed">Speed</string>
     <string name="action_loop">Loop karein</string>
-    <string name="action_fit">Fit</string>
+    <string name="action_fit">Bharein ya fit</string>
     <string name="action_rotate">Ghumayein</string>
     <string name="action_duplicate">Copy banayein</string>
     <string name="action_move_left">Left le jaayein</string>
@@ -324,13 +324,13 @@
     <string name="editor_wrong_photo_video">Yeh file aisi photo ya video nahi hai jo ClearMovie use kar sake. Please doosri chunein.</string>
     <string name="editor_wrong_video">Please is hisse ke liye koi video chunein.</string>
     <string name="editor_wrong_sound">Please closing message ke liye koi sound file chunein.</string>
-    <string name="fit_title">Frame me kaise dikhe</string>
+    <string name="fit_title">Bharein ya fit</string>
     <string name="fit_fill">Poora frame bharein</string>
     <string name="fit_fill_body">Kinaare kat sakte hain</string>
-    <string name="fit_blur">Poora dikhayein, peeche dhundhla</string>
-    <string name="fit_blur_body">Poori photo, peeche usi ki dhundhli copy</string>
-    <string name="fit_bars">Poora dikhayein, kaali pattiyan</string>
-    <string name="fit_bars_body">Poori photo, kinaaron par kaala</string>
+    <string name="fit_blur">Fit, peeche dhundhla</string>
+    <string name="fit_blur_body">Poora dikhe, peeche usi ki dhundhli tasveer</string>
+    <string name="fit_bars">Fit, kaali pattiyan</string>
+    <string name="fit_bars_body">Poora dikhe, aaspaas kaala</string>
     <string name="insert_title_before">Is %1$s se pehle add karein</string>
     <string name="insert_title_after">Is %1$s ke baad add karein</string>
     <string name="insert_gallery">Photo ya video</string>
@@ -597,6 +597,8 @@
     <string name="preset_caption_animation_hint">Naya caption kaise aayega. Baad me har caption ke liye ise badal sakte hain.</string>
     <string name="preset_motion_title">Animation aur transition</string>
     <string name="preset_motion_body">Nayi photos ko yeh animation milega, aur naye items ke beech yeh transition. Editor me aap har ek ko baad me bhi badal sakte hain.</string>
+    <string name="preset_fit_title">Bharein ya fit</string>
+    <string name="preset_fit_body">Nayi photos aur videos frame me kaise dikhein. Editor me aap har ek ko baad me bhi badal sakte hain.</string>
     <string name="preset_default_animation">Default animation</string>
     <string name="preset_default_transition">Default transition</string>
     <string name="preset_animation_hint">Har nayi photo dikhte samay kaise hilegi. Caption ka apna animation Caption ka style badlein me hai.</string>

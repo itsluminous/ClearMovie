@@ -177,6 +177,29 @@ class RenderPlanBuilderTest {
     }
 
     @Test
+    fun `a picture-in-picture item is placed by its own fit, as a MAIN item is`() {
+        // cm-fit-type: Fill (the default) cover-crops it; a fit keeps all of it.
+        for (fit in Fit.entries) {
+            val ids = SequentialIds("f")
+            val project =
+                Fixtures
+                    .blankWith(photo("a", 6_000), ids = ids)
+                    .addTimedClip(
+                        PhotoClip(ClipId("pip"), media("pip"), 2000, startMs = 1000, fit = fit, pip = PipPlacement.DEFAULT),
+                        ids = ids,
+                    )
+            val pip =
+                RenderPlanBuilder()
+                    .build(project)
+                    .layer(LayerRole.VISUAL)
+                    .segments
+                    .filterIsInstance<VisualSegment.Picture>()
+                    .single()
+            assertThat((pip.placement as Placement.Pip).fit).isEqualTo(fit)
+        }
+    }
+
+    @Test
     fun `transparent fills replace every gap on timed rows, and empty rows are left out`() {
         val ids = SequentialIds("g")
         val project =

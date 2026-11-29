@@ -281,7 +281,7 @@
     <string name="action_split">दो हिस्से</string>
     <string name="action_speed">रफ़्तार</string>
     <string name="action_loop">दोहराएँ</string>
-    <string name="action_fit">फ़िट</string>
+    <string name="action_fit">भरें या फ़िट</string>
     <string name="action_rotate">घुमाएँ</string>
     <string name="action_duplicate">कॉपी बनाएँ</string>
     <string name="action_move_left">बाएँ खिसकाएँ</string>
@@ -316,13 +316,13 @@
     <string name="editor_wrong_photo_video">यह फ़ाइल ऐसी फ़ोटो या वीडियो नहीं है जिसे ClearMovie इस्तेमाल कर सके। कृपया दूसरी चुनें।</string>
     <string name="editor_wrong_video">कृपया इस हिस्से के लिए कोई वीडियो चुनें।</string>
     <string name="editor_wrong_sound">कृपया आख़िरी संदेश के लिए कोई आवाज़ वाली फ़ाइल चुनें।</string>
-    <string name="fit_title">फ़्रेम में कैसे दिखे</string>
+    <string name="fit_title">भरें या फ़िट</string>
     <string name="fit_fill">पूरा फ़्रेम भरें</string>
     <string name="fit_fill_body">किनारे कट सकते हैं</string>
-    <string name="fit_blur">पूरा दिखाएँ, पीछे धुंधला</string>
-    <string name="fit_blur_body">पूरी तस्वीर, पीछे उसी की धुंधली कॉपी</string>
-    <string name="fit_bars">पूरा दिखाएँ, काली पट्टियाँ</string>
-    <string name="fit_bars_body">पूरी तस्वीर, किनारों पर काला</string>
+    <string name="fit_blur">फ़िट, पीछे धुंधला</string>
+    <string name="fit_blur_body">पूरा दिखे, पीछे उसी की धुंधली तस्वीर</string>
+    <string name="fit_bars">फ़िट, काली पट्टियाँ</string>
+    <string name="fit_bars_body">पूरा दिखे, आसपास काला</string>
     <string name="insert_title_before">इस %1$s से पहले जोड़ें</string>
     <string name="insert_title_after">इस %1$s के बाद जोड़ें</string>
     <string name="insert_gallery">फ़ोटो या वीडियो</string>
@@ -589,6 +589,8 @@
     <string name="preset_caption_animation_hint">नया कैप्शन कैसे आएगा। बाद में हर कैप्शन के लिए इसे बदल सकते हैं।</string>
     <string name="preset_motion_title">एनिमेशन और ट्रांज़िशन</string>
     <string name="preset_motion_body">नई फ़ोटो को यह एनिमेशन मिलेगा, और नए आइटम के बीच यह ट्रांज़िशन। एडिटर में आप हर एक को बाद में भी बदल सकते हैं।</string>
+    <string name="preset_fit_title">भरें या फ़िट</string>
+    <string name="preset_fit_body">नई फ़ोटो और वीडियो फ़्रेम में कैसे दिखें। एडिटर में आप हर एक को बाद में भी बदल सकते हैं।</string>
     <string name="preset_default_animation">डिफ़ॉल्ट एनिमेशन</string>
     <string name="preset_default_transition">डिफ़ॉल्ट ट्रांज़िशन</string>
     <string name="preset_animation_hint">हर नई फ़ोटो दिखते समय कैसे हिलेगी। कैप्शन का अपना एनिमेशन कैप्शन का स्टाइल बदलें में है।</string>

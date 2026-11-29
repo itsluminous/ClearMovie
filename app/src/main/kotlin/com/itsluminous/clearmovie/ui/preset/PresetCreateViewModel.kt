@@ -7,6 +7,7 @@ import com.itsluminous.clearmovie.data.preset.PresetParts
 import com.itsluminous.clearmovie.data.preset.PresetStore
 import com.itsluminous.clearmovie.domain.model.CanvasShape
 import com.itsluminous.clearmovie.domain.model.EndingKind
+import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.PresetId
 import com.itsluminous.clearmovie.domain.model.PresetParser
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -37,6 +38,8 @@ data class PresetCreateUi(
     val shape: CanvasShape = CanvasShape.LANDSCAPE,
     /** Keep copies of its files (cm-frame-area); off uses them where they are. */
     val copyFiles: Boolean = false,
+    /** How new photos and videos fill the frame (cm-fit-type). */
+    val fit: Fit = Fit.FILL_CROP,
     val busy: Boolean = false,
     val failed: Boolean = false,
 ) {
@@ -69,6 +72,7 @@ class PresetCreateViewModel
                         savedState.get<String>(KEY_SHAPE)?.let { n -> CanvasShape.entries.firstOrNull { it.name == n } }
                             ?: CanvasShape.LANDSCAPE,
                     copyFiles = savedState[KEY_COPY] ?: false,
+                    fit = savedState.get<String>(KEY_FIT)?.let { n -> Fit.entries.firstOrNull { it.name == n } } ?: Fit.FILL_CROP,
                 ),
             )
         val ui: StateFlow<PresetCreateUi> = uiState.asStateFlow()
@@ -109,6 +113,11 @@ class PresetCreateViewModel
             uiState.update { it.copy(copyFiles = on) }
         }
 
+        fun setFit(fit: Fit) {
+            savedState[KEY_FIT] = fit.name
+            uiState.update { it.copy(fit = fit) }
+        }
+
         fun create() {
             val ui = uiState.value
             if (!ui.canCreate) return
@@ -123,6 +132,7 @@ class PresetCreateViewModel
                             ending = ui.ending.kind,
                             shape = ui.shape,
                             copyFiles = ui.copyFiles,
+                            fit = ui.fit,
                         ),
                     )
                 if (id != null) created.send(id)
@@ -137,5 +147,6 @@ class PresetCreateViewModel
             const val KEY_ENDING = "ending"
             const val KEY_SHAPE = "shape"
             const val KEY_COPY = "copyFiles"
+            const val KEY_FIT = "fit"
         }
     }

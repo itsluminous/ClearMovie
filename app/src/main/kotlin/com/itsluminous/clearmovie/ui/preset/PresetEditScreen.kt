@@ -95,6 +95,7 @@ import com.itsluminous.clearmovie.domain.model.CaptionStyle
 import com.itsluminous.clearmovie.domain.model.CaptionWords
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.EffectDefaults
+import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.Limits
 import com.itsluminous.clearmovie.domain.model.NormRect
 import com.itsluminous.clearmovie.domain.model.Preset
@@ -178,6 +179,7 @@ fun PresetEditRoute(
         onPhotoAnimation = viewModel::setPhotoAnimation,
         onTransition = viewModel::setTransition,
         onVoice = viewModel::setVoice,
+        onFit = viewModel::setFit,
         onFiles = { onFiles(viewModel.presetId) },
         onSave = viewModel::save,
         onDelete = viewModel::delete,
@@ -198,7 +200,8 @@ private fun shownWords(preset: Preset): String {
 
 /**
  * The preset editor (cm-preset-manager): the name, the captions (a picture
- * of the frame with a new caption on it, and Change caption style), the
+ * of the frame with a new caption on it, and Change caption style), how new
+ * photos and videos fill the frame (cm-fit-type), the
  * animation new photos get and the transition between new items, each
  * opening its choices (cm-preset-motion-defaults), the voice a new voice
  * recording starts in (cm-preset-voice-default), the files (opening
@@ -228,6 +231,7 @@ fun PresetEditScreen(
     onTransition: (TransitionKind) -> Unit = {},
     onRevertEffects: (EffectDefaults?) -> Unit = {},
     onVoice: (VoiceChoice) -> Unit = {},
+    onFit: (Fit) -> Unit = {},
 ) {
     // Captions are drawn for the preset's own shape (cm-aspect-ratio).
     CompositionLocalProvider(LocalCanvasShape provides ui.shape) {
@@ -248,6 +252,7 @@ fun PresetEditScreen(
             onTransition,
             onRevertEffects,
             onVoice,
+            onFit,
         )
     }
 }
@@ -271,6 +276,7 @@ private fun PresetEditContent(
     onTransition: (TransitionKind) -> Unit,
     onRevertEffects: (EffectDefaults?) -> Unit,
     onVoice: (VoiceChoice) -> Unit,
+    onFit: (Fit) -> Unit,
 ) {
     val definition = ui.definition
     val preset = ui.preset
@@ -505,6 +511,7 @@ private fun PresetEditContent(
                     )
                 }
             }
+            val fitCard: @Composable () -> Unit = { FitDefaultCard(ui.fit, onFit) }
             val motionCard: @Composable () -> Unit = { MotionCard(ui.photoAnimation, ui.transition, ::openMotion) }
             val voiceCard: @Composable () -> Unit = { VoiceDefaultCard(ui.voice, ui.voiceAvailable, onVoice) }
             val files: @Composable () -> Unit = { FilesCard(ui.status, onFiles) }
@@ -528,6 +535,7 @@ private fun PresetEditContent(
                         nameField()
                         shapeCard()
                         CaptionsCard(preview = null, onChange = openCaption)
+                        fitCard()
                         motionCard()
                         voiceCard()
                         files()
@@ -547,6 +555,7 @@ private fun PresetEditContent(
                         nameField()
                         shapeCard()
                         captions()
+                        fitCard()
                         motionCard()
                         voiceCard()
                         files()

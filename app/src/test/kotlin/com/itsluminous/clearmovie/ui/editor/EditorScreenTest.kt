@@ -234,9 +234,9 @@ class EditorScreenTest {
     fun `tapping an item selects it and the bar shows that kind's actions in order`() {
         forEachSize { _, h ->
             selectItem(h, "v2")
-            assertBarOrder(listOf(EditAction.TRIM, EditAction.ADD_CAPTION, EditAction.TRANSITION, EditAction.ANIMATION))
+            assertBarOrder(listOf(EditAction.TRIM, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.TRANSITION))
             selectItem(h, "p1", zoomIns = 0)
-            assertBarOrder(listOf(EditAction.DURATION, EditAction.ADD_CAPTION, EditAction.TRANSITION, EditAction.ANIMATION))
+            assertBarOrder(listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.TRANSITION))
             selectItem(
                 h,
                 project.mainClips
@@ -770,6 +770,9 @@ class EditorScreenTest {
         tapBar(EditAction.LOOP)
         compose.onNodeWithContentDescription(s(R.string.loop_more)).performClick()
         compose.onNodeWithTag(PANEL_DONE_TAG).performClick()
+        compose
+            .onNode(hasScrollToNodeAction() and hasAnyAncestor(hasTestTag(BAR_TAG)))
+            .performScrollToNode(hasTestTag(barActionTag(EditAction.SPLIT)))
         compose.onNodeWithTag(barActionTag(EditAction.SPLIT)).assertIsEnabled().performClick()
         compose.waitForIdle()
         compose.onNodeWithText(s(R.string.split_loop_first)).assertExists()

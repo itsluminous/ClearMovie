@@ -20,8 +20,12 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -44,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
@@ -64,6 +69,10 @@ import com.itsluminous.clearmovie.render.preview.LayeredPreviewEngine
 import com.itsluminous.clearmovie.render.preview.PreviewState
 import com.itsluminous.clearmovie.render.preview.StillLoader
 import com.itsluminous.clearmovie.ui.theme.LocalMediaColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /** Test tag of the preview's canvas (the video's shape). */
 const val PREVIEW_TAG = "editor_preview"
@@ -201,10 +210,11 @@ private fun MainLayer(
                     now = now,
                     surface =
                         if (schedule.tailLane != null) {
-                            { modifier -> TailSurface(engine, modifier) }
+                            { modifier, onView -> TailSurface(engine, modifier, onView) }
                         } else {
                             null
                         },
+                    playing = state.playing,
                 )
             }
         }
@@ -224,7 +234,8 @@ private fun MainLayer(
                 w = w,
                 h = h,
                 now = now,
-                surface = { modifier -> MainSurface(engine, modifier) },
+                surface = { modifier, onView -> MainSurface(engine, modifier, onView) },
+                playing = state.playing,
             )
         }
     }
@@ -235,12 +246,16 @@ private fun MainLayer(
 private fun MainSurface(
     engine: LayeredPreviewEngine,
     modifier: Modifier,
+    onView: (TextureView?) -> Unit,
 ) {
     AndroidView(
-        factory = { TextureView(it) },
+        factory = { TextureView(it).also(onView) },
         // On every update, not only when the view is made: the engine may have new players.
         update = engine::setMainSurface,
-        onRelease = { if (engine.schedule != null) engine.releaseMainSurface(it) },
+        onRelease = {
+            onView(null)
+            if (engine.schedule != null) engine.releaseMainSurface(it)
+        },
         modifier = modifier,
     )
 }
@@ -250,11 +265,15 @@ private fun MainSurface(
 private fun TailSurface(
     engine: LayeredPreviewEngine,
     modifier: Modifier,
+    onView: (TextureView?) -> Unit,
 ) {
     AndroidView(
-        factory = { TextureView(it) },
+        factory = { TextureView(it).also(onView) },
         update = engine::setTailSurface,
-        onRelease = { if (engine.schedule != null) engine.releaseTailSurface(it) },
+        onRelease = {
+            onView(null)
+            if (engine.schedule != null) engine.releaseTailSurface(it)
+        },
         modifier = modifier,
     )
 }
@@ -274,7 +293,9 @@ private fun PlacedPicture(
     w: Dp,
     h: Dp,
     now: () -> Long,
-    surface: (@Composable (Modifier) -> Unit)?,
+    /** The player's surface, placed by the modifier; it hands its view up, for a background that follows it. */
+    surface: (@Composable (Modifier, (TextureView?) -> Unit) -> Unit)?,
+    playing: Boolean = false,
 ) {
     val placement = picture.placement
     val rect = (placement as? Placement.Window)?.rect ?: NormRect.FULL
@@ -287,6 +308,7 @@ private fun PlacedPicture(
     val vs = picture.videoSize
     val videoAspect = if (vs != null && vs.height > 0) vs.width * vs.pixelWidthHeightRatio / vs.height else null
     val (cw, ch) = if (fit == null || videoAspect == null) winW to winH else fitted(videoAspect, rotation, winW, winH, fit)
+    var surfaceView by remember { mutableStateOf<TextureView?>(null) }
     Box(
         Modifier.fillMaxSize().drawWithContent {
             val mask = picture.motionAt(now()).mask
@@ -321,7 +343,10 @@ private fun PlacedPicture(
                     val video = picture.content as? MainContent.Video
                     val source =
                         (picture.content as? MainContent.Still)?.source ?: video?.let { Source.VideoFrame(it.media, it.clipStartUs) }
-                    if (source != null) SoftBackdrop(source, rotation, stills, resolver)
+                    // A video's background follows its own picture on the surface (cm-fit-type), once the
+                    // surface holds this video; until then it is the item's first frame.
+                    val live = surfaceView.takeIf { isVideo && picture.surfaceReady }
+                    if (source != null) SoftBackdrop(source, rotation, stills, resolver, live, playing, now) { picture.showsAt(now()) }
                 }
                 surface?.invoke(
                     Modifier
@@ -329,10 +354,12 @@ private fun PlacedPicture(
                         .requiredSize(cw, ch)
                         .graphicsLayer {
                             // A hidden surface is still drawn, faintly: see HIDDEN_ALPHA.
-                            alpha = if (isVideo && picture.surfaceReady) 1f else HIDDEN_ALPHA
+                            // A fitted video is shown once its shape is known, so it is never stretched over its blur or bars.
+                            val sized = fit == null || fit == Fit.FILL_CROP || videoAspect != null
+                            alpha = if (isVideo && picture.surfaceReady && sized) 1f else HIDDEN_ALPHA
                             rotationZ = rotation.degrees.toFloat()
                         },
-                )
+                ) { surfaceView = it }
                 val still = picture.content as? MainContent.Still
                 if (still != null) Still(still.source, fit ?: Fit.FILL_CROP, rotation, stills, resolver, rect)
                 Box(
@@ -418,12 +445,20 @@ private fun Still(
         is Source.Photo, is Source.VideoFrame -> {
             val bitmap by produceState<Bitmap?>(null, source, resolver) { value = resolver?.let { stills.load(source, it) } }
             bitmap?.let {
-                Image(
-                    it.asImageBitmap(),
-                    contentDescription = null,
-                    contentScale = if (fit == Fit.FILL_CROP) ContentScale.Crop else ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = rotation.degrees.toFloat() },
-                )
+                // Laid out unturned at the size it has once turned (a quarter turn swaps the sides), then turned,
+                // so it covers or fits the window as the export's does.
+                BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    val turned = rotation == Rotation.R90 || rotation == Rotation.R270
+                    Image(
+                        it.asImageBitmap(),
+                        contentDescription = null,
+                        contentScale = if (fit == Fit.FILL_CROP) ContentScale.Crop else ContentScale.Fit,
+                        modifier =
+                            Modifier
+                                .requiredSize(if (turned) maxHeight else maxWidth, if (turned) maxWidth else maxHeight)
+                                .graphicsLayer { rotationZ = rotation.degrees.toFloat() },
+                    )
+                }
             }
         }
 
@@ -436,9 +471,17 @@ private fun Still(
 /**
  * The fit-with-blur background in the preview: the picture shrunk to a few
  * dozen pixels and stretched back over the window, which blurs it on every
- * Android version, darkened as the export darkens it. For a video it is the
- * item's first frame, held (the export blurs every frame; the preview keeps
- * one decoder per row).
+ * Android version, darkened as the export darkens it. A video's background
+ * follows the video (cm-fit-type), as the export's does: while [live], the
+ * surface showing it, holds its picture, the background is read from that
+ * surface ([LIVE_BACKDROP_MS] apart while [playing]; while stopped, for a
+ * few seconds after the playhead last moved, then not until it moves again),
+ * only while [shows] says the picture is drawn, and redrawn only when it
+ * changes. After the item changes, or the playhead jumps while stopped, a
+ * read counts only once a new picture has reached the surface (its
+ * timestamp moved), so the surface's last picture of an earlier item or
+ * moment is never taken for this one. Until then, and for a photo, it is
+ * the item's own picture ([source]: the photo, or the video's first frame).
  */
 @Composable
 private fun SoftBackdrop(
@@ -446,18 +489,65 @@ private fun SoftBackdrop(
     rotation: Rotation,
     stills: StillLoader,
     resolver: MediaResolver?,
+    live: TextureView? = null,
+    playing: Boolean = false,
+    now: () -> Long = { 0L },
+    shows: () -> Boolean = { true },
 ) {
-    val bitmap by produceState<Bitmap?>(null, source, resolver, rotation) {
-        value =
-            resolver?.let { stills.load(source, it) }?.let { b ->
-                // Turned first (so a rotated picture covers the window as the export's does), then
-                // halved step by step: each step averages pixels, where one big step would skip most.
-                var out = if (rotation == Rotation.R0) b else b.rotated(rotation.degrees)
-                while (out.width > BACKDROP_PX * 2) out = out.scale(out.width / 2, (out.height / 2).coerceAtLeast(1))
-                out.scale(BACKDROP_PX, (BACKDROP_PX * out.height / out.width.coerceAtLeast(1)).coerceAtLeast(1))
-            }
+    var shown by remember { mutableStateOf<Bitmap?>(null) }
+    // The item whose own surface [shown] was last read from: its first frame no longer replaces it.
+    var liveFor by remember { mutableStateOf<Source?>(null) }
+    // The item the last read was for, and the surface's timestamp then, across restarts of the reading loop:
+    // a different item waits for a picture newer than that one.
+    val readFor = remember { arrayOfNulls<Source>(1) }
+    val readStamp = remember { longArrayOf(NO_STAMP) }
+    LaunchedEffect(source, resolver, rotation) {
+        val first = resolver?.let { stills.load(source, it) }?.let { withContext(Dispatchers.Default) { shrunk(it, rotation) } }
+        if (first != null && liveFor != source) shown = first
     }
-    bitmap?.let {
+    val isPlaying by rememberUpdatedState(playing)
+    val clock by rememberUpdatedState(now)
+    val drawn by rememberUpdatedState(shows)
+    LaunchedEffect(live, source, rotation) {
+        val view = live ?: return@LaunchedEffect
+        var into: Bitmap? = null
+        var at = clock()
+        // The surface's picture to wait past (its timestamp at the last read), or null when what it holds is this item's.
+        var stale: Long? = readStamp[0].takeIf { readFor[0] != null && readFor[0] != source }
+        var settling = SETTLE_READS
+        while (true) {
+            val t = clock()
+            if (t != at) {
+                // Stopped, a jump of the playhead (a seek) leaves the old moment's picture there until the new one arrives.
+                if (!isPlaying) stale = readStamp[0]
+                at = t
+                settling = SETTLE_READS
+            }
+            if (!isPlaying && settling <= 0) {
+                // Settled: nothing to read until the playhead moves or it plays.
+                snapshotFlow { clock() to isPlaying }.first { (time, play) -> time != at || play }
+                continue
+            }
+            if (drawn()) {
+                backdropOf(view, into)?.let { read ->
+                    into = read
+                    // Read after the capture, which brings the surface's newest picture in first.
+                    val stamp = view.surfaceTexture?.timestamp ?: NO_STAMP
+                    if (stale != null && stamp != stale) stale = null
+                    if (stale == null) {
+                        val picture = withContext(Dispatchers.Default) { shrunk(read, rotation).takeUnless { shown?.sameAs(it) == true } }
+                        if (picture != null) shown = picture
+                        liveFor = source
+                        readFor[0] = source
+                        readStamp[0] = stamp
+                    }
+                }
+            }
+            if (!isPlaying) settling--
+            delay(if (isPlaying) LIVE_BACKDROP_MS else STOPPED_BACKDROP_MS)
+        }
+    }
+    shown?.let {
         Image(
             it.asImageBitmap(),
             contentDescription = null,
@@ -469,13 +559,44 @@ private fun SoftBackdrop(
     }
 }
 
+/**
+ * [b] turned as the item is (so a rotated picture covers the window as the export's does), then
+ * halved step by step to [BACKDROP_PX] wide: each step averages pixels, where one big step would skip most.
+ */
+private fun shrunk(
+    b: Bitmap,
+    rotation: Rotation,
+): Bitmap {
+    var out = if (rotation == Rotation.R0) b else b.rotated(rotation.degrees)
+    while (out.width > BACKDROP_PX * 2) out = out.scale(out.width / 2, (out.height / 2).coerceAtLeast(1))
+    val small = out.scale(BACKDROP_PX, (BACKDROP_PX * out.height / out.width.coerceAtLeast(1)).coerceAtLeast(1))
+    // Never [b] itself: a live read reuses [b] for the next read while this one is drawn.
+    return if (small === b) b.copy(Bitmap.Config.ARGB_8888, false) else small
+}
+
+/**
+ * The picture on [view] now, read into [into] when it is the right size (so each read reuses it),
+ * at four times the background's width, so the halving steps in [shrunk] still average it; null
+ * while the view has none. On the main thread, as a TextureView must be read.
+ */
+private fun backdropOf(
+    view: TextureView,
+    into: Bitmap?,
+): Bitmap? {
+    if (!view.isAvailable || view.width <= 0 || view.height <= 0) return null
+    val w = BACKDROP_PX * CAPTURE_STEPS
+    val h = (w.toLong() * view.height / view.width).toInt().coerceAtLeast(1)
+    return view.getBitmap(into?.takeIf { it.width == w && it.height == h } ?: createBitmap(w, h))
+}
+
 private fun Bitmap.rotated(degrees: Int): Bitmap =
     Bitmap.createBitmap(this, 0, 0, width, height, android.graphics.Matrix().apply { postRotate(degrees.toFloat()) }, true)
 
 /**
  * A row drawn by a follower player: a frame (keyed, over the whole canvas) or
- * a picture-in-picture row, its video cover-cropped into its corner with the
- * export's thin white border, and its photos drawn there in the gaps.
+ * a picture-in-picture row, its video placed in its corner by its fit (cover-cropped,
+ * or all of it over its blurred picture or black) with the export's thin white
+ * border, and its photos drawn there in the gaps.
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -505,21 +626,39 @@ private fun OverlayLayer(
         val aspect = if (size != null && size.height > 0) size.width * size.pixelWidthHeightRatio / size.height else null
         // A preset frame made for another shape sits at its own shape in its box; others cover the canvas.
         val rect = pip?.rect ?: (placement as? Placement.Box)?.rect
+        var surfaceView by remember { mutableStateOf<TextureView?>(null) }
         PlacedBox(rect, w, h, framed = pip != null && visible, tagged = pip != null) { winW, winH ->
-            val (cw, ch) = if (pip == null || aspect == null) winW to winH else fitted(aspect, pip.rotation, winW, winH, Fit.FILL_CROP)
+            val (cw, ch) = if (pip == null || aspect == null) winW to winH else fitted(aspect, pip.rotation, winW, winH, pip.fit)
+            // A fitted picture-in-picture video (cm-fit-type): black, or its own blurred picture, around it in its box.
+            if (pip != null && visible && playing != null) {
+                FitSurround(
+                    pip.fit,
+                    Source.VideoFrame(playing.media, playing.clipStartUs),
+                    pip.rotation,
+                    stills,
+                    resolver,
+                    surfaceView,
+                    state.playing,
+                    now = { state.positionUs },
+                )
+            }
             AndroidView(
                 // Not opaque: the keyed window shows the rows below through it.
-                factory = { context -> TextureView(context).apply { isOpaque = false } },
+                factory = { context -> TextureView(context).apply { isOpaque = false }.also { surfaceView = it } },
                 update = {
                     engine.setOverlaySurface(index, it)
                 },
-                onRelease = { view -> if (engine.schedule != null) engine.releaseOverlaySurface(index, view) },
+                onRelease = { view ->
+                    surfaceView = null
+                    if (engine.schedule != null) engine.releaseOverlaySurface(index, view)
+                },
                 modifier =
                     Modifier
                         .align(Alignment.Center)
                         .requiredSize(cw, ch)
                         .graphicsLayer {
-                            alpha = if (visible) 1f else HIDDEN_ALPHA
+                            val sized = pip == null || pip.fit == Fit.FILL_CROP || aspect != null
+                            alpha = if (visible && sized) 1f else HIDDEN_ALPHA
                             rotationZ = (pip?.rotation ?: Rotation.R0).degrees.toFloat()
                         },
             )
@@ -529,8 +668,33 @@ private fun OverlayLayer(
     if (still != null && !visible) {
         val pip = still.placement as? Placement.Pip
         PlacedBox(pip?.rect, w, h, framed = pip != null, tagged = pip != null) { _, _ ->
-            Still(still.source, Fit.FILL_CROP, pip?.rotation ?: Rotation.R0, stills, resolver, pip?.rect ?: NormRect.FULL)
+            val fit = pip?.fit ?: Fit.FILL_CROP
+            val rotation = pip?.rotation ?: Rotation.R0
+            FitSurround(fit, still.source, rotation, stills, resolver)
+            Still(still.source, fit, rotation, stills, resolver, pip?.rect ?: NormRect.FULL)
         }
+    }
+}
+
+/**
+ * What a picture-in-picture item fitted by [fit] has around it in its box, as the export draws
+ * it: its own blurred picture (following [live] for a video), black, or nothing for Fill.
+ */
+@Composable
+private fun FitSurround(
+    fit: Fit,
+    source: Source,
+    rotation: Rotation,
+    stills: StillLoader,
+    resolver: MediaResolver?,
+    live: TextureView? = null,
+    playing: Boolean = false,
+    now: () -> Long = { 0L },
+) {
+    when (fit) {
+        Fit.FIT_BLUR -> SoftBackdrop(source, rotation, stills, resolver, live, playing, now)
+        Fit.FIT_BARS -> Box(Modifier.fillMaxSize().background(Color.Black))
+        Fit.FILL_CROP -> Unit
     }
 }
 
@@ -606,6 +770,19 @@ private const val PIP_BORDER_LINES = 4f
 
 /** The width the preview's blurred background is shrunk to before it is stretched back. */
 private const val BACKDROP_PX = 24
+
+/** A live background is read at this many times [BACKDROP_PX] wide, then halved down to it. */
+private const val CAPTURE_STEPS = 4
+
+/** How often a video's background is read from its surface while it plays (about 15 times a second), and while stopped. */
+private const val LIVE_BACKDROP_MS = 66L
+private const val STOPPED_BACKDROP_MS = 125L
+
+/** Stopped, how many reads follow the playhead moving (3 s): a stopped seek's frame can take that long to arrive. */
+private const val SETTLE_READS = 24
+
+/** A surface timestamp no picture has. */
+private const val NO_STAMP = Long.MIN_VALUE
 
 /**
  * A hidden player surface is drawn almost transparent rather than not at all: a TextureView

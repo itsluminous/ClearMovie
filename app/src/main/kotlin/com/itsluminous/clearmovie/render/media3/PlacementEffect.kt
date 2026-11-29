@@ -163,8 +163,9 @@ void main() {
     gl_FragColor = samplePicture(q);
     return;
   }
-  vec4 framed = vec4(uContent.xy - uBorder, uContent.zw + 2.0 * uBorder);
-  if (uBorder.x > 0.0 && inside(p, framed)) {
+  // The PiP border, just outside its box (the window): around the bars or blur of a fitted picture.
+  vec4 framed = vec4(uWindow.xy - uBorder, uWindow.zw + 2.0 * uBorder);
+  if (uBorder.x > 0.0 && inside(p, framed) && !inside(p, uWindow)) {
     gl_FragColor = vec4(1.0);
     return;
   }

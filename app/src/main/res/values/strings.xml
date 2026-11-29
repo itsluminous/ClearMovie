@@ -326,7 +326,7 @@
     <string name="action_split">Split</string>
     <string name="action_speed">Speed</string>
     <string name="action_loop">Loop</string>
-    <string name="action_fit">Fit</string>
+    <string name="action_fit">Fill or fit</string>
     <string name="action_rotate">Rotate</string>
     <string name="action_duplicate">Duplicate</string>
     <string name="action_move_left">Move left</string>
@@ -361,13 +361,13 @@
     <string name="editor_wrong_photo_video">That file isn\'t a photo or video ClearMovie can use. Please choose another.</string>
     <string name="editor_wrong_video">Please choose a video for this part.</string>
     <string name="editor_wrong_sound">Please choose a sound file for the closing message.</string>
-    <string name="fit_title">How it fills the frame</string>
+    <string name="fit_title">Fill or fit</string>
     <string name="fit_fill">Fill the frame</string>
     <string name="fit_fill_body">The edges may be cut off</string>
-    <string name="fit_blur">Show it all, soft background</string>
-    <string name="fit_blur_body">The whole picture, with a blurred copy behind it</string>
-    <string name="fit_bars">Show it all, black bars</string>
-    <string name="fit_bars_body">The whole picture, with black at the sides</string>
+    <string name="fit_blur">Fit, blurred background</string>
+    <string name="fit_blur_body">Shows all of it over a blurred copy</string>
+    <string name="fit_bars">Fit, black bars</string>
+    <string name="fit_bars_body">Shows all of it, with black around it</string>
     <string name="insert_title_before">Add before this %1$s</string>
     <string name="insert_title_after">Add after this %1$s</string>
     <string name="insert_gallery">Photo or video</string>
@@ -640,6 +640,8 @@
     <string name="preset_caption_animation_hint">How a new caption comes in. You can change it for each caption later.</string>
     <string name="preset_motion_title">Animation and transition</string>
     <string name="preset_motion_body">New photos get the animation, and new items get the transition between them. You can still change each one in the editor.</string>
+    <string name="preset_fit_title">Fill or fit</string>
+    <string name="preset_fit_body">How new photos and videos show in the frame. You can still change each one in the editor.</string>
     <string name="preset_default_animation">Default animation</string>
     <string name="preset_default_transition">Default transition</string>
     <string name="preset_animation_hint">How each new photo moves while it shows. Captions have their own, in Change caption style.</string>

@@ -26,10 +26,10 @@ class TimelinePiecesTest {
         assertThat(order(SelectionKind.PHOTO))
             .containsExactly(
                 EditAction.DURATION,
+                EditAction.FIT,
                 EditAction.ADD_CAPTION,
                 EditAction.TRANSITION,
                 EditAction.ANIMATION,
-                EditAction.FIT,
                 EditAction.ROTATE,
                 EditAction.REPLACE,
                 EditAction.DUPLICATE,
@@ -40,6 +40,7 @@ class TimelinePiecesTest {
         assertThat(order(SelectionKind.VIDEO))
             .containsExactly(
                 EditAction.TRIM,
+                EditAction.FIT,
                 EditAction.ADD_CAPTION,
                 EditAction.TRANSITION,
                 EditAction.ANIMATION,
@@ -47,7 +48,6 @@ class TimelinePiecesTest {
                 EditAction.SPLIT,
                 EditAction.SPEED,
                 EditAction.LOOP,
-                EditAction.FIT,
                 EditAction.REPLACE,
                 EditAction.DUPLICATE,
                 EditAction.LOWER_MUSIC,

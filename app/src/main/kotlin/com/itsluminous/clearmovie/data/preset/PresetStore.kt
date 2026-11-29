@@ -20,6 +20,7 @@ import com.itsluminous.clearmovie.domain.model.ArgbColor
 import com.itsluminous.clearmovie.domain.model.CanvasShape
 import com.itsluminous.clearmovie.domain.model.EndingKind
 import com.itsluminous.clearmovie.domain.model.EndingSpec
+import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.IntroSpec
 import com.itsluminous.clearmovie.domain.model.KeyMath
 import com.itsluminous.clearmovie.domain.model.KeySpec
@@ -79,6 +80,8 @@ data class PresetParts(
     val shape: CanvasShape = CanvasShape.LANDSCAPE,
     /** Whether its files are copied into the app, or used where they are (cm-frame-area, the default). */
     val copyFiles: Boolean = false,
+    /** How new photos and videos fill the frame (cm-fit-type); Fill, as before it. */
+    val fit: Fit = Fit.FILL_CROP,
 )
 
 sealed interface PresetSaveResult {
@@ -399,6 +402,7 @@ class PresetStore(
                     frame = frame.takeIf { parts.frame },
                     ending = parts.ending?.let(::EndingSpec),
                     shape = parts.shape,
+                    defaultFit = parts.fit,
                     // The template's caption place, on the new shape (its frame's window is measured when the frame is chosen).
                     caption = template.caption.copy(box = refitBox(template.caption.box, template.shape, parts.shape)),
                 )

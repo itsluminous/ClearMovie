@@ -17,6 +17,7 @@ import com.itsluminous.clearmovie.domain.model.AnimSlot
 import com.itsluminous.clearmovie.domain.model.CanvasShape
 import com.itsluminous.clearmovie.domain.model.CaptionStyle
 import com.itsluminous.clearmovie.domain.model.EffectDefaults
+import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.LocalizedText
 import com.itsluminous.clearmovie.domain.model.Preset
 import com.itsluminous.clearmovie.domain.model.PresetId
@@ -64,6 +65,8 @@ data class PresetEditUi(
     val draftShape: CanvasShape? = null,
     /** A new default voice for new voice recordings (cm-preset-voice-default), null while unchanged. */
     val draftVoice: VoiceChoice? = null,
+    /** A new default fit for new photos and videos (cm-fit-type), null while unchanged. */
+    val draftFit: Fit? = null,
     /** False where the voice pack cannot run on this phone: the default voice is off, and ignored here. */
     val voiceAvailable: Boolean = false,
     /** How many videos were made from this preset; while any is, its shape stays. */
@@ -86,6 +89,9 @@ data class PresetEditUi(
 
     /** The transition new items get between them: the draft's, else the preset's (null is none). */
     val transition: Transition? get() = (draftEffects ?: preset?.effects)?.mainTransition
+
+    /** How new photos and videos fill the frame: the draft's, else the preset's. */
+    val fit: Fit get() = draftFit ?: preset?.defaultFit ?: Fit.FILL_CROP
 
     /** The default voice: the draft's, else the preset's. */
     val voice: VoiceChoice get() = draftVoice ?: preset?.voice ?: VoiceChoice.NONE
@@ -150,6 +156,7 @@ class PresetEditViewModel
                     draftEffects = savedState.get<String>(KEY_EFFECTS)?.let(::decodeEffects),
                     draftShape = savedState.get<String>(KEY_SHAPE)?.let { n -> CanvasShape.entries.firstOrNull { it.name == n } },
                     draftVoice = VoiceChoice.fromId(savedState.get<String>(KEY_VOICE)),
+                    draftFit = savedState.get<String>(KEY_FIT)?.let { n -> Fit.entries.firstOrNull { it.name == n } },
                     // As in the editor's voice sheet: off where the processor has no engine, or it did not load.
                     voiceAvailable = voiceTools.supported && voiceTools.engineWorks != false,
                 ),
@@ -242,6 +249,12 @@ class PresetEditViewModel
             uiState.update { it.copy(draftVoice = voice) }
         }
 
+        /** How new photos and videos fill the frame (cm-fit-type). */
+        fun setFit(fit: Fit) {
+            savedState[KEY_FIT] = fit.name
+            uiState.update { it.copy(draftFit = fit) }
+        }
+
         fun setWords(words: String) {
             savedState[KEY_WORDS] = words
             uiState.update { it.copy(draftWords = words) }
@@ -328,8 +341,17 @@ class PresetEditViewModel
             savedState[KEY_SHAPE] = null
             savedState[KEY_EFFECTS] = null
             savedState[KEY_VOICE] = null
+            savedState[KEY_FIT] = null
             uiState.update {
-                it.copy(draftName = null, draftStyle = null, draftWords = null, draftShape = null, draftEffects = null, draftVoice = null)
+                it.copy(
+                    draftName = null,
+                    draftStyle = null,
+                    draftWords = null,
+                    draftShape = null,
+                    draftEffects = null,
+                    draftVoice = null,
+                    draftFit = null,
+                )
             }
         }
 
@@ -362,6 +384,7 @@ class PresetEditViewModel
             private const val KEY_SHAPE = "draftShape"
             private const val KEY_EFFECTS = "draftEffects"
             private const val KEY_VOICE = "draftVoice"
+            private const val KEY_FIT = "draftFit"
             private const val STILL_AT_US = 1_000_000L
             private const val STILL_WIDTH = 640
 
@@ -420,7 +443,8 @@ class PresetEditViewModel
                 val shape = ui.draftShape?.takeIf { it != preset.shape }
                 val effects = ui.draftEffects?.takeIf { it != preset.effects }
                 val voice = ui.draftVoice?.takeIf { it != preset.voice }
-                if (name == null && words == null && style == null && shape == null && effects == null && voice == null) return null
+                val fit = ui.draftFit?.takeIf { it != preset.defaultFit }
+                if (listOf(name, words, style, shape, effects, voice, fit).all { it == null }) return null
                 return preset.copy(
                     displayName = name?.let(LocalizedText::same) ?: preset.displayName,
                     defaultText =
@@ -433,6 +457,7 @@ class PresetEditViewModel
                     shape = shape ?: preset.shape,
                     effects = effects ?: preset.effects,
                     voice = voice ?: preset.voice,
+                    defaultFit = fit ?: preset.defaultFit,
                 )
             }
         }

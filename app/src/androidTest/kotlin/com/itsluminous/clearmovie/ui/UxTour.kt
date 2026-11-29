@@ -544,7 +544,7 @@ class UxTour {
         state("panel-duration", "Photo: How long it shows") {
             bar(EditAction.DURATION)
         }
-        state("panel-fit", "Photo: How it fills the frame") {
+        state("panel-fit", "Photo: Fill or fit") {
             closePanel()
             bar(EditAction.FIT)
         }

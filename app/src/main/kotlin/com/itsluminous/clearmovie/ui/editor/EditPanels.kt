@@ -113,7 +113,10 @@ import com.itsluminous.clearmovie.domain.model.setVolume
 import com.itsluminous.clearmovie.domain.model.splitClip
 import com.itsluminous.clearmovie.domain.model.trimVideo
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
+import com.itsluminous.clearmovie.ui.components.FitGlyph
 import com.itsluminous.clearmovie.ui.components.MoreBelow
+import com.itsluminous.clearmovie.ui.components.fitBody
+import com.itsluminous.clearmovie.ui.components.fitName
 import com.itsluminous.clearmovie.ui.components.preciseDurationText
 import com.itsluminous.clearmovie.ui.editor.EditorViewModel.Companion.DEFAULT_KEY_GREEN
 import com.itsluminous.clearmovie.ui.editor.timeline.InsertSide
@@ -901,6 +904,9 @@ fun percentToDb(percent: Float): Double =
         (20 * log10(percent / 100.0)).coerceIn(Limits.MIN_VOLUME_DB, Limits.MAX_VOLUME_DB)
     }
 
+/** Test tag of a fit's choice in the editor's Fill or fit panel. */
+fun fitPanelTag(fit: Fit) = "fit_${fit.name}"
+
 @Composable
 private fun FitPanel(
     clip: MediaClip,
@@ -908,17 +914,14 @@ private fun FitPanel(
     close: () -> Unit,
 ) {
     PanelTitle(stringResource(R.string.fit_title), onDone = close, onCancel = null)
-    for ((fit, label, body) in listOf(
-        Triple(Fit.FILL_CROP, R.string.fit_fill, R.string.fit_fill_body),
-        Triple(Fit.FIT_BLUR, R.string.fit_blur, R.string.fit_blur_body),
-        Triple(Fit.FIT_BARS, R.string.fit_bars, R.string.fit_bars_body),
-    )) {
+    for (fit in Fit.entries) {
         Choice(
-            title = stringResource(label),
-            body = stringResource(body),
+            title = stringResource(fitName(fit)),
+            body = stringResource(fitBody(fit)),
             selected = clip.fit == fit,
-            icon = R.drawable.ic_aspect_ratio,
-            tag = "fit_${fit.name}",
+            icon = null,
+            tag = fitPanelTag(fit),
+            glyph = { FitGlyph(fit, MaterialTheme.colorScheme.primary, it, size = 32.dp) },
         ) { callbacks.edit { setFit(clip.id, fit) } }
     }
 }
@@ -934,10 +937,12 @@ internal fun Choice(
     title: String,
     body: String?,
     selected: Boolean?,
-    icon: Int,
+    icon: Int?,
     tag: String,
     enabled: Boolean = true,
     iconModifier: Modifier = Modifier,
+    /** Drawn in place of an [icon] when set: a small picture of the choice (the fits). */
+    glyph: (@Composable (Modifier) -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val primary = MaterialTheme.colorScheme.primary
@@ -956,7 +961,11 @@ internal fun Choice(
             .testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = primary, modifier = Modifier.size(32.dp).then(iconModifier))
+        if (glyph != null) {
+            glyph(Modifier.then(iconModifier))
+        } else if (icon != null) {
+            Icon(painterResource(icon), contentDescription = null, tint = primary, modifier = Modifier.size(32.dp).then(iconModifier))
+        }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)

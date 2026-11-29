@@ -143,8 +143,12 @@ class RowGeometryTest {
                 EditAction.DELETE,
             ).inOrder()
         assertThat(ClipActions.forTimed(SelectionKind.TEXT, facts).first { it.action == EditAction.MOVE_EARLIER }.enabled).isFalse()
-        assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts).map { it.action }.take(3))
-            .containsExactly(EditAction.TRIM, EditAction.ADD_CAPTION, EditAction.VOLUME)
+        // Fill or fit second, as on MAIN (cm-fit-type), so it is on screen without scrolling.
+        assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts).map { it.action }.take(4))
+            .containsExactly(EditAction.TRIM, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.VOLUME)
+            .inOrder()
+        assertThat(ClipActions.forTimed(SelectionKind.PIP_PHOTO, facts).map { it.action }.take(3))
+            .containsExactly(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION)
             .inOrder()
         assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts.copy(hasVideoSound = true)).map { it.action })
             .containsAtLeast(EditAction.ROTATE, EditAction.LOWER_MUSIC, EditAction.MOVE_EARLIER)

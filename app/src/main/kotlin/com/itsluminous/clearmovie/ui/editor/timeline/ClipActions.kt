@@ -153,7 +153,8 @@ data class TimedFacts(
 
 /**
  * The bar's actions per selection, most-used first (ARCHITECTURE section
- * 11.2). A photo or video offers Add caption second, after its length
+ * 11.2). A photo or video offers Fill or fit second, after its length, so
+ * it is on screen without scrolling (cm-fit-type), then Add caption
  * (section 11.2's "Add text"). A video's Lower for talk (its row's, under
  * voices; null [lowerWhenTalking] when its row has no video that may sound)
  * comes after its other changes, before the moves. Transition (into the next item) is greyed out on an item with
@@ -189,9 +190,8 @@ object ClipActions {
                 }
 
                 SelectionKind.PHOTO -> {
-                    listOf(BarAction(EditAction.DURATION), BarAction(EditAction.ADD_CAPTION)) + effects +
+                    listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION).map(::BarAction) + effects +
                         listOf(
-                            EditAction.FIT,
                             EditAction.ROTATE,
                             EditAction.REPLACE,
                             EditAction.DUPLICATE,
@@ -200,13 +200,12 @@ object ClipActions {
                 }
 
                 SelectionKind.VIDEO -> {
-                    listOf(BarAction(EditAction.TRIM), BarAction(EditAction.ADD_CAPTION)) + effects +
+                    listOf(EditAction.TRIM, EditAction.FIT, EditAction.ADD_CAPTION).map(::BarAction) + effects +
                         listOf(
                             EditAction.VOLUME,
                             EditAction.SPLIT,
                             EditAction.SPEED,
                             EditAction.LOOP,
-                            EditAction.FIT,
                             EditAction.REPLACE,
                             EditAction.DUPLICATE,
                         ).map(::BarAction) + listOfNotNull(lowerWhenTalking?.let(::lowerMusic)) + moves +
@@ -271,13 +270,21 @@ object ClipActions {
             }
 
             SelectionKind.PIP_PHOTO -> {
-                listOf(EditAction.DURATION, EditAction.ADD_CAPTION, EditAction.POSITION, EditAction.ROTATE).map(::BarAction) + moves +
+                listOf(
+                    EditAction.DURATION,
+                    EditAction.FIT,
+                    EditAction.ADD_CAPTION,
+                    EditAction.POSITION,
+                    EditAction.ROTATE,
+                ).map(::BarAction) +
+                    moves +
                     delete
             }
 
             SelectionKind.PIP_VIDEO -> {
                 listOf(
                     EditAction.TRIM,
+                    EditAction.FIT,
                     EditAction.ADD_CAPTION,
                     EditAction.VOLUME,
                     EditAction.POSITION,

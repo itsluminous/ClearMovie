@@ -61,6 +61,28 @@ class PlacementGeometryTest {
     }
 
     @Test
+    fun `a fitted picture in picture shows all of itself in its box, with its blur or bars and the border around the box`() {
+        // cm-fit-type: an upright video in the 16:9 picture-in-picture box of a 1920 x 1080 video.
+        val rect = NormRect(0.6, 0.05, 0.35, 0.35)
+        for (fit in listOf(Fit.FIT_BLUR, Fit.FIT_BARS)) {
+            val g = PlacementGeometry.of(Placement.Pip(rect, fit = fit), 720, 1280, 1920, 1080)
+            assertThat(g.mode).isEqualTo(if (fit == Fit.FIT_BLUR) PlacementGeometry.Mode.BLUR else PlacementGeometry.Mode.BARS)
+            assertThat(g.window).isEqualTo(rect)
+            // All of the picture, as tall as the box and centred in it.
+            assertThat(g.source).isEqualTo(NormRect.FULL)
+            assertThat(g.content.h).isWithin(1e-9).of(rect.h)
+            assertThat(g.content.w * 1920 / (g.content.h * 1080)).isWithin(1e-9).of(720.0 / 1280.0)
+            assertThat(g.content.x + g.content.w / 2).isWithin(1e-9).of(rect.x + rect.w / 2)
+            assertThat(g.borderX * 1920).isWithin(1e-9).of(4.0)
+        }
+        // Fill, as before: cover-cropped, the box is the picture.
+        val fill = PlacementGeometry.of(Placement.Pip(rect), 720, 1280, 1920, 1080)
+        assertThat(fill.mode).isEqualTo(PlacementGeometry.Mode.PLAIN)
+        assertThat(fill.content).isEqualTo(rect)
+        assertThat(fill.window).isEqualTo(rect)
+    }
+
+    @Test
     fun `full frame and caption boxes draw the whole picture`() {
         assertThat(PlacementGeometry.of(Placement.FullFrame, 10, 10, 1920, 1080).content).isEqualTo(NormRect.FULL)
         val box = NormRect(0.16, 0.62, 0.81, 0.14)

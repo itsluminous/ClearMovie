@@ -422,7 +422,7 @@ class RenderPlanBuilder(
 
                 is MediaClip -> {
                     val rect = pipRect(clip.pip ?: PipPlacement.DEFAULT, windowFor(ctx, clip.startMs, clip.endMs), ctx.aspect)
-                    val placement = Placement.Pip(rect, clip.rotation)
+                    val placement = Placement.Pip(rect, clip.rotation, clip.fit)
                     val motion = motionFor(clip.animations, durUs, placement)
                     when (clip) {
                         is PhotoClip -> {
