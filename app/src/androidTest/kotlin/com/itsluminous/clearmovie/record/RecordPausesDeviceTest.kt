@@ -40,18 +40,19 @@ import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.VoiceRecordingFiles
 import com.itsluminous.clearmovie.domain.model.addRow
 import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.domain.record.RecordingTake
 import com.itsluminous.clearmovie.export.ExportHarness
 import com.itsluminous.clearmovie.render.RenderHarness
 import com.itsluminous.clearmovie.ui.editor.PREVIEW_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORDING_CANCEL_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORDING_DISCARD_TAG
-import com.itsluminous.clearmovie.ui.editor.RECORDING_PANEL_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORDING_PAUSE_BOTH_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORDING_PAUSE_VOICE_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORDING_RESUME_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORDING_RESUME_VOICE_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORDING_STOP_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORD_OPTION
+import com.itsluminous.clearmovie.ui.editor.RecordingUi
 import com.itsluminous.clearmovie.ui.editor.VoiceRecordingController
 import com.itsluminous.clearmovie.ui.editor.insertOptionTag
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_MAIN_ROW_TAG
@@ -93,6 +94,10 @@ class RecordPausesDeviceTest {
     @Volatile
     private var positionUs = 0L
 
+    /** What the recording panel shows now, straight from the controller. */
+    @Volatile
+    private var panel: RecordingUi? = null
+
     @Before
     fun setUp() {
         h.setUp()
@@ -108,34 +113,81 @@ class RecordPausesDeviceTest {
         )
         // A new microphone each time one is opened (after Resume voice or Resume), as the app's are.
         RecordModule.testMics = MicSources { FakeMic(latencyNs = MIC_LATENCY_NS).also { mics += it } }
+        VoiceRecordingController.onState = { panel = it }
     }
 
     @After
     fun tearDown() {
         RecordModule.testMics = null
         VoiceRecordingController.onSample = null
+        VoiceRecordingController.onState = null
         h.cleanUp()
     }
 
-    /** Clicks "said" on the microphone recording then, as the preview shows each of [marksUs]. */
-    private fun clickAt(marksUs: List<Long>) {
+    /** The marks to click at (more can be added while recording), and when the picture showed each. */
+    private val marksUs = CopyOnWriteArrayList<Long>()
+    private val markWallNs = java.util.concurrent.ConcurrentHashMap<Long, Long>()
+
+    /** The latest reading of the preview: when, and where the picture was. */
+    @Volatile
+    private var lastReading = 0L to 0L
+
+    /**
+     * Clicks "said" on the microphone recording then, as the preview shows each of [marks] (and any
+     * added to [marksUs] later). The moment the picture showed a mark is worked out from the latest
+     * readings of the preview (each says when it would show the mark at steady playback; the median
+     * is taken), so it is as exact on a slow phone, which reads less often, as on a fast one.
+     */
+    private fun clickAt(marks: List<Long>) {
+        marksUs += marks
         val clicked = mutableSetOf<Long>()
-        var last: Pair<Long, Long>? = null
+        val readings = ArrayDeque<Pair<Long, Long>>()
         VoiceRecordingController.onSample = { wall, pos ->
             positionUs = pos
-            val before = last
-            last = wall to pos
+            lastReading = wall to pos
+            val before = readings.lastOrNull()
+            // A run starts anew after a pause: only readings of this run count.
+            if (before != null && pos < before.second) readings.clear()
+            readings.addLast(wall to pos)
+            while (readings.size > MARK_READINGS) readings.removeFirst()
             if (before != null && pos > before.second) {
                 for (m in marksUs) {
                     if (m !in clicked && before.second < m && pos >= m) {
-                        val at = before.first + (wall - before.first) * (m - before.second) / (pos - before.second)
+                        val moving =
+                            readings
+                                .toList()
+                                .zipWithNext()
+                                .filter { (a, b) -> b.second > a.second }
+                                .map { it.second }
+                        val at = moving.map { (w, p) -> w + (m - p) * 1000 }.sorted().let { it[it.size / 2] }
                         mics.last().clicksAtNs += at
                         clicked += m
-                        Log.i(ExportHarness.TAG, "Mark ${m / 1000} ms shown at $at ns")
+                        markWallNs[m] = at
+                        Log.i(ExportHarness.TAG, "Mark ${m / 1000} ms shown at $at ns, from ${moving.size} readings")
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Checks the click for mark [markUs] lands on its picture in the export. A word goes where it
+     * was said in time, as in any recording, so where the preview played slower than the clock
+     * since its item started (the reading [itemStart]; a slow phone's preview falls behind) the
+     * word lands that much later than its picture, and where it ran faster, that much earlier.
+     * Only that, in its own direction, is allowed beyond [MAX_OFFSET_MS].
+     */
+    private fun assertClickAt(
+        onsetMs: Double,
+        markUs: Long,
+        itemStart: Pair<Long, Long>,
+    ) {
+        val wall = requireNotNull(markWallNs[markUs]) { "mark ${markUs / 1000} ms was never shown" }
+        val driftMs = (wall - itemStart.first) / 1_000_000.0 - (markUs - itemStart.second) / 1000.0
+        val offsetMs = onsetMs - markUs / 1000.0
+        assertWithMessage("click at $onsetMs ms for the picture at ${markUs / 1000} ms (preview drift $driftMs ms)")
+            .that(offsetMs)
+            .isIn(Range.closed(minOf(0.0, driftMs) - MAX_OFFSET_MS, maxOf(0.0, driftMs) + MAX_OFFSET_MS))
     }
 
     private fun waitFor(
@@ -152,9 +204,75 @@ class RecordPausesDeviceTest {
         }
     }
 
-    private fun tap(tag: String) {
-        waitFor(hasTestTag(tag), COUNTDOWN_TIMEOUT_MS)
-        compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
+    /**
+     * Waits, without waiting for the screen to be idle, until the panel shows [mode] with its pauses
+     * ready (null: no panel). While the preview plays, Compose on CI's Android 10 emulator is seldom
+     * idle, so the tests read the recording's state from the controller and touch the screen for
+     * the taps (tried again until it idles) and the words it shows.
+     */
+    private fun waitForPanel(
+        mode: RecordingTake.Mode?,
+        timeoutMs: Long = TIMEOUT_MS,
+    ) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (true) {
+            val now = panel
+            val ok =
+                if (mode == null) {
+                    now == null
+                } else {
+                    now is RecordingUi.Recording && now.mode == mode && now.ready && !now.starting
+                }
+            if (ok) return
+            if (System.currentTimeMillis() > end) throw AssertionError("The panel did not show $mode in time; it shows $now")
+            Thread.sleep(20)
+        }
+    }
+
+    /** Where the picture was, and when (the monotonic clock), just before and just after the last [tap] landed. */
+    private var tapBeforeUs = 0L
+    private var tapAfterUs = 0L
+    private var tapBeforeNs = 0L
+    private var tapAfterNs = 0L
+
+    /** When the picture showed [atUs], from a reading of it taken while it played steadily. */
+    private fun showedNs(
+        reading: Pair<Long, Long>,
+        atUs: Long,
+    ): Long = reading.first - (reading.second - atUs) * 1000
+
+    private fun msBetween(
+        fromNs: Long,
+        toNs: Long,
+    ): Long = (toNs - fromNs) / 1_000_000
+
+    /**
+     * Taps the panel's button [tag], once the panel shows [mode] with its pauses ready. The tap
+     * itself needs the screen idle for a moment, and the button drawn ready, which can come a
+     * little after the controller's state on a slow phone, so it is tried again until then.
+     */
+    private fun tap(
+        tag: String,
+        mode: RecordingTake.Mode = RecordingTake.Mode.VOICE,
+    ) {
+        waitForPanel(mode)
+        val end = System.currentTimeMillis() + TIMEOUT_MS
+        while (true) {
+            tapBeforeUs = positionUs
+            tapBeforeNs = System.nanoTime()
+            try {
+                compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
+                tapAfterUs = positionUs
+                tapAfterNs = System.nanoTime()
+                return
+            } catch (e: ComposeNotIdleException) {
+                if (System.currentTimeMillis() > end) throw e
+            } catch (e: AssertionError) {
+                // The screen has not drawn the state the controller is in yet (the button, ready): soon.
+                if (System.currentTimeMillis() > end) throw e
+                Thread.sleep(50)
+            }
+        }
     }
 
     private fun waitForPicture(us: Long) = compose.waitUntil(TIMEOUT_MS) { positionUs >= us }
@@ -190,31 +308,57 @@ class RecordPausesDeviceTest {
 
     @Test
     fun pauseVoiceMakesTwoItemsLinedUpWithNothingBetweenThem() {
-        clickAt(listOf(1_000_000L, 5_000_000L))
+        clickAt(listOf(1_000_000L))
+        var pausedFromNs = 0L
+        var pausedAtNs = 0L
+        var pausedAtUs = 0L
+        var resumedAtUs = 0L
+        var firstStart = 0L to 0L
+        var secondStart = 0L to 0L
         ActivityScenario.launch(MainActivity::class.java).use {
             openRecordVoice()
-            waitForPicture(2_000_000)
+            waitForPanel(RecordingTake.Mode.VOICE)
+            firstStart = lastReading
+            waitForPicture(1_500_000)
             tap(RECORDING_PAUSE_VOICE_TAG)
+            pausedFromNs = tapBeforeNs
+            pausedAtNs = tapAfterNs
+            pausedAtUs = tapAfterUs
             // The microphone goes at once; the video plays on.
             compose.waitUntil(TIMEOUT_MS) { mics.first().released }
+            waitForPanel(RecordingTake.Mode.VIDEO_ONLY)
             waitFor(hasText(h.context.getString(R.string.record_voice_paused)))
-            waitForPicture(4_000_000)
-            tap(RECORDING_RESUME_VOICE_TAG)
-            waitFor(hasTestTag(RECORDING_PAUSE_VOICE_TAG), COUNTDOWN_TIMEOUT_MS)
+            waitForPicture(pausedAtUs + 1_200_000)
+            tap(RECORDING_RESUME_VOICE_TAG, RecordingTake.Mode.VIDEO_ONLY)
+            val resumeTappedUs = tapBeforeUs
+            waitForPanel(RecordingTake.Mode.VOICE)
+            secondStart = lastReading
+            resumedAtUs = positionUs
+            assertThat(resumedAtUs).isAtLeast(resumeTappedUs)
             assertThat(mics).hasSize(2)
-            waitForPicture(6_000_000)
+            // A word just into the second item, a little ahead of where the picture is now.
+            marksUs += positionUs + 600_000
+            waitForPicture(resumedAtUs + 1_200_000)
             tap(RECORDING_STOP_TAG)
             compose.waitUntil(TIMEOUT_MS) { clips().size == 2 }
             assertThat(mics.all { it.released }).isTrue()
             val (first, second) = clips().sortedBy { it.startMs }
-            Log.i(ExportHarness.TAG, "Items: ${first.startMs}+${first.durationMs} ms, ${second.startMs}+${second.durationMs} ms")
+            Log.i(
+                ExportHarness.TAG,
+                "Items: ${first.startMs}+${first.durationMs} ms, ${second.startMs}+${second.durationMs} ms; " +
+                    "voice paused by ${pausedAtUs / 1000} ms, on again by ${resumedAtUs / 1000} ms",
+            )
             assertThat(first.startMs).isEqualTo(0)
-            assertThat(first.durationMs).isIn(Range.closed(1_700L, 2_500L))
-            // The second starts where the picture was when the microphone was on again, a little after 4 s.
-            assertThat(second.startMs).isIn(Range.closed(3_900L, 4_800L))
-            assertThat(second.durationMs).isIn(Range.closed(1_000L, 2_400L))
-            // No voice item covers the time the voice was paused.
-            assertThat(second.startMs - (first.startMs + first.durationMs)).isAtLeast(1_400)
+            // The first lasts from the picture's start until the tap landed (and its last 46 ms after), by the
+            // clock: a word goes where it was said in time, so a slow phone's lagging preview does not shorten it.
+            val firstFromNs = showedNs(firstStart, 0)
+            assertThat(first.durationMs).isAtLeast(msBetween(firstFromNs, pausedFromNs) - LATEST_READING_MS)
+            assertThat(first.durationMs).isAtMost(msBetween(firstFromNs, pausedAtNs) + LATEST_READING_MS)
+            // The second starts where the picture was when the microphone was on again; nothing covers the gap.
+            assertThat(second.startMs).isAtLeast(first.startMs + first.durationMs + 500)
+            assertThat(second.startMs).isAtLeast(resumeTappedUs / 1000 - LATEST_READING_MS)
+            assertThat(second.startMs).isAtMost(resumedAtUs / 1000 + LATEST_READING_MS)
+            assertThat(second.durationMs).isAtLeast(800)
             assertThat(clips().all { VoiceRecordingFiles.isRecording((it.media as MediaRef.Copied).relPath) }).isTrue()
 
             // One Undo takes both away: the whole recording is one step.
@@ -227,10 +371,10 @@ class RecordPausesDeviceTest {
         val pcm = export("record-pauses-voice")
         val (first, second) = clips().sortedBy { it.startMs }
         val onsets = clickOnsetsMs(pcm)
-        RenderHarness.report("record-pauses-voice: clicks at ${onsets.map { "%.1f".format(it) }} ms, wanted 1000 and 5000")
+        RenderHarness.report("record-pauses-voice: clicks at ${onsets.map { "%.1f".format(it) }} ms, wanted ${marksUs.map { it / 1000 }}")
         assertThat(onsets).hasSize(2)
-        assertWithMessage("click at ${onsets[0]} ms").that(abs(onsets[0] - 1_000)).isAtMost(MAX_OFFSET_MS)
-        assertWithMessage("click at ${onsets[1]} ms").that(abs(onsets[1] - 5_000)).isAtMost(MAX_OFFSET_MS)
+        assertClickAt(onsets[0], marksUs[0], firstStart)
+        assertClickAt(onsets[1], marksUs[1], secondStart)
         // The voice where it was said, and none between the items.
         val gapFrom = first.startMs + first.durationMs + 100
         val gapTo = second.startMs - 100
@@ -241,37 +385,58 @@ class RecordPausesDeviceTest {
 
     @Test
     fun pauseBothKeepsOneItemLinedUpAcrossThePause() {
-        clickAt(listOf(1_000_000L, 3_000_000L))
+        clickAt(listOf(1_000_000L))
+        var heldUs = 0L
+        var firstStart = 0L to 0L
+        var afterResume = 0L to 0L
         ActivityScenario.launch(MainActivity::class.java).use {
             openRecordVoice()
-            waitForPicture(2_000_000)
+            waitForPanel(RecordingTake.Mode.VOICE)
+            firstStart = lastReading
+            waitForPicture(1_500_000)
             tap(RECORDING_PAUSE_BOTH_TAG)
+            val heldFromNs = tapBeforeNs
+            val heldAtNs = tapAfterNs
             compose.waitUntil(TIMEOUT_MS) { mics.first().released }
+            waitForPanel(RecordingTake.Mode.PAUSED)
             waitFor(hasText(h.context.getString(R.string.record_paused)))
-            val held = positionUs
-            // Held for 2 s: the picture does not move, and none of it is recorded.
+            heldUs = positionUs
+            // Held for 2 s: the picture does not move (the controller still reads it), and none of it is recorded.
             Thread.sleep(2_000)
-            assertThat(positionUs).isEqualTo(held)
-            tap(RECORDING_RESUME_TAG)
-            waitFor(hasTestTag(RECORDING_PAUSE_BOTH_TAG), COUNTDOWN_TIMEOUT_MS)
+            assertThat(positionUs).isEqualTo(heldUs)
+            tap(RECORDING_RESUME_TAG, RecordingTake.Mode.PAUSED)
+            waitForPanel(RecordingTake.Mode.VOICE)
+            afterResume = lastReading
             assertThat(mics).hasSize(2)
-            waitForPicture(4_000_000)
+            // A word just after the picture moved on again, a little ahead of where it is now.
+            marksUs += maxOf(heldUs, positionUs) + 600_000
+            waitForPicture(heldUs + 1_200_000)
+            val stopAtUs = positionUs
             tap(RECORDING_STOP_TAG)
+            val stopFromNs = tapBeforeNs
+            val stopAtNs = tapAfterNs
             compose.waitUntil(TIMEOUT_MS) { clips().isNotEmpty() }
             assertThat(mics.all { it.released }).isTrue()
             val clip = clips().single()
-            Log.i(ExportHarness.TAG, "Item: ${clip.startMs}+${clip.durationMs} ms")
+            Log.i(
+                ExportHarness.TAG,
+                "Item: ${clip.startMs}+${clip.durationMs} ms; held at ${heldUs / 1000} ms, stopped at ${stopAtUs / 1000} ms",
+            )
             assertThat(clip.startMs).isEqualTo(0)
-            // 4 s of picture, not the 6 s the recording took: the pause is not in it.
-            assertThat(clip.durationMs).isIn(Range.closed(3_700L, 4_700L))
+            // As long as the voice was recorded, by the clock: from the start to the pause, then from the picture
+            // moving again to Stop. The 2 s and more it was held are not in it.
+            val before = msBetween(showedNs(firstStart, 0), heldFromNs) to msBetween(showedNs(firstStart, 0), heldAtNs)
+            val after = msBetween(showedNs(afterResume, heldUs), stopFromNs) to msBetween(showedNs(afterResume, heldUs), stopAtNs)
+            assertThat(clip.durationMs).isAtLeast(before.first + after.first - LATEST_READING_MS)
+            assertThat(clip.durationMs).isAtMost(before.second + after.second + LATEST_READING_MS)
         }
         val pcm = export("record-pauses-both")
         val clip = clips().single()
         val onsets = clickOnsetsMs(pcm)
-        RenderHarness.report("record-pauses-both: clicks at ${onsets.map { "%.1f".format(it) }} ms, wanted 1000 and 3000")
+        RenderHarness.report("record-pauses-both: clicks at ${onsets.map { "%.1f".format(it) }} ms, wanted ${marksUs.map { it / 1000 }}")
         assertThat(onsets).hasSize(2)
-        assertWithMessage("click at ${onsets[0]} ms").that(abs(onsets[0] - 1_000)).isAtMost(MAX_OFFSET_MS)
-        assertWithMessage("click at ${onsets[1]} ms").that(abs(onsets[1] - 3_000)).isAtMost(MAX_OFFSET_MS)
+        assertClickAt(onsets[0], marksUs[0], firstStart)
+        assertClickAt(onsets[1], marksUs[1], afterResume)
         // One item with the voice all through it: no silence where it was paused.
         var at = 200L
         while (at + 250 < clip.durationMs - 100) {
@@ -300,10 +465,12 @@ class RecordPausesDeviceTest {
                 openRecordVoice()
                 waitForPicture(1_500_000)
                 tap(RECORDING_PAUSE_VOICE_TAG)
+                waitForPanel(RecordingTake.Mode.VIDEO_ONLY)
                 waitForPicture(3_000_000)
-                tap(RECORDING_RESUME_VOICE_TAG)
-                waitFor(hasTestTag(RECORDING_PAUSE_VOICE_TAG), COUNTDOWN_TIMEOUT_MS)
-                waitForPicture(4_500_000)
+                tap(RECORDING_RESUME_VOICE_TAG, RecordingTake.Mode.VIDEO_ONLY)
+                waitForPanel(RecordingTake.Mode.VOICE)
+                waitForPicture(positionUs + 1_000_000)
+                val callAtUs = positionUs
                 assertThat(audio.requestAudioFocus(ring)).isEqualTo(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
                 // The preview pauses for the call, so the recording ends there, keeping both items, and says so.
                 compose.waitUntil(TIMEOUT_MS) { clips().size == 2 }
@@ -312,7 +479,8 @@ class RecordPausesDeviceTest {
                 val (first, second) = clips().sortedBy { it.startMs }
                 assertThat(first.startMs).isEqualTo(0)
                 assertThat(second.startMs).isAtLeast(2_900)
-                assertThat(second.startMs + second.durationMs).isAtMost(5_800)
+                // Ended at the call, not seconds later.
+                assertThat(second.startMs + second.durationMs).isAtMost(callAtUs / 1000 + 1_300)
             }
         } finally {
             audio.abandonAudioFocusRequest(ring)
@@ -324,31 +492,39 @@ class RecordPausesDeviceTest {
         clickAt(emptyList())
         ActivityScenario.launch(MainActivity::class.java).use {
             openRecordVoice()
+            waitForPanel(RecordingTake.Mode.VOICE)
+            val firstStart = lastReading
             waitForPicture(1_500_000)
             tap(RECORDING_PAUSE_VOICE_TAG)
+            val pausedFromNs = tapBeforeNs
+            val pausedAtNs = tapAfterNs
+            val pausedAtUs = tapAfterUs
             compose.waitUntil(TIMEOUT_MS) { mics.first().released }
-            waitForPicture(2_500_000)
-            tap(RECORDING_PAUSE_BOTH_TAG)
-            waitFor(hasText(h.context.getString(R.string.record_paused)))
+            waitForPanel(RecordingTake.Mode.VIDEO_ONLY)
+            waitForPicture(pausedAtUs + 1_000_000)
+            tap(RECORDING_PAUSE_BOTH_TAG, RecordingTake.Mode.VIDEO_ONLY)
+            waitForPanel(RecordingTake.Mode.PAUSED)
             Thread.sleep(1_000)
             // Resume plays the video on as it was before Pause both: the voice paused, no microphone opened.
-            tap(RECORDING_RESUME_TAG)
-            waitFor(hasTestTag(RECORDING_RESUME_VOICE_TAG), COUNTDOWN_TIMEOUT_MS)
+            tap(RECORDING_RESUME_TAG, RecordingTake.Mode.PAUSED)
+            waitForPanel(RecordingTake.Mode.VIDEO_ONLY)
             waitFor(hasText(h.context.getString(R.string.record_voice_paused)))
             val at = positionUs
             compose.waitUntil(TIMEOUT_MS) { positionUs >= at + 500_000 }
             assertThat(mics).hasSize(1)
             // Resume voice: a new item from there.
-            tap(RECORDING_RESUME_VOICE_TAG)
-            waitFor(hasTestTag(RECORDING_PAUSE_VOICE_TAG), COUNTDOWN_TIMEOUT_MS)
+            tap(RECORDING_RESUME_VOICE_TAG, RecordingTake.Mode.VIDEO_ONLY)
+            waitForPanel(RecordingTake.Mode.VOICE)
             assertThat(mics).hasSize(2)
             waitForPicture(positionUs + 1_500_000)
             tap(RECORDING_STOP_TAG)
             compose.waitUntil(TIMEOUT_MS) { clips().size == 2 }
             val (first, second) = clips().sortedBy { it.startMs }
             Log.i(ExportHarness.TAG, "Items: ${first.startMs}+${first.durationMs} ms, ${second.startMs}+${second.durationMs} ms")
-            assertThat(first.durationMs).isIn(Range.closed(1_200L, 2_000L))
-            assertThat(second.startMs).isAtLeast(3_000)
+            val firstFromNs = showedNs(firstStart, 0)
+            assertThat(first.durationMs).isAtLeast(msBetween(firstFromNs, pausedFromNs) - LATEST_READING_MS)
+            assertThat(first.durationMs).isAtMost(msBetween(firstFromNs, pausedAtNs) + LATEST_READING_MS)
+            assertThat(second.startMs).isAtLeast(first.startMs + first.durationMs + 500)
             assertThat(mics.all { it.released }).isTrue()
         }
     }
@@ -360,19 +536,19 @@ class RecordPausesDeviceTest {
             openRecordVoice()
             waitForPicture(1_500_000)
             tap(RECORDING_PAUSE_VOICE_TAG)
-            waitForPicture(2_500_000)
-            tap(RECORDING_RESUME_VOICE_TAG)
-            waitFor(hasTestTag(RECORDING_PAUSE_BOTH_TAG), COUNTDOWN_TIMEOUT_MS)
-            waitForPicture(3_000_000)
+            waitForPanel(RecordingTake.Mode.VIDEO_ONLY)
+            tap(RECORDING_RESUME_VOICE_TAG, RecordingTake.Mode.VIDEO_ONLY)
+            waitForPanel(RecordingTake.Mode.VOICE)
+            waitForPicture(positionUs + 500_000)
             tap(RECORDING_PAUSE_BOTH_TAG)
-            waitFor(hasTestTag(RECORDING_RESUME_TAG))
-            // Cancel, and Throw away if it asks first (3 s or more said).
+            waitForPanel(RecordingTake.Mode.PAUSED)
+            // Cancel, and Throw away if it asks first (3 s or more said); paused, the screen is idle.
             compose.onNodeWithTag(RECORDING_CANCEL_TAG).performSemanticsAction(SemanticsActions.OnClick)
             Thread.sleep(500)
             if (compose.onAllNodes(hasTestTag(RECORDING_DISCARD_TAG)).fetchSemanticsNodes().isNotEmpty()) {
                 compose.onNodeWithTag(RECORDING_DISCARD_TAG).performClick()
             }
-            compose.waitUntil(TIMEOUT_MS) { compose.onAllNodes(hasTestTag(RECORDING_PANEL_TAG)).fetchSemanticsNodes().isEmpty() }
+            waitForPanel(null)
             compose.waitUntil(TIMEOUT_MS) { mics.all { it.released } }
             assertThat(clips()).isEmpty()
             val dir = h.app.appFiles.projectMediaDir(project.id)
@@ -415,13 +591,26 @@ class RecordPausesDeviceTest {
     }
 
     private companion object {
-        const val VIDEO_MS = 10_000L
-        const val TIMEOUT_MS = 20_000L
-        const val LAUNCH_TIMEOUT_MS = 60_000L
-        const val COUNTDOWN_TIMEOUT_MS = 15_000L
+        /** Long enough that a slow phone's test still has video to record over at every step. */
+        const val VIDEO_MS = 30_000L
 
-        /** A slow microphone (sound to app), so a click can still be placed after the preview is read. */
-        const val MIC_LATENCY_NS = 120_000_000L
+        /** Generous: on CI's Android 10 emulator a tap can take seconds to land while the preview plays. */
+        const val TIMEOUT_MS = 30_000L
+        const val LAUNCH_TIMEOUT_MS = 60_000L
+        const val COUNTDOWN_TIMEOUT_MS = 30_000L
+
+        /** A slow microphone (sound to app), so a click can still be placed after the preview is read, on a slow phone too. */
+        const val MIC_LATENCY_NS = 400_000_000L
+
+        /**
+         * How far the test's readings of the picture and the clock can be from the moment a tap
+         * landed or an item started (a reading of the controller's, more on a slow phone), and an
+         * item's own last 46 ms.
+         */
+        const val LATEST_READING_MS = 250L
+
+        /** Readings of the preview a mark's moment is worked out from. */
+        const val MARK_READINGS = 8
 
         /** How far a word may land from its picture in the export (about two frames at 30 a second). */
         const val MAX_OFFSET_MS = 60.0

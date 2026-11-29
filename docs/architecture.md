@@ -661,11 +661,12 @@ the screen; the playhead is saved by `EditorViewModel`.
   plays the preview, and the file goes on with the sound captured as the
   picture moved again (`continueAt`, found as at the start), so it stays one
   item with no gap, lined up. Cut at the tap, nothing said before it is lost;
-  a hold-up of the picture before it stays in the item as it was said, as in
-  a recording without a pause. Resume voice opens its microphone only once
+  the picture is held where the voice is (a preview that fell behind it, as a
+  slow phone's does, is moved there, `ALIGN_SLACK_US`), so what is said after
+  Resume lines up with its picture. Resume voice opens its microphone only once
   the item before has let go of its own (`awaitMicOff`), and the new item
-  starts where the latest readings of the preview put the picture then
-  (`RecordingSync.positionAt`); the panel says "Starting the microphone"
+  starts where the preview is read to be the moment the microphone is on;
+  the panel says "Starting the microphone"
   meanwhile. Resume after the voice was paused first plays the video on with
   the voice still off, as the user had it. A call while
   the voice is paused pauses the preview, which ends the recording and keeps

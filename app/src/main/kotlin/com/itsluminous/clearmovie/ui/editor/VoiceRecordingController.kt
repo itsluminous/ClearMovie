@@ -16,6 +16,7 @@ import com.itsluminous.clearmovie.domain.record.RecordingSync
 import com.itsluminous.clearmovie.domain.record.RecordingTake
 import com.itsluminous.clearmovie.render.preview.LayeredPreviewEngine
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 
 /** What the recording panel shows while a voice is recorded (cm-record-voice). */
 sealed interface RecordingUi {
@@ -117,6 +119,11 @@ internal class VoiceRecordingController(
 
     val active: Boolean get() = stateFlow.value != null
 
+    init {
+        // Tests only: each state the panel shows, without waiting for the screen (a slow emulator's Compose may not idle).
+        onState?.let { hook -> scope.launch { state.collect { hook(it) } } }
+    }
+
     /** One voice item being recorded: its file, its recorder, and where on the video it starts. */
     private class Item(
         val pending: VoiceRecordings.Pending,
@@ -149,9 +156,6 @@ internal class VoiceRecordingController(
     private var row: TrackId? = null
     private var durationUs = 0L
     private val samples = mutableListOf<RecordingSync.Sample>()
-
-    /** The latest readings of the preview while it plays, for where the picture is when Resume voice's microphone is on. */
-    private val recent = ArrayDeque<RecordingSync.Sample>()
 
     /** When the voice last started on the picture's clock (for [Item.voicedNs]). */
     private var voiceFromNs: Long? = null
@@ -217,8 +221,6 @@ internal class VoiceRecordingController(
                     }
                     val sample = RecordingSync.Sample(now, engine.positionUs)
                     onSample?.invoke(sample.wallNs, sample.positionUs)
-                    recent.addLast(sample)
-                    while (recent.size > SYNC_SAMPLES) recent.removeFirst()
                     if (t.run == null) {
                         // Only readings after the picture moved count, and a dozen are enough.
                         if (sample.positionUs >= t.runFromUs + RecordingSync.MIN_MOVE_US) samples += sample
@@ -253,7 +255,8 @@ internal class VoiceRecordingController(
         val item = current ?: return
         if (opening != null || stateFlow.value !is RecordingUi.Recording) return
         val now = nanoTime()
-        if (!t.pauseVoice(now)) return
+        // The item ends where its voice reaches, so the next one, at the picture then, never starts over it.
+        if (!t.pauseVoice(now, RecordingTake.voiceAtUs(item.startUs, item.voicedNs, voiceFromNs, now))) return
         current = null
         voiceStopped(item, now)
         item.finished = scope.async(Dispatchers.IO + NonCancellable) { item.recorder.finish(now) }
@@ -270,34 +273,34 @@ internal class VoiceRecordingController(
         // The item Pause voice ended lets go of its microphone first, so two are never open at once.
         val before = items.lastOrNull()?.recorder
         openingItem = item
-        opening =
-            scope.launch {
-                val opened =
-                    withContext(Dispatchers.IO) {
-                        before?.awaitMicOff()
-                        item.recorder.start()
-                    }
-                if (openingItem !== item) return@launch
-                openingItem = null
-                opening = null
-                val now = nanoTime()
-                // Where the picture is now, from the latest readings (a hold-up while the voice was off counts).
-                val picture = RecordingSync.positionAt(recent.filter { it.wallNs >= now - RECENT_NS }, now)
-                val at = if (opened && take === t) t.resumeVoice(now, picture) else null
-                if (at == null) {
-                    discard(item)
-                    if (!opened) onNote(RecordingNote.NO_MICROPHONE)
-                } else {
-                    // Lined up from the moment the microphone was on: where the picture was then.
-                    item.startUs = at
-                    item.soundNs = now
-                    item.recorder.startAt(now)
-                    voiceFromNs = now
-                    items += item
-                    current = item
+        openWhile {
+            val opened =
+                withContext(Dispatchers.IO) {
+                    before?.awaitMicOff()
+                    item.recorder.start()
                 }
-                publish(engine.positionUs)
+            if (openingItem !== item) return@openWhile
+            openingItem = null
+            opening = null
+            val now = nanoTime()
+            // Where the picture is now, read now: a hold-up while the voice was off counts, and readings taken
+            // before a busy moment would put it too far on.
+            val picture = engine.positionUs
+            val at = if (opened && take === t) t.resumeVoice(now, picture) else null
+            if (at == null) {
+                discard(item)
+                if (!opened) onNote(RecordingNote.NO_MICROPHONE)
+            } else {
+                // Lined up from the moment the microphone was on: where the picture was then.
+                item.startUs = at
+                item.soundNs = now
+                item.recorder.startAt(now)
+                voiceFromNs = now
+                items += item
+                current = item
             }
+            publish(engine.positionUs)
+        }
         publish(engine.positionUs)
     }
 
@@ -309,10 +312,27 @@ internal class VoiceRecordingController(
         // A call that paused the preview a moment ago ends the recording, as it would have at the next reading.
         if (engine.pausedBySystem) return end(keep = true, interrupted = true, atNs = now)
         engine.pause()
-        val heldUs = engine.positionUs
+        var heldUs = engine.positionUs
         val item = current
+        val r = t.run
+        val voiceUs =
+            if (t.mode == RecordingTake.Mode.VOICE && item != null && r != null) {
+                RecordingTake.voiceAtUs(item.startUs, item.voicedNs, voiceFromNs, now)
+            } else {
+                null
+            }
+        if (voiceUs != null && r != null) {
+            // The picture is held where the voice is: a preview that fell behind (or ran ahead of) the voice is
+            // moved there, so nothing said is cut off and what is said after Resume lines up with its picture.
+            // Within this run, as the take holds it.
+            val target = voiceUs.coerceIn(r.startUs, (durationUs - END_SLACK_US).coerceAtLeast(r.startUs))
+            if (abs(target - heldUs) > ALIGN_SLACK_US) {
+                engine.seekTo(target)
+                heldUs = target
+            }
+        }
         // Cut at the tap, never before the item's sound started.
-        val cutNs = t.pauseBoth(heldUs, now)?.let { cut -> item?.soundNs?.let { maxOf(cut, it) } ?: cut }
+        val cutNs = t.pauseBoth(heldUs, now, voiceUs)?.let { cut -> item?.soundNs?.let { maxOf(cut, it) } ?: cut }
         if (cutNs != null && item != null) {
             item.recorder.pauseAt(cutNs)
             voiceStopped(item, cutNs)
@@ -336,28 +356,27 @@ internal class VoiceRecordingController(
             publish(t.runFromUs)
             return
         }
-        opening =
-            scope.launch {
-                val opened = withContext(Dispatchers.IO) { held.recorder.resume() }
-                if (take !== t || t.mode != RecordingTake.Mode.PAUSED) return@launch
-                opening = null
-                held.continuing = true
-                if (!opened) {
-                    held.continuing = false
-                    if (held.recorder.ended) {
-                        // The recording ended on its own while held (the microphone was taken): keep what it has.
-                        end(keep = true, interrupted = true, atNs = nanoTime())
-                    } else {
-                        // The microphone is taken: still paused, so Resume (or Stop) can be tried again.
-                        onNote(RecordingNote.NO_MICROPHONE)
-                        publish(t.runFromUs)
-                    }
-                    return@launch
+        openWhile {
+            val opened = withContext(Dispatchers.IO) { held.recorder.resume() }
+            if (take !== t || t.mode != RecordingTake.Mode.PAUSED) return@openWhile
+            opening = null
+            held.continuing = true
+            if (!opened) {
+                held.continuing = false
+                if (held.recorder.ended) {
+                    // The recording ended on its own while held (the microphone was taken): keep what it has.
+                    end(keep = true, interrupted = true, atNs = nanoTime())
+                } else {
+                    // The microphone is taken: still paused, so Resume (or Stop) can be tried again.
+                    onNote(RecordingNote.NO_MICROPHONE)
+                    publish(t.runFromUs)
                 }
-                t.resume()
-                play()
-                publish(t.runFromUs)
+                return@openWhile
             }
+            t.resume()
+            play()
+            publish(t.runFromUs)
+        }
         publish(t.runFromUs)
     }
 
@@ -384,6 +403,28 @@ internal class VoiceRecordingController(
                 recordings.discard(item.pending)
             }
         }.start()
+    }
+
+    /**
+     * Runs [block], which opens a microphone, as the job [opening] holds, put there before it
+     * starts. The block starts at once on the main thread, and `withContext` returns without
+     * suspending when the main thread was held up past the moment its work finished; the block
+     * can then end, and clear [opening], before `launch` even returns. Set after that, [opening]
+     * would never be cleared and the pauses would stay off for the rest of the recording (seen on
+     * CI's Android 10 emulator). However the block ends, [opening] is cleared if it is still this job.
+     */
+    private fun openWhile(block: suspend CoroutineScope.() -> Unit) {
+        lateinit var job: Job
+        job =
+            scope.launch(start = CoroutineStart.LAZY) {
+                try {
+                    block()
+                } finally {
+                    if (opening === job) opening = null
+                }
+            }
+        opening = job
+        job.start()
     }
 
     private fun newItem(startUs: Long): Item {
@@ -565,6 +606,11 @@ internal class VoiceRecordingController(
         @Volatile
         var onSample: ((wallNs: Long, positionUs: Long) -> Unit)? = null
 
+        /** Tests only: each state of the recording panel, for a controller made while it is set. */
+        @VisibleForTesting
+        @Volatile
+        var onState: ((RecordingUi?) -> Unit)? = null
+
         const val COUNTDOWN_S = 3
         private const val SECOND_MS = 1000L
 
@@ -585,7 +631,7 @@ internal class VoiceRecordingController(
         private const val TICK_MS = 50L
         private const val SHOW_EVERY_NS = 200_000_000L
 
-        /** Readings of the preview older than this do not say where it is now. */
-        private const val RECENT_NS = 1_000_000_000L
+        /** At Pause both the held picture is moved to where the voice is when they are further apart than this (a frame). */
+        private const val ALIGN_SLACK_US = 20_000L
     }
 }

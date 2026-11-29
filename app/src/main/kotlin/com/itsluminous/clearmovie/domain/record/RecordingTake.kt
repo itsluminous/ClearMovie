@@ -13,9 +13,10 @@ package com.itsluminous.clearmovie.domain.record
  * - Pause both: the microphone and the video stop. The item is held: its
  *   sound is cut at the tap ([pauseBoth]), and Resume carries the same item
  *   on from where the picture was held when it moves again, so it plays as
- *   one item with no gap. Cut at the tap, nothing said before it is lost; a
- *   hold-up of the picture before it stays in the item as it was said, as it
- *   does in a recording without a pause. Paused while the voice was paused,
+ *   one item with no gap. Cut at the tap, nothing said before it is lost; the
+ *   editor holds the picture where the voice is ([voiceAtUs]; moving a
+ *   preview that fell behind), so what follows lines up. Held anywhere else,
+ *   the difference is counted in [behindUs]. Paused while the voice was paused,
  *   Resume plays the video on with the voice still paused, as it was: the
  *   microphone stays off until Resume voice.
  *
@@ -62,15 +63,15 @@ class RecordingTake(
     private val starts = mutableListOf(startUs)
 
     /**
-     * How far the picture had fallen behind steady playback at each Pause both, added up
-     * (cm-record-pauses): the held item keeps what was said in that time, so what follows plays that
-     * much later than its picture, as after any hold-up. The next run counts it as already behind
-     * ([RecordingSync.leftTheRecording] then ends the recording past the usual limit).
+     * How far the voice was ahead of the held picture at each Pause both, added up: the held item
+     * keeps what was said in that time, so what follows plays that much later than its picture, as
+     * after any hold-up. The next run counts it as already behind ([RecordingSync.leftTheRecording]
+     * then ends the recording past the usual limit). Held where the voice is, nothing is added.
      */
     var behindUs: Long = 0
         private set
 
-    /** Where steady playback was when Pause voice ended the last item: the next item starts after it. */
+    /** Where on the video the item Pause voice ended ends: the next item starts after it. */
     private var voiceEndUs: Long = Long.MIN_VALUE
 
     /** Whether the item that Pause both held goes on at Resume (it was recording when paused). */
@@ -99,23 +100,29 @@ class RecordingTake(
         }
     }
 
-    /** Pause voice at [nowNs]: the item being recorded ends then. False when it cannot pause now. */
-    fun pauseVoice(nowNs: Long): Boolean {
+    /**
+     * Pause voice at [nowNs]: the item being recorded ends then, at [itemEndUs] on the video (where
+     * its voice reaches, [voiceAtUs]; by default where steady playback is). False when it cannot
+     * pause now.
+     */
+    fun pauseVoice(
+        nowNs: Long,
+        itemEndUs: Long? = null,
+    ): Boolean {
         val r = run ?: return false
         if (mode != Mode.VOICE || nowNs < r.startNs) return false
         mode = Mode.VIDEO_ONLY
         itemOpen = false
-        voiceEndUs = r.positionUs(nowNs)
+        voiceEndUs = itemEndUs ?: r.positionUs(nowNs)
         return true
     }
 
     /**
      * Resume voice: the microphone is capturing from [nowNs]. A new item starts where the picture
-     * is then: [pictureUs] when the preview was read around that moment
-     * ([RecordingSync.positionAt], so a hold-up while the voice was off counts), else where steady
-     * playback would be; never before the item Pause voice ended ends ([TAIL_US] after it, its last
-     * frames), so the two never overlap. Returns that place on the video, or null when the voice
-     * is not paused.
+     * is then: [pictureUs] when the preview was read at that moment (so a hold-up while the voice
+     * was off counts), else where steady playback would be; never before the item Pause voice
+     * ended ends ([TAIL_US] after it, its last frames), so the two never overlap. Returns that
+     * place on the video, or null when the voice is not paused.
      */
     fun resumeVoice(
         nowNs: Long,
@@ -132,13 +139,15 @@ class RecordingTake(
     }
 
     /**
-     * Pause both at [nowNs], with the picture held at [heldUs]. Returns the moment the item being
-     * recorded is cut (the tap, never before the run started), or null when the voice was already
+     * Pause both at [nowNs], with the picture held at [heldUs] and the voice of the item being
+     * recorded reaching [voiceUs] ([voiceAtUs]; null: where steady playback is). Returns the moment
+     * the item is cut (the tap, never before the run started), or null when the voice was already
      * paused. Null too when it cannot pause now ([canPause]).
      */
     fun pauseBoth(
         heldUs: Long,
         nowNs: Long,
+        voiceUs: Long? = null,
     ): Long? {
         val r = run ?: return null
         if (mode == Mode.PAUSED) return null
@@ -146,7 +155,8 @@ class RecordingTake(
         mode = Mode.PAUSED
         run = null
         runFromUs = heldUs.coerceAtLeast(r.startUs)
-        behindUs += (r.positionUs(nowNs) - runFromUs).coerceAtLeast(0)
+        // Only a held item carries the voice on ahead of its picture; with the voice paused nothing does.
+        if (recording) behindUs += ((voiceUs ?: r.positionUs(nowNs)) - runFromUs).coerceAtLeast(0)
         // A new run: where the last item ended no longer bounds the next one (it starts at the run).
         voiceEndUs = Long.MIN_VALUE
         held = recording
@@ -170,5 +180,18 @@ class RecordingTake(
     companion object {
         /** An item's file goes on a little after Pause voice (the encoder's priming, 46 ms): the next one starts after it. */
         const val TAIL_US = 50_000L
+
+        /**
+         * Where on the video the voice of an item reaches at [nowNs]: the item starts at [itemStartUs],
+         * holds [voicedNs] of voice from before (the parts before each Pause both), and has been
+         * recording since [sinceNs] (null: it is not now). A voice goes where it was said in time, so
+         * this is where its file is, whatever the preview did meanwhile.
+         */
+        fun voiceAtUs(
+            itemStartUs: Long,
+            voicedNs: Long,
+            sinceNs: Long?,
+            nowNs: Long,
+        ): Long = itemStartUs + (voicedNs + (sinceNs?.let { (nowNs - it).coerceAtLeast(0) } ?: 0)) / 1000
     }
 }

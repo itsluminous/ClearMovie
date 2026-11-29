@@ -91,21 +91,6 @@ object RecordingSync {
     }
 
     /**
-     * Where the picture is at [wallNs], from the latest readings of the preview while it plays
-     * ([samples], cm-record-pauses): each says where it would be then at steady playback, and the
-     * median of those is taken, so one late reading changes nothing. Null without readings.
-     */
-    fun positionAt(
-        samples: List<Sample>,
-        wallNs: Long,
-    ): Long? {
-        val at = samples.map { it.positionUs + (wallNs - it.wallNs) / 1000 }.sorted()
-        if (at.isEmpty()) return null
-        val mid = at.size / 2
-        return if (at.size % 2 == 1) at[mid] else at[mid - 1] + (at[mid] - at[mid - 1]) / 2
-    }
-
-    /**
      * The first frame of a microphone session (frames counted from its own start) that a recording
      * keeps, when [startFrame] is the frame captured as the picture showed. The file's first session
      * also drops the encoder's priming ([encoderDelayFrames]), which every player plays as silence in

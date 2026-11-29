@@ -141,6 +141,41 @@ class RecordingTakeTest {
     }
 
     @Test
+    fun `the voice of an item reaches as far as was said in time, through its pauses`() {
+        // A first item from 0, recording since 10 s: at 12.5 s its voice is 2.5 s in.
+        assertThat(RecordingTake.voiceAtUs(0, 0, 10 * s, 12 * s + 500 * ms)).isEqualTo(2_500_000L)
+        // Continued after a Pause both that held 2.5 s of it, recording again since 30 s: at 31 s, 3.5 s.
+        assertThat(RecordingTake.voiceAtUs(0, 2_500 * ms, 30 * s, 31 * s)).isEqualTo(3_500_000L)
+        // A Resume voice item from 7 s, recording since 50 s: at 50.4 s, 7.4 s; held (not recording now), as it was.
+        assertThat(RecordingTake.voiceAtUs(7_000_000, 0, 50 * s, 50 * s + 400 * ms)).isEqualTo(7_400_000L)
+        assertThat(RecordingTake.voiceAtUs(7_000_000, 400 * ms, null, 99 * s)).isEqualTo(7_400_000L)
+    }
+
+    @Test
+    fun `held where the voice is, nothing is counted as behind, and with the voice paused nothing is`() {
+        val take = RecordingTake(startUs = 0)
+        take.moved(10 * s)
+        // The preview fell 0.8 s behind, but the editor held it where the voice is.
+        take.pauseBoth(heldUs = 3_000_000, nowNs = 13 * s, voiceUs = 3_000_000)
+        assertThat(take.behindUs).isEqualTo(0)
+        take.resume()
+        take.moved(20 * s)
+        take.pauseVoice(22 * s, itemEndUs = 5_000_000)
+        // The voice paused: a picture held behind steady playback carries no voice ahead of it.
+        take.pauseBoth(heldUs = 5_500_000, nowNs = 23 * s)
+        assertThat(take.behindUs).isEqualTo(0)
+    }
+
+    @Test
+    fun `resume voice starts after where the item before really ends, not where steady playback was`() {
+        val take = RecordingTake(startUs = 0)
+        take.moved(10 * s)
+        // Steady playback would be at 20 s; the item's voice reaches 19.2 s (it started behind).
+        take.pauseVoice(30 * s, itemEndUs = 19_200_000)
+        assertThat(take.resumeVoice(31 * s, pictureUs = 19_400_000)).isEqualTo(19_400_000L)
+    }
+
+    @Test
     fun `what the picture fell behind before pause both is counted on into the next run`() {
         val take = RecordingTake(startUs = 0)
         take.moved(10 * s)

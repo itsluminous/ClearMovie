@@ -150,20 +150,4 @@ class RecordingSyncTest {
         // The pause falls 2 s into the file, where the picture was held.
         assertThat(2048 + (until1 - from1)).isEqualTo(2L * rate)
     }
-
-    @Test
-    fun `the picture's place now is the median of what the latest readings say, so one late reading changes nothing`() {
-        val readings =
-            listOf(
-                Sample(100 * ms, 3_000_000),
-                Sample(150 * ms, 3_050_000),
-                // Read late: says 80 ms less than it should.
-                Sample(200 * ms, 3_020_000),
-                Sample(250 * ms, 3_150_000),
-                Sample(300 * ms, 3_200_000),
-            )
-        assertThat(RecordingSync.positionAt(readings, 400 * ms)).isEqualTo(3_300_000)
-        assertThat(RecordingSync.positionAt(readings.take(2), 400 * ms)).isEqualTo(3_300_000)
-        assertThat(RecordingSync.positionAt(emptyList(), 400 * ms)).isNull()
-    }
 }
