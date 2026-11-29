@@ -54,7 +54,7 @@ clips with a preset called Spasht Dhaara and its caption.
 
 | Pick a preset | Check the preset | Add photos and videos | Arrange the timeline |
 | :---: | :---: | :---: | :---: |
-| ![Home screen: the Spasht Dhaara preset with an Edit button, Start without a preset, New preset, and the video under My videos](site/screenshots/home.webp) | ![What this preset adds: the intro and frame (the ending is further down), each with Play, Replace and Skip](site/screenshots/preset-review.webp) | ![The Android photo picker with three videos selected](site/screenshots/media-pick.webp) | ![The editor: back, title, undo and redo and More options at the top, the caption on the frame's blue strip, Play and Export under the preview, and every row of the timeline with a + at its right end](site/screenshots/editor.webp) |
+| ![Home screen: the Spasht Dhaara preset with an Edit button, Start without a preset, New preset, and the video under My videos, all on cards of the same size](site/screenshots/home.webp) | ![What this preset adds: the intro and frame (the ending is further down), each with Play, Replace and Skip](site/screenshots/preset-review.webp) | ![The Android photo picker with three videos selected](site/screenshots/media-pick.webp) | ![The editor: back, title, undo and redo and More options at the top, the caption on the frame's blue strip, Play and Export under the preview, and about 10 seconds of the timeline, each row with a + at its right end](site/screenshots/editor.webp) |
 
 | Add a caption | Choose a transition | Choose a size | Share it |
 | :---: | :---: | :---: | :---: |
@@ -62,15 +62,15 @@ clips with a preset called Spasht Dhaara and its caption.
 
 | Make a preset | Set up the frame | Place the picture | Edit a preset |
 | :---: | :---: | :---: | :---: |
-| ![New preset, scrolled down: the kind of ending, the video shape, Keep a copy of the files, and Create](site/screenshots/preset-create.webp) | ![Set up this frame, Screen colour tab: the green screen tapped and removed, with Colour chosen](site/screenshots/frame-setup.webp) | ![Set up this frame, Picture area tab: a box with handles shows where photos and videos go](site/screenshots/frame-area.webp) | ![Edit preset, scrolled down: a preview of its caption, its files and Save](site/screenshots/preset-edit.webp) |
+| ![New preset, scrolled down: the video shape, Fill or fit, Keep a copy of the files, and Create](site/screenshots/preset-create.webp) | ![Set up this frame, Screen colour tab: the green screen tapped and removed, with Colour chosen](site/screenshots/frame-setup.webp) | ![Set up this frame, Picture area tab: a box with handles shows where photos and videos go](site/screenshots/frame-area.webp) | ![Edit preset, scrolled down: a preview of its caption and Fill or fit for new photos and videos](site/screenshots/preset-edit.webp) |
 
 | Set its caption style | The caption, selected | Trim on the timeline | Lower for talk |
 | :---: | :---: | :---: | :---: |
-| ![Change caption style, Animation tab: None, Fade in, Zoom in, Pop, Bounce or Slide in, with Fade in chosen](site/screenshots/preset-caption-style.webp) | ![The caption selected in the editor, with handles on its box and Edit text, Animation, Earlier, Later, Other row and Delete below](site/screenshots/editor-caption.webp) | ![A video selected on the timeline with a handle at each end to trim it and a + before and after it](site/screenshots/item-handles.webp) | ![Lower for talk: lower the music when people talk, to 10%](site/screenshots/talk-level.webp) |
+| ![Change caption style, Animation tab: None, Fade in, Zoom in, Pop, Bounce or Slide in, with Fade in chosen](site/screenshots/preset-caption-style.webp) | ![The caption selected in the editor, with handles on its box and Edit text, Animation, Earlier, Later, Other row and Delete below](site/screenshots/editor-caption.webp) | ![A video selected on the timeline with a handle at each end to trim it, and Trim, Fill or fit, Add caption, Transition, Animation and Volume below](site/screenshots/item-handles.webp) | ![Lower for talk: lower the music when people talk, to 10%](site/screenshots/talk-level.webp) |
 
 | Record voice | Choose a shape | More options | Settings |
 | :---: | :---: | :---: | :---: |
-| ![Add to a voice row: Music or sound, or Record voice while the video plays](site/screenshots/record-voice.webp) | ![What shape should your video be? Landscape, Portrait or Square](site/screenshots/shape-first.webp) | ![The editor's More options menu: Rename video, Video shape and Settings](site/screenshots/editor-menu.webp) | ![Settings, scrolled to the end: Colours from wallpaper, Language, Storage, and the version with Open ClearMovie on GitHub](site/screenshots/settings.webp) |
+| ![Add to a voice row: Music or sound, or Record voice while the video plays](site/screenshots/record-voice.webp) | ![What shape should your video be? Landscape, Portrait or Square](site/screenshots/shape-first.webp) | ![The editor's More options menu: Rename video, Video shape and Settings](site/screenshots/editor-menu.webp) | ![Settings, scrolled to the end: Storage with a row each for Hindi HD and Standard Hindi, both with Download, and the version with Open ClearMovie on GitHub](site/screenshots/settings.webp) |
 
 <table>
   <tr><th>Dark theme</th><th>In Hindi</th><th colspan="2">Sideways too</th></tr>
