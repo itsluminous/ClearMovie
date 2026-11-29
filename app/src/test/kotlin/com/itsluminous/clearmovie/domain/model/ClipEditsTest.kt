@@ -115,6 +115,33 @@ class ClipEditsTest {
     }
 
     @Test
+    fun `Rotate turns every photo and video a quarter clockwise, round to upright, and changes nothing else`() {
+        val row = TrackId("pip")
+        val p =
+            project()
+                .setFit(v, Fit.FIT_BARS)
+                .trimVideo(v, 1000, 8000)
+                .addRow(TrackType.VISUAL, id = row)
+                .addToTrack(row, Fixtures.video("pv", 6000, PipPlacement.DEFAULT), 1000, ids)
+                .addToTrack(row, Fixtures.photo("pp", 2000, PipPlacement.DEFAULT), 8000, ids)
+        for (id in listOf(a, v, ClipId("pv"), ClipId("pp"))) {
+            val turns = generateSequence(p) { it.rotate(id) }.take(5).toList()
+            assertThat(turns.map { (it.requireClip(id) as MediaClip).rotation })
+                .containsExactly(Rotation.R0, Rotation.R90, Rotation.R180, Rotation.R270, Rotation.R0)
+                .inOrder()
+            turns.forEach { it.assertValid() }
+            // Only the turn changes: its fit, trim, length, place and the rest of the video stay.
+            val turned = turns[1]
+            assertThat((turned.requireClip(id) as MediaClip).withRotation(Rotation.R0)).isEqualTo(p.requireClip(id))
+            assertThat(turned.copy(tracks = p.tracks)).isEqualTo(p)
+
+            fun others(q: Project) = q.tracks.flatMap { it.clips }.filter { it.id != id }
+            assertThat(others(turned)).isEqualTo(others(p))
+        }
+        assertThat((p.rotate(v).requireClip(v) as VideoClip).fit).isEqualTo(Fit.FIT_BARS)
+    }
+
+    @Test
     fun `photo duration, rotate, fit and picture placement`() {
         val p = project()
         assertThat(p.setPhotoDuration(a, 5000).requireClip(a).durationMs).isEqualTo(5000)

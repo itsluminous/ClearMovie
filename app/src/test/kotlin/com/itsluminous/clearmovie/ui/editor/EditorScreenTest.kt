@@ -45,6 +45,7 @@ import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.Fixtures
 import com.itsluminous.clearmovie.domain.model.Fixtures.mainIds
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
+import com.itsluminous.clearmovie.domain.model.Rotation
 import com.itsluminous.clearmovie.domain.model.SequentialIds
 import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.VideoClip
@@ -234,9 +235,9 @@ class EditorScreenTest {
     fun `tapping an item selects it and the bar shows that kind's actions in order`() {
         forEachSize { _, h ->
             selectItem(h, "v2")
-            assertBarOrder(listOf(EditAction.TRIM, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.TRANSITION))
+            assertBarOrder(listOf(EditAction.TRIM, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.TRANSITION))
             selectItem(h, "p1", zoomIns = 0)
-            assertBarOrder(listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.TRANSITION))
+            assertBarOrder(listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.TRANSITION))
             selectItem(
                 h,
                 project.mainClips
@@ -936,6 +937,36 @@ class EditorScreenTest {
         compose.onNodeWithText(s(R.string.action_undo)).performClick()
         compose.waitForIdle()
         assertThat(h.project.contentIds()).contains("p3")
+    }
+
+    @Test
+    fun `Rotate on a video turns it a quarter clockwise per tap, each tap one undo step, on screen without scrolling`() {
+        forEachSize { _, h ->
+            selectItem(h, "v4")
+            // Whole in the bar as it opens: no scrolling to find it.
+            val bar = compose.onNodeWithTag(BAR_TAG).bounds()
+            val rotate = compose.onNodeWithTag(barActionTag(EditAction.ROTATE)).assertIsDisplayed().bounds()
+            assertThat(rotate.left.v()).isAtLeast(bar.left.v())
+            assertThat(rotate.right.v()).isAtMost(bar.right.v() + 0.5f)
+
+            fun turn() = (h.project.clip(ClipId("v4")) as VideoClip).rotation
+            val turns =
+                (1..4).map {
+                    compose.onNodeWithTag(barActionTag(EditAction.ROTATE)).performClick()
+                    compose.waitForIdle()
+                    turn()
+                }
+            assertThat(turns).containsExactly(Rotation.R90, Rotation.R180, Rotation.R270, Rotation.R0).inOrder()
+            // Still selected, so the next tap turns it again; and each tap undoes on its own.
+            assertThat(h.state!!.selected).isEqualTo(ClipId("v4"))
+            val undone =
+                (1..4).map {
+                    compose.onNodeWithTag(UNDO_TAG).performClick()
+                    compose.waitForIdle()
+                    turn()
+                }
+            assertThat(undone).containsExactly(Rotation.R270, Rotation.R180, Rotation.R90, Rotation.R0).inOrder()
+        }
     }
 
     @Test

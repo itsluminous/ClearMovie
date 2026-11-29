@@ -91,6 +91,108 @@ class PlacementGeometryTest {
         assertThat(g.source).isEqualTo(NormRect.FULL)
     }
 
+    /** The picture's shape on the canvas, in pixels, width over height. */
+    private fun PlacementGeometry.contentAspect(
+        canvasW: Int,
+        canvasH: Int,
+    ) = content.w * canvasW / (content.h * canvasH)
+
+    @Test
+    fun `a landscape video on a portrait canvas is cropped, fitted or blurred as its turned shape (cm-rotate-video)`() {
+        val full = NormRect.FULL
+        for (rotation in Rotation.entries) {
+            val turned = rotation == Rotation.R90 || rotation == Rotation.R270
+            // The shape the user sees: 16:9, or 9:16 once turned a quarter.
+            val shown = if (turned) 720.0 / 1280 else 1280.0 / 720
+            for (fit in Fit.entries) {
+                val g = PlacementGeometry.of(Placement.Window(full, fit, rotation), 1280, 720, 1080, 1920)
+                assertThat(g.quarterTurns).isEqualTo(rotation.degrees / 90)
+                assertThat(g.window).isEqualTo(full)
+                when (fit) {
+                    Fit.FILL_CROP -> {
+                        // It covers the canvas; a turned 9:16 picture fits a 9:16 canvas uncut.
+                        assertThat(g.content).isEqualTo(full)
+                        assertThat(g.mode).isEqualTo(PlacementGeometry.Mode.PLAIN)
+                        if (turned) {
+                            assertThat(g.source.w).isWithin(1e-9).of(1.0)
+                            assertThat(g.source.h).isWithin(1e-9).of(1.0)
+                        } else {
+                            // 1080 / (1280 * 1920 / 720) of its width, centred.
+                            assertThat(g.source.w).isWithin(1e-9).of(1080.0 / (1280 * 1920.0 / 720))
+                            assertThat(g.source.x + g.source.w / 2).isWithin(1e-9).of(0.5)
+                            assertThat(g.source.h).isWithin(1e-9).of(1.0)
+                        }
+                    }
+
+                    Fit.FIT_BARS, Fit.FIT_BLUR -> {
+                        // All of it, at its turned shape, centred, with bars or blur round it.
+                        assertThat(g.contentAspect(1080, 1920)).isWithin(1e-6).of(shown)
+                        assertThat(g.content.x + g.content.w / 2).isWithin(1e-9).of(0.5)
+                        assertThat(g.content.y + g.content.h / 2).isWithin(1e-9).of(0.5)
+                        assertThat(maxOf(g.content.w, g.content.h)).isWithin(1e-9).of(1.0)
+                        assertThat(g.source).isEqualTo(full)
+                        val mode = if (fit == Fit.FIT_BARS) PlacementGeometry.Mode.BARS else PlacementGeometry.Mode.BLUR
+                        assertThat(g.mode).isEqualTo(mode)
+                        // The blur behind it is a cover crop of the turned picture.
+                        assertThat(g.background.w <= 1.0 && g.background.h <= 1.0).isTrue()
+                        if (turned) assertThat(g.background.w * g.background.h).isWithin(1e-9).of(1.0)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a portrait photo on a landscape canvas fills it once turned, and is pillarboxed upright`() {
+        val full = NormRect.FULL
+        val upright = PlacementGeometry.of(Placement.Window(full, Fit.FIT_BARS, Rotation.R180), 900, 1600, 1920, 1080)
+        assertThat(upright.contentAspect(1920, 1080)).isWithin(1e-6).of(900.0 / 1600)
+        assertThat(upright.content.h).isWithin(1e-9).of(1.0)
+        assertThat(upright.content.w).isWithin(1e-9).of(1080.0 * 900 / 1600 / 1920)
+        assertThat(upright.quarterTurns).isEqualTo(2)
+        for (rotation in listOf(Rotation.R90, Rotation.R270)) {
+            val g = PlacementGeometry.of(Placement.Window(full, Fit.FIT_BARS, rotation), 900, 1600, 1920, 1080)
+            assertThat(g.content.w).isWithin(1e-9).of(1.0)
+            assertThat(g.content.h).isWithin(1e-9).of(1.0)
+            val filled = PlacementGeometry.of(Placement.Window(full, Fit.FILL_CROP, rotation), 900, 1600, 1920, 1080)
+            assertThat(filled.source.w).isWithin(1e-9).of(1.0)
+            assertThat(filled.source.h).isWithin(1e-9).of(1.0)
+        }
+        // Filled upright, only the middle 1080 / (1600 * 1920 / 900) of its height shows.
+        val filled = PlacementGeometry.of(Placement.Window(full, Fit.FILL_CROP, Rotation.R0), 900, 1600, 1920, 1080)
+        assertThat(filled.source.h).isWithin(1e-9).of(1080.0 / (1600 * 1920.0 / 900))
+        assertThat(filled.source.w).isWithin(1e-9).of(1.0)
+    }
+
+    @Test
+    fun `a 4 by 3 video turned a quarter on a portrait canvas fits with bars above and below, and fills cut at the sides`() {
+        val full = NormRect.FULL
+        for (rotation in listOf(Rotation.R90, Rotation.R270)) {
+            // Turned it is 480 x 640: 360 wide on a 360 x 640 canvas, 480 high, so y 0.125..0.875.
+            val bars = PlacementGeometry.of(Placement.Window(full, Fit.FIT_BARS, rotation), 640, 480, 360, 640)
+            assertThat(bars.content.x).isWithin(1e-9).of(0.0)
+            assertThat(bars.content.w).isWithin(1e-9).of(1.0)
+            assertThat(bars.content.y).isWithin(1e-9).of(0.125)
+            assertThat(bars.content.h).isWithin(1e-9).of(0.75)
+            // Filled, 640 high and 480 wide: the middle 360 / 480 of its width shows.
+            val fill = PlacementGeometry.of(Placement.Window(full, Fit.FILL_CROP, rotation), 640, 480, 360, 640)
+            assertThat(fill.content).isEqualTo(full)
+            assertThat(fill.source.w).isWithin(1e-9).of(0.75)
+            assertThat(fill.source.x).isWithin(1e-9).of(0.125)
+            assertThat(fill.source.h).isWithin(1e-9).of(1.0)
+        }
+    }
+
+    @Test
+    fun `a picture in picture video is fitted at its turned shape in its box`() {
+        val box = NormRect(0.6, 0.05, 0.35, 0.35)
+        val g = PlacementGeometry.of(Placement.Pip(box, Rotation.R90, Fit.FIT_BARS), 1280, 720, 1920, 1080)
+        assertThat(g.quarterTurns).isEqualTo(1)
+        assertThat(g.contentAspect(1920, 1080)).isWithin(1e-6).of(720.0 / 1280)
+        assertThat(g.content.h).isWithin(1e-9).of(box.h)
+        assertThat(g.window).isEqualTo(box)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `zero sizes are refused`() {
         PlacementGeometry.of(Placement.FullFrame, 0, 10, 1920, 1080)

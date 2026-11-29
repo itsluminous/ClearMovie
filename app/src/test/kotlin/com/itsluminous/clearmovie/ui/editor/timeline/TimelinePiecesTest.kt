@@ -2,6 +2,7 @@ package com.itsluminous.clearmovie.ui.editor.timeline
 
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.itsluminous.clearmovie.domain.model.ArgbColor
 import com.itsluminous.clearmovie.domain.model.CardClip
 import com.itsluminous.clearmovie.domain.model.ClipId
@@ -28,9 +29,9 @@ class TimelinePiecesTest {
                 EditAction.DURATION,
                 EditAction.FIT,
                 EditAction.ADD_CAPTION,
+                EditAction.ROTATE,
                 EditAction.TRANSITION,
                 EditAction.ANIMATION,
-                EditAction.ROTATE,
                 EditAction.REPLACE,
                 EditAction.DUPLICATE,
                 EditAction.MOVE_LEFT,
@@ -42,6 +43,7 @@ class TimelinePiecesTest {
                 EditAction.TRIM,
                 EditAction.FIT,
                 EditAction.ADD_CAPTION,
+                EditAction.ROTATE,
                 EditAction.TRANSITION,
                 EditAction.ANIMATION,
                 EditAction.VOLUME,
@@ -72,6 +74,30 @@ class TimelinePiecesTest {
         assertThat(
             order(SelectionKind.NOTHING),
         ).containsExactly(EditAction.ADD_MEDIA, EditAction.ZOOM_OUT, EditAction.ZOOM_IN, EditAction.FIT_ALL, EditAction.ADD_ROW).inOrder()
+    }
+
+    @Test
+    fun `every photo and video has one Rotate, fourth after Fill or fit, whole on a 360 dp phone without scrolling`() {
+        val facts = TimedFacts(canMoveEarlier = true, canMoveLater = true, fixed = false, hasVideoSound = true)
+        val bars =
+            mapOf(
+                "photo" to ClipActions.forSelection(SelectionKind.PHOTO),
+                "video" to ClipActions.forSelection(SelectionKind.VIDEO, canJoin = true),
+                "picture-in-picture photo" to ClipActions.forTimed(SelectionKind.PIP_PHOTO, facts),
+                "picture-in-picture video" to ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts),
+            )
+        for ((name, bar) in bars) {
+            val actions = bar.map { it.action }
+            assertWithMessage(name).that(actions.count { it == EditAction.ROTATE }).isEqualTo(1)
+            assertWithMessage(name).that(actions.indexOf(EditAction.FIT)).isEqualTo(1)
+            assertWithMessage(name).that(actions.indexOf(EditAction.ROTATE)).isEqualTo(3)
+            assertWithMessage(name).that(bar.single { it.action == EditAction.ROTATE }.enabled).isTrue()
+            // The smallest phone the bar is sized for (the bar is the screen's width) shows Rotate whole.
+            val width = barItemWidth(360.dp, bar.size)
+            assertWithMessage(name).that(width * (actions.indexOf(EditAction.ROTATE) + 1)).isAtMost(360.dp)
+        }
+        // A missing video still offers it, after Replace and Delete.
+        assertThat(ClipActions.forSelection(SelectionKind.VIDEO, missing = true).map { it.action }).contains(EditAction.ROTATE)
     }
 
     @Test

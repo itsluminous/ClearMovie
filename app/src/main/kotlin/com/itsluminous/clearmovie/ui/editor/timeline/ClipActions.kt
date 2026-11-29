@@ -155,7 +155,13 @@ data class TimedFacts(
  * The bar's actions per selection, most-used first (ARCHITECTURE section
  * 11.2). A photo or video offers Fill or fit second, after its length, so
  * it is on screen without scrolling (cm-fit-type), then Add caption
- * (section 11.2's "Add text"). A video's Lower for talk (its row's, under
+ * (section 11.2's "Add text"), then Rotate (cm-rotate-video): fourth on every
+ * photo and video bar, MAIN or picture in picture, so it is in the same
+ * place on each and on screen without scrolling on a 360 dp phone at the
+ * default text size, which shows four and a half buttons (at 1.3x text and
+ * larger the buttons widen and it is half shown). The preset's intro and ending and a frame
+ * have none: they are the preset's own pictures, not the user's photos and
+ * videos. A video's Lower for talk (its row's, under
  * voices; null [lowerWhenTalking] when its row has no video that may sound)
  * comes after its other changes, before the moves. Transition (into the next item) is greyed out on an item with
  * nothing after it ([hasNext]). A MAIN item's "Move to another row" is left
@@ -190,17 +196,13 @@ object ClipActions {
                 }
 
                 SelectionKind.PHOTO -> {
-                    listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION).map(::BarAction) + effects +
-                        listOf(
-                            EditAction.ROTATE,
-                            EditAction.REPLACE,
-                            EditAction.DUPLICATE,
-                        ).map(::BarAction) +
+                    listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE).map(::BarAction) +
+                        effects + listOf(EditAction.REPLACE, EditAction.DUPLICATE).map(::BarAction) +
                         moves + BarAction(EditAction.DELETE)
                 }
 
                 SelectionKind.VIDEO -> {
-                    listOf(EditAction.TRIM, EditAction.FIT, EditAction.ADD_CAPTION).map(::BarAction) + effects +
+                    listOf(EditAction.TRIM, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE).map(::BarAction) + effects +
                         listOf(
                             EditAction.VOLUME,
                             EditAction.SPLIT,
@@ -274,8 +276,8 @@ object ClipActions {
                     EditAction.DURATION,
                     EditAction.FIT,
                     EditAction.ADD_CAPTION,
-                    EditAction.POSITION,
                     EditAction.ROTATE,
+                    EditAction.POSITION,
                 ).map(::BarAction) +
                     moves +
                     delete
@@ -286,9 +288,9 @@ object ClipActions {
                     EditAction.TRIM,
                     EditAction.FIT,
                     EditAction.ADD_CAPTION,
+                    EditAction.ROTATE,
                     EditAction.VOLUME,
                     EditAction.POSITION,
-                    EditAction.ROTATE,
                 ).map(::BarAction) +
                     listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.hasVideoSound }) + moves + delete
             }
