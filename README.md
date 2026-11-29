@@ -90,11 +90,13 @@ What ClearMovie on `main` does:
   video or a closing voice clip. You can replace any part for a single video, or skip it.
 - **Your own presets** - make a new preset from Home, and edit or delete any preset there.
   A new install starts with none: Home shows your presets, then Start without a preset and
-  New preset. An install that had the preset older versions came with keeps it like any other. A new
+  New preset, each on a card the same size as a video under My videos. An install that had
+  the preset older versions came with keeps it like any other. A new
   preset can use your files where they are, or keep a copy of them. Each
   preset keeps a caption style (words, place, size, font, colour, outline, band and the
   animation it comes in with) that new captions start from, with a live preview, a
-  default animation for new photos, a default transition between new items, and a
+  Fill or fit choice for new photos and videos, a default animation for new photos, a
+  default transition between new items, and a
   default voice for new voice recordings, each of which can still be changed in the editor.
 - **Set up the frame** - tap the frame's screen colour (like a green screen) to remove it, and
   drag the picture area to where your photos and videos should show. A frame item on the
@@ -105,15 +107,21 @@ What ClearMovie on `main` does:
   choose ClearMovie. They open on the timeline in the order they were taken.
 - **A timeline that stays simple** - photos and videos on one row you reorder by dragging,
   plus as many text, music, voice, picture-in-picture and frame rows as you want. Each row has an
-  icon, rows can be rearranged, and you choose which one shows on top. Pinch to zoom, or
-  use the zoom buttons. Each row, the frame row too, has a "+" at its right end to add to it.
+  icon, rows can be rearranged, and you choose which one shows on top. The timeline opens at
+  the start, with about 10 seconds across a phone held upright, so a 3-second photo shows as
+  one whole picture. Pinch to zoom, or use the zoom buttons, and Fit all shows the whole
+  video. Each row, the frame row too, has a "+" at its right end to add to it.
   A selected photo or video has a "+" before and after it to add something right there, and
   a selected item has a handle at each end to trim it. With the video stopped, tap a photo,
   video, caption, frame or picture-in-picture item to see that moment in the preview. While
   the video plays, tap any item to carry on from there.
 - **Big, labelled buttons** - tap any item for a toolbar of icons with names under them
-  (trim, split, speed, loop, photo duration, volume, text, transition, animation, replace,
-  delete). It scrolls sideways when there are more.
+  (trim, fill or fit, split, speed, loop, photo duration, volume, text, transition, animation,
+  replace, delete). It scrolls sideways when there are more.
+- **Fill or fit** - the second button on every photo and video, picture-in-picture ones too:
+  fill the frame, fit over a blurred copy of itself (a video's copy moves with it, in the
+  preview and in the saved video), or fit with black bars. A preset can set which one new
+  photos and videos start with.
 - **Captions** - start from the preset's position, font and size, then change any of
   them. Drag a caption's box to move it, or a handle on its edge to make it wider or
   narrower; the words wrap again at their size. Hindi (Devanagari) and English fonts are
@@ -144,9 +152,11 @@ What ClearMovie on `main` does:
 - **Hindi HD** - more accurate Hindi speech recognition and two more Indian voices, from
   the [hindi-hd-v1](voice-packs/hindi-hd-v1/) folder. On a phone with 4 GB of memory or
   more, the first time Hindi words are needed (when you record or type in Hindi),
-  ClearMovie offers Hindi HD instead of the standard Hindi files. If you already added the
-  standard ones, get Hindi HD from Settings > Storage. That download starts as soon as you
-  tap Download, so use Wi-Fi. A phone with 8 GB of memory or more gets the most accurate
+  ClearMovie asks whether to download Hindi HD or the smaller standard Hindi, and suggests
+  Hindi HD when there is room for it. To change the choice later, Settings > Storage has a
+  row for each, with Download, and Remove where removing it still leaves one Hindi on the
+  phone. Download there asks first, and says when you are
+  on mobile data. A phone with 8 GB of memory or more gets the most accurate
   model (about 1.6 GB to download), and one with 4 GB or more a lighter one (about
   350 MB). A phone with less keeps the standard Hindi recognition, and can still use the
   two extra voices.
@@ -170,10 +180,10 @@ What ClearMovie on `main` does:
 What has shipped, and what is still to come:
 
 **Making a video**
-- [x] Preset picker, with "Start without a preset"
+- [x] Preset picker, with "Start without a preset", on cards the size of a video card
 - [x] One-time preset setup (choose the intro, frame and ending files on your phone) with a friendly repair screen if a file goes missing
 - [x] Preset review: replace or skip the intro, frame or ending for this video
-- [x] Make your own presets, edit and delete any preset, each with its own caption style, default animation, default transition and default voice
+- [x] Make your own presets, edit and delete any preset, each with its own caption style, fill or fit, default animation, default transition and default voice
 - [x] Set up a frame: tap its screen colour to remove it and place the picture area
 - [x] Video shapes: landscape, portrait or square, per preset or asked once without one
 - [x] Presets can use your files where they are, or keep a copy
@@ -184,12 +194,12 @@ What has shipped, and what is still to come:
 - [x] Drag-to-reorder main row, with Move left and Move right buttons as well
 - [x] Several rows of each kind (text, music, picture in picture, frame), with type icons, rearranging, and "Show on top" / "Send backward"
 - [x] "+" at the end of each row, and before and after a selected photo or video, to insert photos, videos, text cards or music
-- [x] Pinch to zoom the timeline, plus zoom buttons and Fit all
+- [x] Timeline that opens with about 10 seconds across a phone held upright, with pinch to zoom, zoom buttons and Fit all
 - [x] Tap an item on the timeline to go to that moment
 - [x] Transitions between items and animations on items
 - [x] Trim, split, join, speed (0.25x-4x), loop
 - [x] Photo duration
-- [x] Fit: fill the frame window (default), fit with a blurred background, or fit with bars
+- [x] Fill or fit, second on every photo and video (picture in picture too): fill the frame window (default), fit with a blurred background, or fit with black bars
 - [x] Audio overlay with volume, fade and automatic ducking
 - [x] Lower for talk: choose how low music, a frame's sound or your videos' sound goes under the layers above it
 - [x] Trim handles at both ends of a selected item
@@ -197,7 +207,7 @@ What has shipped, and what is still to come:
 - [x] Voice in the video: say a voice item in another voice, spoken or typed, in English or Hindi
 - [x] A progress bar, with Stop, while words are found or a voice is made
 - [x] Download the voice pack in the app, or add files downloaded in a browser
-- [x] Hindi HD: better Hindi speech recognition and two more Indian voices
+- [x] Hindi HD (better Hindi speech recognition and two more Indian voices) or standard Hindi: chosen on a phone with 4 GB of memory or more, and changed in Settings > Storage
 - [x] Captions with preset defaults, drag-to-place, drag-to-resize, fonts, size, colours, outline and background
 - [x] Undo and redo for every change
 - [x] Preview that shrinks, or floats as a small window, when all rows need room
