@@ -152,6 +152,18 @@ class PhoneVoiceDeviceTest {
         waitFor(hasTestTag(insertOptionTag(RECORD_OPTION)))
     }
 
+    /** Opens dropdown [field], scrolled into view first (the sheet scrolls on a small screen). */
+    private fun openMenu(field: String) {
+        compose.onNodeWithTag(field).performScrollTo().performClick()
+    }
+
+    /** Picks menu item [item] (scrolled into view: the menu scrolls on a small screen) and waits until its menu has closed. */
+    private fun pick(item: String) {
+        compose.onNodeWithTag(item).performScrollTo().performClick()
+        compose.waitUntil(10_000) { !shown(item) }
+        compose.waitForIdle()
+    }
+
     private fun voiceItem(project: Project): AudioClip? =
         runBlocking { h.app.projectRepository.read(project.id) }?.track(voiceRow)?.clips?.singleOrNull() as? AudioClip
 
@@ -167,7 +179,7 @@ class PhoneVoiceDeviceTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             openSheet()
             waitFor(hasTestTag(VOICE_CHOICE_TAG))
-            compose.onNodeWithTag(VOICE_CHOICE_TAG).performClick()
+            openMenu(VOICE_CHOICE_TAG)
             // English first: the Indian English phone voice, alone in its group, so with no number.
             waitFor(hasTestTag(tag(FakePhoneTts.INDIAN_ENGLISH)))
             compose
@@ -177,23 +189,22 @@ class PhoneVoiceDeviceTest {
             // The network voice and the one not installed are never offered, in either language.
             assertThat(shown(tag("hi-in-x-hia-network"))).isFalse()
             shot("phone-voices-english")
-            compose.onNodeWithTag(tag(FakePhoneTts.INDIAN_ENGLISH)).performClick()
-            Thread.sleep(500)
+            pick(tag(FakePhoneTts.INDIAN_ENGLISH))
             // A phone voice needs nothing from the pack for typed words: no pack dialog.
             assertThat(shown(VOICE_PACK_DIALOG_TAG)).isFalse()
-            compose.onNodeWithTag(VOICE_LANGUAGE_TAG).performClick()
+            openMenu(VOICE_LANGUAGE_TAG)
             waitFor(hasTestTag("${VOICE_LANGUAGE_TAG}_hindi"))
-            compose.onNodeWithTag("${VOICE_LANGUAGE_TAG}_hindi").performClick()
+            pick("${VOICE_LANGUAGE_TAG}_hindi")
             // Hindi picks the phone's first Hindi voice, numbered as there are two.
             compose.onNodeWithTag(VOICE_CHOICE_TAG).assertTextContains(String.format(Locale.getDefault(), "%s %d", hindi, 1))
-            compose.onNodeWithTag(VOICE_CHOICE_TAG).performClick()
+            openMenu(VOICE_CHOICE_TAG)
             waitFor(hasTestTag(tag(FakePhoneTts.HINDI_2)))
             assertThat(shown(tag("hi-in-x-hia-network"))).isFalse()
             assertThat(shown(tag("hi-in-x-hie-local"))).isFalse()
             assertThat(shown(tag("hi-IN-language"))).isFalse()
             assertThat(shown(tag(FakePhoneTts.INDIAN_ENGLISH))).isFalse()
             shot("phone-voices-hindi")
-            compose.onNodeWithTag(tag(FakePhoneTts.HINDI_2)).performClick()
+            pick(tag(FakePhoneTts.HINDI_2))
             compose.onNodeWithTag(VOICE_CHOICE_TAG).assertTextContains(String.format(Locale.getDefault(), "%s %d", hindi, 2))
             assertThat(shown(VOICE_PACK_DIALOG_TAG)).isFalse()
             shot("phone-voice-chosen")
@@ -201,7 +212,8 @@ class PhoneVoiceDeviceTest {
             waitFor(hasTestTag(VOICE_TYPED_TAG))
             compose.onNodeWithTag(VOICE_TYPED_TAG).performTextInput(WORDS)
             shot("phone-voice-typed")
-            compose.onNodeWithTag(VOICE_MAKE_TAG).performScrollTo().performClick()
+            // Its semantics action, not a touch: on a small screen the keyboard covers the button.
+            compose.onNodeWithTag(VOICE_MAKE_TAG).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
             compose.waitUntil(30_000) { voiceItem(project) != null }
             Thread.sleep(1_000)
             assertThat(shown(VOICE_PACK_DIALOG_TAG)).isFalse()
