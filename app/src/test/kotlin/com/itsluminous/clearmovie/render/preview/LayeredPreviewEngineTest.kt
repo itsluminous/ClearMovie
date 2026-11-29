@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.TextureView
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
@@ -15,8 +16,11 @@ import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
 import com.itsluminous.clearmovie.domain.model.SequentialIds
 import com.itsluminous.clearmovie.domain.model.Speed
+import com.itsluminous.clearmovie.domain.model.Transition
+import com.itsluminous.clearmovie.domain.model.TransitionKind
 import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.domain.model.applyTransitionToAll
 import com.itsluminous.clearmovie.domain.model.mainSlot
 import com.itsluminous.clearmovie.render.media3.MediaResolver
 import com.itsluminous.clearmovie.render.plan.PreviewSchedule
@@ -98,6 +102,8 @@ class FakePreviewPlayer(
     fun fail() = listeners.forEach { it.onPlayerError(PlaybackException("test", null, PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND)) }
 
     fun firstFrame() = listeners.forEach { it.onRenderedFirstFrame() }
+
+    fun videoSize(size: VideoSize) = listeners.forEach { it.onVideoSizeChanged(size) }
 }
 
 /** [LayeredPreviewEngine] driven with fake players: playlists, seeks with speed, follow and drift, volume, errors. */
@@ -362,6 +368,80 @@ class LayeredPreviewEngineTest {
         // A trim, say: new players, the same surface, which still holds the old player's picture.
         engine.load(schedule, resolver, startUs = 1_000_000, play = false)
         assertThat(engine.state.value.mainSurfaceReady).isTrue()
+    }
+
+    @Test
+    fun `an edit that reloads the players keeps the held picture's size, so a Rotate draws it turned at its own shape`() {
+        engine.setMainSurface(TextureView(ApplicationProvider.getApplicationContext()))
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        val size = VideoSize(1280, 720)
+        main().videoSize(size)
+        main().firstFrame()
+        // A Rotate, say: new players, the same surface still holding the old player's 1280 x 720 picture.
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        assertThat(engine.state.value.mainSurfaceReady).isTrue()
+        assertThat(engine.state.value.mainVideoSize).isEqualTo(size)
+        // The new player's own size replaces it when it reports one.
+        main().videoSize(VideoSize(720, 1280))
+        assertThat(engine.state.value.mainVideoSize).isEqualTo(VideoSize(720, 1280))
+    }
+
+    @Test
+    fun `a reload that lands on another video forgets the held picture's size, as it is not that video's`() {
+        engine.setMainSurface(TextureView(ApplicationProvider.getApplicationContext()))
+        val v2 = project.mainSlot(ClipId("v2"))!!
+        val v3 = project.mainSlot(ClipId("v3"))!!
+        engine.load(schedule, resolver, startUs = (v3.startMs + 1000) * 1000, play = false)
+        main().videoSize(VideoSize(1280, 720))
+        main().firstFrame()
+        // A delete, say, that leaves the cursor on v2: the surface still holds v3's picture, of another shape.
+        engine.load(schedule, resolver, startUs = (v2.startMs + 200) * 1000, play = false)
+        assertThat(engine.state.value.mainVideoSize).isNull()
+    }
+
+    @Test
+    fun `a size not yet reported for the video seeked to is not taken for it`() {
+        engine.setMainSurface(TextureView(ApplicationProvider.getApplicationContext()))
+        val v2 = project.mainSlot(ClipId("v2"))!!
+        val v3 = project.mainSlot(ClipId("v3"))!!
+        engine.load(schedule, resolver, startUs = (v2.startMs + 200) * 1000, play = false)
+        main().videoSize(VideoSize(1920, 1080))
+        main().firstFrame()
+        // A tap on v3 right after it: the surface still shows v2, and only v2's size is known.
+        engine.seekTo((v3.startMs + 1000) * 1000)
+        engine.load(schedule, resolver, startUs = (v3.startMs + 1000) * 1000, play = false)
+        assertThat(engine.state.value.mainVideoSize).isNull()
+    }
+
+    @Test
+    fun `the tail keeps its held picture's size across a reload inside a transition, and only there`() {
+        val faded =
+            PreviewSchedule.of(
+                RenderPlanBuilder(Fixtures.preset).build(project.applyTransitionToAll(Transition(TransitionKind.CROSSFADE, 500))),
+            )
+        val crossing = faded.tail.first { it.content is PreviewSchedule.MainContent.Video }
+        val inside = crossing.startUs + crossing.durationUs / 2
+        engine.setMainSurface(TextureView(ApplicationProvider.getApplicationContext()))
+        engine.setTailSurface(TextureView(ApplicationProvider.getApplicationContext()))
+        engine.load(faded, resolver, startUs = inside, play = false)
+        val size = VideoSize(640, 360)
+        live().single { it.role == PlayerRole.TAIL }.videoSize(size)
+        // A Rotate while paused in the crossfade: the outgoing picture keeps its shape until the new tail draws.
+        engine.load(faded, resolver, startUs = inside, play = false)
+        assertThat(engine.state.value.tailVideoSize).isEqualTo(size)
+        // Out of the transition there is no outgoing picture to hold.
+        engine.load(faded, resolver, startUs = crossing.startUs + crossing.durationUs + 1_000_000, play = false)
+        assertThat(engine.state.value.tailVideoSize).isNull()
+    }
+
+    @Test
+    fun `a reload with no picture held on the surface forgets the old size`() {
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        main().videoSize(VideoSize(1280, 720))
+        // No surface: nothing is held, so nothing of the old size is kept.
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        assertThat(engine.state.value.mainSurfaceReady).isFalse()
+        assertThat(engine.state.value.mainVideoSize).isNull()
     }
 
     @Test

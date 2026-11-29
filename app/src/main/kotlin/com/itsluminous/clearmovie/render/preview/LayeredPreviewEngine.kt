@@ -41,7 +41,10 @@ data class PreviewState(
     val suppressed: Boolean = false,
     /** Index into [PreviewSchedule.main], or -1 with nothing to play. */
     val mainIndex: Int = -1,
-    /** The MAIN player's picture size for the current video, or null before it is known. */
+    /**
+     * The size of the picture on MAIN's surface: the current video's, or (just after a reload) the same
+     * video's picture held from the player before; null before it is known.
+     */
     val mainVideoSize: VideoSize? = null,
     /**
      * Whether the MAIN player's surface holds a picture of the video playing:
@@ -50,7 +53,10 @@ data class PreviewState(
      * last picture of the video before.
      */
     val mainSurfaceReady: Boolean = false,
-    /** The tail player's picture size (the outgoing video in a transition), or null before it is known. */
+    /**
+     * The tail player's picture size (the outgoing video in a transition, held across a reload as
+     * MAIN's is), or null before it is known.
+     */
     val tailVideoSize: VideoSize? = null,
     /** Per overlay lane: whether its picture shows now. */
     val overlayVisible: List<Boolean> = emptyList(),
@@ -107,6 +113,13 @@ class LayeredPreviewEngine(
     private var mainAttached = false
     private val overlaysAttached = mutableSetOf<Int>()
     private var mainSurface: TextureView? = null
+
+    /** The video [PreviewState.mainVideoSize] was reported for, and the one whose picture MAIN's surface last drew. */
+    private var mainSizeOf: MediaRef? = null
+    private var mainDrawn: MediaRef? = null
+
+    /** The video [PreviewState.tailVideoSize] was reported for. */
+    private var tailSizeOf: MediaRef? = null
     private val overlaySurfaces = mutableMapOf<Int, TextureView>()
 
     /**
@@ -132,6 +145,8 @@ class LayeredPreviewEngine(
         play: Boolean,
     ) {
         checkMainThread()
+        // The videos whose pictures the MAIN and tail surfaces hold, read while their players are still there.
+        val held = heldPictures()
         releasePlayers()
         schedule = next
         loads++
@@ -215,10 +230,19 @@ class LayeredPreviewEngine(
         }
         // The MAIN surface outlives its players: the picture it holds from the player before stays
         // shown until the new one draws, as it did before an edit reloaded them, so an edit never blinks.
+        // The held picture's size stays known with it while it is of the video the preview lands on, as
+        // after a Rotate or a trim (cm-rotate-video): without it, the picture was stretched over its
+        // window, or drawn turned at the wrong shape, until the new player's first frame. The tail's too.
         val surfaceReady = stateFlow.value.mainSurfaceReady && mainSurface != null
+        val mainKept = held.main?.takeIf { surfaceReady && it.media == videoOf(next.main.getOrNull(next.mainIndexAt(startUs))?.content) }
+        val tailKept = held.tail?.takeIf { tailSurface != null && it.media == videoOf(next.tailAt(startUs)?.content) }
+        mainSizeOf = mainKept?.media
+        tailSizeOf = tailKept?.media
         stateFlow.value =
             PreviewState(
                 durationUs = next.durationUs,
+                mainVideoSize = mainKept?.size,
+                tailVideoSize = tailKept?.size,
                 overlayVisible = List(next.overlays.size) { false },
                 overlaySizes = List(next.overlays.size) { null },
                 unavailable = missing,
@@ -284,6 +308,8 @@ class LayeredPreviewEngine(
         checkMainThread()
         if (view === mainSurface && view != null && mainAttached) return
         mainSurface?.let { old -> if (old !== view) main?.clearVideoTextureView(old) }
+        // A new surface holds no picture until the player draws on it.
+        if (view !== mainSurface) mainDrawn = null
         mainSurface = view
         mainAttached = view != null && main != null
         view?.let { main?.setVideoTextureView(it) }
@@ -344,11 +370,43 @@ class LayeredPreviewEngine(
         releasePlayers()
         mainSurface = null
         tailSurface = null
+        mainSizeOf = null
+        mainDrawn = null
+        tailSizeOf = null
         overlaySurfaces.clear()
         schedule = null
     }
 
     // ---------------------------------------------------------------- internals
+
+    /** A video's picture on a surface, and its size. */
+    private class Held(
+        val media: MediaRef,
+        val size: VideoSize,
+    )
+
+    private class HeldPictures(
+        val main: Held?,
+        val tail: Held?,
+    )
+
+    /**
+     * The pictures MAIN's and the tail's surfaces hold, with their sizes: MAIN's only when its size was
+     * reported for the video it last drew (a seek to another video leaves the old picture, and the old
+     * size, until the new one's first frame), the tail's for the video its size was reported for.
+     */
+    private fun heldPictures(): HeldPictures {
+        val state = stateFlow.value
+        val mainHeld = mainSizeOf?.takeIf { it == mainDrawn }?.let { m -> state.mainVideoSize?.let { Held(m, it) } }
+        val tailHeld = tailSizeOf?.let { m -> state.tailVideoSize?.let { Held(m, it) } }
+        return HeldPictures(mainHeld, tailHeld)
+    }
+
+    private fun mainVideoAt(index: Int): MediaRef? = videoOf(schedule?.main?.getOrNull(index)?.content)
+
+    private fun tailVideoAt(index: Int): MediaRef? = (schedule?.tailLane?.entries?.getOrNull(index) as? LaneEntry.Play)?.media
+
+    private fun videoOf(content: MainContent?): MediaRef? = (content as? MainContent.Video)?.media
 
     private fun releasePlayers() {
         stillPending.clear()
@@ -649,10 +707,14 @@ class LayeredPreviewEngine(
         }
 
         override fun onVideoSizeChanged(videoSize: VideoSize) {
-            if (videoSize.width > 0 && videoSize.height > 0) stateFlow.value = stateFlow.value.copy(mainVideoSize = videoSize)
+            if (videoSize.width > 0 && videoSize.height > 0) {
+                mainSizeOf = main?.let { mainVideoAt(it.currentMediaItemIndex) }
+                stateFlow.value = stateFlow.value.copy(mainVideoSize = videoSize)
+            }
         }
 
         override fun onRenderedFirstFrame() {
+            mainDrawn = main?.let { mainVideoAt(it.currentMediaItemIndex) }
             if (!stateFlow.value.mainSurfaceReady) stateFlow.value = stateFlow.value.copy(mainSurfaceReady = true)
         }
 
@@ -691,7 +753,10 @@ class LayeredPreviewEngine(
         }
 
         override fun onVideoSizeChanged(videoSize: VideoSize) {
-            if (videoSize.width > 0 && videoSize.height > 0) stateFlow.value = stateFlow.value.copy(tailVideoSize = videoSize)
+            if (videoSize.width > 0 && videoSize.height > 0) {
+                tailSizeOf = tailVideoAt(player.currentMediaItemIndex)
+                stateFlow.value = stateFlow.value.copy(tailVideoSize = videoSize)
+            }
         }
 
         override fun onPlayerError(error: PlaybackException) {

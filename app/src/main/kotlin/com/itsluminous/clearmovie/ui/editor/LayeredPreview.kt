@@ -307,7 +307,14 @@ private fun PlacedPicture(
     // The video's own shape decides the crop or the bars; until it is known, it fills the window.
     val vs = picture.videoSize
     val videoAspect = if (vs != null && vs.height > 0) vs.width * vs.pixelWidthHeightRatio / vs.height else null
-    val (cw, ch) = if (fit == null || videoAspect == null) winW to winH else fitted(videoAspect, rotation, winW, winH, fit)
+    val laid =
+        if (fit == null ||
+            videoAspect == null
+        ) {
+            unknownFit(rotation, winW, winH)
+        } else {
+            surfaceFit(videoAspect, rotation, winW, winH, fit)
+        }
     var surfaceView by remember { mutableStateOf<TextureView?>(null) }
     Box(
         Modifier.fillMaxSize().drawWithContent {
@@ -351,13 +358,15 @@ private fun PlacedPicture(
                 surface?.invoke(
                     Modifier
                         .align(Alignment.Center)
-                        .requiredSize(cw, ch)
+                        .requiredSize(laid.width, laid.height)
                         .graphicsLayer {
                             // A hidden surface is still drawn, faintly: see HIDDEN_ALPHA.
                             // A fitted video is shown once its shape is known, so it is never stretched over its blur or bars.
                             val sized = fit == null || fit == Fit.FILL_CROP || videoAspect != null
                             alpha = if (isVideo && picture.surfaceReady && sized) 1f else HIDDEN_ALPHA
                             rotationZ = rotation.degrees.toFloat()
+                            scaleX = laid.scale
+                            scaleY = laid.scale
                         },
                 ) { surfaceView = it }
                 val still = picture.content as? MainContent.Still
@@ -411,7 +420,47 @@ internal fun maskPath(
         }
     }
 
-/** The picture size for a video of [aspect] (width over height) in a [winW] x [winH] window. */
+/**
+ * Where a video's surface is laid out in its window: always at its upright size, [width] x [height],
+ * then turned and scaled by [scale] in its graphics layer, so a Rotate changes only the layer, never
+ * the surface's size (cm-rotate-video). A resized TextureView is laid out again only a frame or more
+ * later, and until then the new turn was drawn at the old size: a picture too big or out of place.
+ * The player draws into the surface at the video's own size, so scaling it loses no detail.
+ */
+internal data class SurfaceFit(
+    val width: Dp,
+    val height: Dp,
+    val scale: Float,
+)
+
+/** [SurfaceFit] for a video of [aspect] (width over height), turned by [rotation], in a [winW] x [winH] window. */
+internal fun surfaceFit(
+    aspect: Float,
+    rotation: Rotation,
+    winW: Dp,
+    winH: Dp,
+    fit: Fit,
+): SurfaceFit {
+    val (uw, uh) = fitted(aspect, Rotation.R0, winW, winH, fit)
+    val (tw, _) = fitted(aspect, rotation, winW, winH, fit)
+    // A window with no width or height (a preview being laid out) has nothing to scale.
+    return SurfaceFit(uw, uh, if (uw.value > 0f && tw.value.isFinite()) tw / uw else 1f)
+}
+
+/**
+ * A video whose shape is not known yet fills its window: laid out at the window's size, or with its sides
+ * swapped when it is turned a quarter, so once turned it still covers the window rather than showing as a band.
+ */
+internal fun unknownFit(
+    rotation: Rotation?,
+    winW: Dp,
+    winH: Dp,
+): SurfaceFit = if (rotation == Rotation.R90 || rotation == Rotation.R270) SurfaceFit(winH, winW, 1f) else SurfaceFit(winW, winH, 1f)
+
+/**
+ * The size of a video of [aspect] (width over height) laid out unturned so that, turned by
+ * [rotation], it covers a [winW] x [winH] window ([Fit.FILL_CROP]) or fits inside it.
+ */
 private fun fitted(
     aspect: Float,
     rotation: Rotation,
@@ -628,7 +677,14 @@ private fun OverlayLayer(
         val rect = pip?.rect ?: (placement as? Placement.Box)?.rect
         var surfaceView by remember { mutableStateOf<TextureView?>(null) }
         PlacedBox(rect, w, h, framed = pip != null && visible, tagged = pip != null) { winW, winH ->
-            val (cw, ch) = if (pip == null || aspect == null) winW to winH else fitted(aspect, pip.rotation, winW, winH, pip.fit)
+            val laid =
+                if (pip != null &&
+                    aspect != null
+                ) {
+                    surfaceFit(aspect, pip.rotation, winW, winH, pip.fit)
+                } else {
+                    unknownFit(pip?.rotation, winW, winH)
+                }
             // A fitted picture-in-picture video (cm-fit-type): black, or its own blurred picture, around it in its box.
             if (pip != null && visible && playing != null) {
                 FitSurround(
@@ -655,11 +711,13 @@ private fun OverlayLayer(
                 modifier =
                     Modifier
                         .align(Alignment.Center)
-                        .requiredSize(cw, ch)
+                        .requiredSize(laid.width, laid.height)
                         .graphicsLayer {
                             val sized = pip == null || pip.fit == Fit.FILL_CROP || aspect != null
                             alpha = if (visible && sized) 1f else HIDDEN_ALPHA
                             rotationZ = (pip?.rotation ?: Rotation.R0).degrees.toFloat()
+                            scaleX = laid.scale
+                            scaleY = laid.scale
                         },
             )
         }
