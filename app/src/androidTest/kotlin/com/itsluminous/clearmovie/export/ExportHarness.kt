@@ -72,6 +72,9 @@ class ExportHarness {
             automation.grantRuntimePermission(context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
         }
         runBlocking { app.settingsRepository.setMediaAccessAsked() }
+        // Change voice on, as every version before the switch (cm-voice-toggle): the voice tests pick voices.
+        // A test of the switch itself sets it after this.
+        runBlocking { app.voiceChange.set(true) }
         app.workManagerCancelAll()
     }
 

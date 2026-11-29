@@ -90,10 +90,13 @@ class PresetEditScreenTest {
         fontScale: Float = 1f,
         calls: Calls = Calls(),
         voiceAvailable: Boolean = true,
+        voiceChange: Boolean = true,
     ): Calls {
         compose.setContent {
             var ui by androidx.compose.runtime.remember {
-                mutableStateOf(PresetEditUi(definition = definition, status = ready, voiceAvailable = voiceAvailable))
+                mutableStateOf(
+                    PresetEditUi(definition = definition, status = ready, voiceAvailable = voiceAvailable, voiceChange = voiceChange),
+                )
             }
             AtSize(size, fontScale) {
                 ClearMovieTheme(dynamicColor = false) {
@@ -643,6 +646,15 @@ class PresetEditScreenTest {
         compose.onNodeWithTag(PRESET_VOICE_CHOICE_TAG).performClick()
         compose.onAllNodesWithTag("${PRESET_VOICE_CHOICE_TAG}_british_male").assertCountEquals(0)
         assertThat(calls.voice).isNull()
+    }
+
+    @Test
+    fun `with Settings' Change voice off there is no default voice card, and the files follow the animation and transition`() {
+        show(PresetDefinition(own.copy(voice = VoiceChoice.AMERICAN_MALE), PresetDefinition.Source.USER), voiceChange = false)
+        compose.onNodeWithTag(PRESET_FILES_TAG).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(PRESET_VOICE_TAG).assertDoesNotExist()
+        compose.onNodeWithTag(PRESET_VOICE_CHOICE_TAG).assertDoesNotExist()
+        compose.onNodeWithText(s(R.string.preset_voice_title)).assertDoesNotExist()
     }
 
     @Test

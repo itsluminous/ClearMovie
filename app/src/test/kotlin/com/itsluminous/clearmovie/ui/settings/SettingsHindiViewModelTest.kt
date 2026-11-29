@@ -135,7 +135,12 @@ class SettingsHindiViewModelTest {
             started += files
         }
 
-        override fun cancel() = Unit
+        var cancelled = 0
+
+        override fun cancel() {
+            cancelled++
+            state.value = PackDownloadState.Idle
+        }
 
         override suspend fun cancelAndWait() = Unit
     }
@@ -295,5 +300,15 @@ class SettingsHindiViewModelTest {
         eventually { vm.storage.value }
         Thread.sleep(300)
         assertThat(vm.hindiHd.value).isNull()
+    }
+
+    @Test
+    fun `turning Change voice off leaves a download under way alone, so nothing downloaded is lost`() {
+        val vm = viewModel()
+        offer(vm)
+        downloads.state.value = PackDownloadState.Running("w", PackProgress(1, 10), setOf(hd.file))
+        vm.setVoiceChange(false)
+        assertThat(downloads.cancelled).isEqualTo(0)
+        assertThat(downloads.state.value).isInstanceOf(PackDownloadState.Running::class.java)
     }
 }

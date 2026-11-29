@@ -736,6 +736,30 @@ the screen; the playhead is saved by `EditorViewModel`.
   The phonemizer reads numbers as Hindi words (years 1100-1999 in
   hundreds; a leading zero or more than nine digits digit by digit) and an
   anusvara after a short vowel before a stop as that stop's nasal.
+- **Change voice** (cm-voice-toggle). Settings' Voice section has one
+  switch, Change voice, which every part above sits behind.
+  `VoiceChangeSetting` (`StoredVoiceChange`, `voice_change` in the settings
+  DataStore) is read once for the whole app from launch, so screens open
+  with it known (`peek`). An install that never chose decides once: on
+  where an older version added the pack (its voices and an engine for this
+  processor are here, `StoredVoiceChange.packAdded`), off everywhere else,
+  a new install among them; the answer is stored, so removing the pack
+  later changes nothing, and a pack that cannot be checked decides nothing.
+  Off (or not read yet), the `VoiceChoiceController` keeps the choice at No
+  change and nothing that needs the pack runs or is offered (`choose`,
+  `askForPack`, `restorePackAsk`, `afterRecording`), so the voice row's
+  sheet has Record voice alone, a recording is kept as recorded, words are
+  never found and the pack dialog cannot show; a voice item's bar has no
+  Change voice, and Edit preset has no Default voice card (the preset and
+  the video keep their voice, unused). Items already made in another voice
+  play and export their `generated` file as before. Turned off in Settings,
+  which opens over the editor, the sheet loses its voice at once, an open
+  voice panel closes, and a voice job stops quietly and puts nothing in; a
+  pack download goes on (its parts are kept for resuming) and the editor no
+  longer reports it. Turned on there, the sheet starts at the preset's
+  default voice (`keepPresetVoice`). With it off, Storage shows the voice
+  pack only while it is on the phone, and Hindi HD and standard Hindi only
+  while they are, with Remove and nothing to download (`canDownload`).
 - **Voice pack download** (cm-voice-pack-download). The internet is used
   for this alone. Download in the pack dialog starts the unique
   `VoicePackDownloadWorker` (WorkManager, a `dataSync` foreground worker

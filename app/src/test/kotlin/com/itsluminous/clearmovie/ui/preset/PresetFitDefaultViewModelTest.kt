@@ -102,6 +102,41 @@ class PresetFitDefaultViewModelTest {
         return vm
     }
 
+    /**
+     * cm-voice-toggle: Edit preset follows Settings' Change voice, and with it off a default voice cannot
+     * be chosen (the card is hidden; the call is ignored), so the preset keeps the voice it has.
+     */
+    @Test
+    fun `the default voice follows Settings' Change voice, and cannot change while it is off`() {
+        val id = runBlocking { requireNotNull(store.create("Shaadi", PresetParts(intro = false, frame = false, ending = null))) }
+        val switch = kotlinx.coroutines.flow.MutableStateFlow(false)
+        val setting =
+            object : com.itsluminous.clearmovie.data.settings.VoiceChangeSetting {
+                override val on: kotlinx.coroutines.flow.Flow<Boolean> = switch
+
+                override fun peek(): Boolean = switch.value
+
+                override suspend fun set(on: Boolean) {
+                    switch.value = on
+                }
+            }
+        val voices =
+            object : VoiceTools by VoiceTools.NONE {
+                override val supported = true
+                override val engineWorks: Boolean? = true
+            }
+        val state = SavedStateHandle(mapOf(Routes.ARG_PRESET to id.value))
+        val vm = runBlocking(main) { PresetEditViewModel(state, store, { _, _, _ -> null }, voices, setting) }
+        await({ vm.ui.value }) { it.preset != null }
+        assertThat(vm.ui.value.voiceChange).isFalse()
+        runBlocking(main) { vm.setVoice(com.itsluminous.clearmovie.domain.model.VoiceChoice.BRITISH_MALE) }
+        assertThat(vm.ui.value.draftVoice).isNull()
+        switch.value = true
+        await({ vm.ui.value }) { it.voiceChange }
+        runBlocking(main) { vm.setVoice(com.itsluminous.clearmovie.domain.model.VoiceChoice.BRITISH_MALE) }
+        assertThat(vm.ui.value.draftVoice).isEqualTo(com.itsluminous.clearmovie.domain.model.VoiceChoice.BRITISH_MALE)
+    }
+
     private fun stored(id: PresetId): Fit = runBlocking { requireNotNull(store.definition(id)).preset.defaultFit }
 
     @Test

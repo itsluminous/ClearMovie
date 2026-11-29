@@ -234,6 +234,8 @@ internal fun HindiHdRow(
     onDownload: (HindiModel) -> Unit,
     onCancel: () -> Unit,
     onRemove: (HindiModel) -> Unit,
+    /** False while Settings' Change voice is off (cm-voice-toggle): only Remove, nothing to download. */
+    canDownload: Boolean = true,
 ) {
     val download = offer.download
     val mine = offer.downloadFor == offer.model && offer.model != HindiModel.SMALL
@@ -285,7 +287,7 @@ internal fun HindiHdRow(
             when {
                 offer.model == HindiModel.SMALL -> StorageNote(stringResource(R.string.settings_hindi_hd_low_memory))
                 running -> DownloadProgress(download)
-                offer.files.isEmpty() -> StorageNote(stringResource(R.string.settings_hindi_hd_added) + lightNote)
+                offer.files.isEmpty() || !canDownload -> StorageNote(stringResource(R.string.settings_hindi_hd_added) + lightNote)
                 offer.onPhone.hd -> StorageNote(partialText)
                 else -> StorageNote(offerText)
             }
@@ -312,7 +314,7 @@ internal fun HindiHdRow(
                                 SETTINGS_HINDI_HD_REMOVE_TAG,
                             )
                         }
-                        if (offer.files.isNotEmpty()) {
+                        if (offer.files.isNotEmpty() && canDownload) {
                             StorageAction(
                                 stringResource(
                                     if (mine && download is PackDownloadState.Failed) R.string.export_try_again else R.string.pack_download,
@@ -325,7 +327,7 @@ internal fun HindiHdRow(
                 }
             },
     )
-    if (confirm && !offer.running && offer.files.isNotEmpty()) {
+    if (confirm && canDownload && !offer.running && offer.files.isNotEmpty()) {
         HindiDownloadDialog(
             stringResource(R.string.settings_hindi_hd_download_title),
             if (offer.onPhone.hd) partialText else offerText,

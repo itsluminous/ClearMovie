@@ -24,6 +24,9 @@
     <string name="settings_dynamic_color_unavailable">Iske liye Android 12 ya naya chahiye</string>
 
     <string name="settings_section_language">Bhasha</string>
+    <string name="settings_section_voice">Awaaz</string>
+    <string name="settings_voice_change">Swar badlein</string>
+    <string name="settings_voice_change_summary">Aapki recording, ya type kiye shabd, doosre swar mein sunai de sakte hain. Iske liye free awaaz pack lagta hai.</string>
     <string name="language_system">Phone ki bhasha</string>
     <string name="language_name_native">Hinglish</string>
 

@@ -513,7 +513,8 @@ private fun PresetEditContent(
             }
             val fitCard: @Composable () -> Unit = { FitDefaultCard(ui.fit, onFit) }
             val motionCard: @Composable () -> Unit = { MotionCard(ui.photoAnimation, ui.transition, ::openMotion) }
-            val voiceCard: @Composable () -> Unit = { VoiceDefaultCard(ui.voice, ui.voiceAvailable, onVoice) }
+            // Only while Settings' Change voice is on (cm-voice-toggle).
+            val voiceCard: @Composable () -> Unit = { if (ui.voiceChange) VoiceDefaultCard(ui.voice, ui.voiceAvailable, onVoice) }
             val files: @Composable () -> Unit = { FilesCard(ui.status, onFiles) }
             val save: @Composable () -> Unit = {
                 Button(

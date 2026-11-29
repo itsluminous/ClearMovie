@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -385,12 +386,21 @@ fun EditPanel(
 
                     Panel.VOICE -> {
                         val voices = callbacks.voices
-                        if (clip is AudioClip && voices != null) VoiceItemPanel(clip, voices, close) else LaunchedEffect(open) { close() }
+                        // Closed when Change voice is turned off in Settings, which opens over the editor (cm-voice-toggle).
+                        val off = voices?.changeVoice?.collectAsState()?.value == false
+                        if (clip is AudioClip && voices != null &&
+                            !off
+                        ) {
+                            VoiceItemPanel(clip, voices, close)
+                        } else {
+                            LaunchedEffect(open) { close() }
+                        }
                     }
 
                     Panel.VOICE_TYPE -> {
                         val voices = callbacks.voices
-                        if (voices != null) TypeWordsPanel(open, playheadMs, voices, close) else LaunchedEffect(open) { close() }
+                        val off = voices?.changeVoice?.collectAsState()?.value == false
+                        if (voices != null && !off) TypeWordsPanel(open, playheadMs, voices, close) else LaunchedEffect(open) { close() }
                     }
 
                     Panel.FADE -> {

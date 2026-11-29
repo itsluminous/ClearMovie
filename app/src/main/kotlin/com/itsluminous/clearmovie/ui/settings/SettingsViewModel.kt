@@ -6,6 +6,7 @@ import com.itsluminous.clearmovie.data.files.StorageReport
 import com.itsluminous.clearmovie.data.files.StorageUsage
 import com.itsluminous.clearmovie.data.project.CrashLog
 import com.itsluminous.clearmovie.data.settings.SettingsRepository
+import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
 import com.itsluminous.clearmovie.data.voice.HindiOnPhone
 import com.itsluminous.clearmovie.data.voice.PackDownloadState
 import com.itsluminous.clearmovie.data.voice.PackDownloads
@@ -96,6 +97,7 @@ class SettingsViewModel
         private val voiceTools: VoiceTools = VoiceTools.NONE,
         private val crashLog: CrashLog? = null,
         private val packDownloads: PackDownloads = PackDownloads.NONE,
+        private val voiceChange: VoiceChangeSetting = VoiceChangeSetting.ON,
     ) : ViewModel() {
         private val crashState = MutableStateFlow<CrashLog.Crash?>(null)
 
@@ -261,8 +263,10 @@ class SettingsViewModel
         /** Measures the storage again (each time Settings shows). */
         fun refresh() {
             viewModelScope.launch {
-                storageState.value = runCatching { storageUsage.report() }.getOrNull()
+                // The pack first: with Change voice off, Storage's voice pack and Hindi rows show only while it is here,
+                // and so come in with the rest of Storage, not after it.
                 packState.value = withContext(Dispatchers.IO) { runCatching { voiceTools.packBytes() }.getOrDefault(0L) }
+                storageState.value = runCatching { storageUsage.report() }.getOrNull()
                 val measured = withContext(Dispatchers.IO) { runCatching { hindiHdOffer() }.getOrNull() }
                 // A Download tapped while this was measured stays shown as starting.
                 hindiHdState.update { old ->
@@ -290,5 +294,20 @@ class SettingsViewModel
 
         fun setDynamicColor(enabled: Boolean) {
             viewModelScope.launch { settingsRepository.setDynamicColor(enabled) }
+        }
+
+        /** Settings' Change voice (cm-voice-toggle); null until read. */
+        val voiceChangeOn: StateFlow<Boolean?> =
+            voiceChange.on.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), voiceChange.peek())
+
+        /** False where the voice pack cannot run on this phone: Change voice is then off and cannot be turned on. */
+        val voiceChangeSupported: Boolean get() = voiceTools.supported && voiceTools.engineWorks != false
+
+        /**
+         * Turning it off leaves the voice pack and its downloads alone: what is on the phone, or on its way,
+         * stays in Storage, where Remove takes it (and stops a download first).
+         */
+        fun setVoiceChange(on: Boolean) {
+            viewModelScope.launch { voiceChange.set(on) }
         }
     }

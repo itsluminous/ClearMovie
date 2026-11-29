@@ -20,6 +20,9 @@
     <string name="settings_dynamic_color_unavailable">Needs Android 12 or newer</string>
 
     <string name="settings_section_language">Language</string>
+    <string name="settings_section_voice">Voice</string>
+    <string name="settings_voice_change">Change voice</string>
+    <string name="settings_voice_change_summary">Your recordings, or words you type, can sound like another voice. Uses the free voice pack.</string>
     <string name="language_system">Phone language</string>
     <!-- The name of THIS file's language, in its own script. Settings shows
          every language by the value from its own folder. -->

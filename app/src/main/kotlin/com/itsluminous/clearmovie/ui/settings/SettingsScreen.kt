@@ -72,6 +72,7 @@ fun SettingsRoute(
     val voicePack by viewModel.voicePackBytes.collectAsStateWithLifecycle()
     val hindiHd by viewModel.hindiHd.collectAsStateWithLifecycle()
     val crash by viewModel.crash.collectAsStateWithLifecycle()
+    val voiceChange by viewModel.voiceChangeOn.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
         onPauseOrDispose {}
@@ -106,6 +107,9 @@ fun SettingsRoute(
         onRemoveHindi = viewModel::removeHindi,
         crashAtMs = crash?.atMs,
         onShareCrash = { crash?.let { shareCrash(context, it.text) } },
+        voiceChange = voiceChange,
+        voiceChangeSupported = viewModel.voiceChangeSupported,
+        onVoiceChange = viewModel::setVoiceChange,
     )
 }
 
@@ -142,6 +146,9 @@ const val SETTINGS_STORAGE_PRESETS_TAG = "settings_storage_presets"
 /** Test tag of Storage's Remove voice pack. */
 const val SETTINGS_REMOVE_PACK_TAG = "settings_remove_voice_pack"
 
+/** Test tag of the Change voice switch row (cm-voice-toggle). */
+const val SETTINGS_VOICE_CHANGE_TAG = "settings_voice_change"
+
 /** Test tag of About's version row. */
 const val SETTINGS_VERSION_TAG = "settings_version"
 
@@ -165,9 +172,12 @@ internal fun openProjectPage(context: Context) {
 const val SETTINGS_LIST_TAG = "settings_list"
 
 /**
- * Settings: Theme, Colours from wallpaper, Language, Storage and About,
- * whose version opens ClearMovie's page on GitHub. Presets are made and
- * edited from Home (cm-home-presets). Stateless.
+ * Settings: Theme, Colours from wallpaper, Language, Voice (Change voice,
+ * cm-voice-toggle), Storage and About, whose version opens ClearMovie's page
+ * on GitHub. Presets are made and edited from Home (cm-home-presets). With
+ * Change voice off, Storage shows the voice pack, Hindi HD and standard
+ * Hindi only for what is on the phone, to remove it, with nothing to
+ * download. Stateless.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -192,6 +202,10 @@ fun SettingsScreen(
     /** When ClearMovie last crashed, if a crash is kept: About then offers to share it. */
     crashAtMs: Long? = null,
     onShareCrash: () -> Unit = {},
+    /** Settings' Change voice; null until read (the row waits for it). */
+    voiceChange: Boolean? = true,
+    voiceChangeSupported: Boolean = true,
+    onVoiceChange: (Boolean) -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -264,6 +278,22 @@ fun SettingsScreen(
                 }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
+                if (voiceChange != null) {
+                    SectionHeader(stringResource(R.string.settings_section_voice))
+                    SwitchRow(
+                        title = stringResource(R.string.settings_voice_change),
+                        summary =
+                            stringResource(
+                                if (voiceChangeSupported) R.string.settings_voice_change_summary else R.string.voice_not_on_phone,
+                            ),
+                        checked = voiceChangeSupported && voiceChange,
+                        enabled = voiceChangeSupported,
+                        onCheckedChange = onVoiceChange,
+                        modifier = Modifier.testTag(SETTINGS_VOICE_CHANGE_TAG),
+                    )
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                }
+
                 if (storage != null) {
                     SectionHeader(stringResource(R.string.settings_section_storage))
                     StorageRow(
@@ -303,10 +333,19 @@ fun SettingsScreen(
                             )
                         }
                     }
+                    // Change voice off: nothing more to download, so a Hindi row shows only for Hindi that is on the
+                    // phone, to remove it, as the voice pack's own row above does; with no pack here, neither shows.
+                    val voicesOn = voiceChangeSupported && voiceChange == true
                     hindiHd?.let { offer ->
-                        HindiHdRow(offer, onDownloadHindi, onCancelDownload, onRemoveHindi)
+                        if (voicesOn ||
+                            offer.onPhone.hd
+                        ) {
+                            HindiHdRow(offer, onDownloadHindi, onCancelDownload, onRemoveHindi, canDownload = voicesOn)
+                        }
                         // Where the phone runs Hindi HD, standard Hindi is the other choice (cm-hindi-hd-choice).
-                        if (offer.model != HindiModel.SMALL) StandardHindiRow(offer, onDownloadHindi, onCancelDownload, onRemoveHindi)
+                        if (offer.model != HindiModel.SMALL && (voicesOn || offer.onPhone.standard)) {
+                            StandardHindiRow(offer, onDownloadHindi, onCancelDownload, onRemoveHindi)
+                        }
                     }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 }
@@ -441,10 +480,11 @@ private fun SwitchRow(
     checked: Boolean,
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .heightIn(min = 72.dp)
                 .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)

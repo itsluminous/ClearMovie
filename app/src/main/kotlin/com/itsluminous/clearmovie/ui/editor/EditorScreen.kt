@@ -273,6 +273,14 @@ fun EditorScreen(
     val voiceWork = voices?.work?.collectAsState()?.value
     val busyClip = voiceWork?.clipId
     val busyLabel = voiceWork?.let { voiceWorkText(it) }
+    // Settings' Change voice (cm-voice-toggle): off, or not read yet, a voice item has no Change voice. Previews have
+    // no voice choice at all, and keep the button as before.
+    val changeVoice =
+        voices
+            ?.changeVoice
+            ?.collectAsState()
+            ?.value
+            .let { voices == null || it == true }
 
     // A delete's "Undo" belongs to that delete only: any later change to the video closes it.
     // [undoArmed] is set by a delete; the next project seen is the one the delete made, and any
@@ -834,7 +842,9 @@ fun EditorScreen(
                                         }
 
                                         project != null && timedClip != null -> {
-                                            timedBar(project, timedClip, ui.framesWithSound).offWhileVoiceBusy(timedClip.id == busyClip)
+                                            timedBar(project, timedClip, ui.framesWithSound, changeVoice).offWhileVoiceBusy(
+                                                timedClip.id == busyClip,
+                                            )
                                         }
 
                                         else -> {

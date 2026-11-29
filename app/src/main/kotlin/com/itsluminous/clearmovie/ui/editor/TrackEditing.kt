@@ -141,11 +141,15 @@ fun timedKind(
         else -> SelectionKind.NOTHING
     }
 
-/** The bar for an item on a row other than MAIN. [framesWithSound] are the frame videos that have their own sound. */
+/**
+ * The bar for an item on a row other than MAIN. [framesWithSound] are the frame videos that have their own sound.
+ * A voice item offers Change voice only while Settings' Change voice is on ([changeVoice], cm-voice-toggle).
+ */
 fun timedBar(
     project: Project,
     clip: Clip,
     framesWithSound: Set<MediaRef> = emptySet(),
+    changeVoice: Boolean = true,
 ): List<BarAction> {
     val track = requireNotNull(project.trackOf(clip.id))
     val facts =
@@ -159,7 +163,7 @@ fun timedBar(
             canFollow = project.canFollowItem(clip.id),
             hasSound = clip is OverlayClip && project.playsFrameSound(clip, framesWithSound),
             hasVideoSound = track.hasVideoSound(),
-            isVoice = clip is AudioClip && track.audioRole == AudioRole.VOICE && track.presetRole == null,
+            isVoice = changeVoice && clip is AudioClip && track.audioRole == AudioRole.VOICE && track.presetRole == null,
         )
     return ClipActions.forTimed(timedKind(project, clip), facts)
 }

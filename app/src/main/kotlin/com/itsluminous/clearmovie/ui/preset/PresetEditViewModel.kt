@@ -11,6 +11,7 @@ import com.itsluminous.clearmovie.data.preset.PresetSaveResult
 import com.itsluminous.clearmovie.data.preset.PresetStatus
 import com.itsluminous.clearmovie.data.preset.PresetStore
 import com.itsluminous.clearmovie.data.preset.SlotStatus
+import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.AnimKind
 import com.itsluminous.clearmovie.domain.model.AnimSlot
@@ -69,6 +70,11 @@ data class PresetEditUi(
     val draftFit: Fit? = null,
     /** False where the voice pack cannot run on this phone: the default voice is off, and ignored here. */
     val voiceAvailable: Boolean = false,
+    /**
+     * Settings' Change voice (cm-voice-toggle): off, the Default voice card is hidden and new
+     * recordings are kept in the user's own voice, whatever voice the preset keeps.
+     */
+    val voiceChange: Boolean = true,
     /** How many videos were made from this preset; while any is, its shape stays. */
     val videosUsing: Int = 0,
     /** The frame file's picture with its green window cut out, for the caption preview. */
@@ -144,6 +150,7 @@ class PresetEditViewModel
         private val presetStore: PresetStore,
         private val frameStills: FrameStills,
         voiceTools: VoiceTools,
+        voiceChange: VoiceChangeSetting = VoiceChangeSetting.ON,
     ) : ViewModel() {
         val presetId: PresetId = PresetId(requireNotNull(savedState.get<String>(Routes.ARG_PRESET)))
 
@@ -159,6 +166,8 @@ class PresetEditViewModel
                     draftFit = savedState.get<String>(KEY_FIT)?.let { n -> Fit.entries.firstOrNull { it.name == n } },
                     // As in the editor's voice sheet: off where the processor has no engine, or it did not load.
                     voiceAvailable = voiceTools.supported && voiceTools.engineWorks != false,
+                    // Read at launch; hidden while it is not known yet.
+                    voiceChange = voiceChange.peek() == true,
                 ),
             )
         val ui: StateFlow<PresetEditUi> = uiState.asStateFlow()
@@ -171,6 +180,7 @@ class PresetEditViewModel
 
         init {
             refresh()
+            viewModelScope.launch { voiceChange.on.collect { on -> uiState.update { it.copy(voiceChange = on) } } }
         }
 
         /** Reads the preset and its files again: called whenever the screen shows (setup may have changed a file). */
@@ -244,7 +254,7 @@ class PresetEditViewModel
 
         /** The voice a new voice recording starts in ([VoiceChoice.NONE] for No change); kept as it is where voices are off. */
         fun setVoice(voice: VoiceChoice) {
-            if (!uiState.value.voiceAvailable) return
+            if (!uiState.value.voiceAvailable || !uiState.value.voiceChange) return
             savedState[KEY_VOICE] = voice.id
             uiState.update { it.copy(draftVoice = voice) }
         }

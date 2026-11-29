@@ -16,6 +16,9 @@
     <string name="settings_dynamic_color_unavailable">इसके लिए Android 12 या उससे नया चाहिए</string>
 
     <string name="settings_section_language">भाषा</string>
+    <string name="settings_section_voice">आवाज़</string>
+    <string name="settings_voice_change">स्वर बदलें</string>
+    <string name="settings_voice_change_summary">आपकी रिकॉर्डिंग, या टाइप किए शब्द, दूसरे स्वर में सुनाई दे सकते हैं। इसके लिए मुफ़्त आवाज़ पैक लगता है।</string>
     <string name="language_system">फ़ोन की भाषा</string>
     <string name="language_name_native">हिन्दी</string>
 

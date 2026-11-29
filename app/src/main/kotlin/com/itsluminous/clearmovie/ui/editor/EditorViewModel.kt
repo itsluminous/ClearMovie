@@ -24,6 +24,7 @@ import com.itsluminous.clearmovie.data.project.ProjectMedia
 import com.itsluminous.clearmovie.data.project.ProjectMediaSet
 import com.itsluminous.clearmovie.data.project.ProjectRepository
 import com.itsluminous.clearmovie.data.record.VoiceRecordings
+import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
 import com.itsluminous.clearmovie.data.voice.PackDownloads
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.ArgbColor
@@ -300,6 +301,8 @@ class EditorViewModel
         private val voiceTools: VoiceTools = VoiceTools.NONE,
         private val exports: ExportsInProgress = ExportsInProgress { false },
         private val packDownloads: PackDownloads = PackDownloads.NONE,
+        /** Settings' Change voice (cm-voice-toggle). */
+        private val voiceChange: VoiceChangeSetting = VoiceChangeSetting.ON,
     ) : ViewModel() {
         val projectId: ProjectId = ProjectId(requireNotNull(savedState.get<String>(Routes.ARG_PROJECT)))
 
@@ -360,6 +363,8 @@ class EditorViewModel
                 onCheckWords = { id -> viewModelScope.launch { eventChannel.send(EditorEvent.CheckWords(id)) } },
                 onInserted = { id -> viewModelScope.launch { eventChannel.send(EditorEvent.Inserted(id)) } },
                 downloads = packDownloads,
+                // Read at launch, so known by now; until it is, the sheet shows no voice.
+                changeVoice = voiceChange.peek(),
             ).also { c ->
                 c.restore(
                     VoiceChoice.fromId(savedState.get<String>(KEY_VOICE)),
@@ -381,6 +386,8 @@ class EditorViewModel
                     }
                 }
                 viewModelScope.launch { c.hindiPick.collect { savedState[KEY_PACK_HINDI] = it?.name } }
+                // Settings opens over the editor: a change there reaches the sheet as soon as it is back.
+                viewModelScope.launch { voiceChange.on.collect(c::setChangeVoice) }
             }
 
         /** Records a voice from [atMs] onto voice row [row] (or the first free one). The microphone permission is granted. */
@@ -475,6 +482,8 @@ class EditorViewModel
                 // Recordings an earlier visit took off the timeline go now: no undo can bring them back.
                 val first = opened.project
                 // A new recording starts in the preset's default voice, unless the screen kept the user's choice.
+                // With Change voice off it is only kept, for the switch turned on over the editor (cm-voice-toggle).
+                voices.keepPresetVoice(first.defaultVoice)
                 if (!voiceRestored) voices.preselect(first.defaultVoice)
                 launch(Dispatchers.IO) { runCatching { recordings.sweepUnused(first) } }
                 repository.open

@@ -167,7 +167,30 @@ class VoiceChoiceController(
     /** Where the engine runs (tests use their own). */
     private val worker: CoroutineDispatcher = Dispatchers.Default,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** Settings' Change voice as first known: null until the editor has read it ([setChangeVoice]). */
+    changeVoice: Boolean? = true,
 ) {
+    private val changeVoiceState = MutableStateFlow(changeVoice)
+
+    /**
+     * Settings' Change voice (cm-voice-toggle); null until read. Off, the sheet offers no voice and
+     * no typed words, every recording is kept as recorded, and the voice pack is never asked for;
+     * voice items already made in another voice still play as made.
+     */
+    val changeVoice: StateFlow<Boolean?> = changeVoiceState.asStateFlow()
+
+    /** Change voice is off: only the user's own voice (a choice saved with the screen is dropped). */
+    private val voicesOff: Boolean get() = changeVoiceState.value == false
+
+    /**
+     * Change voice is known to be on. Anything that needs the pack waits for it, so while the setting is
+     * still being read nothing runs or is offered that the sheet, which shows no voice yet, does not show.
+     */
+    private val voicesOn: Boolean get() = changeVoiceState.value == true
+
+    /** A stop that turning Change voice off asked for: not told as the user's own Stop. */
+    private var quietStop = false
+
     private val choiceState = MutableStateFlow(VoiceChoice.NONE)
     val choice: StateFlow<VoiceChoice> = choiceState.asStateFlow()
 
@@ -262,7 +285,7 @@ class VoiceChoiceController(
                 val mine = state.id == watched
                 watched = null
                 downloadState.value = PackDownloadState.Idle
-                if (mine) {
+                if (mine && voicesOn) {
                     // The dialog showing now (it may ask for more, such as the other language's words), else the one it answered.
                     val want = askState.value ?: downloadFor
                     downloadFor = null
@@ -420,7 +443,7 @@ class VoiceChoiceController(
 
     /** The choice for the next recording or typed words. Choosing a voice without the pack asks for it first. */
     fun choose(voice: VoiceChoice) {
-        if (!available) return
+        if (!available || !voicesOn) return
         preselected = false
         val v = voice.forLanguage(languageState.value)
         choiceState.value = v
@@ -442,9 +465,22 @@ class VoiceChoiceController(
      * the voice pack cannot run (only No change is offered there), and for No change.
      */
     fun preselect(voice: VoiceChoice?) {
-        if (!available || voice == null || voice == VoiceChoice.NONE) return
+        keepPresetVoice(voice)
+        if (voice == null || voice == VoiceChoice.NONE) return
+        if (!available || voicesOff) return
         choiceState.value = voice.forLanguage(languageState.value)
         preselected = true
+    }
+
+    /** The preset's default voice this editor was opened with ([preselect]), while it has not been dropped. */
+    private var presetVoice: VoiceChoice? = null
+
+    /**
+     * Keeps the preset's default voice without choosing it: turning Change voice on over the editor starts
+     * the sheet at it (as a new visit would), also when a choice saved with the screen won over it.
+     */
+    fun keepPresetVoice(voice: VoiceChoice?) {
+        if (voice != null && voice != VoiceChoice.NONE) presetVoice = voice
     }
 
     /** Restores the choice saved with the screen. */
@@ -453,11 +489,39 @@ class VoiceChoiceController(
         language: SpokenLanguage?,
     ) {
         language?.let { languageState.value = it }
-        if (available) voice?.let { choiceState.value = it.forLanguage(languageState.value) }
+        if (available && !voicesOff) voice?.let { choiceState.value = it.forLanguage(languageState.value) }
+    }
+
+    /**
+     * Settings' Change voice, read (and again when it changes, as Settings opens over the editor).
+     * Turned off: the choice goes back to No change, the pack dialog closes, words being found or a
+     * voice being made stop, putting nothing in, and a failed job's Try again goes (it needs the pack).
+     * Turned on again: the sheet starts at the preset's default voice, as a new visit to the editor
+     * would, else at No change.
+     */
+    fun setChangeVoice(on: Boolean) {
+        val was = changeVoiceState.value
+        changeVoiceState.value = on
+        if (on) {
+            if (was == false && choiceState.value == VoiceChoice.NONE) preselect(presetVoice)
+            return
+        }
+        askState.value = null
+        // A download this editor started goes on (Storage keeps it removable), but is no longer its to report.
+        downloadFor = null
+        watched = null
+        leaveFailure()
+        preselected = false
+        choiceState.value = VoiceChoice.NONE
+        dismissTrouble()
+        if (workState.value is VoiceWork.Recognizing || workState.value is VoiceWork.Voicing) quietStop = true
+        stop()
     }
 
     /** Shows the pack dialog when files are missing to voice words (and, with [speech], to find them); true when nothing is. */
     fun askForPack(speech: SpokenLanguage?): Boolean {
+        // Change voice off, or not read yet: nothing that needs the pack runs, and it is never offered.
+        if (!voicesOn) return false
         val manifest = tools.manifest
         if (!available || manifest == null) {
             if (tools.supported && manifest != null) onNote(VoiceNote.NOT_ON_THIS_PHONE)
@@ -478,10 +542,10 @@ class VoiceChoiceController(
         steps: Boolean,
         speech: SpokenLanguage?,
     ) {
-        if (tools.manifest == null || !available) return
+        if (tools.manifest == null || !available || voicesOff) return
         scope.launch {
             val restored = withContext(io) { if (tools.missing(speech, choiceState.value).isEmpty()) null else ask(speech, steps) }
-            if (restored != null && restored.files.isNotEmpty()) askState.value = restored
+            if (restored != null && restored.files.isNotEmpty() && voicesOn) askState.value = restored
         }
     }
 
@@ -495,6 +559,7 @@ class VoiceChoiceController(
         // The preset's voice, declined with its pack: the next recordings play as recorded, without asking again.
         if (preselected) {
             preselected = false
+            presetVoice = null
             choiceState.value = VoiceChoice.NONE
         }
     }
@@ -547,7 +612,7 @@ class VoiceChoiceController(
                 onNote(VoiceNote.PACK_STILL_MISSING)
             }
         }
-        if (missing.isNotEmpty() && want != null) {
+        if (missing.isNotEmpty() && want != null && voicesOn) {
             askState.value = withContext(io) { ask(want.speech, steps = result != null) }
         }
     }
@@ -558,7 +623,7 @@ class VoiceChoiceController(
      */
     fun afterRecording(clipId: ClipId): Boolean {
         val voice = choiceState.value
-        if (voice == VoiceChoice.NONE) return false
+        if (voice == VoiceChoice.NONE || !voicesOn) return false
         pending[clipId] = voice
         recognize(clipId, languageState.value)
         return (workState.value as? VoiceWork.Recognizing)?.clipId == clipId
@@ -639,7 +704,7 @@ class VoiceChoiceController(
                         // Stopped by the user, or its item went away; the editor closing tells no one.
                         if (gone) {
                             onNote(VoiceNote.CHANGED_MEANWHILE)
-                        } else if (workState.value is VoiceWork.Stopping) {
+                        } else if (workState.value is VoiceWork.Stopping && !quietStop) {
                             outcomeFlow.trySend(VoiceOutcome.STOPPED)
                         }
                         throw e
@@ -647,6 +712,7 @@ class VoiceChoiceController(
                         // Stopped, failed or done: never left looking busy.
                         job = null
                         workState.value = null
+                        quietStop = false
                     }
                 result.onSuccess(onDone).onFailure { failed(it, trouble, retry) }
             }

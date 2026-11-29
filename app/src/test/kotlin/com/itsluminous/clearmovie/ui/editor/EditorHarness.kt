@@ -114,8 +114,13 @@ class EditorHarness(
             framesWithSound = framesWithSound,
         )
 
+    /** The voice choice the screen is given (cm-voice-toggle); none by default, as in previews. */
+    var voices: VoiceChoiceController? = null
+
     val actions =
         object : EditorActions {
+            override val voices: VoiceChoiceController? get() = this@EditorHarness.voices
+
             override fun back() {
                 calls += "back"
             }

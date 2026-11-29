@@ -234,7 +234,10 @@ internal fun TimedInsertPanel(
                 val idle = voices?.work?.collectAsState()?.value == null
                 // A recording kept as recorded (No change) needs no engine, so it never waits.
                 val canRecord = idle || voice == VoiceChoice.NONE
-                if (voices != null) VoiceSheetFields(voices)
+                // Settings' Change voice (cm-voice-toggle): off, or not read yet, the sheet has no voice to pick and no
+                // typed words, and every recording is kept in the user's own voice.
+                val changeVoice = voices?.changeVoice?.collectAsState()?.value == true
+                if (voices != null && changeVoice) VoiceSheetFields(voices)
                 Choice(
                     stringResource(R.string.record_voice),
                     if (canRecord) {
@@ -250,7 +253,7 @@ internal fun TimedInsertPanel(
                     onPanel(null)
                     callbacks.recordVoice(track.id, from)
                 }
-                if (voices != null && voice != VoiceChoice.NONE) {
+                if (voices != null && changeVoice && voice != VoiceChoice.NONE) {
                     Choice(
                         stringResource(R.string.voice_type_words),
                         if (idle) {

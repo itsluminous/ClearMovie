@@ -2,6 +2,9 @@ package com.itsluminous.clearmovie.ui.editor
 
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.data.voice.PackAddResult
+import com.itsluminous.clearmovie.data.voice.PackDownloadState
+import com.itsluminous.clearmovie.data.voice.PackDownloads
+import com.itsluminous.clearmovie.data.voice.PackProgress
 import com.itsluminous.clearmovie.data.voice.SpokenVoice
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.AudioClip
@@ -33,6 +36,8 @@ import com.itsluminous.clearmovie.domain.voice.VoicePackManifest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Test
@@ -105,22 +110,39 @@ class VoiceChoiceControllerTest {
     private val notes = mutableListOf<VoiceNote>()
     private val checked = mutableListOf<ClipId>()
 
-    private fun controller(tools: VoiceTools) =
-        VoiceChoiceController(
-            CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
-            tools,
-            ProjectId("p"),
-            project = { project },
-            edit = { change ->
-                synchronized(this) { project = project.change() }
-                true
-            },
-            onNote = { synchronized(this) { notes += it } },
-            onCheckWords = { synchronized(this) { checked += it } },
-            onInserted = {},
-            worker = Dispatchers.IO,
-            io = Dispatchers.Unconfined,
-        )
+    /** The app's voice pack download, as a test drives it (cm-voice-toggle). */
+    private class FakeDownloads : PackDownloads {
+        override val state = MutableStateFlow<PackDownloadState>(PackDownloadState.Idle)
+        val id = "w1"
+
+        override fun start(files: List<VoicePackFile>) = Unit
+
+        override fun cancel() = Unit
+
+        override suspend fun cancelAndWait() = Unit
+    }
+
+    private fun controller(
+        tools: VoiceTools,
+        changeVoice: Boolean? = true,
+        downloads: PackDownloads = PackDownloads.NONE,
+    ) = VoiceChoiceController(
+        CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+        tools,
+        ProjectId("p"),
+        project = { project },
+        edit = { change ->
+            synchronized(this) { project = project.change() }
+            true
+        },
+        onNote = { synchronized(this) { notes += it } },
+        onCheckWords = { synchronized(this) { checked += it } },
+        onInserted = {},
+        downloads = downloads,
+        worker = Dispatchers.IO,
+        io = Dispatchers.Unconfined,
+        changeVoice = changeVoice,
+    )
 
     private fun rec() = project.clip(ClipId("rec")) as AudioClip
 
@@ -294,5 +316,156 @@ class VoiceChoiceControllerTest {
         c.speakIn(SpokenLanguage.HINDI)
         c.preselect(VoiceChoice.BRITISH_FEMALE)
         assertThat(c.choice.value).isEqualTo(VoiceChoice.INDIAN_FEMALE)
+    }
+
+    @Test
+    fun `with Change voice off no voice can be picked or preselected, and a recording is kept as recorded`() {
+        val tools = FakeTools(words, made)
+        tools.missing = tools.manifest.files
+        val c = controller(tools, changeVoice = false)
+        c.preselect(VoiceChoice.BRITISH_FEMALE)
+        c.restore(VoiceChoice.INDIAN_MALE, SpokenLanguage.HINDI)
+        c.choose(VoiceChoice.AMERICAN_MALE)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        val before = rec()
+        assertThat(c.afterRecording(ClipId("rec"))).isFalse()
+        assertThat(rec()).isEqualTo(before)
+        // Nothing that needs the pack offers it, and nothing runs.
+        assertThat(c.askForPack(SpokenLanguage.ENGLISH)).isFalse()
+        c.recognize(ClipId("rec"), SpokenLanguage.ENGLISH)
+        c.makeVoice(ClipId("rec"), words, VoiceChoice.BRITISH_MALE, SpokenLanguage.ENGLISH)
+        assertThat(c.makeTyped(TrackId("voice"), 0, "hello", VoiceChoice.BRITISH_MALE, SpokenLanguage.ENGLISH)).isFalse()
+        c.restorePackAsk(steps = false, speech = null)
+        assertThat(c.packAsk.value).isNull()
+        assertThat(c.work.value).isNull()
+        assertThat(notes).isEmpty()
+        assertThat(rec()).isEqualTo(before)
+    }
+
+    @Test
+    fun `turning Change voice off sets the choice back to No change and closes the pack dialog`() {
+        val tools = FakeTools(words, made)
+        tools.missing = tools.manifest.files
+        val c = controller(tools)
+        c.choose(VoiceChoice.BRITISH_MALE)
+        assertThat(c.packAsk.value).isNotNull()
+        c.setChangeVoice(false)
+        assertThat(c.changeVoice.value).isFalse()
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        assertThat(c.packAsk.value).isNull()
+        // On again: the sheet starts at No change, and a voice can be picked as before.
+        c.setChangeVoice(true)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        c.choose(VoiceChoice.BRITISH_MALE)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.BRITISH_MALE)
+    }
+
+    @Test
+    fun `turning Change voice off stops a voice being made, which puts nothing in`() {
+        val tools = FakeTools(words, made)
+        val c = controller(tools)
+        val before = rec()
+        c.makeVoice(ClipId("rec"), words, VoiceChoice.BRITISH_MALE, SpokenLanguage.ENGLISH)
+        assertThat(c.work.value).isInstanceOf(VoiceWork.Voicing::class.java)
+        c.setChangeVoice(false)
+        tools.release.countDown()
+        waitFor { c.work.value == null }
+        assertThat(rec()).isEqualTo(before)
+    }
+
+    @Test
+    fun `turning Change voice off takes away a failed voice's Try again`() {
+        val tools = FakeTools(words, made)
+        tools.speakFails = IllegalStateException("engine hiccup")
+        tools.release.countDown()
+        val c = controller(tools)
+        c.makeVoice(ClipId("rec"), words, VoiceChoice.BRITISH_MALE, SpokenLanguage.ENGLISH)
+        waitFor { c.trouble.value != null }
+        c.setChangeVoice(false)
+        assertThat(c.trouble.value).isNull()
+    }
+
+    @Test
+    fun `a voice item already made keeps playing its voice with Change voice off, and Use my recording still works`() {
+        val tools = FakeTools(words, made)
+        project =
+            project.setVoiceOver(
+                ClipId("rec"),
+                VoiceOver(VoiceChoice.BRITISH_MALE, SpokenLanguage.ENGLISH, WordsSource.SPOKEN, words, made),
+            )
+        val c = controller(tools, changeVoice = false)
+        assertThat(rec().playedMedia).isEqualTo(made)
+        c.makeVoice(ClipId("rec"), words, VoiceChoice.NONE, SpokenLanguage.ENGLISH)
+        assertThat(rec().playedMedia).isEqualTo(recording)
+    }
+
+    @Test
+    fun `turned on over the open editor, the sheet starts at the preset's voice, as a new visit would`() {
+        val tools = FakeTools(words, made)
+        val c = controller(tools, changeVoice = false)
+        c.preselect(VoiceChoice.BRITISH_FEMALE)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        c.setChangeVoice(true)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.BRITISH_FEMALE)
+        assertThat(c.packAsk.value).isNull()
+        // A voice the user then picks stays through off and on only as far as No change: off drops it.
+        c.choose(VoiceChoice.AMERICAN_MALE)
+        c.setChangeVoice(false)
+        c.setChangeVoice(true)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.BRITISH_FEMALE)
+    }
+
+    @Test
+    fun `a pack download that ends after Change voice is turned off says nothing in the editor`() {
+        val tools = FakeTools(words, made)
+        tools.missing = tools.manifest.files
+        val downloads = FakeDownloads()
+        val c = controller(tools, downloads = downloads)
+        c.choose(VoiceChoice.BRITISH_MALE)
+        c.downloadPack()
+        downloads.state.value = PackDownloadState.Running(downloads.id, PackProgress(1, 10))
+        c.setChangeVoice(false)
+        // The worker goes on reporting its progress, then ends.
+        downloads.state.value = PackDownloadState.Running(downloads.id, PackProgress(9, 10))
+        tools.missing = emptyList()
+        downloads.state.value = PackDownloadState.Done(downloads.id)
+        assertThat(notes).isEmpty()
+        assertThat(c.packAsk.value).isNull()
+    }
+
+    @Test
+    fun `while Change voice is not read yet nothing that needs the pack runs or is offered`() {
+        val tools = FakeTools(words, made)
+        tools.missing = tools.manifest.files
+        val c = controller(tools, changeVoice = null)
+        c.choose(VoiceChoice.BRITISH_MALE)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        c.restore(VoiceChoice.BRITISH_MALE, SpokenLanguage.ENGLISH)
+        assertThat(c.askForPack(null)).isFalse()
+        assertThat(c.afterRecording(ClipId("rec"))).isFalse()
+        c.restorePackAsk(steps = false, speech = null)
+        assertThat(c.packAsk.value).isNull()
+        assertThat(c.work.value).isNull()
+    }
+
+    @Test
+    fun `a voice stopped by turning Change voice off is not told as the user's own Stop`() {
+        val tools = FakeTools(words, made)
+        val c = controller(tools)
+        c.makeVoice(ClipId("rec"), words, VoiceChoice.BRITISH_MALE, SpokenLanguage.ENGLISH)
+        c.setChangeVoice(false)
+        tools.release.countDown()
+        waitFor { c.work.value == null }
+        assertThat(runBlocking { kotlinx.coroutines.withTimeoutOrNull(300) { c.outcomes.first() } }).isNull()
+    }
+
+    @Test
+    fun `before Change voice is read the choice saved with the screen is kept, then dropped if it is off`() {
+        val tools = FakeTools(words, made)
+        val c = controller(tools, changeVoice = null)
+        c.restore(VoiceChoice.BRITISH_MALE, SpokenLanguage.ENGLISH)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.BRITISH_MALE)
+        c.setChangeVoice(false)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
     }
 }

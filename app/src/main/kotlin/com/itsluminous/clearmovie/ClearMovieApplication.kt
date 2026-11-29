@@ -11,6 +11,7 @@ import com.itsluminous.clearmovie.data.project.AutosaveGuard
 import com.itsluminous.clearmovie.data.project.CrashLog
 import com.itsluminous.clearmovie.data.project.ProjectRepository
 import com.itsluminous.clearmovie.data.settings.SettingsRepository
+import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
 import com.itsluminous.clearmovie.di.ApplicationScope
 import com.itsluminous.clearmovie.domain.model.AppSettings
 import com.itsluminous.clearmovie.ui.theme.applyNightMode
@@ -54,6 +55,13 @@ class ClearMovieApplication :
 
     @Inject
     lateinit var presetStore: PresetStore
+
+    /**
+     * Settings' Change voice (cm-voice-toggle). Asked for here so it is read from launch, and screens open
+     * with it known (`peek`); the device tests also set it through this before they open the editor.
+     */
+    @Inject
+    lateinit var voiceChange: VoiceChangeSetting
 
     @Inject
     @ApplicationScope
