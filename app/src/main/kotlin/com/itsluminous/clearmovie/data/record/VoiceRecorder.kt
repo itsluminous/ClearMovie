@@ -538,11 +538,6 @@ class VoiceRecorder(
          */
         fun close(): Boolean {
             val c = codec ?: return false
-            if (written > 0) {
-                val real = written
-                feed(0, ShortArray(TAIL_PAD_FRAMES), 0, null)
-                written = real
-            }
             var queued = false
             repeat(EOS_TRIES) {
                 if (!queued) {
