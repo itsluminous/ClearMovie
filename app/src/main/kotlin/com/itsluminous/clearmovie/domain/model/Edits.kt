@@ -746,10 +746,17 @@ fun Project.rename(name: String?): Project {
 // ---------------------------------------------------------------- split and join (section 6.3)
 
 /**
- * Splits a video [atMs] into its own timeline length. The halves share a
- * split group and have adjacent trims. The second half keeps the transition
- * to the old neighbour, with none between the halves; the first keeps the
- * start animation, the second the end one, and both the during one.
+ * Splits a video or a sound [atMs] into its own timeline length, on any row
+ * (cm-split-all-audio-video): two items on the same row that together play
+ * exactly what it played. Video halves share a split group and have
+ * adjacent trims; the second half keeps the transition to the old
+ * neighbour, with none between the halves; the first keeps the start
+ * animation, the second the end one, and both the during one. A sound's
+ * first part keeps its fade-in and the second its fade-out (a cut never falls
+ * inside a fade, so each plays as it did); both parts of a voice item keep its
+ * voice and the file made for it. Refused where [splitRange] has no cut: a
+ * looped video, a repeating or anchored sound, an item on a row the preset
+ * manages, or a cut too close to an edge or inside a fade.
  */
 fun Project.splitClip(
     clipId: ClipId,
@@ -759,17 +766,86 @@ fun Project.splitClip(
     val track = requireNotNull(trackOf(clipId)) { "No such clip" }
     val clip = requireClip(clipId)
     require(!clip.isPinnedToEnd) { "The closing message stays whole at the end of the video" }
-    require(clip is VideoClip) { "Only videos can be split" }
-    require(clip.loops == 1) { "Turn loop off before splitting" }
+    require(clip is VideoClip || clip is AudioClip) { "Only videos and sounds can be split" }
+    require(clip !is VideoClip || clip.loops == 1) { "Turn loop off before splitting" }
     require(clip(newId) == null) { "Clip id already used" }
-    // The cut, in media time, rounded down to a whole step of the speed
-    // fraction, so the two halves add up to exactly the original length.
+    val range = requireNotNull(splitRange(clipId)) { "This item can't be split" }
+    require(atMs in range) { "Too close to the edge" }
+    val (first, second) =
+        when (clip) {
+            is VideoClip -> splitVideo(clip, atMs, newId, track.type.isTimed)
+            is AudioClip -> splitSound(clip, atMs, newId)
+            else -> error("unreachable")
+        }
+    val index = track.clips.indexOfFirst { it.id == clipId }
+    val clips =
+        track.clips
+            .toMutableList()
+            .apply { set(index, first) }
+            .apply { add(index + 1, second) }
+    return withTrackClips(track.id, clips).captionsAfterSplit(clipId, newId).normalized()
+}
+
+/**
+ * Where [clipId] can be cut, in timeline ms from its start, or null when it
+ * can't be split: only videos and sounds split, each part at least
+ * [Limits.MIN_CLIP_MS] long (in the file too, for a video at another speed),
+ * and a sound's cut outside its fades, which have no way to start or end
+ * part way up. A looped video, a sound that repeats or follows the video (the
+ * preset's frame music, its closing message) and any item on a row the
+ * preset manages have none.
+ */
+fun Project.splitRange(clipId: ClipId): LongRange? {
+    val track = trackOf(clipId) ?: return null
+    if (track.presetRole != null) return null
+    return when (val clip = clip(clipId)) {
+        is VideoClip -> {
+            if (clip.loops != 1) return null
+            // A cut is a whole step of the speed fraction in the file, so the first cut is that far in.
+            val min = Limits.MIN_CLIP_MS * clip.speed.denominator
+            val max = clip.durationMs - min
+            (min..max).takeIf { max >= min && videoCut(clip, min) != null && videoCut(clip, max) != null }
+        }
+
+        is AudioClip -> {
+            if (clip.repeat || clip.anchor != null) return null
+            val min = maxOf(Limits.MIN_CLIP_MS, clip.fadeInMs)
+            val max = minOf(clip.durationMs - Limits.MIN_CLIP_MS, clip.durationMs - clip.fadeOutMs)
+            (min..max).takeIf { max >= min }
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
+/**
+ * The cut in a video's file for a split [atMs] into it, rounded down to a
+ * whole step of the speed fraction so the two halves add up to exactly the
+ * original length; null when a half would be too short.
+ */
+private fun videoCut(
+    clip: VideoClip,
+    atMs: Long,
+): Long? {
     val sourceIn = clip.speed.sourceMs(atMs).let { it - it % clip.speed.numerator }
     val cut = clip.trimStartMs + sourceIn
     val firstMs = clip.speed.timelineMs(sourceIn)
     val secondMs = clip.durationMs - firstMs
-    require(firstMs >= Limits.MIN_CLIP_MS && secondMs >= Limits.MIN_CLIP_MS) { "Too close to the edge" }
-    require(sourceIn >= Limits.MIN_CLIP_MS && clip.trimEndMs - cut >= Limits.MIN_CLIP_MS) { "Too close to the edge" }
+    val ok =
+        firstMs >= Limits.MIN_CLIP_MS && secondMs >= Limits.MIN_CLIP_MS &&
+            sourceIn >= Limits.MIN_CLIP_MS && clip.trimEndMs - cut >= Limits.MIN_CLIP_MS
+    return cut.takeIf { ok }
+}
+
+private fun splitVideo(
+    clip: VideoClip,
+    atMs: Long,
+    newId: ClipId,
+    timed: Boolean,
+): Pair<VideoClip, VideoClip> {
+    val cut = requireNotNull(videoCut(clip, atMs)) { "Too close to the edge" }
     val group = clip.splitGroup ?: clip.id.value
     val a = clip.animations
     val first =
@@ -784,16 +860,66 @@ fun Project.splitClip(
             id = newId,
             trimStartMs = cut,
             splitGroup = group,
-            startMs = if (track.type.isTimed) clip.startMs + first.durationMs else 0,
+            startMs = if (timed) clip.startMs + first.durationMs else 0,
             animations = a.copy(start = null),
         )
-    val index = track.clips.indexOfFirst { it.id == clipId }
-    val clips =
-        track.clips
-            .toMutableList()
-            .apply { set(index, first) }
-            .apply { add(index + 1, second) }
-    return withTrackClips(track.id, clips).captionsAfterSplit(clipId, newId).normalized()
+    return first to second
+}
+
+/**
+ * A sound cut [atMs] into it ([splitRange] keeps the cut outside its fades):
+ * the first part plays up to the cut, with the fade-in, and the second from
+ * the cut on, with the fade-out. Both parts of a voice item keep its voice
+ * and the file made for it, as long as its recording, so each plays its own
+ * stretch of it. Spoken words ([VoiceOver.phrases], at times in the
+ * recording) stay with both parts, as they do with a trimmed item, so a
+ * voice made again for either part says each word where it was. Typed words
+ * are the item's own and are said again from its start, so each part keeps
+ * the words heard in it: those that start in it, and for the second part the
+ * one still being said at the cut (a phrase lasts until the next starts).
+ */
+private fun splitSound(
+    clip: AudioClip,
+    atMs: Long,
+    newId: ClipId,
+): Pair<AudioClip, AudioClip> {
+    val cut = clip.trimStartMs + atMs
+    val secondMs = clip.durationMs - atMs
+    val over = clip.voiceOver
+    val first =
+        clip.copy(
+            trimEndMs = cut,
+            durationMs = atMs,
+            fadeOutMs = 0,
+            voiceOver = over?.typedPart(clip.sourceDurationMs, keepFirst = true) { start, _ -> start < cut },
+        )
+    val second =
+        clip.copy(
+            id = newId,
+            startMs = clip.startMs + atMs,
+            durationMs = secondMs,
+            trimStartMs = cut,
+            fadeInMs = 0,
+            voiceOver = over?.typedPart(clip.sourceDurationMs) { _, end -> end > cut },
+        )
+    return first to second
+}
+
+/**
+ * A typed item's words that [keep] says are heard in a split part, given each
+ * phrase's start and end (the next phrase's start, or [fileMs] for the last);
+ * spoken words stay whole. A first part cut before its first word
+ * ([keepFirst]) keeps that word, so it still has words to say in another
+ * voice (a typed item can't go back to a recording).
+ */
+private fun VoiceOver.typedPart(
+    fileMs: Long,
+    keepFirst: Boolean = false,
+    keep: (start: Long, end: Long) -> Boolean,
+): VoiceOver {
+    if (source != WordsSource.TYPED) return this
+    val kept = phrases.filterIndexed { i, p -> keep(p.startMs, phrases.getOrNull(i + 1)?.startMs ?: fileMs) }
+    return copy(phrases = if (kept.isEmpty() && keepFirst) phrases.take(1) else kept)
 }
 
 /**

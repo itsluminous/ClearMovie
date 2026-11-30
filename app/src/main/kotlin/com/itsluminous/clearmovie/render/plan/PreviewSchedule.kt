@@ -414,13 +414,21 @@ data class PreviewSchedule(
         /** How early the tail player starts each outgoing video, hidden, so it is decoding when its overlap starts. */
         const val TAIL_PREROLL_US = 500_000L
 
-        /** The sound planned with a MAIN picture: the clip sound of the same file, starting with it. */
+        /**
+         * The sound planned with a MAIN picture: the clip sound of the same file, starting with it, or (the second
+         * part of a split, whose sound the plan joined to the first's, cm-split-all-audio-video) the one of that
+         * file playing, at the same place in it, when the picture starts. Its gain is read from there.
+         */
         private fun soundOf(
             p: VisualSegment.Picture,
             sounds: List<AudioSegment.Sound>,
         ): AudioSegment.Sound? {
-            val media = (p.source as? Source.Video)?.media ?: return null
-            return sounds.firstOrNull { it.media == media && it.startUs == p.startUs }
+            val video = p.source as? Source.Video ?: return null
+            return sounds.firstOrNull { it.media == video.media && it.startUs == p.startUs }
+                ?: sounds.firstOrNull {
+                    it.media == video.media && it.startUs < p.startUs && p.startUs < it.endUs &&
+                        it.clipStartUs + it.speed.sourceUs(p.startUs - it.startUs) == video.clipStartUs
+                }
         }
 
         private fun content(p: VisualSegment.Picture): MainContent =

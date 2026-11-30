@@ -35,6 +35,7 @@ import com.itsluminous.clearmovie.domain.model.sendBackward
 import com.itsluminous.clearmovie.domain.model.sendToBottom
 import com.itsluminous.clearmovie.domain.model.setTrackEnabled
 import com.itsluminous.clearmovie.domain.model.setTrackMuted
+import com.itsluminous.clearmovie.domain.model.splitRange
 import com.itsluminous.clearmovie.ui.editor.timeline.BarAction
 import com.itsluminous.clearmovie.ui.editor.timeline.ClipActions
 import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
@@ -170,8 +171,28 @@ fun timedBar(
             hasVideoSound = track.hasVideoSound(),
             isVoice = changeVoice && clip is AudioClip && track.audioRole == AudioRole.VOICE && track.presetRole == null,
             missing = clip.id in missing,
+            split = splitOffer(project, clip, track),
         )
     return ClipActions.forTimed(timedKind(project, clip), facts)
+}
+
+/**
+ * Split on a video or a sound off MAIN (cm-split-all-audio-video): null, not offered, on a preset's own item (its
+ * frame music, its closing message, wherever that sits) and a sound that repeats; otherwise whether it can be cut.
+ */
+private fun splitOffer(
+    project: Project,
+    clip: Clip,
+    track: Track,
+): Boolean? {
+    val offered =
+        when (clip) {
+            is VideoClip -> true
+            is AudioClip -> !clip.repeat && clip.anchor == null
+            else -> false
+        }
+    if (!offered || track.presetRole != null) return null
+    return project.splitRange(clip.id) != null
 }
 
 /** The bar for a selected row. [framesWithSound] are the frame videos that have their own sound. */
@@ -350,6 +371,7 @@ internal fun onTimedAction(
         EditAction.FIT -> state.panel = OpenPanel(Panel.FIT, id)
         EditAction.ROTATE -> actions.edit { rotate(id) }
         EditAction.TRIM -> state.panel = OpenPanel(if (clip is AudioClip) Panel.SOUND_TRIM else Panel.TRIM, id)
+        EditAction.SPLIT -> state.panel = OpenPanel(Panel.SPLIT, id)
         EditAction.VOLUME -> state.panel = OpenPanel(Panel.VOLUME, id)
         EditAction.FADE -> state.panel = OpenPanel(Panel.FADE, id)
         EditAction.CHANGE_VOICE -> state.panel = OpenPanel(Panel.VOICE, id)

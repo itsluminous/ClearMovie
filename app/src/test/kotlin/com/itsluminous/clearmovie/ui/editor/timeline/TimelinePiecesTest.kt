@@ -38,16 +38,17 @@ class TimelinePiecesTest {
                 EditAction.MOVE_RIGHT,
                 EditAction.DELETE,
             ).inOrder()
+        // cm-split-all-audio-video: Split right after Trim, Fill or fit after Add caption (and Rotate, kept fourth).
         assertThat(order(SelectionKind.VIDEO))
             .containsExactly(
                 EditAction.TRIM,
-                EditAction.FIT,
+                EditAction.SPLIT,
                 EditAction.ADD_CAPTION,
                 EditAction.ROTATE,
+                EditAction.FIT,
                 EditAction.TRANSITION,
                 EditAction.ANIMATION,
                 EditAction.VOLUME,
-                EditAction.SPLIT,
                 EditAction.SPEED,
                 EditAction.LOOP,
                 EditAction.REPLACE,
@@ -77,20 +78,27 @@ class TimelinePiecesTest {
     }
 
     @Test
-    fun `every photo and video has one Rotate, fourth after Fill or fit, whole on a 360 dp phone without scrolling`() {
-        val facts = TimedFacts(canMoveEarlier = true, canMoveLater = true, fixed = false, hasVideoSound = true)
-        val bars =
+    fun `every photo and video has one Rotate, fourth, whole on a 360 dp phone without scrolling`() {
+        val facts = TimedFacts(canMoveEarlier = true, canMoveLater = true, fixed = false, hasVideoSound = true, split = true)
+        val photos =
             mapOf(
                 "photo" to ClipActions.forSelection(SelectionKind.PHOTO),
-                "video" to ClipActions.forSelection(SelectionKind.VIDEO, canJoin = true),
                 "picture-in-picture photo" to ClipActions.forTimed(SelectionKind.PIP_PHOTO, facts),
+            )
+        val videos =
+            mapOf(
+                "video" to ClipActions.forSelection(SelectionKind.VIDEO, canJoin = true),
                 "picture-in-picture video" to ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts),
             )
-        for ((name, bar) in bars) {
+        for ((name, bar) in photos + videos) {
             val actions = bar.map { it.action }
+            val video = name in videos
             assertWithMessage(name).that(actions.count { it == EditAction.ROTATE }).isEqualTo(1)
-            assertWithMessage(name).that(actions.indexOf(EditAction.FIT)).isEqualTo(1)
+            // A photo: its length, Fill or fit, Add caption, Rotate. A video: Trim, Split, Add caption, Rotate, Fill or fit.
+            assertWithMessage(name).that(actions.indexOf(EditAction.FIT)).isEqualTo(if (video) 4 else 1)
+            assertWithMessage(name).that(actions.indexOf(EditAction.ADD_CAPTION)).isEqualTo(2)
             assertWithMessage(name).that(actions.indexOf(EditAction.ROTATE)).isEqualTo(3)
+            if (video) assertWithMessage(name).that(actions.take(2)).containsExactly(EditAction.TRIM, EditAction.SPLIT).inOrder()
             assertWithMessage(name).that(bar.single { it.action == EditAction.ROTATE }.enabled).isTrue()
             // The smallest phone the bar is sized for (the bar is the screen's width) shows Rotate whole.
             val width = barItemWidth(360.dp, bar.size)

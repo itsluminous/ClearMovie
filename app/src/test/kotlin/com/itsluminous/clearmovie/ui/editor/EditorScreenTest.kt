@@ -235,7 +235,9 @@ class EditorScreenTest {
     fun `tapping an item selects it and the bar shows that kind's actions in order`() {
         forEachSize { _, h ->
             selectItem(h, "v2")
-            assertBarOrder(listOf(EditAction.TRIM, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.TRANSITION))
+            assertBarOrder(
+                listOf(EditAction.TRIM, EditAction.SPLIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.FIT),
+            )
             selectItem(h, "p1", zoomIns = 0)
             assertBarOrder(listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.TRANSITION))
             selectItem(

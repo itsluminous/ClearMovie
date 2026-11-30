@@ -100,6 +100,8 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.media.MediaStatus
+import com.itsluminous.clearmovie.domain.model.AudioClip
+import com.itsluminous.clearmovie.domain.model.AudioRole
 import com.itsluminous.clearmovie.domain.model.CanvasShape
 import com.itsluminous.clearmovie.domain.model.CardClip
 import com.itsluminous.clearmovie.domain.model.Clip
@@ -127,6 +129,7 @@ import com.itsluminous.clearmovie.domain.model.rename
 import com.itsluminous.clearmovie.domain.model.resizeClip
 import com.itsluminous.clearmovie.domain.model.rotate
 import com.itsluminous.clearmovie.domain.model.setPhotoDuration
+import com.itsluminous.clearmovie.domain.model.splitRange
 import com.itsluminous.clearmovie.domain.model.trimVideo
 import com.itsluminous.clearmovie.render.plan.frameWindow
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
@@ -840,9 +843,14 @@ fun EditorScreen(
                                         }
 
                                         project != null && timedClip != null -> {
-                                            timedBar(project, timedClip, ui.framesWithSound, changeVoice, missing).offWhileVoiceBusy(
-                                                timedClip.id == busyClip,
-                                            )
+                                            timedBar(project, timedClip, ui.framesWithSound, changeVoice, missing)
+                                                .offWhileVoiceBusy(timedClip.id == busyClip)
+                                                .splitOffWhileVoiceWork(
+                                                    voiceWork,
+                                                    voiceItem =
+                                                        timedClip is AudioClip &&
+                                                            project.trackOf(timedClip.id)?.audioRole == AudioRole.VOICE,
+                                                )
                                         }
 
                                         else -> {
@@ -1086,6 +1094,8 @@ private fun barActions(
         canJoin = joinTarget(project, slots, selected) != null,
         hasNext = selected.index < slots.lastIndex,
         lowerWhenTalking = project.main.lowerWhenTalking.takeIf { project.main.hasVideoSound() },
+        // A looped video keeps Split on, so its tap can say to turn the loop off first.
+        canSplit = (selected.clip as? VideoClip)?.let { it.loops > 1 || project.splitRange(it.id) != null } ?: true,
     )
 }
 

@@ -112,6 +112,7 @@ import com.itsluminous.clearmovie.domain.model.setSpeed
 import com.itsluminous.clearmovie.domain.model.setText
 import com.itsluminous.clearmovie.domain.model.setVolume
 import com.itsluminous.clearmovie.domain.model.splitClip
+import com.itsluminous.clearmovie.domain.model.splitRange
 import com.itsluminous.clearmovie.domain.model.trimVideo
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
 import com.itsluminous.clearmovie.ui.components.FitGlyph
@@ -311,7 +312,7 @@ fun EditPanel(
                     }
 
                     Panel.SPLIT -> {
-                        (clip as? VideoClip)?.let { SplitPanel(it, project, playheadMs, thumbnail, callbacks, close) }
+                        clip?.let { SplitPanel(it, project, playheadMs, thumbnail, callbacks, close) }
                     }
 
                     Panel.SPEED -> {
@@ -739,43 +740,68 @@ private fun StepButton(
     }
 }
 
+/**
+ * Split for a video or a sound on any row (cm-split-all-audio-video): the cut
+ * starts at the playhead when a cut can go there (else the item's middle),
+ * and the slider moves it within the item, never closer to an edge, or into
+ * a fade, than the model allows ([splitRange]). A video shows its picture at
+ * the cut.
+ */
 @Composable
 private fun SplitPanel(
-    clip: VideoClip,
+    clip: Clip,
     project: Project,
     playheadMs: Long,
     thumbnail: ThumbSource,
     callbacks: EditorCallbacks,
     close: () -> Unit,
 ) {
-    val slot = project.mainSlot(clip.id) ?: return
-    val min = Limits.MIN_CLIP_MS.toFloat() * clip.speed.denominator
-    val max = (clip.durationMs - min).coerceAtLeast(min)
-    val inside = (playheadMs - slot.startMs).toFloat()
-    var at by rememberSaveable(clip.id.value) {
-        mutableFloatStateOf(if (inside in min..max) inside else clip.durationMs / 2f)
+    val range = project.splitRange(clip.id)
+    val itemStart = if (project.trackOf(clip.id)?.type == TrackType.MAIN) project.mainSlot(clip.id)?.startMs else clip.startMs
+    if (range == null || itemStart == null) {
+        // Nothing left to cut here (an undo made it a loop or too short): the panel closes.
+        LaunchedEffect(clip.id) { close() }
+        return
     }
+    val min = range.first.toFloat()
+    val max = range.last.toFloat()
+    val inside = playheadMs - itemStart
+    // At the playhead when it is where a cut can go; else (at an edge, too near one, in a fade, outside) the middle.
+    var at by rememberSaveable(clip.id.value) {
+        mutableFloatStateOf(if (inside in range) inside.toFloat() else (min + max) / 2f)
+    }
+
+    // In whole ms within the range: a float can't hold every millisecond of a very long item.
+    fun cutNow() = at.roundToLong().coerceIn(range)
+    val cut = cutNow()
     PanelTitle(
         stringResource(R.string.split_title),
         onDone = {
-            if (callbacks.edit { splitClip(clip.id, at.roundToLong()) }) callbacks.seek(slot.startMs + at.roundToLong())
+            val at = cutNow()
+            if (callbacks.edit { splitClip(clip.id, at) }) callbacks.seek(itemStart + at)
             close()
         },
         onCancel = close,
         doneLabel = R.string.split_here,
     )
-    PreviewBeside(
-        clip,
-        clip.trimStartMs + clip.speed.sourceMs(at.roundToLong()) % (clip.trimEndMs - clip.trimStartMs),
-        thumbnail,
-        listOf(stringResource(R.string.split_at, preciseDurationText(at.roundToLong()))),
-    )
+    val cutAt = stringResource(R.string.split_at, preciseDurationText(cut))
+    if (clip is VideoClip) {
+        PreviewBeside(
+            clip,
+            clip.trimStartMs + clip.speed.sourceMs(at.roundToLong()) % (clip.trimEndMs - clip.trimStartMs),
+            thumbnail,
+            listOf(cutAt),
+        )
+    } else {
+        AutoSizeLabel(cutAt, style = MaterialTheme.typography.bodyLarge)
+    }
+    // An item with one place to cut has nothing to slide.
+    if (max <= min) return
     val label = stringResource(R.string.split_title)
-    val cutAt = stringResource(R.string.split_at, preciseDurationText(at.roundToLong()))
     Slider(
         value = at.coerceIn(min, max),
         onValueChange = { at = it },
-        onValueChangeFinished = { callbacks.seek(slot.startMs + at.roundToLong()) },
+        onValueChangeFinished = { callbacks.seek(itemStart + cutNow()) },
         valueRange = min..max,
         modifier =
             Modifier.fillMaxWidth().semantics {

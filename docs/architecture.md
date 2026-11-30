@@ -134,6 +134,31 @@ Android types, so all of it is tested on the JVM.
   for its length; reading such a project drops that held frame (and the
   transition into it) and pins the closing message row's sound again
   (`withSpokenEndingPinned`), keeping its file, trims, volume and fades.
+- **Split** (`splitClip`, cm-split-all-audio-video). Every video and sound
+  splits, on any row: two items on the same row that meet at the cut and
+  together play what the one did. `splitRange` gives where it may cut (each
+  part at least 0.1 s, in the file too at another speed, and a sound's cut
+  outside its fades, which cannot start or end part way up) and is null for
+  a looped video, a sound that repeats or follows the video (`anchor`, the
+  preset's frame music and closing message, wherever that sits) and any item
+  on a row the preset manages; the bar greys Split where an item can't be
+  cut (and on a voice item while words are found or a voice made) and
+  leaves it out on the preset's own sounds. Video halves share a split group (Join, on
+  MAIN), the start animation stays on the first and the end one goes to the
+  second. A sound's fade-in stays on the first part and its fade-out on the
+  second. Both parts of a voice item keep its voice and the file made for it
+  (as long as the recording, so each part plays its own stretch) and its
+  spoken words, which are at times in the recording, as with a trimmed item;
+  typed words are the item's own, said again from its start, so each part
+  keeps those heard in it. Volume, Fill or fit, rotation and placement
+  are copied; Lower for talk is the row's. In the plan (`SoundLane`) a sound
+  that carries on from the one before (same file and speed, from where it
+  stopped, no time between) is joined to it, so the export decodes the two
+  parts as one item: as two, the second started about 30 ms late and every
+  cut, MAIN's too, had a gap. Where the parts' levels differ at the cut the
+  second's is reached over 10 ms. A video's bar is Trim, Split, Add caption,
+  Rotate (fourth on every photo and video bar, whole on a 360 dp phone),
+  then Fill or fit; a sound's has Split right after Trim.
 - **Captions** (`Attachments.kt`). "Add caption" on a photo or video makes
   a caption attached to it (`TextClip.attachedTo`): normalising places it
   where its item plays, between the middles of the transitions into and out

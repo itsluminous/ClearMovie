@@ -151,11 +151,16 @@ class RowGeometryTest {
                 EditAction.DELETE,
             ).inOrder()
         assertThat(ClipActions.forTimed(SelectionKind.TEXT, facts).first { it.action == EditAction.MOVE_EARLIER }.enabled).isFalse()
-        // Fill or fit second, as on MAIN (cm-fit-type), so it is on screen without scrolling.
-        // Rotate fourth, as on MAIN (cm-rotate-video).
-        assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts).map { it.action }.take(5))
-            .containsExactly(EditAction.TRIM, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.VOLUME)
-            .inOrder()
+        // As on MAIN (cm-split-all-audio-video): Trim, Split, Add caption, Rotate (fourth), Fill or fit.
+        assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts.copy(split = true)).map { it.action }.take(6))
+            .containsExactly(
+                EditAction.TRIM,
+                EditAction.SPLIT,
+                EditAction.ADD_CAPTION,
+                EditAction.ROTATE,
+                EditAction.FIT,
+                EditAction.VOLUME,
+            ).inOrder()
         assertThat(ClipActions.forTimed(SelectionKind.PIP_PHOTO, facts).map { it.action }.take(5))
             .containsExactly(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.POSITION)
             .inOrder()
@@ -164,6 +169,18 @@ class RowGeometryTest {
             .inOrder()
         // A picture-in-picture row whose videos are all known to be silent has none.
         assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts).map { it.action }).doesNotContain(EditAction.LOWER_MUSIC)
+        // cm-split-all-audio-video: Split right after Trim on music, sounds and voices; a preset's own sound has none,
+        // and an item too short to cut keeps it greyed in its place. A picture-in-picture video always has the slot.
+        assertThat(ClipActions.forTimed(SelectionKind.SOUND, facts.copy(isVoice = true, split = true)).map { it.action }.take(4))
+            .containsExactly(EditAction.CHANGE_VOICE, EditAction.TRIM, EditAction.SPLIT, EditAction.VOLUME)
+            .inOrder()
+        assertThat(ClipActions.forTimed(SelectionKind.SOUND, facts.copy(isMusic = true, split = true)).map { it.action }.take(3))
+            .containsExactly(EditAction.TRIM, EditAction.SPLIT, EditAction.VOLUME)
+            .inOrder()
+        assertThat(ClipActions.forTimed(SelectionKind.SOUND, facts.copy(split = false)).single { it.action == EditAction.SPLIT }.enabled)
+            .isFalse()
+        assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts).map { it.action }.indexOf(EditAction.ROTATE)).isEqualTo(3)
+        assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts).single { it.action == EditAction.SPLIT }.enabled).isFalse()
         assertThat(ClipActions.forTimed(SelectionKind.SOUND, facts.copy(fixed = true, isMusic = true)).map { it.action })
             .containsExactly(EditAction.TRIM, EditAction.VOLUME, EditAction.FADE, EditAction.LOWER_MUSIC, EditAction.DELETE)
             .inOrder()

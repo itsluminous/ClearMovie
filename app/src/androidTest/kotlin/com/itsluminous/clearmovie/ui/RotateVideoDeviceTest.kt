@@ -106,7 +106,11 @@ class RotateVideoDeviceTest {
                 assertWithMessage("Rotate ${rotate.left}..${rotate.right} in the bar ${bar.left}..${bar.right}")
                     .that(rotate.left >= bar.left && rotate.right <= bar.right)
                     .isTrue()
-                assertWithMessage("Fill or fit before Rotate").that(bounds(barActionTag(EditAction.FIT)).right <= rotate.left).isTrue()
+                // Trim, Split, Add caption, Rotate, then Fill or fit (cm-split-all-audio-video).
+                val caption = bounds(barActionTag(EditAction.ADD_CAPTION))
+                assertWithMessage("Add caption before Rotate").that(caption.right <= rotate.left).isTrue()
+                val fit = bounds(barActionTag(EditAction.FIT))
+                assertWithMessage("Fill or fit after Rotate").that(fit.left >= rotate.right).isTrue()
             }
             assertThat(turn()).isEqualTo(Rotation.R0)
             for (want in listOf(Rotation.R90, Rotation.R180, Rotation.R270, Rotation.R0)) {

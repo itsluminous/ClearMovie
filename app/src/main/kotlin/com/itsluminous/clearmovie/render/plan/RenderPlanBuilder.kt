@@ -35,6 +35,7 @@ import com.itsluminous.clearmovie.domain.model.playedMedia
 import com.itsluminous.clearmovie.domain.model.totalDurationMs
 import com.itsluminous.clearmovie.domain.model.within
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.log10
 import kotlin.math.sin
@@ -921,7 +922,16 @@ internal class SegmentLane(
     }
 }
 
-/** Builds a gap-free list of audio segments, clipped to the video's length. */
+/**
+ * Builds a gap-free list of audio segments, clipped to the video's length. A
+ * sound that carries straight on from the one before it (the same file at the
+ * same speed, from where that one stopped, with no time between: the two parts
+ * of a split, cm-split-all-audio-video) is joined to it, so the export decodes
+ * it as one item and the cut has no gap; their gains are kept, each over its
+ * own part, and where they differ at the cut (a part turned up or down) the
+ * second's is reached over [JOIN_RAMP_US] instead of in one sample, which
+ * would click.
+ */
 internal class SoundLane(
     private val totalUs: Long,
 ) {
@@ -933,8 +943,52 @@ internal class SoundLane(
         val end = minOf(segment.endUs, totalUs)
         if (end <= start) return
         if (start > cursor) out += AudioSegment.Silence(cursor, start - cursor)
-        out += (segment.sliced(start, end) as AudioSegment.Sound).copy(startUs = start)
+        val next = (segment.sliced(start, end) as AudioSegment.Sound).copy(startUs = start)
+        val last = out.lastOrNull() as? AudioSegment.Sound
+        if (last != null && carriesOn(last, next)) {
+            out[out.lastIndex] = joined(last, next)
+        } else {
+            out += next
+        }
         cursor = end
+    }
+
+    private fun carriesOn(
+        a: AudioSegment.Sound,
+        b: AudioSegment.Sound,
+    ): Boolean =
+        a.endUs == b.startUs &&
+            a.media == b.media &&
+            a.speed == b.speed &&
+            a.sourceDurationUs == b.sourceDurationUs &&
+            a.clipStartUs + a.speed.sourceUs(a.durationUs) == b.clipStartUs &&
+            b.clipStartUs <= a.clipEndUs
+
+    private fun joined(
+        a: AudioSegment.Sound,
+        b: AudioSegment.Sound,
+    ): AudioSegment.Sound {
+        val first = a.gain.slice(0, a.durationUs).points
+        val step = abs(a.gain.dbAt(a.durationUs) - b.gain.dbAt(0)) > 1e-6
+        val ramp = if (step) minOf(JOIN_RAMP_US, b.durationUs) else 0L
+        val rest =
+            b.gain
+                .slice(0, b.durationUs)
+                .points
+                .filter { !step || it.timeUs > ramp }
+        val second =
+            (listOfNotNull(GainPoint(ramp, b.gain.dbAt(ramp)).takeIf { step }) + rest)
+                .map { GainPoint(it.timeUs + a.durationUs, it.db) }
+        return a.copy(
+            durationUs = a.durationUs + b.durationUs,
+            clipEndUs = maxOf(a.clipEndUs, b.clipEndUs),
+            gain = GainEnvelope(first + second).simplified(),
+        )
+    }
+
+    companion object {
+        /** How long a joined sound takes to reach its second part's level when the two differ at the cut. */
+        const val JOIN_RAMP_US = 10_000L
     }
 
     fun finish(): List<AudioSegment> {

@@ -316,6 +316,20 @@ private val ACTION_MAX_WIDTH = 128.dp
 /** What a busy voice item's bar cannot do until its work ends: Delete and Split would throw the work away. */
 private val OFF_WHILE_BUSY = setOf(EditAction.DELETE, EditAction.SPLIT)
 
+/**
+ * This bar with Split off on a voice item ([voiceItem]) while words are found or a voice is made for any
+ * item (cm-split-all-audio-video): Find words for a recording's items works on several at once, and a part
+ * split off one of them meanwhile would take none of its words. Music, sounds and pictures keep it.
+ */
+internal fun List<BarAction>.splitOffWhileVoiceWork(
+    work: VoiceWork?,
+    voiceItem: Boolean,
+): List<BarAction> {
+    val job = (work as? VoiceWork.Stopping)?.of ?: work
+    val working = job is VoiceWork.Recognizing || job is VoiceWork.Voicing
+    return if (!working || !voiceItem) this else map { if (it.action == EditAction.SPLIT) it.copy(enabled = false) else it }
+}
+
 /** This bar, with [OFF_WHILE_BUSY] off when its item is [busy] (cm-voice-progress). */
 internal fun List<BarAction>.offWhileVoiceBusy(busy: Boolean): List<BarAction> =
     if (!busy) this else map { if (it.action in OFF_WHILE_BUSY) it.copy(enabled = false) else it }

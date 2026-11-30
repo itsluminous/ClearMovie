@@ -151,17 +151,26 @@ data class TimedFacts(
     val isVoice: Boolean = false,
     /** Its file is gone (the closing message's own replacement, say): Replace comes first. */
     val missing: Boolean = false,
+    /**
+     * Split (cm-split-all-audio-video), right after Trim on a video or a sound: null where it is not
+     * offered (a preset's own item), false greyed out where the item is too short to cut.
+     */
+    val split: Boolean? = null,
 )
 
 /**
  * The bar's actions per selection, most-used first (ARCHITECTURE section
- * 11.2). A photo or video offers Fill or fit second, after its length, so
- * it is on screen without scrolling (cm-fit-type), then Add caption
- * (section 11.2's "Add text"), then Rotate (cm-rotate-video): fourth on every
- * photo and video bar, MAIN or picture in picture, so it is in the same
- * place on each and on screen without scrolling on a 360 dp phone at the
- * default text size, which shows four and a half buttons (at 1.3x text and
- * larger the buttons widen and it is half shown). The preset's intro and ending and a frame
+ * 11.2). A photo offers Fill or fit second, after its length (cm-fit-type),
+ * then Add caption (section 11.2's "Add text"), then Rotate
+ * (cm-rotate-video). A video, MAIN or picture in picture, has Split right
+ * after Trim, then Add caption, Rotate and Fill or fit
+ * (cm-split-all-audio-video): Rotate stays fourth on every photo and video
+ * bar, so it is in the same place on each and whole without scrolling on a
+ * 360 dp phone at the default text size, which shows four and a half
+ * buttons (at 1.3x text and larger the buttons widen and it is half shown);
+ * a video's Fill or fit, after Add caption, is the half-shown fifth. Music,
+ * sounds and voice items have Split right after Trim too, except the
+ * preset's own (its frame music and closing message) and a repeating sound. The preset's intro and ending and a frame
  * have none: they are the preset's own pictures, not the user's photos and
  * videos. A video's Lower for talk (its row's, under
  * voices; null [lowerWhenTalking] when its row has no video that may sound)
@@ -181,6 +190,7 @@ object ClipActions {
         canZoomIn: Boolean = true,
         canZoomOut: Boolean = true,
         lowerWhenTalking: Boolean? = true,
+        canSplit: Boolean = true,
     ): List<BarAction> {
         val moves = listOf(BarAction(EditAction.MOVE_LEFT, canMoveLeft), BarAction(EditAction.MOVE_RIGHT, canMoveRight))
         val effects = listOf(BarAction(EditAction.TRANSITION, hasNext), BarAction(EditAction.ANIMATION))
@@ -204,10 +214,10 @@ object ClipActions {
                 }
 
                 SelectionKind.VIDEO -> {
-                    listOf(EditAction.TRIM, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE).map(::BarAction) + effects +
+                    listOf(BarAction(EditAction.TRIM), BarAction(EditAction.SPLIT, canSplit)) +
+                        listOf(EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.FIT).map(::BarAction) + effects +
                         listOf(
                             EditAction.VOLUME,
-                            EditAction.SPLIT,
                             EditAction.SPEED,
                             EditAction.LOOP,
                             EditAction.REPLACE,
@@ -266,6 +276,7 @@ object ClipActions {
             }
         val delete = listOf(BarAction(EditAction.DELETE))
         val frameLook = listOf(BarAction(EditAction.KEY_COLOUR), BarAction(EditAction.PICTURE_AREA))
+        val trim = listOf(BarAction(EditAction.TRIM)) + listOfNotNull(facts.split?.let { BarAction(EditAction.SPLIT, it) })
         return when (kind) {
             SelectionKind.TEXT -> {
                 listOf(BarAction(EditAction.EDIT_TEXT)) +
@@ -285,21 +296,22 @@ object ClipActions {
                     delete
             }
 
+            // A picture-in-picture video always has its Split (greyed where it can't be cut), so Rotate stays fourth.
             SelectionKind.PIP_VIDEO -> {
-                listOf(
-                    EditAction.TRIM,
-                    EditAction.FIT,
-                    EditAction.ADD_CAPTION,
-                    EditAction.ROTATE,
-                    EditAction.VOLUME,
-                    EditAction.POSITION,
-                ).map(::BarAction) +
+                listOf(BarAction(EditAction.TRIM), BarAction(EditAction.SPLIT, facts.split == true)) +
+                    listOf(
+                        EditAction.ADD_CAPTION,
+                        EditAction.ROTATE,
+                        EditAction.FIT,
+                        EditAction.VOLUME,
+                        EditAction.POSITION,
+                    ).map(::BarAction) +
                     listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.hasVideoSound }) + moves + delete
             }
 
             SelectionKind.SOUND -> {
                 listOfNotNull(BarAction(EditAction.CHANGE_VOICE, opensPanel = true).takeIf { facts.isVoice }) +
-                    listOf(EditAction.TRIM, EditAction.VOLUME, EditAction.FADE).map(::BarAction) +
+                    trim + listOf(EditAction.VOLUME, EditAction.FADE).map(::BarAction) +
                     listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.isMusic }) +
                     moves + delete
             }
