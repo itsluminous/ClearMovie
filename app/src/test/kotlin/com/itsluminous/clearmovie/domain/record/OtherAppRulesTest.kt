@@ -20,6 +20,33 @@ class OtherAppRulesTest {
     }
 
     @Test
+    fun `a Stop before the capture opened, or straight after Record, is too short even when the encoder wrote its padding`() {
+        // Seen on CI: the capture opened after Stop and a 47 ms clip of padding was saved.
+        val ms = 1_000_000L
+
+        fun outcome(
+            ok: Boolean,
+            tapMs: Long,
+            openMs: Long,
+            loudest: Int = 20_000,
+        ) = OtherAppTake.outcome(ok, tapMs * ms, openMs * ms, loudest)
+        assertThat(outcome(true, tapMs = 300, openMs = -200)).isEqualTo(OtherAppTake.Outcome.TOO_SHORT)
+        assertThat(outcome(true, tapMs = 2_000, openMs = -1)).isEqualTo(OtherAppTake.Outcome.TOO_SHORT)
+        assertThat(outcome(true, tapMs = 499, openMs = 400)).isEqualTo(OtherAppTake.Outcome.TOO_SHORT)
+        assertThat(outcome(false, tapMs = 100, openMs = 50, loudest = 0)).isEqualTo(OtherAppTake.Outcome.TOO_SHORT)
+    }
+
+    @Test
+    fun `a capture that opened late still keeps a real clip`() {
+        val ms = 1_000_000L
+        // 0.5 s after the tap, though only 0.1 s after a slow capture opened: kept.
+        assertThat(OtherAppTake.outcome(true, 500 * ms, 100 * ms, 20_000)).isEqualTo(OtherAppTake.Outcome.SAVE)
+        assertThat(OtherAppTake.outcome(true, 2_000 * ms, 1_600 * ms, 20_000)).isEqualTo(OtherAppTake.Outcome.SAVE)
+        assertThat(OtherAppTake.outcome(true, 2_000 * ms, 1_600 * ms, 0)).isEqualTo(OtherAppTake.Outcome.SILENT)
+        assertThat(OtherAppTake.outcome(false, 2_000 * ms, 1_600 * ms, 20_000)).isEqualTo(OtherAppTake.Outcome.FAILED)
+    }
+
+    @Test
     fun `clips follow one another, then go back to the playhead when the video is used up`() {
         assertThat(OtherAppTake.nextStart(cursorMs = 4_000, startMs = 2_000, videoEndMs = 20_000)).isEqualTo(4_000)
         // Under a second left where the last one ended: at the playhead the session started from, on another row.

@@ -19,6 +19,32 @@ object OtherAppTake {
 
     fun isSilent(loudest: Int): Boolean = loudest < SILENT_PEAK
 
+    /** A take stopped this soon after the tap on Record is too short, and keeps no file. */
+    const val TOO_SHORT_NS = 500_000_000L
+
+    /** What becomes of one clip. */
+    enum class Outcome { TOO_SHORT, SILENT, SAVE, FAILED }
+
+    /**
+     * One clip's outcome: [ok] whether the file was written whole, [stopAfterTapNs] how long after
+     * the tap on Record Stop was tapped, [stopAfterOpenNs] how long after the capture opened
+     * (negative when before), [loudest] its loudest sample. Stopped before the capture opened, the
+     * file holds only the encoder's padding; stopped straight after Record, nothing worth keeping.
+     * A failure within that time is said as too short too (nothing was recorded either way).
+     */
+    fun outcome(
+        ok: Boolean,
+        stopAfterTapNs: Long,
+        stopAfterOpenNs: Long,
+        loudest: Int,
+    ): Outcome =
+        when {
+            stopAfterOpenNs <= 0 || stopAfterTapNs < TOO_SHORT_NS -> Outcome.TOO_SHORT
+            ok && isSilent(loudest) -> Outcome.SILENT
+            ok -> Outcome.SAVE
+            else -> Outcome.FAILED
+        }
+
     /**
      * Where the next clip of a session goes: where the last one ended
      * ([cursorMs]), so clips recorded one after another play one after

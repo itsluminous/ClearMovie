@@ -348,6 +348,8 @@ class FloatingRecordButton(
                 }
 
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    // Where the finger lifted: a quick flick (or a busy phone) can lift past its last move.
+                    if (dragging && ev.actionMasked == MotionEvent.ACTION_UP) moveBy((ev.rawX - downX).toInt(), (ev.rawY - downY).toInt())
                     if (dragging) ended()
                     dragging = false
                 }

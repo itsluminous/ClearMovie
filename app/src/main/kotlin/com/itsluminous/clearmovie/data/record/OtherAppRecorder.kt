@@ -132,6 +132,8 @@ class OtherAppRecorder(
 
     /** One clip: its file and recorder are made, and the capture opened, off the main thread ([open]). */
     private class Take {
+        /** The tap on Record, on the monotonic clock. */
+        val tapNs = System.nanoTime()
         var pending: VoiceRecordings.Pending? = null
         var recorder: VoiceRecorder? = null
         var mic: CaptureSource? = null
@@ -221,7 +223,7 @@ class OtherAppRecorder(
                     send(OtherAppClip.Failed(target))
                     return@launch
                 }
-                // The clip starts with what plays from the tap on (a Stop meanwhile ends it at once).
+                // The clip starts with what plays once the capture is open (a Stop meanwhile ends it at once).
                 t.recorder?.startAt(t.openedNs)
             }
     }
@@ -250,22 +252,26 @@ class OtherAppRecorder(
                 withContext(Dispatchers.IO + NonCancellable) {
                     val result = recorder.finish(maxOf(stopNs, t.openedNs))
                     loudest = mic.loudest
-                    when {
-                        !result.ok && stopNs - t.openedNs < TOO_SHORT_NS -> {
+                    when (OtherAppTake.outcome(result.ok, stopNs - t.tapNs, stopNs - t.openedNs, loudest)) {
+                        OtherAppTake.Outcome.TOO_SHORT -> {
                             recordings.discard(pending)
                             OtherAppClip.TooShort(target)
                         }
 
-                        result.ok && OtherAppTake.isSilent(loudest) -> {
+                        OtherAppTake.Outcome.SILENT -> {
                             recordings.discard(pending)
                             OtherAppClip.Silent(target)
                         }
 
-                        result.ok && recordings.keep(pending) -> {
-                            OtherAppClip.Saved(target, pending.ref, result.durationMs)
+                        OtherAppTake.Outcome.SAVE -> {
+                            if (recordings.keep(pending)) {
+                                OtherAppClip.Saved(target, pending.ref, result.durationMs)
+                            } else {
+                                OtherAppClip.Failed(target)
+                            }
                         }
 
-                        else -> {
+                        OtherAppTake.Outcome.FAILED -> {
                             recordings.discard(pending)
                             OtherAppClip.Failed(target)
                         }
@@ -318,8 +324,5 @@ class OtherAppRecorder(
 
     private companion object {
         const val TAG = "OtherAppRecorder"
-
-        /** A take stopped this soon after its capture opened, that wrote nothing, was too short (else it failed). */
-        const val TOO_SHORT_NS = 500_000_000L
     }
 }

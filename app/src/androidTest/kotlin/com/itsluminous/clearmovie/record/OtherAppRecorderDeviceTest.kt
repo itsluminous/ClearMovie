@@ -57,6 +57,10 @@ class OtherAppRecorderDeviceTest {
     /** Plays [amplitude] of full scale at 440 Hz (0 for silence), in real time, as the playback capture does. */
     private class ToneSource(
         private val amplitude: Double,
+        /** How long the capture takes to open (a slow phone's, or a busy CI emulator's). */
+        private val openMs: Long = 0,
+        /** Whether it gives capture timestamps (Android's playback capture may not); without, arrival times are used. */
+        private val stamps: Boolean = false,
     ) : CaptureSource {
         override val sampleRate = 44_100
         override val silenced = false
@@ -71,6 +75,7 @@ class OtherAppRecorderDeviceTest {
             private set
 
         override fun start(): Boolean {
+            if (openMs > 0) Thread.sleep(openMs)
             startNs = System.nanoTime()
             return true
         }
@@ -89,7 +94,8 @@ class OtherAppRecorderDeviceTest {
             return buffer.size
         }
 
-        override fun timestamp(): Pair<Long, Long>? = null
+        override fun timestamp(): Pair<Long, Long>? =
+            if (!stamps || startNs == 0L) null else frames to startNs + frames * 1_000_000_000L / sampleRate
 
         override fun release() {
             released = true
@@ -182,6 +188,42 @@ class OtherAppRecorderDeviceTest {
             assertThat(recorder.unplaced.value).isEqualTo(0)
         }
         // The capture opened for that take was let go of, and nothing was left in the folder.
+        Thread.sleep(500)
+        assertThat(source.released).isTrue()
+        assertThat(mediaDir()?.listFiles().orEmpty().filter { it.name.startsWith("voice-") }).isEmpty()
+    }
+
+    @Test
+    fun stopBeforeASlowCaptureOpensIsTooShortAndLeavesNoFile() {
+        // Found on CI: the capture opened after Stop, and the encoder's padding was saved as a 47 ms clip.
+        for (stamps in listOf(false, true)) stopBeforeASlowCaptureOpens(stamps)
+    }
+
+    @Test
+    fun aSlowCaptureStillKeepsARealClip() {
+        val clip = recordFor(1_500) { ToneSource(0.3, openMs = 400) }
+        assertThat(clip).isInstanceOf(OtherAppClip.Saved::class.java)
+        // What played once the capture was open: about 1.1 s.
+        assertThat((clip as OtherAppClip.Saved).durationMs).isIn(800L..1_600L)
+    }
+
+    private fun stopBeforeASlowCaptureOpens(stamps: Boolean) {
+        val source = ToneSource(0.3, openMs = 400, stamps = stamps)
+        runBlocking {
+            withContext(Dispatchers.Main) {
+                recorder.prepare(target)
+                recorder.begin { source }
+                recorder.record()
+                recorder.stop()
+            }
+            val clip = withTimeout(10_000) { recorder.clips.first() }
+            assertThat(clip).isEqualTo(OtherAppClip.TooShort(target))
+            withTimeout(5_000) { recorder.state.first { it == OtherAppState.Ready(target) } }
+            withContext(Dispatchers.Main) {
+                recorder.placed()
+                recorder.end()
+            }
+        }
         Thread.sleep(500)
         assertThat(source.released).isTrue()
         assertThat(mediaDir()?.listFiles().orEmpty().filter { it.name.startsWith("voice-") }).isEmpty()

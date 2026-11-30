@@ -12,6 +12,7 @@ import com.itsluminous.clearmovie.domain.model.ProjectId
 import com.itsluminous.clearmovie.domain.model.TrackId
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,9 +38,9 @@ class FloatingRecordButtonDeviceTest {
     fun setUp() {
         shell("appops set ${context.packageName} SYSTEM_ALERT_WINDOW allow")
         prefs.edit().clear().commit()
-        // Out of the way of the bar: the home screen.
+        // Out of the way of the bar: the home screen (an earlier test may have left an app in front).
         shell("input keyevent KEYCODE_HOME")
-        SystemClock.sleep(1_000)
+        SystemClock.sleep(1_500)
     }
 
     @After
@@ -92,6 +93,7 @@ class FloatingRecordButtonDeviceTest {
 
     @Test
     fun aTapRecordsAndADragOnlyMoves() {
+        // From the default place, at the right edge, where every new install starts.
         val b = show()
         val start = bounds(b)
         val (x, y) = recordPoint(start)
@@ -100,13 +102,17 @@ class FloatingRecordButtonDeviceTest {
         assertThat(records.get()).isEqualTo(1)
         assertThat(bounds(b)).isEqualTo(start)
 
-        // A drag that starts on the Record button moves the bar by the finger's way and presses nothing.
-        shell("input swipe $x $y ${x - 300} ${y + 400} 600")
+        // A drag that starts on the Record button moves the bar by the finger's way and presses nothing (it ends where
+        // the finger lifted, even when the phone delivered few moves on the way).
+        val dx = -minOf(300, start.left)
+        assumeTrue("room to drag left", dx < -40)
+        shell("input swipe $x $y ${x + dx} ${y + 400} 600")
         SystemClock.sleep(800)
         val moved = bounds(b)
         assertThat(records.get()).isEqualTo(1)
         assertThat(stops.get()).isEqualTo(0)
-        assertThat(moved.left - start.left).isIn(-330..-270)
+        assertThat(moved.left - start.left).isIn((dx - 30)..(dx + 30))
+        assertThat(moved.left).isAtLeast(0)
         assertThat(moved.top - start.top).isIn(370..430)
 
         // Still a button after the move.
