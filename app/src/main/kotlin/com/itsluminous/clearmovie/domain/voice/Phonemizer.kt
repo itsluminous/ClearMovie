@@ -7,11 +7,14 @@ package com.itsluminous.clearmovie.domain.voice
  * English words through the pack's dictionary ([lexicon]), with simple
  * letter-to-sound rules for a word it does not have (names: "Priya",
  * "Arjun"), and numbers as words; Hindi through [HindiPhonemes]. Only
- * [tokens] the engine knows are kept.
+ * [tokens] the engine knows are kept, after [symbols] puts Hindi text's phonemes
+ * (and the English words in it) into the engine's own symbols: Kokoro's
+ * ([HindiPhonemes.forEngine]) or Piper's ([PiperPhonemes.forEngine], cm-voice-piper).
  */
 class Phonemizer(
     private val lexicon: (String) -> String?,
     private val tokens: Set<String>,
+    private val symbols: (String) -> String = HindiPhonemes::forEngine,
 ) {
     /** [text]'s phonemes, and the English words read by rule because the dictionary lacks them. */
     data class Result(
@@ -40,12 +43,12 @@ class Phonemizer(
                 val t = m.value
                 when {
                     t.first() in '०'..'९' || t.first().isDigit() -> hindiNumberWords(t).asSequence().map(HindiPhonemes::word)
-                    t.first() in MARKS || t.first() == '\u0964' -> sequenceOf(if (t.first() == '\u0964') "." else t)
+                    t.first() in MARKS || t.first() in DANDAS -> sequenceOf(if (t.first() in DANDAS) "." else t)
                     t.first().isLatinLetter() -> sequenceOf(word(t, byRule))
                     else -> sequenceOf(HindiPhonemes.word(t))
                 }
             }
-        return Result(join(parts.map(HindiPhonemes::forEngine).toList()), byRule)
+        return Result(join(parts.map(symbols).toList()), byRule)
     }
 
     private fun word(
@@ -78,9 +81,12 @@ class Phonemizer(
 
     companion object {
         private const val MARKS = ".,!?;:"
+
+        /** The danda and double danda, each read as a full stop. */
+        private const val DANDAS = "\u0964\u0965"
         private val WORD_OR_MARK = Regex("[A-Za-z][A-Za-z']*|\\d+|[.,!?;:]")
         private val HINDI_WORD_OR_MARK =
-            Regex("[\\u0900-\\u0963\\u0970-\\u097F\\u200C\\u200D]+|[०-९]+|[A-Za-z][A-Za-z']*|\\d+|[.,!?;:\\u0964]")
+            Regex("[\\u0900-\\u0963\\u0970-\\u097F\\u200C\\u200D]+|[०-९]+|[A-Za-z][A-Za-z']*|\\d+|[.,!?;:\\u0964\\u0965]")
 
         private fun Char.isLatinLetter() = this in 'a'..'z' || this in 'A'..'Z'
 
@@ -240,6 +246,10 @@ internal object EnglishRules {
             "ck" to "k",
             "ng" to "ŋ",
         )
+
+    /** Every symbol the rules may write (cm-voice-piper: each must be one Piper has, once mapped). */
+    internal val symbols: Set<String>
+        get() = (PAIRS.map { it.second } + ('a'..'z').flatMap { c -> listOf(of("$c"), of("${c}b"), of("b$c")) }).toSet()
 
     fun of(word: String): String {
         val w = word.lowercase().filter { it in 'a'..'z' }
@@ -465,4 +475,38 @@ object HindiPhonemes {
             .replace("ɦ", "h")
             .replace("ʱ", "ʰ")
             .replace("\u032A", "")
+}
+
+/**
+ * Phonemes in the symbols of Piper's Hindi voices (cm-voice-piper), espeak-ng's IPA with one
+ * symbol per code point (their tokens.txt). Unlike Kokoro, Piper has the dental mark, `ɦ` and
+ * the two-letter affricates, so the app's Hindi phonemes keep them; only breathy voice `ʱ`, which
+ * it lacks, becomes aspiration. English words in Hindi text come in Kokoro's symbols (its
+ * dictionary, or [EnglishRules]): their joined affricates and capital-letter diphthongs, none of
+ * which Piper has, become espeak's.
+ */
+object PiperPhonemes {
+    private val MAP =
+        mapOf(
+            'ʱ' to "ʰ",
+            'ʧ' to "tʃ",
+            'ʤ' to "dʒ",
+            'A' to "eɪ",
+            'I' to "aɪ",
+            'O' to "oʊ",
+            'Q' to "əʊ",
+            'W' to "aʊ",
+            'Y' to "ɔɪ",
+            'ᵊ' to "ə",
+        )
+
+    /** The length mark goes after a vowel's nasal mark, as espeak writes it (`ẽː`, not `eː̃`). */
+    private const val NASAL_AFTER_LENGTH = "\u02D0\u0303"
+    private const val NASAL_BEFORE_LENGTH = "\u0303\u02D0"
+
+    fun forEngine(phonemes: String): String {
+        val sb = StringBuilder(phonemes.length + 8)
+        for (c in phonemes) sb.append(MAP[c] ?: c)
+        return sb.toString().replace(NASAL_AFTER_LENGTH, NASAL_BEFORE_LENGTH)
+    }
 }

@@ -1,5 +1,6 @@
 package com.itsluminous.clearmovie.data.voice
 
+import com.itsluminous.clearmovie.domain.model.PiperVoice
 import com.itsluminous.clearmovie.domain.model.SpokenLanguage
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.voice.HindiModel
@@ -46,7 +47,8 @@ data class PackAddResult(
  * Hindi HD (cm-hindi-voices) lives in the same folder: a split zip is taken in
  * piece by piece (each checked), then unzipped from its pieces read in order.
  * [hindiModel] is what this phone's memory runs; files it cannot run are never
- * taken in.
+ * taken in. Piper's Hindi voices (cm-voice-piper) are an add-on in the same
+ * folder too: one zip, `tts-piper/`, with its own Remove.
  */
 class VoicePackStore(
     filesDir: File,
@@ -63,6 +65,9 @@ class VoicePackStore(
 
     val ttsDir: File get() = File(root, VoicePackFile.folderOf(VoicePackFile.VOICES))
     val libDir: File get() = File(root, "lib/$abi")
+
+    /** Piper's Hindi voices (cm-voice-piper): each model, and the phonemes they read. */
+    val piperDir: File get() = File(root, VoicePackFile.folderOf(VoicePackFile.VOICES_PIPER_HI))
 
     /** The voices file: Hindi HD's, with the two extra Indian voices, once it is added. */
     val voicesFile: File
@@ -105,6 +110,30 @@ class VoicePackStore(
     /** Whether Hindi HD's voices file, with the two extra Indian voices, is here. */
     fun hdVoicesReady(): Boolean = partAdded(VoicePackFile.VOICES_HI_HD)
 
+    /** Whether Piper's Hindi voices are here (cm-voice-piper). */
+    fun piperReady(): Boolean = partAdded(VoicePackFile.VOICES_PIPER_HI)
+
+    /** Whether the pack's own voices file is here: its English dictionary helps Piper read English words in Hindi text. */
+    fun voicesAdded(): Boolean = partAdded(VoicePackFile.VOICES)
+
+    /** The bytes Piper's Hindi voices take, as the app's manifest lists them; 0 when they are not here. */
+    fun piperBytes(): Long = manifest.piper().filter(::isAdded).sumOf { it.unpackedBytes }
+
+    /** Piper's Hindi voices, with the engine they need, still to add (empty: here, or the phone cannot run the pack). */
+    fun piperMissing(): List<VoicePackFile> = missing(null, PiperVoice.HINDI_MALE)
+
+    /**
+     * Removes Piper's Hindi voices (cm-voice-piper), and what was downloaded of them; the rest of
+     * the pack stays. The marker goes before the folder, so a removal cut short leaves them missing.
+     */
+    fun removePiper() {
+        val files = manifest.piper()
+        for (f in files) marker(f).delete()
+        clearDownloadsOf(files)
+        piperDir.walkTopDown().forEach { it.setWritable(true, true) }
+        piperDir.deleteRecursively()
+    }
+
     /** Whether the engine for this phone's processor type is here (cm-voice-phone-tts: a phone voice's words need no voices file). */
     fun engineAdded(): Boolean = manifest.files.any { it.part == VoicePackFile.ENGINE && fits(it) && isAdded(it) }
 
@@ -117,7 +146,8 @@ class VoicePackStore(
      * recognizer (cm-hindi-hd-choice: the one the user picked; by default the best this phone
      * runs, and never more than that), unless one is already here. Without [voices] (a voice
      * that is not the pack's, cm-voice-phone-tts) only the engine and recognizer for [speech]
-     * are asked for, and typed words need nothing.
+     * are asked for, and typed words need nothing; a Piper voice (cm-voice-piper) also needs
+     * the engine and its own voices file for typed words.
      */
     fun missing(
         speech: SpokenLanguage?,
@@ -125,10 +155,12 @@ class VoicePackStore(
         hindi: HindiModel = hindiModel,
         voices: Boolean = voice?.usesPack ?: true,
     ): List<VoicePackFile> {
-        if (!supported || (!voices && speech == null)) return emptyList()
+        val piper = voice?.needsPiper == true
+        if (!supported || (!voices && !piper && speech == null)) return emptyList()
         val want =
             manifest.needed(abi, if (speech == SpokenLanguage.HINDI) null else speech, voices).toMutableSet()
         if (voice?.needsHd == true) want += manifest.files.filter { it.part == VoicePackFile.VOICES_HI_HD }
+        if (piper) want += manifest.piper()
         if (speech == SpokenLanguage.HINDI && !hindiReady()) want += manifest.hindiSpeech(minOf(hindi, hindiModel))
         return manifest.files.filter { it in want && fits(it) && !isAdded(it) }
     }
@@ -484,5 +516,8 @@ class VoicePackStore(
 
         /** The app's own copy of Hindi HD's manifest (cm-hindi-voices), an add-on to the pack above. */
         const val HINDI_HD_MANIFEST_ASSET = "voice-pack/manifest-hindi-hd-v1.json"
+
+        /** The app's own copy of the Piper Hindi voices' manifest (cm-voice-piper), another add-on. */
+        const val PIPER_MANIFEST_ASSET = "voice-pack/manifest-piper-hindi-v1.json"
     }
 }

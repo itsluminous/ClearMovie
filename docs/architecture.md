@@ -22,7 +22,7 @@ their imports.
 | `data.project` | `ProjectRepository` (autosave, named save, recovery), `AutosaveGuard`, `NewVideos` (new drafts), `ShareDrafts` (a share's pending draft), `ProjectMedia` (a project's files) | `ui` |
 | `data.preset` | `PresetStore`, the key-colour check, `LoudnessMeter`, `MediaProbe` | `ui` |
 | `data.media` | `MediaAccess`, `MediaResolver`, `MediaCopier`, `CopyBudget`, `MediaPermissions`, persisted grants, `newMainItems` (picked items to clips); for shares `ShareLinks`, `ShareTypes`, `CaptureOrder` and `CaptureDates`, `PendingShare` | `ui` |
-| `data.voice` | `VoicePackStore` (the voice pack on the phone, and taking in downloaded files), `VoiceEngine` (Vosk and Kokoro from the pack), `VoiceTools` / `PackVoiceTools` (a recording's words, and words to a new voice file); `VoiceSource` and `VoiceSources` (where voices come from), `SpokenVoices` (the phrase fitting and file every source shares), `PhoneVoiceSource`, `PhoneTts` / `AndroidPhoneTts` and `Wav` (the phone's own voices, cm-voice-phone-tts); the pack download (cm-voice-pack-download): `PackDownloader` (the only code that uses the network), `PackDownloadJob`, `PackDownloads` | `ui` |
+| `data.voice` | `VoicePackStore` (the voice pack on the phone, and taking in downloaded files), `VoiceEngine` (Vosk and Kokoro from the pack), `VoiceTools` / `PackVoiceTools` (a recording's words, and words to a new voice file); `VoiceSource` and `VoiceSources` (where voices come from), `SpokenVoices` (the phrase fitting and file every source shares), `PhoneVoiceSource`, `PhoneTts` / `AndroidPhoneTts` and `Wav` (the phone's own voices, cm-voice-phone-tts); `PiperVoiceSource` (Piper's Hindi voices, cm-voice-piper); the pack download (cm-voice-pack-download): `PackDownloader` (the only code that uses the network), `PackDownloadJob`, `PackDownloads` | `ui` |
 | `data.record` | `VoiceRecorder` (microphone to AAC in M4A), `MicSource` and `AudioRecordMic`, `VoiceRecordings` (the files, and removing unused ones) | `ui` |
 | `data.files` | `AppFiles` (where files live), `SafeFileName`, `StorageUsage` | `ui` |
 | `data.export` | `ExportStore`: the export's hidden-then-shown entry in `Movies/ClearMovie` | `ui` |
@@ -808,9 +808,9 @@ the screen; the playhead is saved by `EditorViewModel`.
   (`hi-IN`, `en-IN`, `en-GB` or `en-US`; a malformed or unknown id is
   refused as an unknown enum value was; schema 9). A `VoiceSource` speaks
   the voices of its `kind`: `VoiceTools` (the pack) and the `VoiceSources`
-  list from `RecordModule`, today `PhoneVoiceSource`; a new source (Piper,
-  Gemini) adds its own kind of `VoiceChoice` and goes into that list
-  (`usesPack` is true for No change and the pack only). The controller asks
+  list from `RecordModule`, today `PiperVoiceSource` then `PhoneVoiceSource`;
+  a new source (Gemini) adds its own kind of `VoiceChoice` and goes into
+  that list (`usesPack` is true for No change and the pack only). The controller asks
   the voice's own source to speak it, and every source makes its file
   through `SpokenVoices` (each phrase at its time, up to 1.3x faster,
   AAC-LC in M4A), so the plan, loudness and ducking treat them alike.
@@ -851,6 +851,45 @@ the screen; the playhead is saved by `EditorViewModel`.
   items. Tested with a fake engine (`RecordModule.testPhoneTts`, debug
   builds only): `PhoneVoiceDeviceTest`; `PhoneTtsRealCheck` (`-e
   cm.phonetts true`) renders with the device's real engine.
+- **Piper's Hindi voices** (cm-voice-piper). `PiperVoice` (`Source.PIPER`,
+  ids `piper_hindi_male` and `piper_hindi_female`, schema 9 as for phone
+  voices, which no release has written yet) is rhasspy's Piper `hi_IN`
+  pratham and priyamvada, medium, in k2-fsa's int8 export. They come in a
+  third add-on, `voice-packs/piper-hindi-v1/` (one zip, part
+  `voices-piper-hi`, into `tts-piper/`; manifest
+  `assets/voice-pack/manifest-piper-hindi-v1.json`, checked equal to the
+  folder's by a unit test, merged after Hindi HD's and pinned at the commit
+  that added the folder, `PIPER_HINDI_COMMIT`). They are CC BY-NC-SA 4.0,
+  for non-commercial use only: the zip carries the legal code and a
+  notice, the app carries both in
+  `assets/licenses/CC-BY-NC-SA-4.0-piper-hindi.txt` (with both model
+  cards), the Storage row's Licence shows it, and the pack dialog, the
+  Storage row and "Voice in the video" (its supporting line, while a Piper
+  voice is chosen) say so. `PiperVoiceSource` lists them where the pack runs
+  (its engine not known to fail) and its Piper file is in this app's
+  manifest, under the menu's "Voice pack" header after the pack's own
+  voices (`voiceGroup` groups `PACK` and `PIPER`), for Hindi only; they are
+  listed with the other sources, so only once Change voice is on. A Piper
+  voice needs the engine and its own file (`needsPiper`), never the voices
+  file, so choosing one asks for those as a pack voice asks for its files,
+  and an engine that fails takes them away with the pack's.
+  `PackVoiceTools.speak` makes them under the pack's lock: the app's Hindi
+  phonemes in Piper's espeak symbols (`PiperPhonemes`: affricates, `ɦ` and
+  the dental mark kept, which Kokoro's symbols drop, the nasal mark before
+  the length mark; English words through the voices file's dictionary when
+  it is here, else by rule, their Kokoro symbols mapped too), filtered to
+  its `tokens.txt`, each sentence spoken on its own by a VITS `OfflineTts`
+  (sherpa-onnx adds Piper's start, end and blank symbols) with 300 ms
+  between, then the shared
+  phrase fit and AAC file (`SpokenVoices`), so loudness and ducking treat
+  it as any voice. Settings > Storage has a Piper row (`PiperRow`,
+  `PiperOffer`): Download asks first with the pack's notice, Remove
+  (`VoicePackStore.removePiper`) takes its folder only; the whole pack's
+  Remove takes it too. `PiperVoiceDeviceTest` renders and exports with the
+  real engine when the engine zip and the Piper zip are under `piperpack/`
+  in the app's external files, and skips, saying why, without them or on an
+  app heap under 32 MB; `PiperScreenshots` (`-e pipershots <prefix>`)
+  takes its screens.
 - **Voice pack download** (cm-voice-pack-download). The internet is used
   for this alone. Download in the pack dialog starts the unique
   `VoicePackDownloadWorker` (WorkManager, a `dataSync` foreground worker

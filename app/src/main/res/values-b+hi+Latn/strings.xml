@@ -839,4 +839,24 @@
     <string name="settings_standard_hindi_download_title">Normal Hindi download karein?</string>
     <string name="settings_hindi_other_download">Awaaz pack ka ek aur download chal raha hai.</string>
     <string name="settings_hindi_removing">Hataya ja raha hai…</string>
+    <string name="voice_piper_hindi_male">Piper, Hindi, purush</string>
+    <string name="voice_piper_hindi_female">Piper, Hindi, mahila</string>
+    <string name="pack_piper_licence">Piper ki Hindi awaazein sirf non-commercial use ke liye hain (CC\u00A0BY-NC-SA\u00A04.0).</string>
+    <string name="settings_piper_title">Piper Hindi awaazein</string>
+    <!-- %1$s and %2$s are sizes such as 27 MB. -->
+    <string name="settings_piper_offer">Do aur Hindi awaazein, purush aur mahila. Sirf non-commercial use ke liye (CC\u00A0BY-NC-SA\u00A04.0). Download: %1$s. Jodne ke baad yeh %2$s jagah lengi.</string>
+    <!-- %1$s and %2$s are sizes such as 27 MB. -->
+    <string name="settings_piper_offer_with_pack">Do aur Hindi awaazein, purush aur mahila. Sirf non-commercial use ke liye (CC\u00A0BY-NC-SA\u00A04.0). Download: %1$s, awaaz pack ke us engine ke saath jo inhe chahiye. Jodne ke baad awaazein aur engine %2$s jagah lenge.</string>
+    <string name="settings_piper_added">Jud gayin. \"Piper, Hindi, purush\" aur \"Piper, Hindi, mahila\" Hindi awaazon ki list mein hain. Sirf non-commercial use ke liye (CC\u00A0BY-NC-SA\u00A04.0).</string>
+    <string name="settings_piper_download_title">Piper Hindi awaazein download karein?</string>
+    <string name="settings_piper_remove_title">Piper Hindi awaazein hatayein?</string>
+    <!-- %1$s is a size such as 37 MB. -->
+    <string name="settings_piper_remove_body">Isse %1$s khaali hoga. Inse banayi gayi awaazein aapke video mein rahengi.</string>
+    <string name="voice_piper_licence_note">Sirf non-commercial use ke liye (CC\u00A0BY-NC-SA\u00A04.0)</string>
+    <string name="settings_piper_added_off">Jud gayin. Inhe use karne ke liye upar Swar badlein chalu karein. Sirf non-commercial use ke liye (CC\u00A0BY-NC-SA\u00A04.0).</string>
+    <string name="settings_piper_licence">Licence</string>
+    <string name="settings_piper_licence_title">Piper Hindi awaazon ka licence</string>
+    <string name="settings_piper_not_added">Nahin judin</string>
+    <string name="settings_storage_voice_pack_includes_piper">Ismein neeche di gayi Piper Hindi awaazein bhi shaamil hain.</string>
+    <string name="settings_storage_voice_pack_includes_all">Ismein neeche di gayi Hindi speech recognition aur Piper Hindi awaazein bhi shaamil hain.</string>
 </resources>

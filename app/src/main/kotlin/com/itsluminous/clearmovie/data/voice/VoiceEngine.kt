@@ -12,6 +12,7 @@ import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import org.json.JSONObject
 import org.vosk.LibVosk
 import org.vosk.LogLevel
@@ -187,6 +188,96 @@ class VoiceEngine(
         }
 
         override fun close() = tts.release()
+    }
+
+    /** Opens Piper's voice [model] (cm-voice-piper: a model file's name without `.onnx`) for one job; release it after. */
+    fun piper(model: String): PiperSpeaker {
+        check(load()) { "engine not loaded" }
+        return PiperSpeaker(File(store.piperDir, "$model.onnx"), File(store.piperDir, "tokens.txt"))
+    }
+
+    /**
+     * One of Piper's Hindi voices (cm-voice-piper), a VITS model run by the same sherpa-onnx as
+     * Kokoro, speaking the app's own phonemes (no espeak). It runs sentences together, so each is
+     * spoken on its own, with [SENTENCE_GAP_MS] of silence between them.
+     */
+    class PiperSpeaker(
+        model: File,
+        tokens: File,
+    ) : AutoCloseable {
+        private val tts =
+            OfflineTts(
+                null,
+                OfflineTtsConfig(
+                    model =
+                        OfflineTtsModelConfig(
+                            vits = OfflineTtsVitsModelConfig(model = model.path, tokens = tokens.path),
+                            numThreads = THREADS,
+                            debug = false,
+                            provider = "cpu",
+                        ),
+                ),
+            )
+
+        /** The engine's sample rate (22.05 kHz for these voices). */
+        val rate: Int get() = tts.sampleRate()
+
+        /** [phonemes] spoken at [speed], as 16-bit samples at [rate]. */
+        fun speak(
+            phonemes: String,
+            speed: Float,
+        ): ShortArray {
+            val gap = ShortArray((rate * SENTENCE_GAP_MS / 1000 / speed).toInt())
+            val pieces = mutableListOf<ShortArray>()
+            sentences(phonemes).forEachIndexed { i, parts ->
+                if (i > 0) pieces += gap
+                for (part in parts) {
+                    val config = GenerationConfig()
+                    config.speed = speed
+                    config.phonemeCodepoints = arrayOf(part.codePoints().toArray())
+                    val samples = tts.generateWithConfig("", config).samples
+                    pieces += ShortArray(samples.size) { (samples[it].coerceIn(-1f, 1f) * Short.MAX_VALUE).roundToInt().toShort() }
+                }
+            }
+            return ShortArray(pieces.sumOf { it.size }).also { out ->
+                var at = 0
+                pieces.forEach { p ->
+                    p.copyInto(out, at)
+                    at += p.size
+                }
+            }
+        }
+
+        override fun close() = tts.release()
+
+        companion object {
+            /** The pause between two sentences of one phrase, as between two typed phrases. */
+            const val SENTENCE_GAP_MS = 300
+
+            /** Phonemes per engine call, which bounds its memory: a longer sentence is said in parts cut at a space, with no pause. */
+            private const val MAX_PHONEMES = MAX_TOKENS
+
+            /**
+             * [phonemes] as the sentences to speak, each cut after its mark, and each in the parts said
+             * one call at a time (a long one cut at its last space within [MAX_PHONEMES]); sentences with
+             * no sound to say (marks only) are dropped. sherpa-onnx itself adds Piper's start, end and
+             * blank symbols around each part (v2.0.3, `PiperPhonemesToIdsVits`).
+             */
+            fun sentences(phonemes: String): List<List<String>> =
+                phonemes.split(Regex("(?<=[.!?])\\s*")).map { it.trim() }.filter { p -> p.any { it.isLetter() } }.map { sentence ->
+                    val parts = mutableListOf<String>()
+                    var rest = sentence
+                    while (rest.codePointCount(0, rest.length) > MAX_PHONEMES) {
+                        val limit = rest.offsetByCodePoints(0, MAX_PHONEMES)
+                        val cut = rest.lastIndexOf(' ', limit)
+                        val at = if (cut > 0) cut + 1 else limit
+                        parts += rest.substring(0, at).trim()
+                        rest = rest.substring(at).trim()
+                    }
+                    if (rest.isNotEmpty()) parts += rest
+                    parts
+                }
+        }
     }
 
     companion object {

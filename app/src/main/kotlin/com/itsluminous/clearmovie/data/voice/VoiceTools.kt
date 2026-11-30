@@ -4,6 +4,7 @@ import android.util.Log
 import com.itsluminous.clearmovie.data.files.AppFiles
 import com.itsluminous.clearmovie.data.record.VoiceRecordings
 import com.itsluminous.clearmovie.domain.model.MediaRef
+import com.itsluminous.clearmovie.domain.model.PiperVoice
 import com.itsluminous.clearmovie.domain.model.ProjectId
 import com.itsluminous.clearmovie.domain.model.SpokenLanguage
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
@@ -12,6 +13,7 @@ import com.itsluminous.clearmovie.domain.voice.HeardWord
 import com.itsluminous.clearmovie.domain.voice.HindiModel
 import com.itsluminous.clearmovie.domain.voice.Phonemizer
 import com.itsluminous.clearmovie.domain.voice.Phrases
+import com.itsluminous.clearmovie.domain.voice.PiperPhonemes
 import com.itsluminous.clearmovie.domain.voice.VoicePackFile
 import com.itsluminous.clearmovie.domain.voice.VoicePackManifest
 import com.itsluminous.clearmovie.domain.voice.roomToDownload
@@ -105,6 +107,15 @@ interface VoiceTools : VoiceSource {
     /** Removes what was downloaded of [files] only, leaving the other files' downloads to carry on from. */
     fun clearDownloadsOf(files: List<VoicePackFile>) = Unit
 
+    /** Piper's Hindi voices (cm-voice-piper), with the engine they need, still to add (empty: here, or none). */
+    fun piperMissing(): List<VoicePackFile> = emptyList()
+
+    /** The room Piper's Hindi voices take on the phone; 0 when they are not here. */
+    fun piperBytes(): Long = 0
+
+    /** Removes Piper's Hindi voices; the rest of the pack stays. */
+    fun removePiper() = Unit
+
     /**
      * How many more bytes the phone must free before [files] can be downloaded and added (0: none):
      * what they need unpacked, less what is already downloaded of them (pieces still downloading
@@ -180,7 +191,7 @@ interface VoiceTools : VoiceSource {
         progress: (Float) -> Unit = {},
     ): List<VoicePhrase>
 
-    /** One of the pack's voices speaking [phrases] ([VoiceSource.speak]). */
+    /** One of the pack's voices, or Piper's (cm-voice-piper: an add-on of the pack), speaking [phrases] ([VoiceSource.speak]). */
     override fun speak(
         projectId: ProjectId,
         phrases: List<VoicePhrase>,
@@ -273,6 +284,13 @@ class PackVoiceTools(
 
     override fun clearDownloadsOf(files: List<VoicePackFile>) = synchronized(this) { store.clearDownloadsOf(files) }
 
+    override fun piperMissing() = synchronized(this) { store.piperMissing() }
+
+    override fun piperBytes() = synchronized(this) { store.piperBytes() }
+
+    // Under the same lock as speaking: a Piper voice is never spoken from files being removed.
+    override fun removePiper() = synchronized(this) { store.removePiper() }
+
     override fun notAdded() = if (store.supported) store.manifest.files.filter { store.fits(it) && !store.isAdded(it) } else emptyList()
 
     override fun addPackFiles(
@@ -360,6 +378,7 @@ class PackVoiceTools(
         progress: (Float) -> Unit,
     ): SpokenVoice =
         synchronized(this) {
+            if (voice is PiperVoice) return@synchronized speakPiper(projectId, phrases, voice, language, lengthMs, progress)
             require(voice.source == VoiceChoice.Source.PACK && voice.speaks(language)) { "That voice can't say these words" }
             val said = phrases.filter { it.text.isNotBlank() }
             if (said.isEmpty()) throw VoiceFailure(VoiceFailure.Reason.NO_WORDS)
@@ -409,6 +428,67 @@ class PackVoiceTools(
             )
             result
         }
+
+    /**
+     * [phrases] in one of Piper's Hindi voices (cm-voice-piper), under the pack's lock: the app's own
+     * Hindi phonemes (English words in them through the pack's dictionary when its voices file is
+     * here, else read by rule), each phrase fitted and written as the pack's voices are.
+     */
+    private fun speakPiper(
+        projectId: ProjectId,
+        phrases: List<VoicePhrase>,
+        voice: PiperVoice,
+        language: SpokenLanguage,
+        lengthMs: Long?,
+        progress: (Float) -> Unit,
+    ): SpokenVoice {
+        require(voice.speaks(language)) { "That voice can't say these words" }
+        val said = phrases.filter { it.text.isNotBlank() }
+        if (said.isEmpty()) throw VoiceFailure(VoiceFailure.Reason.NO_WORDS)
+        val t = Steps()
+        if (store.missing(null, voice).isNotEmpty()) throw VoiceFailure(VoiceFailure.Reason.NO_PACK)
+        if (!engine.load()) throw VoiceFailure(VoiceFailure.Reason.NO_ENGINE)
+        if ((lengthMs ?: 0) > MAX_MS) throw VoiceFailure(VoiceFailure.Reason.TOO_LONG)
+        val engineMs = t.lap()
+        progress(Float.NaN)
+        val lexicon = if (store.voicesAdded()) lexicon() else emptyMap()
+        // Piper's own symbols (cm-voice-piper): espeak IPA, with its affricates and dental mark.
+        val phonemizer = Phonemizer({ lexicon[it] }, VoiceEngine.tokens(store.piperDir), PiperPhonemes::forEngine)
+        val byRule = mutableListOf<String>()
+        val ph =
+            said.map {
+                val r = phonemizer.hindi(it.text)
+                byRule += r.byRule
+                r.phonemes
+            }
+        val dictionaryMs = t.lap()
+        progress(Float.NaN)
+        var modelMs = 0L
+        val spoken =
+            engine.piper(voice.model).use { speaker ->
+                modelMs = t.lap()
+                progress(0f)
+                val phraseVoice =
+                    object : PhraseVoice {
+                        override val rate: Int = speaker.rate
+
+                        override fun say(
+                            index: Int,
+                            speed: Float,
+                        ) = speaker.speak(ph[index], speed)
+                    }
+                SpokenVoices.say(said, lengthMs, phraseVoice, progress)
+            }
+        val phrasesMs = t.lap()
+        val result = SpokenVoices.write(projectId, said, lengthMs, spoken, recordings, byRule, progress)
+        // Only the times and the length, never the words (cm-voice-progress).
+        Log.i(
+            TAG,
+            "Piper voice made in ${t.totalMs} ms: engine $engineMs, phonemes $dictionaryMs, model $modelMs, " +
+                "phrases $phrasesMs, file ${t.lap()}; ${result.lengthMs} ms long",
+        )
+        return result
+    }
 
     /** How long each step of a job took, for the log. */
     private class Steps {

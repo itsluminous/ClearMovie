@@ -71,6 +71,7 @@ fun SettingsRoute(
     val storage by viewModel.storage.collectAsStateWithLifecycle()
     val voicePack by viewModel.voicePackBytes.collectAsStateWithLifecycle()
     val hindiHd by viewModel.hindiHd.collectAsStateWithLifecycle()
+    val piper by viewModel.piper.collectAsStateWithLifecycle()
     val crash by viewModel.crash.collectAsStateWithLifecycle()
     val voiceChange by viewModel.voiceChangeOn.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
@@ -105,6 +106,9 @@ fun SettingsRoute(
         onDownloadHindi = viewModel::downloadHindi,
         onCancelDownload = viewModel::cancelDownload,
         onRemoveHindi = viewModel::removeHindi,
+        piper = piper,
+        onDownloadPiper = viewModel::downloadPiper,
+        onRemovePiper = viewModel::removePiper,
         crashAtMs = crash?.atMs,
         onShareCrash = { crash?.let { shareCrash(context, it.text) } },
         voiceChange = voiceChange,
@@ -199,6 +203,10 @@ fun SettingsScreen(
     onDownloadHindi: (HindiModel) -> Unit = {},
     onCancelDownload: () -> Unit = {},
     onRemoveHindi: (HindiModel) -> Unit = {},
+    /** The Piper Hindi voices' row (cm-voice-piper); null where the pack cannot run or has none. */
+    piper: PiperOffer? = null,
+    onDownloadPiper: () -> Unit = {},
+    onRemovePiper: () -> Unit = {},
     /** When ClearMovie last crashed, if a crash is kept: About then offers to share it. */
     crashAtMs: Long? = null,
     onShareCrash: () -> Unit = {},
@@ -314,14 +322,29 @@ fun SettingsScreen(
                         StorageRow(
                             stringResource(R.string.settings_storage_voice_pack),
                             sizeText(voicePackBytes),
-                            supporting = { if (hindiListed) StorageNote(stringResource(R.string.settings_storage_voice_pack_includes)) },
-                            actions = {
-                                StorageAction(
-                                    stringResource(R.string.settings_remove_voice_pack),
-                                    { confirm = true },
-                                    SETTINGS_REMOVE_PACK_TAG,
-                                )
+                            supporting = {
+                                // Piper's voices (cm-voice-piper) are counted in it too, once they are here.
+                                val piperListed = piper?.added == true
+                                when {
+                                    hindiListed && piperListed -> R.string.settings_storage_voice_pack_includes_all
+                                    hindiListed -> R.string.settings_storage_voice_pack_includes
+                                    piperListed -> R.string.settings_storage_voice_pack_includes_piper
+                                    else -> null
+                                }?.let { StorageNote(stringResource(it)) }
                             },
+                            // Not while Piper's voices are being removed (cm-voice-piper): the pack is busy.
+                            actions =
+                                if (piper?.removing == true) {
+                                    null
+                                } else {
+                                    {
+                                        StorageAction(
+                                            stringResource(R.string.settings_remove_voice_pack),
+                                            { confirm = true },
+                                            SETTINGS_REMOVE_PACK_TAG,
+                                        )
+                                    }
+                                },
                         )
                         if (confirm) {
                             RemoveDialog(
@@ -339,11 +362,32 @@ fun SettingsScreen(
                         if (voicesOn ||
                             offer.onPhone.hd
                         ) {
-                            HindiHdRow(offer, onDownloadHindi, onCancelDownload, onRemoveHindi, canDownload = voicesOn)
+                            HindiHdRow(
+                                offer,
+                                onDownloadHindi,
+                                onCancelDownload,
+                                onRemoveHindi,
+                                canDownload = voicesOn,
+                                otherBusy = piper?.removing == true,
+                            )
                         }
                         // Where the phone runs Hindi HD, standard Hindi is the other choice (cm-hindi-hd-choice).
                         if (offer.model != HindiModel.SMALL && (voicesOn || offer.onPhone.standard)) {
-                            StandardHindiRow(offer, onDownloadHindi, onCancelDownload, onRemoveHindi)
+                            StandardHindiRow(offer, onDownloadHindi, onCancelDownload, onRemoveHindi, otherBusy = piper?.removing == true)
+                        }
+                    }
+                    // Piper's Hindi voices (cm-voice-piper), by the same rule: with Change voice off, only while here.
+                    piper?.let { offer ->
+                        if (voicesOn || offer.added) {
+                            PiperRow(
+                                offer,
+                                onDownloadPiper,
+                                onCancelDownload,
+                                onRemovePiper,
+                                canDownload = voicesOn,
+                                otherRemoving = hindiHd?.busyRemoving == true,
+                                otherClaims = hindiHd?.downloadFor != null,
+                            )
                         }
                     }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))

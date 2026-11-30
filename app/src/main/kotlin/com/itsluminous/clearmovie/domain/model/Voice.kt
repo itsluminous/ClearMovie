@@ -15,8 +15,9 @@ import kotlinx.serialization.encoding.Encoder
  * change": the item plays the recording as it was made. The other voices
  * come from a [Source] (cm-voice-phone-tts): the bundled voice pack's
  * speakers ([BuiltInVoice], a Kokoro voice each, so an id sounds the same on
- * every phone), or one of the phone's own text-to-speech voices
- * ([PhoneVoice], which only the phone it is on may have). A voice is stored
+ * every phone), Piper's two Hindi voices in an add-on of the pack
+ * ([PiperVoice], cm-voice-piper), or one of the phone's own text-to-speech
+ * voices ([PhoneVoice], which only the phone it is on may have). A voice is stored
  * by its [id]; a preset can store one as its default. A new source adds its
  * own kind of voice here and to [Source]. The labels live in the app's strings.
  */
@@ -44,6 +45,12 @@ sealed interface VoiceChoice {
     val needsHd: Boolean get() = false
 
     /**
+     * Whether this voice is one of Piper's (cm-voice-piper): its model is the Piper add-on of the
+     * voice pack, spoken by the pack's engine, so even typed words need that add-on and the engine.
+     */
+    val needsPiper: Boolean get() = false
+
+    /**
      * Whether making this voice takes the voice pack's voices file: the pack's own speakers, and No
      * change (finding words for it asks for the voices too, so a voice can be made from them next).
      * A voice from elsewhere needs nothing from the pack for typed words, and only its speech
@@ -62,8 +69,11 @@ sealed interface VoiceChoice {
             else -> BuiltInVoice.INDIAN_FEMALE
         }
 
-    /** Where a voice is made: nowhere (No change), the voice pack, or the phone's own text-to-speech. */
-    enum class Source { NONE, PACK, PHONE }
+    /**
+     * Where a voice is made: nowhere (No change), the voice pack's voices, Piper's Hindi voices (an
+     * add-on of the pack, cm-voice-piper), or the phone's own text-to-speech.
+     */
+    enum class Source { NONE, PACK, PIPER, PHONE }
 
     enum class Gender { MALE, FEMALE }
 
@@ -97,7 +107,8 @@ sealed interface VoiceChoice {
         val PACK: List<VoiceChoice> get() = BuiltInVoice.entries.filter { it != BuiltInVoice.NONE }
 
         /** The voice with [id], or null for an id this version does not know (or a malformed one). */
-        fun fromId(id: String?): VoiceChoice? = BuiltInVoice.entries.firstOrNull { it.id == id } ?: PhoneVoice.fromId(id)
+        fun fromId(id: String?): VoiceChoice? =
+            BuiltInVoice.entries.firstOrNull { it.id == id } ?: PiperVoice.entries.firstOrNull { it.id == id } ?: PhoneVoice.fromId(id)
 
         /** The voice pack's voices that can say words in [language], No change first. */
         fun forLanguage(language: SpokenLanguage): List<VoiceChoice> = MENU.filter { it.speaks(language) }
@@ -126,6 +137,30 @@ enum class BuiltInVoice(
     override val source: VoiceChoice.Source get() = if (this == NONE) VoiceChoice.Source.NONE else VoiceChoice.Source.PACK
 
     override fun speaks(language: SpokenLanguage): Boolean = accent?.languages?.contains(language) ?: true
+}
+
+/**
+ * Piper's Hindi voices (cm-voice-piper): rhasspy's `hi_IN` pratham (male) and priyamvada
+ * (female), in the voice pack's Piper add-on and spoken by its engine. They say Hindi only, and
+ * are licensed for non-commercial use only (CC BY-NC-SA 4.0). [model] is the model file's name
+ * without `.onnx`.
+ */
+enum class PiperVoice(
+    override val id: String,
+    override val gender: VoiceChoice.Gender,
+    val model: String,
+) : VoiceChoice {
+    HINDI_MALE("piper_hindi_male", VoiceChoice.Gender.MALE, "hi_IN-pratham-medium"),
+    HINDI_FEMALE("piper_hindi_female", VoiceChoice.Gender.FEMALE, "hi_IN-priyamvada-medium"),
+    ;
+
+    override val source: VoiceChoice.Source get() = VoiceChoice.Source.PIPER
+    override val needsPiper: Boolean get() = true
+
+    override fun speaks(language: SpokenLanguage): Boolean = language == SpokenLanguage.HINDI
+
+    /** Its id, so a test tag or log names it apart from the pack's voices. */
+    override fun toString(): String = id
 }
 
 /** The languages and regions of the phone's own voices the app offers (cm-voice-phone-tts), in menu order. */

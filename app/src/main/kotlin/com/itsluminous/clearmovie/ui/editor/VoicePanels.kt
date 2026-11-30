@@ -67,11 +67,13 @@ import com.itsluminous.clearmovie.domain.model.BuiltInVoice
 import com.itsluminous.clearmovie.domain.model.Limits
 import com.itsluminous.clearmovie.domain.model.PhoneLocale
 import com.itsluminous.clearmovie.domain.model.PhoneVoice
+import com.itsluminous.clearmovie.domain.model.PiperVoice
 import com.itsluminous.clearmovie.domain.model.SpokenLanguage
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.VoicePhrase
 import com.itsluminous.clearmovie.domain.model.WordsSource
 import com.itsluminous.clearmovie.domain.voice.HindiModel
+import com.itsluminous.clearmovie.domain.voice.VoicePackFile
 import com.itsluminous.clearmovie.domain.voice.VoicePackManifest
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
 import com.itsluminous.clearmovie.ui.components.MAX_LABEL_LINES
@@ -116,6 +118,13 @@ fun VoiceChoice.labelRes(): Int =
             }
         }
 
+        is PiperVoice -> {
+            when (this) {
+                PiperVoice.HINDI_MALE -> R.string.voice_piper_hindi_male
+                PiperVoice.HINDI_FEMALE -> R.string.voice_piper_hindi_female
+            }
+        }
+
         is PhoneVoice -> {
             when (locale) {
                 PhoneLocale.HINDI -> R.string.voice_phone_hindi
@@ -136,15 +145,25 @@ private fun voiceGroup(
     options: List<VoiceChoice>,
     menu: VoiceMenu,
 ): String? {
-    if (menu.pack.isEmpty() || menu.others.isEmpty()) return null
-    val first = options.firstOrNull { it.source == voice.source }
-    return when {
-        first != voice -> null
-        voice.source == VoiceChoice.Source.PACK -> stringResource(R.string.voice_group_pack)
-        voice.source == VoiceChoice.Source.PHONE -> stringResource(R.string.voice_group_phone)
-        else -> null
+    // Headers only when the menu has voices of both groups.
+    if (menu.voices
+            .mapNotNull { it.source.groupRes() }
+            .distinct()
+            .size < 2
+    ) {
+        return null
     }
+    val group = voice.source.groupRes() ?: return null
+    return if (options.firstOrNull { it.source.groupRes() == group } == voice) stringResource(group) else null
 }
+
+/** The menu group a voice of this source is listed in: the voice pack's own and Piper's (cm-voice-piper) together, or the phone's. */
+private fun VoiceChoice.Source.groupRes(): Int? =
+    when (this) {
+        VoiceChoice.Source.PACK, VoiceChoice.Source.PIPER -> R.string.voice_group_pack
+        VoiceChoice.Source.PHONE -> R.string.voice_group_phone
+        VoiceChoice.Source.NONE -> null
+    }
 
 /**
  * A voice's name in [menu] (cm-voice-phone-tts): a phone voice is named by its language and region,
@@ -301,7 +320,15 @@ internal fun VoiceChoiceField(
         onPick = onVoice,
         modifier = modifier,
         enabled = menu.any,
-        supporting = if (menu.any) null else stringResource(R.string.voice_not_on_phone),
+        supporting =
+            when {
+                !menu.any -> stringResource(R.string.voice_not_on_phone)
+
+                // Piper's voices are licensed for non-commercial use only (cm-voice-piper): said beside them.
+                voice.needsPiper -> stringResource(R.string.voice_piper_licence_note)
+
+                else -> null
+            },
         group = { voiceGroup(it, options, menu) },
     )
 }
@@ -337,6 +364,9 @@ internal fun VoiceFields(
 
                     // A phone voice where the pack cannot run: typed words only, said before a recording is made.
                     forRecording && !voice.usesPack && menu.pack.isEmpty() -> stringResource(R.string.voice_words_not_on_phone)
+
+                    // Piper's voices are licensed for non-commercial use only (cm-voice-piper): said beside them.
+                    voice.needsPiper -> stringResource(R.string.voice_piper_licence_note)
 
                     else -> null
                 },
@@ -613,6 +643,12 @@ internal fun VoicePackDialog(voices: VoiceChoiceController) {
                     PackMode.CONFIRM -> {
                         Text(stringResource(R.string.pack_body, size(downloadBytes), size(unpacked)))
                         if (current.hindi != null) HindiChoice(current, ::size, voices::chooseHindi)
+                        // Piper's voices are not open source in the same way (cm-voice-piper): said before they download.
+                        if (current.files.any { it.part == VoicePackFile.VOICES_PIPER_HI }) {
+                            Text(
+                                stringResource(R.string.pack_piper_licence),
+                            )
+                        }
                         Text(stringResource(R.string.pack_privacy))
                         PackDownloadNotice(network, downloadBytes, current.room, ::size, Modifier.testTag(VOICE_PACK_WARNING_TAG))
                         BrowserInstead {

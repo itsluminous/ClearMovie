@@ -897,4 +897,24 @@
     <string name="settings_standard_hindi_download_title">Download standard Hindi?</string>
     <string name="settings_hindi_other_download">Another voice pack download is running.</string>
     <string name="settings_hindi_removing">Removing…</string>
+    <string name="voice_piper_hindi_male">Piper, Hindi, male</string>
+    <string name="voice_piper_hindi_female">Piper, Hindi, female</string>
+    <string name="pack_piper_licence">The Piper Hindi voices are for non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0).</string>
+    <string name="settings_piper_title">Piper Hindi voices</string>
+    <!-- %1$s and %2$s are sizes such as 27 MB. -->
+    <string name="settings_piper_offer">Two more Hindi voices, male and female. For non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0). Download: %1$s. Once added they take %2$s of space.</string>
+    <!-- %1$s and %2$s are sizes such as 27 MB. -->
+    <string name="settings_piper_offer_with_pack">Two more Hindi voices, male and female. For non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0). Download: %1$s, with the voice pack engine they need. Once added, the voices and the engine take %2$s of space.</string>
+    <string name="settings_piper_added">Added. \"Piper, Hindi, male\" and \"Piper, Hindi, female\" are in the voice list for Hindi. For non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0).</string>
+    <string name="settings_piper_download_title">Download the Piper Hindi voices?</string>
+    <string name="settings_piper_remove_title">Remove the Piper Hindi voices?</string>
+    <!-- %1$s is a size such as 37 MB. -->
+    <string name="settings_piper_remove_body">This frees %1$s. Voices you already made with them stay in your videos.</string>
+    <string name="voice_piper_licence_note">For non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0)</string>
+    <string name="settings_piper_added_off">Added. Turn on Change voice above to use them. For non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0).</string>
+    <string name="settings_piper_licence">Licence</string>
+    <string name="settings_piper_licence_title">Piper Hindi voices licence</string>
+    <string name="settings_piper_not_added">Not added</string>
+    <string name="settings_storage_voice_pack_includes_piper">Includes the Piper Hindi voices below.</string>
+    <string name="settings_storage_voice_pack_includes_all">Includes the Hindi speech recognition and the Piper Hindi voices below.</string>
 </resources>

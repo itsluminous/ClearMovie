@@ -831,4 +831,24 @@
     <string name="settings_standard_hindi_download_title">सामान्य हिंदी डाउनलोड करें?</string>
     <string name="settings_hindi_other_download">आवाज़ पैक का एक और डाउनलोड चल रहा है।</string>
     <string name="settings_hindi_removing">हटाया जा रहा है…</string>
+    <string name="voice_piper_hindi_male">पाइपर, हिन्दी, पुरुष</string>
+    <string name="voice_piper_hindi_female">पाइपर, हिन्दी, महिला</string>
+    <string name="pack_piper_licence">पाइपर की हिंदी आवाज़ें सिर्फ़ गैर-व्यावसायिक इस्तेमाल के लिए हैं (CC\u00A0BY-NC-SA\u00A04.0)।</string>
+    <string name="settings_piper_title">पाइपर हिंदी आवाज़ें</string>
+    <!-- %1$s and %2$s are sizes such as 27 MB. -->
+    <string name="settings_piper_offer">दो और हिंदी आवाज़ें, पुरुष और महिला। सिर्फ़ गैर-व्यावसायिक इस्तेमाल के लिए (CC\u00A0BY-NC-SA\u00A04.0)। डाउनलोड: %1$s। जोड़ने के बाद ये फ़ोन पर %2$s जगह लेंगी।</string>
+    <!-- %1$s and %2$s are sizes such as 27 MB. -->
+    <string name="settings_piper_offer_with_pack">दो और हिंदी आवाज़ें, पुरुष और महिला। सिर्फ़ गैर-व्यावसायिक इस्तेमाल के लिए (CC\u00A0BY-NC-SA\u00A04.0)। डाउनलोड: %1$s, आवाज़ पैक के उस इंजन के साथ जिसकी इन्हें ज़रूरत है। जोड़ने के बाद आवाज़ें और इंजन फ़ोन पर %2$s जगह लेंगे।</string>
+    <string name="settings_piper_added">जुड़ गईं। \"पाइपर, हिन्दी, पुरुष\" और \"पाइपर, हिन्दी, महिला\" हिंदी की आवाज़ों की सूची में हैं। सिर्फ़ गैर-व्यावसायिक इस्तेमाल के लिए (CC\u00A0BY-NC-SA\u00A04.0)।</string>
+    <string name="settings_piper_download_title">पाइपर हिंदी आवाज़ें डाउनलोड करें?</string>
+    <string name="settings_piper_remove_title">पाइपर हिंदी आवाज़ें हटाएँ?</string>
+    <!-- %1$s is a size such as 37 MB. -->
+    <string name="settings_piper_remove_body">इससे %1$s खाली होगा। इनसे बनाई गई आवाज़ें आपके वीडियो में रहेंगी।</string>
+    <string name="voice_piper_licence_note">सिर्फ़ गैर-व्यावसायिक इस्तेमाल के लिए (CC\u00A0BY-NC-SA\u00A04.0)</string>
+    <string name="settings_piper_added_off">जुड़ गईं। इन्हें इस्तेमाल करने के लिए ऊपर स्वर बदलें चालू करें। सिर्फ़ गैर-व्यावसायिक इस्तेमाल के लिए (CC\u00A0BY-NC-SA\u00A04.0)।</string>
+    <string name="settings_piper_licence">लाइसेंस</string>
+    <string name="settings_piper_licence_title">पाइपर हिंदी आवाज़ों का लाइसेंस</string>
+    <string name="settings_piper_not_added">नहीं जुड़ीं</string>
+    <string name="settings_storage_voice_pack_includes_piper">इसमें नीचे दी गई पाइपर हिंदी आवाज़ें भी शामिल हैं।</string>
+    <string name="settings_storage_voice_pack_includes_all">इसमें नीचे दी गई हिंदी शब्दों की पहचान और पाइपर हिंदी आवाज़ें भी शामिल हैं।</string>
 </resources>

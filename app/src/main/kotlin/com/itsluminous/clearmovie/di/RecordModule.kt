@@ -18,6 +18,7 @@ import com.itsluminous.clearmovie.data.voice.PackDownloads
 import com.itsluminous.clearmovie.data.voice.PackVoiceTools
 import com.itsluminous.clearmovie.data.voice.PhoneTts
 import com.itsluminous.clearmovie.data.voice.PhoneVoiceSource
+import com.itsluminous.clearmovie.data.voice.PiperVoiceSource
 import com.itsluminous.clearmovie.data.voice.VoicePackStore
 import com.itsluminous.clearmovie.data.voice.VoiceSources
 import com.itsluminous.clearmovie.data.voice.VoiceTools
@@ -107,7 +108,9 @@ object RecordModule {
         val base =
             asset(VoicePackStore.MANIFEST_ASSET) ?: return if (BuildConfig.DEBUG) TestableVoiceTools(VoiceTools.NONE) else VoiceTools.NONE
         // Hindi HD (cm-hindi-voices) is an add-on: without its manifest the pack works as before.
-        val manifest = asset(VoicePackStore.HINDI_HD_MANIFEST_ASSET)?.let { runCatching { base + it }.getOrNull() } ?: base
+        val withHd = asset(VoicePackStore.HINDI_HD_MANIFEST_ASSET)?.let { runCatching { base + it }.getOrNull() } ?: base
+        // Piper's Hindi voices (cm-voice-piper) are another add-on, the same way.
+        val manifest = asset(VoicePackStore.PIPER_MANIFEST_ASSET)?.let { runCatching { withHd + it }.getOrNull() } ?: withHd
         val abis = if (Process.is64Bit()) Build.SUPPORTED_64_BIT_ABIS else Build.SUPPORTED_32_BIT_ABIS
         val abi = abis.firstOrNull { manifest.supports(it) } ?: abis.firstOrNull().orEmpty()
         val memory = ActivityManager.MemoryInfo().also { context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(it) }.totalMem
@@ -152,6 +155,12 @@ object RecordModule {
         override fun standardHindiMissing() = tools.standardHindiMissing()
 
         override fun clearDownloadsOf(files: List<VoicePackFile>) = tools.clearDownloadsOf(files)
+
+        override fun piperMissing() = tools.piperMissing()
+
+        override fun piperBytes() = tools.piperBytes()
+
+        override fun removePiper() = tools.removePiper()
 
         override fun roomNeeded(files: List<VoicePackFile>) = tools.roomNeeded(files)
 
@@ -208,19 +217,21 @@ object RecordModule {
     }
 
     /**
-     * The voice sources besides the pack (cm-voice-phone-tts): the phone's own offline voices. A
-     * new source (Piper, Gemini) is added to this list.
+     * The voice sources besides the pack, in menu order: Piper's Hindi voices (cm-voice-piper, an
+     * add-on of the pack, spoken by [tools]), then the phone's own offline voices
+     * (cm-voice-phone-tts). A new source (Gemini) is added to this list.
      */
     @Provides
     @Singleton
     fun provideVoiceSources(
         @ApplicationContext context: Context,
         recordings: VoiceRecordings,
+        tools: VoiceTools,
     ): VoiceSources {
         val phone = AndroidPhoneTts(context)
         // The test seam only in a debug build (device tests); a release build uses the phone's engines directly.
         val tts: () -> PhoneTts = if (BuildConfig.DEBUG) ({ testPhoneTts ?: phone }) else ({ phone })
-        return VoiceSources(listOf(PhoneVoiceSource(tts, recordings, File(context.cacheDir, "phone-voice"))))
+        return VoiceSources(listOf(PiperVoiceSource(tools), PhoneVoiceSource(tts, recordings, File(context.cacheDir, "phone-voice"))))
     }
 
     /** The one class that uses the internet: it downloads voice pack files (cm-voice-pack-download). */

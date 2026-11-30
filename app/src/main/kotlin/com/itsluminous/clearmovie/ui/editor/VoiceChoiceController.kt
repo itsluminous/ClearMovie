@@ -285,7 +285,8 @@ class VoiceChoiceController(
         listing = true
         scope.launch {
             val lists = withContext(io) { others.map { s -> runCatching { s.voices() }.getOrNull() } }
-            menuState.value = menuState.value.copy(others = lists.flatMap { it.orEmpty() })
+            // Piper's voices run on the pack's engine (cm-voice-piper): none where it has turned out not to run meanwhile.
+            menuState.value = menuState.value.copy(others = lists.flatMap { it.orEmpty() }.filter { available || !it.needsPiper })
             listing = false
             if (lists.any { it == null }) return@launch
             listed = true
@@ -659,7 +660,8 @@ class VoiceChoiceController(
     /**
      * Shows the pack dialog when files are missing to voice words in [voice] (and, with [speech], to find
      * them); true when nothing is. Another source's voice (cm-voice-phone-tts) needs nothing for typed
-     * words, and only the engine and recognizer to find spoken ones.
+     * words, and only the engine and recognizer to find spoken ones; a Piper voice (cm-voice-piper)
+     * also needs its add-on and the engine for typed words.
      */
     fun askForPack(
         speech: SpokenLanguage?,
@@ -667,11 +669,12 @@ class VoiceChoiceController(
     ): Boolean {
         // Change voice off, or not read yet: nothing that needs the pack runs, and it is never offered.
         if (!voicesOn) return false
-        if (!voice.usesPack && speech == null) return true
+        val fromPack = voice.usesPack || voice.needsPiper
+        if (!fromPack && speech == null) return true
         val manifest = tools.manifest
         if (!available || manifest == null) {
             // Another source's voice says typed words here, but the words of a recording cannot be found.
-            if (!voice.usesPack) {
+            if (!fromPack) {
                 onNote(VoiceNote.WORDS_NOT_ON_THIS_PHONE)
             } else if (tools.supported && manifest != null) {
                 onNote(VoiceNote.NOT_ON_THIS_PHONE)
@@ -1123,7 +1126,9 @@ class VoiceChoiceController(
         askState.value = null
         availableState.value = false
         refreshMenu()
-        if (choiceState.value.usesPack) choiceState.value = VoiceChoice.NONE
+        // Piper's voices run on the same engine (cm-voice-piper), so they go too.
+        menuState.value = menuState.value.copy(others = menuState.value.others.filterNot { it.needsPiper })
+        if (choiceState.value.usesPack || choiceState.value.needsPiper) choiceState.value = VoiceChoice.NONE
         // Before the other sources are listed it is not known whether they have voices; then their own note is the true one.
         onNote(if (listed && menuState.value.others.isEmpty()) VoiceNote.NOT_ON_THIS_PHONE else VoiceNote.PACK_NOT_ON_THIS_PHONE)
     }
