@@ -30,6 +30,7 @@ import com.itsluminous.clearmovie.domain.voice.VoicePackManifest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Test
@@ -203,7 +204,11 @@ class RecordPausesVoiceChoiceTest {
         waitFor { checked.isNotEmpty() }
         // Making the third's voice from the timeline, out of turn, opens nothing.
         c.makeVoice(ids[2], item(2).voiceOver!!.phrases, VoiceChoice.BRITISH_FEMALE, SpokenLanguage.ENGLISH)
-        waitFor { item(2).voiceOver?.generated != null }
+        // Until the job has told its outcome, which it does once the item no longer waits for a voice: here its end
+        // runs on the worker's thread (the app's runs on the main thread), so the next job could otherwise end first
+        // and still see the third waiting.
+        runBlocking { withTimeout(10_000) { c.outcomes.first { it == VoiceOutcome.VOICE_MADE } } }
+        assertThat(item(2).voiceOver?.generated).isNotNull()
         assertThat(checked).containsExactly(ids[0])
         // The first's voice made: the second has no words and the third is done, so nothing opens.
         c.makeVoice(ids[0], item(0).voiceOver!!.phrases, VoiceChoice.BRITISH_FEMALE, SpokenLanguage.ENGLISH)
