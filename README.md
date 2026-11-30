@@ -88,7 +88,9 @@ What ClearMovie on `main` does:
 
 - **Presets** - one tap sets up the intro, the frame overlay (with its green window
   keyed out so your photos and videos show through) and the ending, which can be a
-  video or a closing voice clip. You can replace any part for a single video, or skip it.
+  video or a closing voice clip. A closing voice clip is one Ending item on the preset's
+  voice row. It plays over the last photos and videos and stays at the end by itself. You
+  can replace any part for a single video, or skip it.
 - **Your own presets** - make a new preset from Home, and edit or delete any preset there.
   A new install starts with none: Home shows your presets, then Start without a preset and
   New preset, each on a card the same size as a video under My videos. An install that had
@@ -97,8 +99,8 @@ What ClearMovie on `main` does:
   preset keeps a caption style (words, place, size, font, colour, outline, band and the
   animation it comes in with) that new captions start from, with a live preview, a
   Fill or fit choice for new photos and videos, a default animation for new photos, a
-  default transition between new items, and a default voice for new voice recordings,
-  each of which can still be changed in the editor.
+  default transition between new items, and a default voice for new voice recordings (with
+  Change voice on), each of which can still be changed in the editor.
 - **Set up the frame** - tap the frame's screen colour (like a green screen) to remove it, and
   drag the picture area to where your photos and videos should show. A frame item on the
   timeline has Colour and Area buttons to change them for one video.
@@ -115,11 +117,19 @@ What ClearMovie on `main` does:
   A selected photo or video has a "+" before and after it to add something right there, and
   a selected item has a handle at each end to trim it. With the video stopped, tap a photo,
   video, caption, frame or picture-in-picture item to see that moment in the preview. While
-  the video plays, tap any item to carry on from there.
+  the video plays, tap any item to carry on from there. The small bow tie between two items
+  marks a transition. A tap on it selects the item under it, and the item's Transition
+  button opens the transition.
 - **Big, labelled buttons** - tap any item for a toolbar of icons with names under them
-  (trim, fill or fit, split, speed, loop, photo duration, volume, text, transition, animation,
-  replace, delete). It scrolls sideways when there are more.
-- **Fill or fit** - the second button on every photo and video, picture-in-picture ones too:
+  (trim, split, rotate, fill or fit, speed, loop, photo duration, volume, text, transition,
+  animation, replace, delete). It scrolls sideways when there are more. A video's toolbar
+  starts with Trim, Split, Add caption, Rotate and Fill or fit, and a photo's with Duration,
+  Fill or fit, Add caption and Rotate.
+- **Split and rotate** - Split cuts a video (on the photos and videos row or in picture in
+  picture), music, a sound or a voice item in two, and the two parts play what the one did.
+  Rotate turns a photo or video a quarter turn clockwise with each tap, picture-in-picture
+  ones too.
+- **Fill or fit** - on every photo and video, picture-in-picture ones too:
   fill the frame, fit over a blurred copy of itself, or fit with black bars. A video's
   blurred copy moves with it, in the preview and in the saved video. A preset can set which
   one new photos and videos start with.
@@ -137,31 +147,46 @@ What ClearMovie on `main` does:
   goes, or turns it off. A frame you add with its own sound plays it too, with Volume
   and Lower for talk.
 - **Record voice** - add a voice row, tap its "+" and choose Record voice to speak while the
-  video plays, lined up with the picture.
-- **Voice in the video** - say a voice item in a British, Indian or American voice, male or
-  female, like a TV anchor: speak the words, or type them. Spoken words are found on the
+  video plays, lined up with the picture. Pause voice turns the microphone off while the
+  video plays on, and Resume voice starts a new voice item. Pause both stops the microphone
+  and the video, and Resume carries the same item on.
+- **Change voice, only if you want it** - Settings > Voice > Change voice. Off, every
+  recording keeps your own voice, and no voice list shows. A new install
+  starts with it off. An install that already had the voice pack starts with it on.
+- **Voice in the video** - with Change voice on, say a voice item in a British, Indian or
+  American voice, male or female, like a TV anchor: speak the words, or type them. Spoken words are found on the
   phone and shown to check first. Hindi words are said in the Indian voices, and numbers,
   dates and times among them are said in Hindi words. While ClearMovie finds the words or
   makes the voice, it shows what it is doing, with a progress bar and Stop. No change keeps
   your own recording.
-- **The voice pack** - every voice except No change and the Gemini voices, and finding
-  spoken words, need the free voice pack (about 150 MB). When a voice first needs it, ClearMovie offers to download it from this
+- **The phone's own voices** - the voice list also has the phone's offline voices for Hindi
+  and for Indian, British and American English, under On this phone, such as "Phone voice,
+  Hindi". ClearMovie gives the words to a speech engine that came with the phone, and lists
+  only the voices that the engine says need no internet. Typed words in a phone voice need
+  nothing from the voice pack.
+- **The voice pack** - the pack's own voices, the Piper Hindi voices, and finding the words
+  in a recording, need the free voice pack (about 150 MB). When a voice first needs it, ClearMovie offers to download it from this
   repository's [voice-packs](voice-packs/v1/) folder. Tap Download, then Hide to keep
   editing while it works. ClearMovie tells you first when you are on mobile data, and
   shows a progress bar. If the connection drops, trying again carries on from where it
   stopped. You can also download the files in a browser and add them.
 - **Hindi HD** - more accurate Hindi speech recognition and two more Indian voices, from
   the [hindi-hd-v1](voice-packs/hindi-hd-v1/) folder. On a phone with 4 GB of memory or
-  more, the first time Hindi words are needed (when you record or type in Hindi),
-  ClearMovie asks whether to download Hindi HD or the smaller standard Hindi, and suggests
+  more, the first time Hindi words are needed (when you record or type in Hindi with Change
+  voice on), ClearMovie asks whether to download Hindi HD or the smaller standard Hindi, and suggests
   Hindi HD when there is room for it. To change the choice later, Settings > Storage has a
-  row for each, with Download, and Remove where removing it still leaves one Hindi on the
-  phone. Download there asks first, and says when you are on mobile data. A phone with 8 GB
-  of memory or more gets the most accurate model (about 1.6 GB to download), and one with
+  row for each, with Download while Change voice is on, and Remove where removing it still
+  leaves one Hindi on the phone. Download there asks first, and says when you are on
+  mobile data. A phone with 8 GB of memory or more gets the most accurate model (about 1.6 GB to download), and one with
   4 GB or more a lighter one (about 350 MB). A phone with less keeps the standard Hindi
   recognition, and can still use the two extra voices.
-- **Gemini voices** - for more natural voices, turn on Gemini voices in Settings and add
-  your own free Gemini API key from Google AI Studio. Four voices, two male and two female,
+- **Piper Hindi voices** - "Piper, Hindi, male" and "Piper, Hindi, female", in a small
+  add-on to the voice pack (about 27 MB to download) from the
+  [piper-hindi-v1](voice-packs/piper-hindi-v1/) folder. They need the voice pack's engine.
+  Settings > Storage has a row for them, with Download, Remove and Licence. They are for
+  non-commercial use only (CC BY-NC-SA 4.0).
+- **Gemini voices** - for more natural voices, turn on Change voice and then Gemini voices
+  in Settings, and add your own free Gemini API key from Google AI Studio. Four voices, two male and two female,
   say English and Hindi. Google makes them over the internet, so ClearMovie first tells you
   what is sent and asks you to agree. The key stays encrypted on the phone, and Settings
   shows only its last four characters. Settings turns Gemini voices off, and removes the
@@ -190,6 +215,7 @@ What has shipped, and what is still to come:
 - [x] Preset picker, with "Start without a preset", on cards the size of a video card
 - [x] One-time preset setup (choose the intro, frame and ending files on your phone) with a friendly repair screen if a file goes missing
 - [x] Preset review: replace or skip the intro, frame or ending for this video
+- [x] A spoken ending plays over the last photos and videos, and stays at the end
 - [x] Make your own presets, edit and delete any preset, each with its own caption style, fill or fit, default animation, default transition and default voice
 - [x] Set up a frame: tap its screen colour to remove it and place the picture area
 - [x] Video shapes: landscape, portrait or square, per preset or asked once without one
@@ -204,14 +230,17 @@ What has shipped, and what is still to come:
 - [x] Timeline that opens with about 10 seconds across a phone held upright, with pinch to zoom, zoom buttons and Fit all
 - [x] Tap an item on the timeline to go to that moment
 - [x] Transitions between items and animations on items
-- [x] Trim, split, join, speed (0.25x-4x), loop
+- [x] Trim, split (videos, music, sounds and voice items), join, speed (0.25x-4x), loop
+- [x] Rotate on every photo and video, picture in picture too
 - [x] Photo duration
-- [x] Fill or fit, second on every photo and video (picture in picture too): fill the frame window (default), fit with a blurred background, or fit with black bars
+- [x] Fill or fit on every photo and video (picture in picture too): fill the frame window (default), fit with a blurred background, or fit with black bars
 - [x] Audio overlay with volume, fade and automatic ducking
 - [x] Lower for talk: choose how low music, a frame's sound or your videos' sound goes under the layers above it
 - [x] Trim handles at both ends of a selected item
-- [x] Record voice: speak over the video as it plays, lined up with the picture
+- [x] Record voice: speak over the video as it plays, lined up with the picture, with Pause voice and Pause both
+- [x] Change voice in Settings: off keeps your own voice and hides the voice list
 - [x] Voice in the video: say a voice item in another voice, spoken or typed, in English or Hindi
+- [x] The phone's own offline voices, and two Piper Hindi voices (non-commercial use only)
 - [x] A progress bar, with Stop, while words are found or a voice is made
 - [x] Download the voice pack in the app, or add files downloaded in a browser
 - [x] Hindi HD (better Hindi speech recognition and two more Indian voices) or standard Hindi: chosen on a phone with 4 GB of memory or more, and changed in Settings > Storage
@@ -238,11 +267,12 @@ What has shipped, and what is still to come:
 
 - **The internet only for the voice pack and Gemini voices.** ClearMovie uses the
   internet for two things, and only when you ask. It downloads the optional voice pack
-  (and Hindi HD, if you want it) from this repository on GitHub, after you tap Download.
+  (and Hindi HD and the Piper Hindi voices, if you want them) from this repository on
+  GitHub, after you tap Download.
   Each file is checked against a SHA-256 fingerprint built into the app before it is used.
   If you turn on Gemini voices in Settings, ClearMovie sends the words of each Gemini voice
-  item to Google's Gemini API, with your own key, to make that voice. Before you turn them
-  on, ClearMovie tells you what that means and asks you to agree: on Google's free tier,
+  item to Google's Gemini API, with your own key and the voice and language chosen, to make
+  that voice. Before you turn them on, ClearMovie tells you what that means and asks you to agree: on Google's free tier,
   people at Google may read the words, and Google may use them to improve its products.
   Google's terms also say you must be 18 or older. Your key is kept encrypted on the phone
   and never goes into a backup, and Settings removes it at any time. Like any website,
@@ -257,11 +287,14 @@ What has shipped, and what is still to come:
   Record voice, used only while the recording panel shows, and recordings stay
   inside the app and never leave the phone. A voice from the voice pack is made on the phone,
   by the pack's engine running inside ClearMovie, and its words and sound never leave the
-  phone. A Gemini voice is the one exception: its words, never your recording, go to Google.
+  phone. A phone voice is made by a speech engine that came with the phone, which is another
+  app: ClearMovie gives it the words, and offers only the voices that the engine says need no
+  internet. What that app does with the words is up to it. A Gemini voice sends its words, never your recording, to Google.
 - **No proprietary dependencies.** It is built on AndroidX and Jetpack Media3, with no Firebase or Play Services.
   Gemini voices use Google's web API directly, with no Google library in the app.
-  The voice pack uses open-source engines: Vosk finds spoken words, and Kokoro (run by
-  sherpa-onnx) makes the other voices.
+  The voice pack uses open-source engines: Vosk finds spoken words, and Kokoro and Piper
+  (both run by sherpa-onnx) make the other voices. The Piper Hindi voices are licensed
+  CC BY-NC-SA 4.0, for non-commercial use only.
 - **No watermarks.**
 
 ## Building
