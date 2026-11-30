@@ -14,11 +14,13 @@ import javax.net.ssl.HttpsURLConnection
 
 /**
  * A fake Gemini API server for tests (cm-voice-gemini): each request gets the next of [answers]
- * (the last one repeats), and every request is kept, as sent, in [requests]. It is an in-process
+ * (the last one repeats), or, with [respond], an answer made from the body it sent (cm-gemini-rate-limit:
+ * a free tier's limits), and every request is kept, as sent, in [requests]. It is an in-process
  * connection, so no socket is opened and nothing ever reaches Google.
  */
 internal class FakeGeminiServer(
     private val answers: List<Answer>,
+    private val respond: ((String) -> Answer)? = null,
 ) {
     /** One answer: an HTTP [code] and [body], with [headers]; or [fail], thrown as the request is sent. */
     class Answer(
@@ -45,16 +47,25 @@ internal class FakeGeminiServer(
     var opens = 0
         private set
 
-    fun open(url: URL): Connection = Connection(url, answers[minOf(opens++, answers.size - 1)])
+    fun open(url: URL): Connection {
+        val fixed = if (respond == null) answers[minOf(opens, answers.size - 1)] else null
+        opens++
+        return Connection(url, fixed)
+    }
 
     inner class Connection(
         url: URL,
-        private val answer: Answer,
+        private val fixed: Answer?,
     ) : HttpsURLConnection(url) {
         private val sent = mutableMapOf<String, String>()
         private val out = ByteArrayOutputStream()
         private var followed: Boolean? = null
         private var done = false
+        private var made: Answer? = null
+
+        /** The answer: the fixed one, or made from the body once it is sent. */
+        private val answer: Answer
+            get() = fixed ?: made ?: checkNotNull(respond)(out.toString(Charsets.UTF_8.name())).also { made = it }
 
         override fun setRequestProperty(
             key: String,
@@ -68,7 +79,7 @@ internal class FakeGeminiServer(
         }
 
         override fun getOutputStream(): OutputStream {
-            answer.fail?.let { throw it }
+            fixed?.fail?.let { throw it }
             return out
         }
 
@@ -80,7 +91,7 @@ internal class FakeGeminiServer(
         }
 
         override fun getResponseCode(): Int {
-            answer.fail?.let { throw it }
+            fixed?.fail?.let { throw it }
             finish()
             return answer.code
         }
@@ -161,6 +172,35 @@ internal class FakeGeminiServer(
             message: String = "error",
             headers: Map<String, String> = emptyMap(),
         ) = Answer(code, """{"error":{"code":"$name","message":"$message"}}""".toByteArray(), headers)
+
+        /**
+         * The answer to [body] as a voice would say it (cm-gemini-rate-limit): each part of its text a
+         * [partMs] tone at [hz], a long silence wherever the text has a `<long pause>`.
+         */
+        fun speech(
+            body: String,
+            partMs: Int = 1_200,
+            hz: Double = 440.0,
+        ): Answer {
+            val text =
+                org.json
+                    .JSONObject(
+                        body,
+                    ).getJSONArray("input")
+                    .getJSONObject(0)
+                    .getJSONArray("content")
+                    .getJSONObject(0)
+                    .getString("text")
+            val parts = text.split("<long pause>").count { it.isNotBlank() }
+            val out = ArrayList<Short>()
+            repeat(24 * 150) { out += 0 }
+            repeat(parts) { i ->
+                if (i > 0) repeat(24 * 900) { out += 0 }
+                tone(partMs, hz = hz).forEach { out += it }
+            }
+            repeat(24 * 150) { out += 0 }
+            return answer(l16(out.toShortArray()))
+        }
 
         /** A tone of [ms] at [rate], loud enough to hear in an export. */
         fun tone(

@@ -27,17 +27,23 @@ import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import kotlin.random.Random
 
 /**
  * Google Gemini's voices as a [VoiceSource] (cm-voice-gemini): offered only once the user has
  * agreed, in Settings, to send the words of a Gemini voice item to Google, and saved their own key
- * ([access]). Each phrase goes to Google on its own ([GeminiSpeech]); its sound is kept for the
- * job, sped up on the phone when it must fit before the next phrase, then the phrases are fitted
- * and written as every source's are ([SpokenVoices]), so loudness and ducking treat them the same.
- * A rate limit is waited out twice, briefly; any other failure ends the job with its reason, for a
- * plain message and Try again. Stop, or Gemini voices turned off or the key removed, ends a request
- * that waits on Google at once, and no further one is sent. Only the time and length of a job are logged: never its words or
- * the key. Finding a recording's words still needs the voice pack's recognizer, on the phone.
+ * ([access]). A voice item goes to Google in as few requests as the API allows ([GeminiBatches],
+ * cm-gemini-rate-limit): its phrases joined, with a long pause between them, and the sound cut
+ * back into phrases at those pauses; a request whose pauses cannot be told apart is asked for
+ * again in two halves, and so on down to single phrases. Each phrase's sound is kept for the job, sped up on the phone when it
+ * must fit before the next phrase, then the phrases are fitted and written as every source's are
+ * ([SpokenVoices]), so loudness and ducking treat them the same. Google's per-minute limit (or a
+ * busy server) is waited out, as long as Google asks within [MAX_WAIT_MS] and the job has waited
+ * less than [MAX_JOB_WAIT_MS] in all, with the time left shown ([VoiceWaits]); a used-up day, and any other failure, ends the job with its reason, for a
+ * plain message and Try again. Stop, or Gemini voices turned off or the key removed, ends a
+ * request or a wait at once, and no further request is sent. Only the time and length of a job
+ * are logged: never its words or the key. Finding a recording's words still needs the voice
+ * pack's recognizer, on the phone.
  */
 class GeminiVoiceSource(
     private val access: GeminiAccess,
@@ -45,6 +51,8 @@ class GeminiVoiceSource(
     private val recordings: VoiceRecordings,
     /** Waits between tries (tests do not wait). */
     private val pause: (Long) -> Unit = { Thread.sleep(it) },
+    /** Up to a second added to each wait, so phones do not all try again at once (tests: none). */
+    private val jitter: () -> Long = { Random.nextLong(JITTER_MS) },
 ) : VoiceSource {
     override val kind: VoiceChoice.Source get() = VoiceChoice.Source.GEMINI
 
@@ -97,8 +105,14 @@ class GeminiVoiceSource(
             progress(Float.NaN)
             val key = access.key() ?: throw notReady()
             val start = System.nanoTime()
+            waitedMs = 0
             val client = speech()
             progress(0f)
+            val texts = said.map { it.text }
+            val batches = GeminiBatches.of(texts)
+            // Requests sent, and requests whose pauses could not be told apart: logged, so a phone shows how many were needed.
+            var sent = 0
+            var unsplit = 0
             val phraseVoice =
                 object : PhraseVoice {
                     /** Each phrase's sound as Google sent it, so fitting it faster asks Google nothing more. */
@@ -109,15 +123,41 @@ class GeminiVoiceSource(
                         index: Int,
                         speed: Float,
                     ): ShortArray {
-                        val own = heard[index] ?: fetch(client, key, said[index].text, gemini, language, index, said.size, progress)
-                        heard[index] = own
-                        return Tempo.faster(own, GeminiSpeech.RATE, speed)
+                        if (heard[index] == null) {
+                            val batch = batches.first { index < it.until }
+                            val shown = batch.from.toFloat() / said.size * PhoneVoiceSource.SAYING_SHARE
+                            val ask = { text: String -> fetch(client, key, text, gemini, language, progress, shown).also { sent++ } }
+
+                            // Phrases [from] until [until] in one request, cut at its pauses; when they cannot be told
+                            // apart, each half again, down to single phrases, so every word is still said at its time.
+                            fun range(
+                                from: Int,
+                                until: Int,
+                            ) {
+                                val whole = ask(GeminiBatches.text(texts, GeminiBatches.Batch(from, until)))
+                                val parts = GeminiBatches.split(whole, GeminiSpeech.RATE, texts.subList(from, until))
+                                if (parts != null) {
+                                    parts.forEachIndexed { k, p -> heard[from + k] = p }
+                                } else {
+                                    unsplit++
+                                    val mid = (from + until) / 2
+                                    range(from, mid)
+                                    range(mid, until)
+                                }
+                            }
+                            range(batch.from, batch.until)
+                        }
+                        return Tempo.faster(checkNotNull(heard[index]), GeminiSpeech.RATE, speed)
                     }
                 }
             val spoken = SpokenVoices.say(said, lengthMs, phraseVoice, progress)
             val result = SpokenVoices.write(projectId, said, lengthMs, spoken, recordings, emptyList(), progress)
-            // Only the time and the length, never the words or the key (cm-voice-progress).
-            Log.i(TAG, "Gemini voice made in ${(System.nanoTime() - start) / 1_000_000} ms; ${result.lengthMs} ms long")
+            // Only the time, the length and the counts, never the words or the key (cm-voice-progress).
+            Log.i(
+                TAG,
+                "Gemini voice made in ${(System.nanoTime() - start) / 1_000_000} ms; ${result.lengthMs} ms long; " +
+                    "${said.size} phrases in $sent requests (${batches.size} planned, $unsplit not split)",
+            )
             result
         }
 
@@ -134,9 +174,12 @@ class GeminiVoiceSource(
     }
 
     /**
-     * Phrase [index] of [count] from Google, at [GeminiSpeech.RATE]. The request runs on its own thread
-     * so this one can [check] meanwhile. A rate limit is waited out up to [BUSY_TRIES] times, unless
-     * Google asks for longer than [MAX_WAIT_MS]: then the user is told at once and can try again.
+     * [text] from Google, at [GeminiSpeech.RATE]. The request runs on its own thread so this one can
+     * [check] meanwhile. Google's per-minute limit, or a busy server, is waited out up to
+     * [BUSY_TRIES] times: as long as Google asks, or 10 s, 20 s, 40 s, then 60 s when it does not
+     * say, each with up to [JITTER_MS] more; asked for longer than [MAX_WAIT_MS], or past the job's
+     * [MAX_JOB_WAIT_MS] in all, the user is told at once and can try again. Each step of a wait
+     * tells [progress] the seconds left.
      */
     private fun fetch(
         client: GeminiSpeech,
@@ -144,11 +187,9 @@ class GeminiVoiceSource(
         text: String,
         voice: GeminiVoice,
         language: SpokenLanguage,
-        index: Int,
-        count: Int,
         progress: (Float) -> Unit,
+        shown: Float,
     ): ShortArray {
-        val shown = index.toFloat() / count * PhoneVoiceSource.SAYING_SHARE
         var tries = 0
         while (true) {
             check(progress, shown)
@@ -159,15 +200,37 @@ class GeminiVoiceSource(
                 if (e.reason != VoiceFailure.Reason.GEMINI_BUSY || ++tries > BUSY_TRIES) throw e
                 val asked = e.retryAfterMs
                 if (asked != null && asked > MAX_WAIT_MS) throw e
-                val waitMs = (asked ?: (BUSY_WAIT_MS shl (tries - 1))).coerceIn(BUSY_WAIT_MS, MAX_WAIT_MS)
-                var waited = 0L
-                while (waited < waitMs) {
-                    val step = minOf(STEP_MS, waitMs - waited)
-                    pause(step)
-                    waited += step
-                    check(progress, shown)
-                }
+                // Google's figure is in whole seconds, rounded down: a second more, so the limit has passed.
+                val base = if (asked != null) asked + 1_000 else minOf(BUSY_WAIT_MS shl (tries - 1), LONGEST_BACKOFF_MS)
+                val waitMs = base + jitter().coerceIn(0, JITTER_MS)
+                if (waitedMs + waitMs > MAX_JOB_WAIT_MS) throw e
+                waitedMs += waitMs
+                waitOut(waitMs, asked != null, progress, shown)
             }
+        }
+    }
+
+    /** How long this job has waited out limits so far. */
+    private var waitedMs = 0L
+
+    /**
+     * [waitMs] waited, in steps of [STEP_MS], each telling [progress] the seconds left (and whether
+     * Google [asked] for the wait), which is where a Stop takes effect, and checking Gemini is still on.
+     */
+    private fun waitOut(
+        waitMs: Long,
+        asked: Boolean,
+        progress: (Float) -> Unit,
+        shown: Float,
+    ) {
+        var waited = 0L
+        while (waited < waitMs) {
+            val left = ((waitMs - waited + 999) / 1000).toInt()
+            if (progress is VoiceWaits) progress.waiting(left, asked) else progress(shown)
+            if (access.state.value?.ready != true) throw notReady()
+            val step = minOf(STEP_MS, waitMs - waited)
+            pause(step)
+            waited += step
         }
     }
 
@@ -208,12 +271,24 @@ class GeminiVoiceSource(
     internal companion object {
         private const val TAG = "GeminiVoice"
 
-        /** A rate limit is waited out this many times before the job ends with it. */
-        const val BUSY_TRIES = 2
-        const val BUSY_WAIT_MS = 2_000L
+        /** Google's per-minute limit, or a busy server, is waited out this many times before the job ends with it. */
+        const val BUSY_TRIES = 4
 
-        /** At most this long between tries, whatever Retry-After asks: longer, the user is told and can try again. */
-        const val MAX_WAIT_MS = 20_000L
+        /** The first wait when Google does not say how long, doubling up to [LONGEST_BACKOFF_MS]. */
+        const val BUSY_WAIT_MS = 10_000L
+        const val LONGEST_BACKOFF_MS = 60_000L
+
+        /** At most this much is added to each wait. */
+        const val JITTER_MS = 1_000L
+
+        /**
+         * At most this long between tries, as Google asks: a per-minute limit asks less than a minute.
+         * Asked for longer, it is not a wait worth sitting through: the user is told and can try again.
+         */
+        const val MAX_WAIT_MS = 90_000L
+
+        /** At most this long waited in all for one voice item: longer, the user is told and can try again. */
+        const val MAX_JOB_WAIT_MS = 300_000L
 
         /** Stop is checked this often while waiting. */
         private const val STEP_MS = 250L

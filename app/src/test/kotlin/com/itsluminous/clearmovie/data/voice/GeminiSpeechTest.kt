@@ -128,7 +128,8 @@ class GeminiSpeechTest {
         val exhausted = FakeGeminiServer.Answer(429, """{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}""".toByteArray())
         assertThat(reason(exhausted).reason).isEqualTo(VoiceFailure.Reason.GEMINI_BUSY)
         assertThat(reason(FakeGeminiServer.error(429, "quota_exceeded")).reason).isEqualTo(VoiceFailure.Reason.GEMINI_QUOTA)
-        assertThat(reason(FakeGeminiServer.error(402, "payment_required")).reason).isEqualTo(VoiceFailure.Reason.GEMINI_QUOTA)
+        // Prepaid credit used up is not the daily limit (cm-gemini-rate-limit).
+        assertThat(reason(FakeGeminiServer.error(402, "payment_required")).reason).isEqualTo(VoiceFailure.Reason.GEMINI_CREDIT)
         assertThat(reason(FakeGeminiServer.error(400, "safety")).reason).isEqualTo(VoiceFailure.Reason.GEMINI_REFUSED)
         assertThat(reason(FakeGeminiServer.error(400, "prohibited_content")).reason).isEqualTo(VoiceFailure.Reason.GEMINI_REFUSED)
         assertThat(reason(FakeGeminiServer.error(400, "invalid_request")).reason).isEqualTo(VoiceFailure.Reason.FAILED)

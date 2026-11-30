@@ -842,8 +842,13 @@
     <string name="voice_gemini_note">Google banata hai: shabd Google ko bheje jaate hain</string>
     <string name="voice_gemini_no_key">Settings mein apni Gemini key jodein, phir koshish karein.</string>
     <string name="voice_gemini_bad_key">Google ne Gemini key nahin maani. Settings mein use jaanchein.</string>
-    <string name="voice_gemini_busy">Google busy hai, ya key ki limit poori ho gayi. Ek minute baad koshish karein.</string>
+    <string name="voice_gemini_busy">Google busy hai, ya key ki limit poori ho gayi. Kuch minute baad koshish karein.</string>
     <string name="voice_gemini_quota">Gemini key ki aaj ki limit poori ho gayi. Kal phir koshish karein.</string>
+    <string name="voice_gemini_waiting">Google %1$d second rukne ko keh raha hai</string>
+    <string name="voice_gemini_retrying">Google busy hai. %1$d second mein phir koshish hogi</string>
+    <string name="voice_gemini_quota_today">Gemini key ki aaj ki limit poori ho gayi. Yeh aaj %1$s par phir shuru hogi.</string>
+    <string name="voice_gemini_quota_tomorrow">Gemini key ki aaj ki limit poori ho gayi. Yeh kal %1$s par phir shuru hogi.</string>
+    <string name="voice_gemini_credit">Is Gemini key ka prepaid credit khatam ho gaya. Google AI Studio mein credit jodein, phir koshish karein.</string>
     <string name="voice_gemini_refused">Google yeh shabd nahin bolega. Inhe badalkar phir koshish karein.</string>
     <string name="voice_gemini_offline">Google tak nahin pahunch sake. Internet jaanchein, phir koshish karein.</string>
     <string name="voice_gemini_timed_out">Google ne jawab dene mein bahut der ki. Phir koshish karein.</string>

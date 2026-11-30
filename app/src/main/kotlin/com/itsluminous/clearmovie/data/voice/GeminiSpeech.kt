@@ -19,7 +19,7 @@ import javax.net.ssl.HttpsURLConnection
 
 /**
  * The Gemini API's text-to-speech (cm-voice-gemini), and the only code besides the voice pack
- * downloader ([PackDownloader]) that uses the internet. It sends one phrase's words, with the
+ * downloader ([PackDownloader]) that uses the internet. It sends one request's words, with the
  * user's own key, to [ENDPOINT] and nowhere else, over HTTPS (the network security config trusts
  * no other host but the pack's), and reads back its sound. `NetworkUseConventionTest` and
  * `scripts/verify-release-apks.sh` fail the build if any other code uses the network.
@@ -79,6 +79,7 @@ class GeminiSpeech internal constructor(
      * [VoiceFailure]: [VoiceFailure.Reason.GEMINI_BAD_KEY] for a key Google refuses (or one that
      * cannot be a key), [VoiceFailure.Reason.GEMINI_BUSY] for a rate limit or a busy server (with
      * its Retry-After, if given), [VoiceFailure.Reason.GEMINI_QUOTA] for a used-up daily limit,
+     * [VoiceFailure.Reason.GEMINI_CREDIT] for used-up prepaid credit,
      * [VoiceFailure.Reason.GEMINI_REFUSED] for words Google will not say,
      * [VoiceFailure.Reason.OFFLINE] and [VoiceFailure.Reason.TIMED_OUT], or
      * [VoiceFailure.Reason.FAILED] for anything else.
@@ -106,7 +107,7 @@ class GeminiSpeech internal constructor(
             connection.instanceFollowRedirects = false
             connection.useCaches = false
             connection.connectTimeout = CONNECT_TIMEOUT_MS
-            connection.readTimeout = READ_TIMEOUT_MS
+            connection.readTimeout = readTimeoutMs(text)
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             connection.setRequestProperty("Accept", "application/json")
             connection.setRequestProperty("x-goog-api-key", key)
@@ -158,14 +159,22 @@ class GeminiSpeech internal constructor(
         const val CONNECT_TIMEOUT_MS = 15_000
         const val READ_TIMEOUT_MS = 60_000
 
-        /** One phrase's letters at most (Limits.MAX_TEXT_LENGTH is 500). */
-        private const val MAX_TEXT = 2_000
+        /**
+         * How long to wait for [text]'s answer: [READ_TIMEOUT_MS], and 100 ms more a letter past the
+         * first 300, as a long request's sound is made whole before Google answers (cm-gemini-rate-limit).
+         * Stop still closes it at once.
+         */
+        fun readTimeoutMs(text: String): Int = READ_TIMEOUT_MS + 100 * maxOf(0, text.length - 300)
+
+        /** One request's letters at most: a voice item's phrases joined ([GeminiBatches]), with their pause tags. */
+        private const val MAX_TEXT = GeminiBatches.MAX_CHARS
 
         /**
-         * About a minute and a half of 24 kHz sound, in base64 and JSON: a phrase is at most 500
-         * letters, well under a minute said. Kept small, as the answer is copied a few times as it is read.
+         * About four and a half minutes of 24 kHz sound, in base64 and JSON: a request is at most
+         * [GeminiBatches.MAX_CHARS] letters, about two minutes said. Kept to that, as the answer is
+         * copied a few times as it is read.
          */
-        private const val MAX_ANSWER_BYTES = 6 * 1024 * 1024
+        internal const val MAX_ANSWER_BYTES = 16 * 1024 * 1024
         private const val MAX_ERROR_BYTES = 64 * 1024
 
         /** A key as AI Studio gives it: printable, no spaces or line breaks (it goes in a header), of a sane length. */
@@ -393,7 +402,13 @@ class GeminiSpeech internal constructor(
                     VoiceFailure(VoiceFailure.Reason.GEMINI_BAD_KEY)
                 }
 
-                code == 402 || name == "quota_exceeded" || name == "payment_required" -> {
+                // Prepaid credit used up (402): no wait helps, and it is not the daily limit.
+                code == 402 || name == "payment_required" -> {
+                    VoiceFailure(VoiceFailure.Reason.GEMINI_CREDIT)
+                }
+
+                // Interactions' own code for a used-up day.
+                name == "quota_exceeded" -> {
                     VoiceFailure(VoiceFailure.Reason.GEMINI_QUOTA)
                 }
 
@@ -418,6 +433,20 @@ class GeminiSpeech internal constructor(
                 }
             }
         }
+
+        /** Where Google's day ends: daily limits reset at midnight Pacific time (its rate limits page). */
+        private val PACIFIC = java.time.ZoneId.of("America/Los_Angeles")
+
+        /** When a daily limit used up at [nowMs] resets: the next midnight Pacific time, in ms since 1970. */
+        fun dailyResetMs(nowMs: Long): Long =
+            java.time.Instant
+                .ofEpochMilli(nowMs)
+                .atZone(PACIFIC)
+                .toLocalDate()
+                .plusDays(1)
+                .atStartOfDay(PACIFIC)
+                .toInstant()
+                .toEpochMilli()
 
         /** How a used-up daily limit is named in an error's message or details. */
         private val DAILY = listOf("per day", "perday", "daily")

@@ -559,6 +559,11 @@ internal fun TypeWordsPanel(
     ) { Text(stringResource(R.string.voice_make)) }
 }
 
+/** Making a voice, or, while Google's limit is waited out (cm-gemini-rate-limit), the seconds left. */
+@Composable
+private fun voicingText(work: VoiceWork.Voicing): String =
+    if (work.waitS != null) voiceWorkText(work) else stringResource(R.string.voice_working_voice)
+
 /** What the engine is doing, with its progress. */
 @Composable
 private fun WorkLine(work: VoiceWork?) {
@@ -566,7 +571,7 @@ private fun WorkLine(work: VoiceWork?) {
     val (text, done) =
         when (work) {
             is VoiceWork.Recognizing -> stringResource(R.string.voice_working_words) to work.done
-            is VoiceWork.Voicing -> stringResource(R.string.voice_working_voice) to work.done
+            is VoiceWork.Voicing -> voicingText(work) to work.done.takeIf { work.waitS == null }
             is VoiceWork.AddingPack -> stringResource(R.string.pack_adding) to work.done
             is VoiceWork.Stopping -> stringResource(R.string.voice_stopping) to null
         }

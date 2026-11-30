@@ -28,8 +28,8 @@ import kotlin.math.abs
 
 /**
  * Gemini's voices as a source (cm-voice-gemini), against a fake server: offered only once agreed
- * to with a key saved, nothing sent otherwise, one request per phrase, a rate limit waited out
- * twice, and Stop or turning them off sending nothing more.
+ * to with a key saved, nothing sent otherwise, a voice item in as few requests as fit
+ * (cm-gemini-rate-limit), a rate limit waited out, and Stop or turning them off sending nothing more.
  */
 @RunWith(RobolectricTestRunner::class)
 class GeminiVoiceSourceTest {
@@ -69,7 +69,10 @@ class GeminiVoiceSourceTest {
     private fun source(
         access: GeminiAccess,
         server: FakeGeminiServer,
-    ) = GeminiVoiceSource(access, { GeminiSpeech { server.open(it) } }, recordings, pause = { waits += it })
+    ) = GeminiVoiceSource(access, { GeminiSpeech { server.open(it) } }, recordings, pause = { waits += it }, jitter = { 0 })
+
+    /** A server that says each request as a voice would, its phrases apart (no limits). */
+    private fun speaking() = GeminiFreeTier(perMinute = 1_000, perDay = 1_000).server
 
     private val ready = GeminiState(on = true, keyEnd = "WXYZ")
     private val words = listOf(VoicePhrase(0, "Welcome to the party."), VoicePhrase(0, "Please take your seats."))
@@ -140,8 +143,8 @@ class GeminiVoiceSourceTest {
     }
 
     @Test
-    fun `each phrase is asked for once, with the key and the voice`() {
-        val server = FakeGeminiServer(listOf(ok))
+    fun `a voice item is asked for in one request, with the key and the voice`() {
+        val server = speaking()
         // The file itself needs the phone's AAC encoder: here the job ends there, after both phrases were said.
         runCatching {
             source(
@@ -149,16 +152,27 @@ class GeminiVoiceSourceTest {
                 server,
             ).speak(ProjectId("p"), words, GeminiVoice.FEMALE_2, SpokenLanguage.ENGLISH, null) {}
         }
-        assertThat(server.requests).hasSize(2)
-        assertThat(server.requests.map { it.headers["x-goog-api-key"] }.toSet()).containsExactly(key)
-        assertThat(server.requests[0].body).contains("Welcome to the party.")
-        assertThat(server.requests[1].body).contains("Please take your seats.")
-        assertThat(server.requests.all { "\"voice\":\"Aoede\"" in it.body }).isTrue()
+        assertThat(server.requests).hasSize(1)
+        assertThat(server.requests.single().headers["x-goog-api-key"]).isEqualTo(key)
+        assertThat(server.requests.single().body).contains("Welcome to the party. <long pause> Please take your seats.")
+        assertThat(server.requests.single().body).contains("\"voice\":\"Aoede\"")
+    }
+
+    @Test
+    fun `when its pauses cannot be told apart, each phrase is asked for on its own`() {
+        // A sound with no pause in it: which part is which phrase cannot be told, so each is asked for again.
+        val server = FakeGeminiServer(listOf(ok))
+        runCatching {
+            source(FakeAccess(ready, key), server).speak(ProjectId("p"), words, GeminiVoice.MALE, SpokenLanguage.ENGLISH, null) {}
+        }
+        assertThat(server.requests).hasSize(3)
+        assertThat(server.requests[1].body).contains("\"text\":\"Welcome to the party.\"")
+        assertThat(server.requests[2].body).contains("\"text\":\"Please take your seats.\"")
     }
 
     @Test
     fun `a phrase fitted faster before the next is sped up on the phone, not asked for again`() {
-        val server = FakeGeminiServer(listOf(ok))
+        val server = speaking()
         // A recording's phrases 300 ms apart: the first, 400 ms long, must be faster to fit.
         runCatching {
             source(FakeAccess(ready, key), server).speak(
@@ -169,31 +183,33 @@ class GeminiVoiceSourceTest {
                 2_000,
             ) {}
         }
-        assertThat(server.requests).hasSize(2)
+        assertThat(server.requests).hasSize(1)
     }
 
     @Test
-    fun `a rate limit is waited out twice, then the job ends with it`() {
+    fun `a rate limit is waited out as Google asks, or for up to a minute, then the job ends with it`() {
+        val one = listOf(VoicePhrase(0, "Welcome to the party."))
         val busy = FakeGeminiServer.error(429, "rate_limit_exceeded", headers = mapOf("Retry-After" to "3"))
-        val recovers = FakeGeminiServer(listOf(busy, ok, ok))
+        val recovers = FakeGeminiServer(listOf(busy, ok))
         runCatching {
             source(
                 FakeAccess(ready, key),
                 recovers,
-            ).speak(ProjectId("p"), words, GeminiVoice.MALE, SpokenLanguage.ENGLISH, null) {}
+            ).speak(ProjectId("p"), one, GeminiVoice.MALE, SpokenLanguage.ENGLISH, null) {}
         }
-        assertThat(recovers.requests).hasSize(3)
-        assertThat(waits.sum()).isEqualTo(3_000)
+        assertThat(recovers.requests).hasSize(2)
+        // As asked, and a second more: Google rounds its figure down.
+        assertThat(waits.sum()).isEqualTo(4_000)
         waits.clear()
         val stays = FakeGeminiServer(listOf(FakeGeminiServer.error(429, "rate_limit_exceeded")))
         val e =
             assertThrows(VoiceFailure::class.java) {
-                source(FakeAccess(ready, key), stays).speak(ProjectId("p"), words, GeminiVoice.MALE, SpokenLanguage.ENGLISH, null) {}
+                source(FakeAccess(ready, key), stays).speak(ProjectId("p"), one, GeminiVoice.MALE, SpokenLanguage.ENGLISH, null) {}
             }
         assertThat(e.reason).isEqualTo(VoiceFailure.Reason.GEMINI_BUSY)
         assertThat(stays.requests).hasSize(1 + GeminiVoiceSource.BUSY_TRIES)
-        // Twice, from 2 s, doubling.
-        assertThat(waits.sum()).isEqualTo(2_000L + 4_000L)
+        // When Google does not say: from 10 s, doubling, at most a minute.
+        assertThat(waits.sum()).isEqualTo(10_000L + 20_000L + 40_000L + 60_000L)
         // A daily limit, a bad key or no connection ends it at once.
         listOf(
             FakeGeminiServer.error(429, "quota_exceeded") to VoiceFailure.Reason.GEMINI_QUOTA,
@@ -212,7 +228,7 @@ class GeminiVoiceSourceTest {
 
     @Test
     fun `a wait longer than the longest one ends the job at once`() {
-        val server = FakeGeminiServer(listOf(FakeGeminiServer.error(429, "rate_limit_exceeded", headers = mapOf("Retry-After" to "60"))))
+        val server = FakeGeminiServer(listOf(FakeGeminiServer.error(429, "rate_limit_exceeded", headers = mapOf("Retry-After" to "120"))))
         val e =
             assertThrows(VoiceFailure::class.java) {
                 source(FakeAccess(ready, key), server).speak(ProjectId("p"), words, GeminiVoice.MALE, SpokenLanguage.ENGLISH, null) {}
@@ -220,6 +236,20 @@ class GeminiVoiceSourceTest {
         assertThat(e.reason).isEqualTo(VoiceFailure.Reason.GEMINI_BUSY)
         assertThat(server.opens).isEqualTo(1)
         assertThat(waits).isEmpty()
+    }
+
+    @Test
+    fun `a job waits at most five minutes in all`() {
+        val one = listOf(VoicePhrase(0, "Welcome to the party."))
+        val server = FakeGeminiServer(listOf(FakeGeminiServer.error(429, "rate_limit_exceeded", headers = mapOf("Retry-After" to "80"))))
+        val e =
+            assertThrows(VoiceFailure::class.java) {
+                source(FakeAccess(ready, key), server).speak(ProjectId("p"), one, GeminiVoice.MALE, SpokenLanguage.ENGLISH, null) {}
+            }
+        assertThat(e.reason).isEqualTo(VoiceFailure.Reason.GEMINI_BUSY)
+        // 81 s three times; a fourth would pass five minutes.
+        assertThat(waits.sum()).isEqualTo(3 * 81_000L)
+        assertThat(server.requests).hasSize(4)
     }
 
     @Test
@@ -336,13 +366,13 @@ class GeminiVoiceSourceTest {
             assertThat(seen.await()).hasSize(1)
             // Read meanwhile on another thread: the job goes ahead (it ends at the phone's encoder here).
             val late = FakeAccess(null, key)
-            val server = FakeGeminiServer(listOf(ok))
+            val server = speaking()
             Thread {
                 Thread.sleep(200)
                 late.flow.value = ready
             }.start()
             runCatching { source(late, server).speak(ProjectId("p"), words, GeminiVoice.MALE, SpokenLanguage.ENGLISH, null) {} }
-            assertThat(server.requests).hasSize(2)
+            assertThat(server.requests).hasSize(1)
         }
 
     @Test

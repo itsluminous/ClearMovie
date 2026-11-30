@@ -58,3 +58,17 @@ class VoiceSources(
         val NONE = VoiceSources(emptyList())
     }
 }
+
+/**
+ * A job's progress that can also be told of a wait (cm-gemini-rate-limit): a source that must sit
+ * out a limit before it can go on (Gemini's per-minute limit) tells [waiting] each step of the
+ * wait, so the editor shows the time left, and a Stop it throws ends the wait there. Progress
+ * reported again ends the wait.
+ */
+interface VoiceWaits : (Float) -> Unit {
+    /** [seconds] (at least 1) more to wait before the source goes on; [asked] when the server said how long. */
+    fun waiting(
+        seconds: Int,
+        asked: Boolean,
+    )
+}

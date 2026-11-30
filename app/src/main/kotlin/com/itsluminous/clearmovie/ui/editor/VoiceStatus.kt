@@ -1,5 +1,7 @@
 package com.itsluminous.clearmovie.ui.editor
 
+import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -27,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -40,6 +43,9 @@ import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
 import com.itsluminous.clearmovie.ui.editor.timeline.BarAction
 import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
 import kotlinx.coroutines.delay
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Date
 
 // What the voice engine is doing while it runs, and Try again when it failed (cm-voice-progress): a line in the
 // voice item's panel and in Type the words, and a bar above the editor's bar or panel when neither is open.
@@ -64,9 +70,17 @@ internal fun showsVoiceStatus(
         else -> false
     }
 
-/** What [work] is, in a few words for the user. */
+/** What [work] is, in a few words for the user: while Google's limit is waited out, the seconds left. */
 @Composable
 internal fun voiceWorkText(work: VoiceWork): String =
+    if (work is VoiceWork.Voicing && work.waitS != null) {
+        stringResource(if (work.waitAsked) R.string.voice_gemini_waiting else R.string.voice_gemini_retrying, work.waitS)
+    } else {
+        voiceWorkLabel(work)
+    }
+
+@Composable
+private fun voiceWorkLabel(work: VoiceWork): String =
     stringResource(
         when (work) {
             // Before the engine reports progress, it is loading (and the recording being read).
@@ -80,11 +94,11 @@ internal fun voiceWorkText(work: VoiceWork): String =
         },
     )
 
-/** How far [work] is, from 0 to 1, or null while it cannot say. */
+/** How far [work] is, from 0 to 1, or null while it cannot say (or waits out Google's limit, cm-gemini-rate-limit). */
 private fun VoiceWork.done(): Float? =
     when (this) {
         is VoiceWork.Recognizing -> done
-        is VoiceWork.Voicing -> done
+        is VoiceWork.Voicing -> if (waitS != null) null else done
         is VoiceWork.AddingPack -> done
         is VoiceWork.Stopping -> null
     }
@@ -95,7 +109,24 @@ private val VoiceWork.stoppable: Boolean
     get() = this is VoiceWork.Recognizing || this is VoiceWork.Voicing
 
 @Composable
-private fun troubleText(trouble: VoiceTrouble): String = stringResource(trouble.textRes())
+private fun troubleText(trouble: VoiceTrouble): String = trouble.text(LocalContext.current, System.currentTimeMillis())
+
+/**
+ * What the user is told about [this] failure, as [textRes] says, with the time a used-up Gemini day
+ * resets (cm-gemini-rate-limit), in the phone's own time and clock format, today or tomorrow from [nowMs].
+ */
+internal fun VoiceTrouble.text(
+    context: Context,
+    nowMs: Long,
+): String {
+    val resets = resetsAtMs
+    if (why != VoiceFailure.Reason.GEMINI_QUOTA || resets == null) return context.getString(textRes())
+    val zone = ZoneId.systemDefault()
+    val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+    val day = Instant.ofEpochMilli(resets).atZone(zone).toLocalDate()
+    val time = DateFormat.getTimeFormat(context).format(Date(resets))
+    return context.getString(if (day.isAfter(today)) R.string.voice_gemini_quota_tomorrow else R.string.voice_gemini_quota_today, time)
+}
 
 /** What the user is told about [this] failure: why, when the job knows (cm-voice-gemini), else that it failed. */
 internal fun VoiceTrouble.textRes(): Int =
@@ -104,6 +135,7 @@ internal fun VoiceTrouble.textRes(): Int =
         VoiceFailure.Reason.GEMINI_BAD_KEY -> R.string.voice_gemini_bad_key
         VoiceFailure.Reason.GEMINI_BUSY -> R.string.voice_gemini_busy
         VoiceFailure.Reason.GEMINI_QUOTA -> R.string.voice_gemini_quota
+        VoiceFailure.Reason.GEMINI_CREDIT -> R.string.voice_gemini_credit
         VoiceFailure.Reason.GEMINI_REFUSED -> R.string.voice_gemini_refused
         VoiceFailure.Reason.OFFLINE -> R.string.voice_gemini_offline
         VoiceFailure.Reason.TIMED_OUT -> R.string.voice_gemini_timed_out
@@ -113,10 +145,27 @@ internal fun VoiceTrouble.textRes(): Int =
 /** The phase of [this] work TalkBack is told of: getting ready, the work itself, or Stopping, never its progress. */
 private fun VoiceWork.phase(): String =
     when (this) {
-        is VoiceWork.Recognizing -> if (done == null) "ready-words" else "words"
-        is VoiceWork.Voicing -> if (done == null) "ready-voice" else "voice"
-        is VoiceWork.AddingPack -> "pack"
-        is VoiceWork.Stopping -> "stopping"
+        is VoiceWork.Recognizing -> {
+            if (done == null) "ready-words" else "words"
+        }
+
+        is VoiceWork.Voicing -> {
+            if (waitS != null) {
+                "wait-voice"
+            } else if (done == null) {
+                "ready-voice"
+            } else {
+                "voice"
+            }
+        }
+
+        is VoiceWork.AddingPack -> {
+            "pack"
+        }
+
+        is VoiceWork.Stopping -> {
+            "stopping"
+        }
     }
 
 /**
@@ -132,6 +181,7 @@ internal fun VoiceAnnouncer(voices: VoiceChoiceController) {
     val work by voices.work.collectAsState()
     val view = LocalView.current
     val resources = LocalResources.current
+    val context = LocalContext.current
     val now = work?.takeIf { it !is VoiceWork.AddingPack }
     val phase = now?.phase()
     val text = now?.let { voiceWorkText(it) }
@@ -153,8 +203,9 @@ internal fun VoiceAnnouncer(voices: VoiceChoiceController) {
                     VoiceOutcome.STOPPED -> R.string.voice_stopped
                     VoiceOutcome.FAILED -> voices.trouble.value?.textRes() ?: R.string.voice_failed
                 }
+            val trouble = voices.trouble.value.takeIf { outcome == VoiceOutcome.FAILED }
             @Suppress("DEPRECATION")
-            view.announceForAccessibility(resources.getString(said))
+            view.announceForAccessibility(trouble?.text(context, System.currentTimeMillis()) ?: resources.getString(said))
         }
     }
 }

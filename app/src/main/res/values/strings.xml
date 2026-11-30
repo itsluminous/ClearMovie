@@ -897,8 +897,13 @@
     <string name="voice_gemini_note">Made by Google: the words are sent to Google</string>
     <string name="voice_gemini_no_key">Add your Gemini key in Settings, then try again.</string>
     <string name="voice_gemini_bad_key">Google did not accept the Gemini key. Check it in Settings.</string>
-    <string name="voice_gemini_busy">Google is busy, or the key\'s limit is reached. Try again in a minute.</string>
+    <string name="voice_gemini_busy">Google is busy, or the key\'s limit is reached. Try again in a few minutes.</string>
     <string name="voice_gemini_quota">The Gemini key\'s daily limit is used up. Try again tomorrow.</string>
+    <string name="voice_gemini_waiting">Google asks to wait %1$d s</string>
+    <string name="voice_gemini_retrying">Google is busy. Trying again in %1$d s</string>
+    <string name="voice_gemini_quota_today">The Gemini key\'s daily limit is used up. It resets today at %1$s.</string>
+    <string name="voice_gemini_quota_tomorrow">The Gemini key\'s daily limit is used up. It resets tomorrow at %1$s.</string>
+    <string name="voice_gemini_credit">The prepaid credit for this Gemini key is used up. Add credit in Google AI Studio, then try again.</string>
     <string name="voice_gemini_refused">Google won\'t say these words. Change them and try again.</string>
     <string name="voice_gemini_offline">Can\'t reach Google. Check the internet, then try again.</string>
     <string name="voice_gemini_timed_out">Google took too long to answer. Try again.</string>

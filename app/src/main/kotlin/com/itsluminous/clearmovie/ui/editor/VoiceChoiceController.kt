@@ -1,5 +1,6 @@
 package com.itsluminous.clearmovie.ui.editor
 
+import com.itsluminous.clearmovie.data.voice.GeminiSpeech
 import com.itsluminous.clearmovie.data.voice.PackAddResult
 import com.itsluminous.clearmovie.data.voice.PackDownloadError
 import com.itsluminous.clearmovie.data.voice.PackDownloadState
@@ -7,6 +8,7 @@ import com.itsluminous.clearmovie.data.voice.PackDownloads
 import com.itsluminous.clearmovie.data.voice.VoiceFailure
 import com.itsluminous.clearmovie.data.voice.VoiceSource
 import com.itsluminous.clearmovie.data.voice.VoiceTools
+import com.itsluminous.clearmovie.data.voice.VoiceWaits
 import com.itsluminous.clearmovie.domain.model.AudioClip
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.MediaRef
@@ -64,10 +66,15 @@ sealed interface VoiceWork {
         val done: Float? = null,
     ) : VoiceWork
 
-    /** Speaking the words of [clipId] (null: typed words for a new item). */
+    /**
+     * Speaking the words of [clipId] (null: typed words for a new item); [waitS] while it sits out
+     * Google's limit first (cm-gemini-rate-limit), the seconds left, and [waitAsked] when Google said how long.
+     */
     data class Voicing(
         override val clipId: ClipId?,
         val done: Float? = null,
+        val waitS: Int? = null,
+        val waitAsked: Boolean = false,
     ) : VoiceWork
 
     /** Taking in voice pack files, [done] from 0 to 1. */
@@ -99,6 +106,8 @@ data class VoiceTrouble(
      * Google refused, a rate or daily limit, no connection, too slow, words Google will not say).
      */
     val why: VoiceFailure.Reason? = null,
+    /** When a used-up daily limit resets ([why] [VoiceFailure.Reason.GEMINI_QUOTA], cm-gemini-rate-limit), in ms since 1970. */
+    val resetsAtMs: Long? = null,
 )
 
 /** Something the editor says once about voices. */
@@ -193,6 +202,8 @@ class VoiceChoiceController(
     changeVoice: Boolean? = true,
     /** The voice sources besides the pack (cm-voice-phone-tts: the phone's own voices), in menu order. */
     private val others: List<VoiceSource> = emptyList(),
+    /** The time now, in ms since 1970: when a used-up Gemini day resets is told from it (tests set it). */
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val changeVoiceState = MutableStateFlow(changeVoice)
 
@@ -1102,9 +1113,7 @@ class VoiceChoiceController(
             VoiceTrouble(clipId, finding = false),
             retry = { makeVoice(clipId, phrases, voice, language) },
             body = { show ->
-                source.speak(projectId, words, voice, language, if (typed) null else clip.sourceDurationMs) {
-                    show(VoiceWork.Voicing(clipId, it.takeUnless(Float::isNaN)))
-                }
+                source.speak(projectId, words, voice, language, if (typed) null else clip.sourceDurationMs, voicing(clipId, show))
             },
         ) { v ->
             // Only if what the voice was made from is still there; a move, a volume or a fade change does not matter.
@@ -1160,7 +1169,7 @@ class VoiceChoiceController(
             VoiceTrouble(null, finding = false),
             retry = { makeTyped(trackId, atMs, text, voice, language) },
             body = { show ->
-                source.speak(projectId, phrases, voice, language, null) { show(VoiceWork.Voicing(null, it.takeUnless(Float::isNaN))) }
+                source.speak(projectId, phrases, voice, language, null, voicing(null, show))
             },
         ) { v ->
             val end = project()?.mainLayout()?.lastOrNull()?.endMs ?: 0L
@@ -1178,6 +1187,28 @@ class VoiceChoiceController(
         }
         return true
     }
+
+    /**
+     * The progress of making [clipId]'s voice, as [show]n work: how far it is, and the seconds left
+     * while a source waits out a limit (cm-gemini-rate-limit), keeping how far it was meanwhile.
+     */
+    private fun voicing(
+        clipId: ClipId?,
+        show: (VoiceWork) -> Unit,
+    ): VoiceWaits =
+        object : VoiceWaits {
+            private var done: Float? = null
+
+            override fun invoke(p: Float) {
+                done = p.takeUnless(Float::isNaN)
+                show(VoiceWork.Voicing(clipId, done))
+            }
+
+            override fun waiting(
+                seconds: Int,
+                asked: Boolean,
+            ) = show(VoiceWork.Voicing(clipId, done, seconds.coerceAtLeast(1), asked))
+        }
 
     /** The pack's engine cannot run on this phone: a pack voice chosen goes, and only the other sources' voices stay. */
     private fun engineFailed() {
@@ -1225,11 +1256,13 @@ class VoiceChoiceController(
             }
 
             VoiceFailure.Reason.GEMINI_NO_KEY, VoiceFailure.Reason.GEMINI_BAD_KEY, VoiceFailure.Reason.GEMINI_BUSY,
-            VoiceFailure.Reason.GEMINI_QUOTA, VoiceFailure.Reason.GEMINI_REFUSED, VoiceFailure.Reason.OFFLINE,
-            VoiceFailure.Reason.TIMED_OUT,
+            VoiceFailure.Reason.GEMINI_QUOTA, VoiceFailure.Reason.GEMINI_CREDIT, VoiceFailure.Reason.GEMINI_REFUSED,
+            VoiceFailure.Reason.OFFLINE, VoiceFailure.Reason.TIMED_OUT,
             -> {
                 again = retry
-                troubleState.value = trouble.copy(why = (e as VoiceFailure).reason)
+                val why = (e as VoiceFailure).reason
+                val resets = if (why == VoiceFailure.Reason.GEMINI_QUOTA) GeminiSpeech.dailyResetMs(clock()) else null
+                troubleState.value = trouble.copy(why = why, resetsAtMs = resets)
                 outcomeFlow.trySend(VoiceOutcome.FAILED)
             }
 

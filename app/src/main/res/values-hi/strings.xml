@@ -834,8 +834,13 @@
     <string name="voice_gemini_note">Google बनाता है: शब्द Google को भेजे जाते हैं</string>
     <string name="voice_gemini_no_key">सेटिंग्स में अपनी Gemini key जोड़ें, फिर कोशिश करें।</string>
     <string name="voice_gemini_bad_key">Google ने Gemini key नहीं मानी। सेटिंग्स में उसे जाँचें।</string>
-    <string name="voice_gemini_busy">Google व्यस्त है, या key की सीमा पूरी हो गई। एक मिनट बाद कोशिश करें।</string>
+    <string name="voice_gemini_busy">Google व्यस्त है, या key की सीमा पूरी हो गई। कुछ मिनट बाद कोशिश करें।</string>
     <string name="voice_gemini_quota">Gemini key की आज की सीमा पूरी हो गई। कल फिर कोशिश करें।</string>
+    <string name="voice_gemini_waiting">Google %1$d सेकंड रुकने को कह रहा है</string>
+    <string name="voice_gemini_retrying">Google व्यस्त है। %1$d सेकंड में फिर कोशिश होगी</string>
+    <string name="voice_gemini_quota_today">Gemini key की आज की सीमा पूरी हो गई। यह आज %1$s पर फिर शुरू होगी।</string>
+    <string name="voice_gemini_quota_tomorrow">Gemini key की आज की सीमा पूरी हो गई। यह कल %1$s पर फिर शुरू होगी।</string>
+    <string name="voice_gemini_credit">इस Gemini key का prepaid credit खत्म हो गया। Google AI Studio में credit जोड़ें, फिर कोशिश करें।</string>
     <string name="voice_gemini_refused">Google ये शब्द नहीं बोलेगा। इन्हें बदलकर फिर कोशिश करें।</string>
     <string name="voice_gemini_offline">Google तक नहीं पहुँच सके। इंटरनेट जाँचें, फिर कोशिश करें।</string>
     <string name="voice_gemini_timed_out">Google ने जवाब देने में बहुत देर की। फिर कोशिश करें।</string>

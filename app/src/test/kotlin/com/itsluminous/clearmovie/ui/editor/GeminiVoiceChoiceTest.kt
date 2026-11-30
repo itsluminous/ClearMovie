@@ -240,6 +240,7 @@ class GeminiVoiceChoiceTest {
                 VoiceFailure.Reason.GEMINI_BAD_KEY to R.string.voice_gemini_bad_key,
                 VoiceFailure.Reason.GEMINI_BUSY to R.string.voice_gemini_busy,
                 VoiceFailure.Reason.GEMINI_QUOTA to R.string.voice_gemini_quota,
+                VoiceFailure.Reason.GEMINI_CREDIT to R.string.voice_gemini_credit,
                 VoiceFailure.Reason.GEMINI_REFUSED to R.string.voice_gemini_refused,
                 VoiceFailure.Reason.OFFLINE to R.string.voice_gemini_offline,
                 VoiceFailure.Reason.TIMED_OUT to R.string.voice_gemini_timed_out,
@@ -251,6 +252,8 @@ class GeminiVoiceChoiceTest {
             val trouble = requireNotNull(c.trouble.value)
             assertThat(trouble.why).isEqualTo(reason)
             assertThat(trouble.textRes()).isEqualTo(text)
+            // A used-up day says when it resets: the next midnight Pacific time (cm-gemini-rate-limit).
+            assertThat(trouble.resetsAtMs != null).isEqualTo(reason == VoiceFailure.Reason.GEMINI_QUOTA)
             // Try again runs it again; this time it works.
             gemini.fails = null
             c.tryAgain()

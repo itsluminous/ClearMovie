@@ -53,8 +53,11 @@ class VoiceFailure(
         /** Google is busy, or the key's per-minute limit was reached: worth trying again in a minute. */
         GEMINI_BUSY,
 
-        /** The key's daily limit (or its paid credit) is used up. */
+        /** The key's daily limit is used up: it resets at midnight Pacific time. */
         GEMINI_QUOTA,
+
+        /** The prepaid credit of the key's billing account is used up (cm-gemini-rate-limit): no wait helps. */
+        GEMINI_CREDIT,
 
         /** Google would not say these words (its safety or content rules). */
         GEMINI_REFUSED,

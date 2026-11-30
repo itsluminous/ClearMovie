@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
@@ -31,6 +33,7 @@ import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.MainActivity
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.voice.GeminiSpeech
+import com.itsluminous.clearmovie.data.voice.VoiceFailure
 import com.itsluminous.clearmovie.di.RecordModule
 import com.itsluminous.clearmovie.domain.export.ExportQuality
 import com.itsluminous.clearmovie.domain.model.AudioClip
@@ -60,9 +63,12 @@ import com.itsluminous.clearmovie.ui.editor.VOICE_MAKE_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_PACK_DIALOG_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_STATUS_BAR_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_STATUS_TAG
+import com.itsluminous.clearmovie.ui.editor.VOICE_STOP_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_TRY_AGAIN_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_TYPED_TAG
+import com.itsluminous.clearmovie.ui.editor.VoiceTrouble
 import com.itsluminous.clearmovie.ui.editor.insertOptionTag
+import com.itsluminous.clearmovie.ui.editor.text
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_ROWS_TOGGLE_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.rowAddTag
 import com.itsluminous.clearmovie.ui.editor.timeline.rowEndPlusTag
@@ -144,6 +150,11 @@ class GeminiVoiceDeviceTest {
     private fun serve(vararg a: FakeGeminiServer.Answer) {
         answers = a.toList()
         server = FakeGeminiServer(answers)
+    }
+
+    /** A server that says each request as a voice would, its phrases apart (cm-gemini-rate-limit). */
+    private fun serveSpeech() {
+        server = FakeGeminiServer(emptyList()) { FakeGeminiServer.speech(it, hz = TONE_HZ) }
     }
 
     private fun present(matcher: SemanticsMatcher): Boolean =
@@ -255,8 +266,7 @@ class GeminiVoiceDeviceTest {
 
     @Test
     fun typedWordsInAGeminiVoiceComeFromTheServerAsAVoiceItemThatExports() {
-        val tone = FakeGeminiServer.tone(1_200, hz = TONE_HZ)
-        serve(FakeGeminiServer.answer(FakeGeminiServer.l16(tone)))
+        serveSpeech()
         turnOnWithKey()
         val project = video()
         ActivityScenario.launch(MainActivity::class.java).use {
@@ -269,11 +279,11 @@ class GeminiVoiceDeviceTest {
         assertThat(over.voice).isEqualTo(GeminiVoice.FEMALE)
         assertThat(over.source).isEqualTo(WordsSource.TYPED)
         assertThat(over.language).isEqualTo(SpokenLanguage.HINDI)
-        // One request per sentence, each with the key in its header and never in the address.
+        // One request for the item's two sentences (cm-gemini-rate-limit), with the key in its header and never in the address.
         assertThat(server.requests.map { it.url.toString() }.toSet()).containsExactly(GeminiSpeech.ENDPOINT)
         assertThat(server.requests.map { it.headers["x-goog-api-key"] }.toSet()).containsExactly(key)
-        assertThat(server.requests).hasSize(2)
-        assertThat(server.requests[0].body).contains("दिवाली की पार्टी में आपका स्वागत है।")
+        assertThat(server.requests).hasSize(1)
+        assertThat(server.requests[0].body).contains("दिवाली की पार्टी में आपका स्वागत है। <long pause> कृपया अपनी सीट पर बैठिए।")
         assertThat(server.requests[0].body).contains("\"voice\":\"Kore\"")
         assertThat(server.requests[0].body).contains("\"language\":\"hi-IN\"")
         // The item's own file: AAC in M4A, mono at Gemini's 24 kHz, as long as the item.
@@ -306,7 +316,8 @@ class GeminiVoiceDeviceTest {
     fun aRefusedKeyNoConnectionAUsedUpLimitAndABusyServerEachSaySoWithTryAgain() {
         turnOnWithKey()
         val project = video()
-        // Each answer, the message it shows, its picture, and how many tries it takes (a busy server is waited out twice).
+        // Each answer, the message it shows, its picture, and how many tries it takes. A busy server asking for
+        // more than the longest wait ends at once (cm-gemini-rate-limit); a used-up day says when it resets.
         val cases =
             listOf(
                 Case(FakeGeminiServer.error(401, "authentication"), R.string.voice_gemini_bad_key, "5-error-bad-key", 1),
@@ -316,8 +327,14 @@ class GeminiVoiceDeviceTest {
                     "6-error-offline",
                     1,
                 ),
-                Case(FakeGeminiServer.error(429, "quota_exceeded"), R.string.voice_gemini_quota, "7-error-quota", 1),
-                Case(FakeGeminiServer.error(429, "rate_limit_exceeded"), R.string.voice_gemini_busy, "8-error-busy", 3),
+                Case(FakeGeminiServer.error(429, "quota_exceeded"), R.string.voice_gemini_quota_today, "7-error-quota", 1),
+                Case(FakeGeminiServer.error(402, "payment_required"), R.string.voice_gemini_credit, "7b-error-credit", 1),
+                Case(
+                    FakeGeminiServer.error(429, "rate_limit_exceeded", headers = mapOf("Retry-After" to "3600")),
+                    R.string.voice_gemini_busy,
+                    "8-error-busy",
+                    1,
+                ),
             )
         ActivityScenario.launch(MainActivity::class.java).use {
             serve(cases.first().answer)
@@ -325,7 +342,7 @@ class GeminiVoiceDeviceTest {
             for (c in cases) {
                 serve(c.answer)
                 makeVoice()
-                waitFor(hasText(h.context.getString(c.text)), 30_000)
+                waitFor(hasText(expected(c.text)), 30_000)
                 assertThat(shown(VOICE_STATUS_TAG)).isTrue()
                 assertThat(server.opens).isEqualTo(c.tries)
                 // Scrolled to the panel's end, so the picture shows the message and the button under it in full
@@ -350,6 +367,52 @@ class GeminiVoiceDeviceTest {
             compose.waitUntil(60_000) { voiceItem(project) != null }
         }
         assertThat(voiceItem(project)?.voiceOver?.voice).isEqualTo(GeminiVoice.MALE)
+    }
+
+    /** The message of [text]; a used-up day's names when it resets, today or tomorrow, at the phone's time. */
+    private fun expected(text: Int): String {
+        if (text != R.string.voice_gemini_quota_today) return h.context.getString(text)
+        val now = System.currentTimeMillis()
+        return VoiceTrouble(null, false, VoiceFailure.Reason.GEMINI_QUOTA, GeminiSpeech.dailyResetMs(now)).text(h.context, now)
+    }
+
+    /** The status while Google's limit is waited out, whatever the seconds left. */
+    private fun waitingText(): SemanticsMatcher {
+        val sample = h.context.getString(R.string.voice_gemini_waiting, 12_345)
+        val pattern = Regex(Regex.escape(sample).replace("12345", "\\E\\d+\\Q"))
+        return SemanticsMatcher("shows the seconds left") { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.any { pattern.matches(it.text) } == true
+        }
+    }
+
+    @Test
+    fun aPerMinuteLimitIsWaitedOutWithTheSecondsLeftAndStopEndsTheWait() {
+        turnOnWithKey()
+        val project = video()
+        // Google asks for 40 s; meanwhile the status counts down, and Stop ends the wait with nothing more sent.
+        serve(FakeGeminiServer.error(429, "rate_limit_exceeded", headers = mapOf("Retry-After" to "40")))
+        ActivityScenario.launch(MainActivity::class.java).use {
+            typeIn(GeminiVoice.MALE, "Welcome to the party. Please take your seats.")
+            makeVoice()
+            val waiting = waitingText()
+            waitFor(waiting, 30_000)
+            Espresso.closeSoftKeyboard()
+            compose.onNodeWithTag(VOICE_MAKE_TAG).performScrollTo()
+            compose.onNode(hasScrollAction() and hasAnyDescendant(hasTestTag(VOICE_MAKE_TAG))).performTouchInput { swipeUp() }
+            shot("10-waiting")
+            compose.onNodeWithTag(VOICE_STOP_TAG).performClick()
+            compose.waitUntil(10_000) { !shown(VOICE_STATUS_TAG) }
+            assertThat(server.opens).isEqualTo(1)
+            assertThat(voiceItem(project)).isNull()
+            // Waited out: the item is made from the answer after the wait.
+            val busyOnce = FakeGeminiServer.error(429, "rate_limit_exceeded", headers = mapOf("Retry-After" to "2"))
+            var asked = 0
+            server = FakeGeminiServer(emptyList()) { body -> if (asked++ == 0) busyOnce else FakeGeminiServer.speech(body) }
+            makeVoice()
+            waitFor(waiting, 30_000)
+            compose.waitUntil(60_000) { voiceItem(project) != null }
+            assertThat(server.requests).hasSize(2)
+        }
     }
 
     private class Case(

@@ -975,7 +975,11 @@ the screen; the playhead is saved by `EditorViewModel`.
   always. `GeminiVoiceSource` lists the voices only while the switch is on
   and a key is saved, and tells the editor when that changes (`changes`),
   so a menu open over Settings lists again and drops a Gemini voice no
-  longer offered. It sends each phrase on its own to `GeminiSpeech`, which
+  longer offered. It sends a voice item to `GeminiSpeech` in as few requests
+  as fit (cm-gemini-rate-limit, `GeminiBatches`: its phrases joined with
+  Google's `<long pause>` tag, at most 1,000 letters a request) and cuts each
+  answer back into its phrases at those pauses; when they cannot be told
+  apart, each half is asked for again, down to single phrases. `GeminiSpeech`
   POSTs to `https://generativelanguage.googleapis.com/v1beta/interactions`
   (model `gemini-3.8-flash-tts`, `speech_config` with the voice and
   `hi-IN` or `en-IN`, a `speech_metadata` style, `response_format` raw
@@ -983,12 +987,18 @@ the screen; the playhead is saved by `EditorViewModel`.
   follows no redirect, and reads the last `model_output` audio part (raw
   PCM or WAV). A phrase fitted faster before the next one is sped up on the
   phone (`Tempo`, Media3's Sonic), never asked for again; then the shared
-  phrase fit and AAC file (`SpokenVoices`). A rate limit (429) is waited out
-  twice (its Retry-After, or 2 then 4 s, at most 20 s); a key Google refuses
-  (401, 403), a used-up limit (429 `quota_exceeded`, 402), words Google will
-  not say (its blocked codes), no connection and a slow answer each end the
-  job with their own `VoiceFailure.Reason`, which `VoiceTrouble.why` turns
-  into a plain message with Try again. Finding a recording's words still
+  phrase fit and AAC file (`SpokenVoices`). A per-minute limit (429) or a
+  busy server is waited out up to four times: as long as Google asks
+  (Retry-After or RetryInfo, a second more, at most 90 s), or 10, 20, 40 and
+  60 s when it does not say, with up to a second of jitter, and at most
+  five minutes in all for one voice item; the voice status
+  counts the wait down (`VoiceWaits`, `VoiceWork.Voicing.waitS`) and Stop
+  ends it. A key Google refuses (401, 403), a used-up day (429
+  `quota_exceeded`, or a quota named per day, with the next midnight Pacific
+  time as `VoiceTrouble.resetsAtMs`), used-up prepaid credit (402), words
+  Google will not say (its blocked codes), no connection and a slow answer
+  each end the job with their own `VoiceFailure.Reason`, which
+  `VoiceTrouble.why` turns into a plain message with Try again. Finding a recording's words still
   uses the pack's recognizer on the phone, and recording never waits on the
   network. `GeminiVoiceDeviceTest` runs the real pipeline and export against
   `FakeGeminiServer` (an in-process connection: no test reaches Google, and
