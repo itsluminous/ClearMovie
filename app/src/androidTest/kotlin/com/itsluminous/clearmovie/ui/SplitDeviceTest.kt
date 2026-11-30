@@ -2,6 +2,7 @@ package com.itsluminous.clearmovie.ui
 
 import android.app.UiAutomation
 import android.content.res.Configuration
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.junit4.android.ComposeNotIdleException
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.DpRect
 import androidx.media3.common.util.UnstableApi
 import androidx.test.core.app.ActivityScenario
@@ -94,7 +96,8 @@ class SplitDeviceTest {
             for (id in listOf(music, voice)) {
                 val row = checkNotNull(rowOf(id))
                 val before = itemsOn(row).single { it.id == id }
-                // The bar is the item's own once it shows Split and, on music only, Lower for talk.
+                // The bar is the item's own once it shows Split and, on the voice item only, Change voice (its first
+                // button, so always on screen; Lower for talk can be scrolled out of a narrow phone's bar).
                 select(id, music = id == music)
                 read {
                     val trim = bounds(barActionTag(EditAction.TRIM))
@@ -119,16 +122,18 @@ class SplitDeviceTest {
         }
     }
 
-    /** Taps the item until its bar is up: Split, with Lower for talk on a music item and without on a voice item. */
+    /** Taps the item until its bar is up: Split, with Change voice on a voice item and without on a music item. */
     private fun select(
         id: ClipId,
         music: Boolean,
     ) {
-        val up = { exists(barActionTag(EditAction.SPLIT)) && exists(barActionTag(EditAction.LOWER_MUSIC)) == music }
+        val up = { exists(barActionTag(EditAction.SPLIT)) && exists(barActionTag(EditAction.CHANGE_VOICE)) == !music }
         val end = System.currentTimeMillis() + TIMEOUT_MS
         while (!notYetIfBusy(up)) {
             check(System.currentTimeMillis() < end) { "the bar of $id never came up" }
-            runCatching { node(clipTag(id)).performClick() }
+            // TalkBack's click: it selects the item wherever it is (on a small screen its row can be scrolled out of
+            // view or under the preview, where a tap would land on something else).
+            runCatching { compose.onNodeWithTag(clipTag(id)).performSemanticsAction(SemanticsActions.OnClick) }
             val settle = System.currentTimeMillis() + SETTLE_MS
             while (!notYetIfBusy(up) && System.currentTimeMillis() < settle) Thread.sleep(100)
         }
