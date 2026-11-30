@@ -346,13 +346,24 @@ class GeminiSpeech internal constructor(
             return null
         }
 
+        /**
+         * The `error` object of an error answer. Google sends it as `{"error": ...}`, or, for a key that is
+         * not valid on the Interactions endpoint, inside an array: `[{"error": ...}]`.
+         */
+        private fun errorObject(text: String): JSONObject? =
+            if (text.trimStart().startsWith("[")) {
+                JSONArray(text).optJSONObject(0)?.optJSONObject("error")
+            } else {
+                JSONObject(text).optJSONObject("error")
+            }
+
         /** An error answer as a [VoiceFailure]: [code], the API's own error code in [body], and its Retry-After. */
         internal fun failure(
             code: Int,
             body: ByteArray?,
             retryAfter: String?,
         ): VoiceFailure {
-            val error = body?.let { runCatching { JSONObject(String(it, Charsets.UTF_8)).optJSONObject("error") }.getOrNull() }
+            val error = body?.let { runCatching { errorObject(String(it, Charsets.UTF_8)) }.getOrNull() }
             // Interactions' own codes (rate_limit_exceeded), or the older API's status (RESOURCE_EXHAUSTED).
             val name = (error?.opt("code") as? String ?: error?.optString("status").orEmpty()).lowercase()
             val message = error?.optString("message").orEmpty().lowercase()

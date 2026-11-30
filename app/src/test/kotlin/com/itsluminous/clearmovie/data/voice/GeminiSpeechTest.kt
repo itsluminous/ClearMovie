@@ -141,6 +141,21 @@ class GeminiSpeechTest {
     }
 
     @Test
+    fun `an error answer sent as a JSON array is read too`() {
+        // What the Interactions endpoint answered on 2026-11-30 for a key that is not valid: the error object inside an array.
+        val badKey =
+            """[{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT",""" +
+                """"details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_INVALID",""" +
+                """"domain":"googleapis.com","metadata":{"service":"generativelanguage.googleapis.com"}}]}}]"""
+        assertThat(GeminiSpeech.failure(400, badKey.toByteArray(), null).reason).isEqualTo(VoiceFailure.Reason.GEMINI_BAD_KEY)
+        val busy = """[{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"Quota exceeded per minute"}}]"""
+        assertThat(GeminiSpeech.failure(429, busy.toByteArray(), null).reason).isEqualTo(VoiceFailure.Reason.GEMINI_BUSY)
+        // An empty or odd array is no error object: the code alone decides.
+        assertThat(GeminiSpeech.failure(400, "[]".toByteArray(), null).reason).isEqualTo(VoiceFailure.Reason.FAILED)
+        assertThat(GeminiSpeech.failure(401, "[1]".toByteArray(), null).reason).isEqualTo(VoiceFailure.Reason.GEMINI_BAD_KEY)
+    }
+
+    @Test
     fun `a daily limit said as RESOURCE_EXHAUSTED is a used-up limit, and a retryDelay is the wait`() {
         fun failure(body: String) = GeminiSpeech.failure(429, body.toByteArray(), null)
 
