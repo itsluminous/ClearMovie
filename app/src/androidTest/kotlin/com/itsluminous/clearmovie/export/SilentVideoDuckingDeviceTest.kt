@@ -44,7 +44,8 @@ class SilentVideoDuckingDeviceTest {
     ): Double {
         // As a video picked before this change: no answer kept on it, so the export reads the file itself.
         val video = VideoClip(ClipId(RandomIds.next()), MediaRef.Store(h.insert(asset, "video/mp4").toString()), sourceDurationMs = ms)
-        val items = listOf(h.photo(3000), video, h.photo(3000, "fixtures/photo_blue.png"))
+        // A last photo for the 3 s spoken ending to play over (cm-ending-audio), so it lowers nothing measured here.
+        val items = listOf(h.photo(3000), video, h.photo(3000, "fixtures/photo_blue.png"), h.photo(4000))
         val project = h.project(items, "Ducking ${asset.substringAfterLast('/')}", caption = null)
         val outcome = runBlocking { h.pipeline().run(project.id, ExportQuality.SMALL, "Ducking") {} }
         val done = (outcome as ExportOutcome.Done).done

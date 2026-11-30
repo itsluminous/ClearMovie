@@ -212,13 +212,14 @@ class VoiceDuckingDeviceTest {
     @Test
     fun thePresetFrameMusicGoesUnderTheUsersMusic() {
         // The preset bound to the fixtures: intro.mp4 (660 Hz) 0..2 s, frame.mp4's sound (1000 Hz) as the frame music,
-        // a 9 s photo 2..11 s, and the user's music (seconds.mp4, 440 Hz) over 4.5..7.5 s.
+        // a 9 s photo 2..11 s, and the user's music (seconds.mp4, 440 Hz) over 4.5..7.5 s. A 4 s photo after it, 11..15 s,
+        // holds the 3 s spoken ending (12..15 s, cm-ending-audio), clear of every window measured here.
         h.bindPreset()
         val preset = requireNotNull(runBlocking { h.app.presetStore.effectivePreset(h.presetId) })
         val project =
             ProjectFactory
                 .fromPreset(ProjectId(RandomIds.next()), preset, runBlocking { h.app.presetStore.presetMedia(h.presetId) })
-                .addToMain(listOf(h.photo(9000)))
+                .addToMain(listOf(h.photo(9000), h.photo(4000)))
                 .addTimedClip(
                     AudioClip(ClipId(RandomIds.next()), store("fixtures/seconds.mp4", "video/mp4"), 4500, 3000, 10_000),
                     role = AudioRole.MUSIC,
