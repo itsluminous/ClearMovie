@@ -10,6 +10,7 @@ import com.itsluminous.clearmovie.data.preset.PresetStore
 import com.itsluminous.clearmovie.data.project.AutosaveGuard
 import com.itsluminous.clearmovie.data.project.CrashLog
 import com.itsluminous.clearmovie.data.project.ProjectRepository
+import com.itsluminous.clearmovie.data.settings.GeminiAccess
 import com.itsluminous.clearmovie.data.settings.SettingsRepository
 import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
 import com.itsluminous.clearmovie.di.ApplicationScope
@@ -62,6 +63,13 @@ class ClearMovieApplication :
      */
     @Inject
     lateinit var voiceChange: VoiceChangeSetting
+
+    /**
+     * Gemini voices (cm-voice-gemini): asked for here so whether they are on, and the saved key's end,
+     * are read from launch; the device tests also agree and save a test key through this.
+     */
+    @Inject
+    lateinit var gemini: GeminiAccess
 
     @Inject
     @ApplicationScope

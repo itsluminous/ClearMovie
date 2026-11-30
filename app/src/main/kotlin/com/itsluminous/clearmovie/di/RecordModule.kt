@@ -12,7 +12,10 @@ import com.itsluminous.clearmovie.data.files.AppFiles
 import com.itsluminous.clearmovie.data.record.AudioRecordMic
 import com.itsluminous.clearmovie.data.record.MicSources
 import com.itsluminous.clearmovie.data.record.VoiceRecordings
+import com.itsluminous.clearmovie.data.settings.GeminiAccess
 import com.itsluminous.clearmovie.data.voice.AndroidPhoneTts
+import com.itsluminous.clearmovie.data.voice.GeminiSpeech
+import com.itsluminous.clearmovie.data.voice.GeminiVoiceSource
 import com.itsluminous.clearmovie.data.voice.PackDownloader
 import com.itsluminous.clearmovie.data.voice.PackDownloads
 import com.itsluminous.clearmovie.data.voice.PackVoiceTools
@@ -67,6 +70,13 @@ object RecordModule {
      */
     @Volatile
     var testPhoneTts: PhoneTts? = null
+
+    /**
+     * A test may put its own Gemini client in place of the app's (cm-voice-gemini), one that answers
+     * from a fake server: tests never reach Google. Null in the app, and never read in a release build.
+     */
+    @Volatile
+    var testGeminiSpeech: GeminiSpeech? = null
 
     @OptIn(UnstableApi::class)
     @Provides
@@ -218,8 +228,8 @@ object RecordModule {
 
     /**
      * The voice sources besides the pack, in menu order: Piper's Hindi voices (cm-voice-piper, an
-     * add-on of the pack, spoken by [tools]), then the phone's own offline voices
-     * (cm-voice-phone-tts). A new source (Gemini) is added to this list.
+     * add-on of the pack, spoken by [tools]), the phone's own offline voices (cm-voice-phone-tts),
+     * then Google Gemini's (cm-voice-gemini), made online and only once the user agreed and saved a key.
      */
     @Provides
     @Singleton
@@ -227,11 +237,20 @@ object RecordModule {
         @ApplicationContext context: Context,
         recordings: VoiceRecordings,
         tools: VoiceTools,
+        gemini: GeminiAccess,
     ): VoiceSources {
         val phone = AndroidPhoneTts(context)
-        // The test seam only in a debug build (device tests); a release build uses the phone's engines directly.
+        // The test seams only in a debug build (device tests); a release build uses the phone's engines and Google directly.
         val tts: () -> PhoneTts = if (BuildConfig.DEBUG) ({ testPhoneTts ?: phone }) else ({ phone })
-        return VoiceSources(listOf(PiperVoiceSource(tools), PhoneVoiceSource(tts, recordings, File(context.cacheDir, "phone-voice"))))
+        val google = GeminiSpeech()
+        val speech: () -> GeminiSpeech = if (BuildConfig.DEBUG) ({ testGeminiSpeech ?: google }) else ({ google })
+        return VoiceSources(
+            listOf(
+                PiperVoiceSource(tools),
+                PhoneVoiceSource(tts, recordings, File(context.cacheDir, "phone-voice")),
+                GeminiVoiceSource(gemini, speech, recordings),
+            ),
+        )
     }
 
     /** The one class that uses the internet: it downloads voice pack files (cm-voice-pack-download). */

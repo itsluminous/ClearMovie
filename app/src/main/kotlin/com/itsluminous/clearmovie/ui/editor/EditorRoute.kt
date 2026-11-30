@@ -220,6 +220,7 @@ fun EditorRoute(
                                 VoiceNote.VOICE_GONE -> R.string.voice_gone
                                 VoiceNote.WORDS_NOT_ON_THIS_PHONE -> R.string.voice_words_not_on_phone
                                 VoiceNote.PACK_NOT_ON_THIS_PHONE -> R.string.voice_pack_not_on_phone
+                                VoiceNote.GEMINI_OFF -> R.string.voice_gemini_off
                             },
                         ),
                     )

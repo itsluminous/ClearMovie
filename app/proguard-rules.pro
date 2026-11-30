@@ -20,3 +20,6 @@
 # kept whole (not inlined or merged into other classes), so scripts/verify-release-apks.sh can check
 # that every network call in the release APK is in this class or a known, unused library one.
 -keep class com.itsluminous.clearmovie.data.voice.PackDownloader { *; }
+# cm-voice-gemini: the Gemini voices client is the only other code that may use the network, and only
+# to reach the Gemini API's host; kept whole for the same check.
+-keep class com.itsluminous.clearmovie.data.voice.GeminiSpeech { *; }

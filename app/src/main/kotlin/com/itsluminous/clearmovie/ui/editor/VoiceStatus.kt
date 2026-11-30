@@ -34,6 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.itsluminous.clearmovie.R
+import com.itsluminous.clearmovie.data.voice.VoiceFailure
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
 import com.itsluminous.clearmovie.ui.editor.timeline.BarAction
@@ -94,8 +95,20 @@ private val VoiceWork.stoppable: Boolean
     get() = this is VoiceWork.Recognizing || this is VoiceWork.Voicing
 
 @Composable
-private fun troubleText(trouble: VoiceTrouble): String =
-    stringResource(if (trouble.finding) R.string.voice_words_failed else R.string.voice_failed)
+private fun troubleText(trouble: VoiceTrouble): String = stringResource(trouble.textRes())
+
+/** What the user is told about [this] failure: why, when the job knows (cm-voice-gemini), else that it failed. */
+internal fun VoiceTrouble.textRes(): Int =
+    when (why) {
+        VoiceFailure.Reason.GEMINI_NO_KEY -> R.string.voice_gemini_no_key
+        VoiceFailure.Reason.GEMINI_BAD_KEY -> R.string.voice_gemini_bad_key
+        VoiceFailure.Reason.GEMINI_BUSY -> R.string.voice_gemini_busy
+        VoiceFailure.Reason.GEMINI_QUOTA -> R.string.voice_gemini_quota
+        VoiceFailure.Reason.GEMINI_REFUSED -> R.string.voice_gemini_refused
+        VoiceFailure.Reason.OFFLINE -> R.string.voice_gemini_offline
+        VoiceFailure.Reason.TIMED_OUT -> R.string.voice_gemini_timed_out
+        else -> if (finding) R.string.voice_words_failed else R.string.voice_failed
+    }
 
 /** The phase of [this] work TalkBack is told of: getting ready, the work itself, or Stopping, never its progress. */
 private fun VoiceWork.phase(): String =
@@ -138,7 +151,7 @@ internal fun VoiceAnnouncer(voices: VoiceChoiceController) {
                     VoiceOutcome.WORDS_FOUND -> R.string.voice_words_done
                     VoiceOutcome.VOICE_MADE -> R.string.voice_made_done
                     VoiceOutcome.STOPPED -> R.string.voice_stopped
-                    VoiceOutcome.FAILED -> if (voices.trouble.value?.finding == true) R.string.voice_words_failed else R.string.voice_failed
+                    VoiceOutcome.FAILED -> voices.trouble.value?.textRes() ?: R.string.voice_failed
                 }
             @Suppress("DEPRECATION")
             view.announceForAccessibility(resources.getString(said))

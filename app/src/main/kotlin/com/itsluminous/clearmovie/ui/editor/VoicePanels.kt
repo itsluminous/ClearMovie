@@ -64,6 +64,7 @@ import com.itsluminous.clearmovie.data.voice.PackDownloadError
 import com.itsluminous.clearmovie.data.voice.PackDownloadState
 import com.itsluminous.clearmovie.domain.model.AudioClip
 import com.itsluminous.clearmovie.domain.model.BuiltInVoice
+import com.itsluminous.clearmovie.domain.model.GeminiVoice
 import com.itsluminous.clearmovie.domain.model.Limits
 import com.itsluminous.clearmovie.domain.model.PhoneLocale
 import com.itsluminous.clearmovie.domain.model.PhoneVoice
@@ -125,6 +126,15 @@ fun VoiceChoice.labelRes(): Int =
             }
         }
 
+        is GeminiVoice -> {
+            when (this) {
+                GeminiVoice.MALE -> R.string.voice_gemini_male
+                GeminiVoice.FEMALE -> R.string.voice_gemini_female
+                GeminiVoice.MALE_2 -> R.string.voice_gemini_male_2
+                GeminiVoice.FEMALE_2 -> R.string.voice_gemini_female_2
+            }
+        }
+
         is PhoneVoice -> {
             when (locale) {
                 PhoneLocale.HINDI -> R.string.voice_phone_hindi
@@ -157,11 +167,15 @@ private fun voiceGroup(
     return if (options.firstOrNull { it.source.groupRes() == group } == voice) stringResource(group) else null
 }
 
-/** The menu group a voice of this source is listed in: the voice pack's own and Piper's (cm-voice-piper) together, or the phone's. */
+/**
+ * The menu group a voice of this source is listed in: the voice pack's own and Piper's (cm-voice-piper)
+ * together, the phone's, or Google Gemini's (cm-voice-gemini, made online).
+ */
 private fun VoiceChoice.Source.groupRes(): Int? =
     when (this) {
         VoiceChoice.Source.PACK, VoiceChoice.Source.PIPER -> R.string.voice_group_pack
         VoiceChoice.Source.PHONE -> R.string.voice_group_phone
+        VoiceChoice.Source.GEMINI -> R.string.voice_group_gemini
         VoiceChoice.Source.NONE -> null
     }
 
@@ -327,6 +341,9 @@ internal fun VoiceChoiceField(
                 // Piper's voices are licensed for non-commercial use only (cm-voice-piper): said beside them.
                 voice.needsPiper -> stringResource(R.string.voice_piper_licence_note)
 
+                // Gemini's voices are made online (cm-voice-gemini): said beside them, every time.
+                voice.source == VoiceChoice.Source.GEMINI -> stringResource(R.string.voice_gemini_note)
+
                 else -> null
             },
         group = { voiceGroup(it, options, menu) },
@@ -367,6 +384,9 @@ internal fun VoiceFields(
 
                     // Piper's voices are licensed for non-commercial use only (cm-voice-piper): said beside them.
                     voice.needsPiper -> stringResource(R.string.voice_piper_licence_note)
+
+                    // Gemini's voices are made online (cm-voice-gemini): said beside them, every time.
+                    voice.source == VoiceChoice.Source.GEMINI -> stringResource(R.string.voice_gemini_note)
 
                     else -> null
                 },

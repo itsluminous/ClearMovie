@@ -2,6 +2,7 @@ package com.itsluminous.clearmovie
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.itsluminous.clearmovie.data.voice.GeminiSpeech
 import com.itsluminous.clearmovie.domain.voice.VoicePackSource
 import com.itsluminous.clearmovie.testing.SourceTree
 import org.junit.Test
@@ -11,11 +12,13 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * ClearMovie uses the internet only to download the voice pack
- * (cm-voice-pack-download). This keeps that promise enforced:
- * - Only `data/voice/PackDownloader.kt` may use networking APIs in the app's
- *   own sources (and the vendored ones).
+ * (cm-voice-pack-download) and, once the user turns them on, for Gemini voices
+ * (cm-voice-gemini). This keeps that promise enforced:
+ * - Only `data/voice/PackDownloader.kt` and `data/voice/GeminiSpeech.kt` may use
+ *   networking APIs in the app's own sources (and the vendored ones), and each
+ *   only to reach its own host.
  * - The manifest asks for INTERNET with the network security config, which
- *   allows no plain HTTP and trusts only the pack's host.
+ *   allows no plain HTTP and trusts only those two hosts.
  * - No networking library is a dependency.
  * `scripts/verify-release-apks.sh` checks the release APK itself the same way
  * (its permissions, its network security config, and the code that calls the
@@ -23,7 +26,9 @@ import javax.xml.parsers.DocumentBuilderFactory
  */
 class NetworkUseConventionTest {
     private val moduleDir = SourceTree.resDir.parentFile.parentFile.parentFile
-    private val allowed = setOf("com/itsluminous/clearmovie/data/voice/PackDownloader.kt")
+    private val downloader = "com/itsluminous/clearmovie/data/voice/PackDownloader.kt"
+    private val gemini = "com/itsluminous/clearmovie/data/voice/GeminiSpeech.kt"
+    private val allowed = setOf(downloader, gemini)
 
     /** What counts as using the network. */
     private val networking =
@@ -203,11 +208,26 @@ class NetworkUseConventionTest {
             .flatMap { dir -> dir.walkTopDown().filter { it.isFile && it.extension in setOf("kt", "java") } }
 
     @Test
-    fun `only the voice pack downloader uses the network`() {
+    fun `only the voice pack downloader and the Gemini client use the network`() {
         val files = sources().toList()
-        assertThat(files.map { it.invariantSeparatorsPath }.any { it.endsWith(allowed.single()) }).isTrue()
+        allowed.forEach { a -> assertThat(files.map { it.invariantSeparatorsPath }.any { it.endsWith(a) }).isTrue() }
         val found = files.flatMap { violations(it.invariantSeparatorsPath, it.readText()) }
-        assertWithMessage("Networking outside the voice pack downloader:\n" + found.joinToString("\n")).that(found).isEmpty()
+        assertWithMessage(
+            "Networking outside the voice pack downloader and the Gemini client:\n" + found.joinToString("\n"),
+        ).that(found).isEmpty()
+    }
+
+    @Test
+    fun `each network client names only its own host`() {
+        val root = File(moduleDir, "src/main/kotlin")
+        // The Gemini client: one address, Google's Gemini API host over HTTPS, and nothing else.
+        val g = withoutComments(File(root, gemini).readText())
+        assertThat(Regex("""\bhttps?://""").findAll(g).count()).isEqualTo(1)
+        assertThat(g).contains("const val ENDPOINT = \"https://\$HOST/v1beta/interactions\"")
+        assertThat(g).contains("const val HOST = \"generativelanguage.googleapis.com\"")
+        assertThat(GeminiSpeech.ENDPOINT).isEqualTo("https://generativelanguage.googleapis.com/v1beta/interactions")
+        // The downloader names no address itself: it opens only the links VoicePackSource allows, on the pack's host.
+        assertThat(Regex("""\bhttps?://""").findAll(withoutComments(File(root, downloader).readText())).count()).isEqualTo(0)
     }
 
     @Test
@@ -232,6 +252,9 @@ class NetworkUseConventionTest {
         assertThat(violations("ui/X.kt", "/* a /* nested */ don't */ val c = u.openConnection()")).hasSize(1)
         assertThat(violations("ui/X.kt", "fun `it's fine`() = 1\nval c = u.openConnection()")).hasSize(1)
         assertThat(violations("com/itsluminous/clearmovie/data/voice/PackDownloader.kt", "import java.net.URL")).isEmpty()
+        assertThat(violations("com/itsluminous/clearmovie/data/voice/GeminiSpeech.kt", "import java.net.URL")).isEmpty()
+        // Not a file of the same name elsewhere.
+        assertThat(violations("com/itsluminous/clearmovie/ui/GeminiSpeech.kt", "import java.net.URL")).isNotEmpty()
     }
 
     private fun xml(file: File): Element =
@@ -258,7 +281,7 @@ class NetworkUseConventionTest {
     }
 
     @Test
-    fun `the network security config allows no plain HTTP and trusts only the pack's host`() {
+    fun `the network security config allows no plain HTTP and trusts only the pack's host and the Gemini API's`() {
         val config = xml(File(SourceTree.resDir, "xml/network_security_config.xml"))
         assertThat(config.children("debug-overrides")).isEmpty()
         val base = config.children("base-config").single()
@@ -271,12 +294,45 @@ class NetworkUseConventionTest {
                 .getElementsByTagName("*")
                 .length,
         ).isEqualTo(0)
-        val domain = config.children("domain-config").single()
-        assertThat(domain.getAttribute("cleartextTrafficPermitted")).isEqualTo("false")
-        assertThat(domain.getElementsByTagName("domain-config").length).isEqualTo(0)
-        val hosts = domain.children("domain")
-        assertThat(hosts.map { it.textContent.trim() }).containsExactly(VoicePackSource.HOST)
-        assertThat(hosts.single().getAttribute("includeSubdomains")).isEqualTo("false")
+        // One domain-config per host, each with one host, no subdomains, and the system's certificates only.
+        val domains = config.children("domain-config")
+        assertThat(
+            domains.map { d ->
+                d
+                    .children("domain")
+                    .single()
+                    .textContent
+                    .trim()
+            },
+        ).containsExactly(VoicePackSource.HOST, GeminiSpeech.HOST)
+            .inOrder()
+        domains.forEach { domain ->
+            assertThat(domain.getAttribute("cleartextTrafficPermitted")).isEqualTo("false")
+            assertThat(domain.getElementsByTagName("domain-config").length).isEqualTo(0)
+            val hosts = domain.children("domain")
+            assertThat(hosts).hasSize(1)
+            assertThat(hosts.single().getAttribute("includeSubdomains")).isEqualTo("false")
+            val anchors = domain.children("trust-anchors").single().children("certificates")
+            assertThat(anchors.map { it.getAttribute("src") }).containsExactly("system")
+            assertThat(domain.children("pin-set")).isEmpty()
+        }
+        assertThat(config.childNodes.let { n -> (0 until n.length).map { n.item(it) }.filterIsInstance<Element>().map { it.tagName } })
+            .containsExactly("base-config", "domain-config", "domain-config")
+    }
+
+    @Test
+    fun `nothing the app keeps goes into a backup or a device transfer`() {
+        // The user's sealed Gemini key (cm-voice-gemini) among it: allowBackup is off, and both rule sets exclude every domain.
+        val app = xml(File(moduleDir, "src/main/AndroidManifest.xml")).children("application").single()
+        assertThat(app.getAttributeNS(androidNs, "allowBackup")).isEqualTo("false")
+        assertThat(app.getAttributeNS(androidNs, "dataExtractionRules")).isEqualTo("@xml/data_extraction_rules")
+        val rules = xml(File(SourceTree.resDir, "xml/data_extraction_rules.xml"))
+        listOf("cloud-backup", "device-transfer").forEach { kind ->
+            val section = rules.children(kind).single()
+            assertThat(section.children("include")).isEmpty()
+            val excluded = section.children("exclude").map { it.getAttribute("domain") to it.getAttribute("path") }
+            assertThat(excluded).containsAtLeast("root" to ".", "file" to ".", "sharedpref" to ".", "database" to ".")
+        }
     }
 
     @Test

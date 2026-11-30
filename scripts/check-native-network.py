@@ -4,11 +4,15 @@
     scripts/check-native-network.py [--manifest <manifest.json>] <zip-or-apk> [...]
 
 ClearMovie uses the internet only to download the voice pack
-(cm-voice-pack-download). The Java and Kotlin side is checked by
-NetworkUseConventionTest and by verify-release-apks.sh's dex check, but native
-code loaded into the app's process (the APK's own .so files, and the voice
-pack's engines, loaded with System.load) bypasses the network security config.
-So every lib/<abi>/*.so in each given zip (an APK, or a voice pack engine zip)
+(cm-voice-pack-download) and, once the user turns them on, for Gemini voices
+(cm-voice-gemini), from Kotlin code alone: data/voice/PackDownloader.kt and
+data/voice/GeminiSpeech.kt, each to its own host. The Java and Kotlin side is
+checked by NetworkUseConventionTest and by verify-release-apks.sh's dex and
+network security config checks, but native code loaded into the app's process
+(the APK's own .so files, and the voice pack's engines, loaded with
+System.load) bypasses the network security config. So no native library may
+reach the network at all: the Gemini exception is for that one Kotlin class
+and that one host, never for native code. Every lib/<abi>/*.so in each given zip (an APK, or a voice pack engine zip)
 is read here, and the check fails if one of them imports a socket, name lookup
 or TLS function. It reads each ELF file's dynamic symbol table directly, so it
 needs only Python 3, on CI and on a Mac alike.

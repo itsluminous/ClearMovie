@@ -31,9 +31,10 @@ data class SpokenVoice(
     val cut: List<Int> = emptyList(),
 )
 
-/** Why a voice could not be made. */
+/** Why a voice could not be made; [retryAfterMs] is how long the server asked to wait first, if it said. */
 class VoiceFailure(
     val reason: Reason,
+    val retryAfterMs: Long? = null,
 ) : Exception(reason.name) {
     enum class Reason {
         NO_PACK,
@@ -44,13 +45,38 @@ class VoiceFailure(
 
         /** The phone voice chosen is not on this phone, or no longer works offline (cm-voice-phone-tts). */
         NO_VOICE,
+
+        /** Gemini voices (cm-voice-gemini): no key is saved in Settings. */
+        GEMINI_NO_KEY,
+
+        /** Google did not accept the key (or what is saved cannot be a key). */
+        GEMINI_BAD_KEY,
+
+        /** Google is busy, or the key's per-minute limit was reached: worth trying again in a minute. */
+        GEMINI_BUSY,
+
+        /** The key's daily limit (or its paid credit) is used up. */
+        GEMINI_QUOTA,
+
+        /** Google would not say these words (its safety or content rules). */
+        GEMINI_REFUSED,
+
+        /** Gemini voices were turned off in Settings (the user's agreement withdrawn) while the voice was made. */
+        GEMINI_OFF,
+
+        /** Google could not be reached: no connection, or one that dropped. */
+        OFFLINE,
+
+        /** Google took too long to answer. */
+        TIMED_OUT,
     }
 }
 
 /**
  * Speech to words and words to a voice (cm-voice-choice), for the editor.
  * Everything runs on the phone; nothing is sent anywhere. The internet is
- * used only to download the voice pack itself ([PackDownloader]). Call off
+ * used only to download the voice pack itself ([PackDownloader]); Gemini's
+ * voices, the one source made online, are [GeminiVoiceSource]'s. Call off
  * the main thread.
  */
 interface VoiceTools : VoiceSource {

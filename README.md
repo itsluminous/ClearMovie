@@ -13,7 +13,8 @@
 just want to turn the photos and videos from an event into a finished video. Pick a
 preset (an intro, a green-screen frame overlay that runs across the whole video, and
 an ending), add your photos and videos, drop in a few captions, and export. Encoding
-uses your phone's hardware, and everything stays on your device.
+uses your phone's hardware, and everything stays on your device unless you turn on
+Gemini voices.
 
 > **Status: early releases.** What the newest version does and what to know is in the
 > notes of the [latest release](https://github.com/itsluminous/ClearMovie/releases/latest).
@@ -143,8 +144,8 @@ What ClearMovie on `main` does:
   dates and times among them are said in Hindi words. While ClearMovie finds the words or
   makes the voice, it shows what it is doing, with a progress bar and Stop. No change keeps
   your own recording.
-- **The voice pack** - every voice except No change, and finding spoken words, need the
-  free voice pack (about 150 MB). When a voice first needs it, ClearMovie offers to download it from this
+- **The voice pack** - every voice except No change and the Gemini voices, and finding
+  spoken words, need the free voice pack (about 150 MB). When a voice first needs it, ClearMovie offers to download it from this
   repository's [voice-packs](voice-packs/v1/) folder. Tap Download, then Hide to keep
   editing while it works. ClearMovie tells you first when you are on mobile data, and
   shows a progress bar. If the connection drops, trying again carries on from where it
@@ -159,6 +160,13 @@ What ClearMovie on `main` does:
   of memory or more gets the most accurate model (about 1.6 GB to download), and one with
   4 GB or more a lighter one (about 350 MB). A phone with less keeps the standard Hindi
   recognition, and can still use the two extra voices.
+- **Gemini voices** - for more natural voices, turn on Gemini voices in Settings and add
+  your own free Gemini API key from Google AI Studio. Four voices, two male and two female,
+  say English and Hindi. Google makes them over the internet, so ClearMovie first tells you
+  what is sent and asks you to agree. The key stays encrypted on the phone, and Settings
+  shows only its last four characters. Settings turns Gemini voices off, and removes the
+  key, at any time. If Google refuses the key, a limit is reached or there is no
+  connection, ClearMovie says so and offers Try again.
 - **Light and dark, with your colours** - follows your phone's dark mode, takes its
   colours from your wallpaper on Android 12+, and has a themed icon.
 - **Portrait and landscape** - in the editor, landscape puts the preview on the left and the
@@ -207,6 +215,7 @@ What has shipped, and what is still to come:
 - [x] A progress bar, with Stop, while words are found or a voice is made
 - [x] Download the voice pack in the app, or add files downloaded in a browser
 - [x] Hindi HD (better Hindi speech recognition and two more Indian voices) or standard Hindi: chosen on a phone with 4 GB of memory or more, and changed in Settings > Storage
+- [x] Gemini voices with your own key: off until you agree to a notice, with the key kept encrypted and removable
 - [x] Captions with preset defaults, drag-to-place, drag-to-resize, fonts, size, colours, outline and background
 - [x] Undo and redo for every change
 - [x] Preview that shrinks, or floats as a small window, when all rows need room
@@ -227,21 +236,30 @@ What has shipped, and what is still to come:
 
 ## Privacy Principles
 
-- **The internet only for the voice pack.** ClearMovie uses the internet for one thing:
-  downloading the optional voice pack (and Hindi HD, if you want it) from this repository
-  on GitHub, after you tap Download. Each file is checked against a SHA-256 fingerprint
-  built into the app before it is used. Like any website, GitHub sees your phone's
-  internet address, model and Android version when it sends the files. Nothing is ever
-  uploaded: no servers, no accounts, no telemetry, no analytics, no ads. CI fails any
-  build in which other code uses the network, or that trusts any other site.
+- **The internet only for the voice pack and Gemini voices.** ClearMovie uses the
+  internet for two things, and only when you ask. It downloads the optional voice pack
+  (and Hindi HD, if you want it) from this repository on GitHub, after you tap Download.
+  Each file is checked against a SHA-256 fingerprint built into the app before it is used.
+  If you turn on Gemini voices in Settings, ClearMovie sends the words of each Gemini voice
+  item to Google's Gemini API, with your own key, to make that voice. Before you turn them
+  on, ClearMovie tells you what that means and asks you to agree: on Google's free tier,
+  people at Google may read the words, and Google may use them to improve its products.
+  Google's terms also say you must be 18 or older. Your key is kept encrypted on the phone
+  and never goes into a backup, and Settings removes it at any time. Like any website,
+  GitHub and Google see your phone's internet address, model and Android version when they
+  answer. Nothing else is ever uploaded. ClearMovie has no servers, no accounts, no
+  telemetry, no analytics and no ads. CI fails any build in which other code uses the
+  network, or that trusts any site but those two.
 - **Your media stays put.** Photos and videos are read from your gallery where they are.
   The only files copied into the app are preset files you chose to keep a copy of, and
   items the gallery can't share permanently.
 - **The microphone only when you record.** It is asked for the first time you tap
   Record voice, used only while the recording panel shows, and recordings stay
-  inside the app and never leave the phone. Another voice is made on the phone, by the voice pack's engine running
-  inside ClearMovie; its words and sound never leave the phone.
+  inside the app and never leave the phone. A voice from the voice pack is made on the phone,
+  by the pack's engine running inside ClearMovie, and its words and sound never leave the
+  phone. A Gemini voice is the one exception: its words, never your recording, go to Google.
 - **No proprietary dependencies.** It is built on AndroidX and Jetpack Media3, with no Firebase or Play Services.
+  Gemini voices use Google's web API directly, with no Google library in the app.
   The voice pack uses open-source engines: Vosk finds spoken words, and Kokoro (run by
   sherpa-onnx) makes the other voices.
 - **No watermarks.**

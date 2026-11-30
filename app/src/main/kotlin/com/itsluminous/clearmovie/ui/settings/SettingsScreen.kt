@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.itsluminous.clearmovie.BuildConfig
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.files.StorageReport
+import com.itsluminous.clearmovie.data.settings.GeminiState
 import com.itsluminous.clearmovie.domain.model.AppSettings
 import com.itsluminous.clearmovie.domain.model.ThemeMode
 import com.itsluminous.clearmovie.domain.voice.HindiModel
@@ -74,6 +75,7 @@ fun SettingsRoute(
     val piper by viewModel.piper.collectAsStateWithLifecycle()
     val crash by viewModel.crash.collectAsStateWithLifecycle()
     val voiceChange by viewModel.voiceChangeOn.collectAsStateWithLifecycle()
+    val gemini by viewModel.gemini.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
         onPauseOrDispose {}
@@ -114,6 +116,11 @@ fun SettingsRoute(
         voiceChange = voiceChange,
         voiceChangeSupported = viewModel.voiceChangeSupported,
         onVoiceChange = viewModel::setVoiceChange,
+        gemini = gemini,
+        onGeminiAgree = viewModel::agreeGemini,
+        onGeminiOff = viewModel::turnOffGemini,
+        onGeminiSaveKey = viewModel::saveGeminiKey,
+        onGeminiRemoveKey = viewModel::removeGeminiKey,
     )
 }
 
@@ -159,7 +166,8 @@ const val SETTINGS_VERSION_TAG = "settings_version"
 /**
  * The intent that opens [PROJECT_PAGE_URL] in the phone's browser: a fixed
  * address, to an app that opens web links, so ClearMovie itself does not go
- * online for it (it uses the internet only for the voice pack download).
+ * online for it (it uses the internet only for the voice pack download and,
+ * once the user turns them on, Gemini voices).
  */
 fun projectPageIntent(): Intent = Intent(Intent.ACTION_VIEW, PROJECT_PAGE_URL.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
 
@@ -177,7 +185,7 @@ const val SETTINGS_LIST_TAG = "settings_list"
 
 /**
  * Settings: Theme, Colours from wallpaper, Language, Voice (Change voice,
- * cm-voice-toggle), Storage and About, whose version opens ClearMovie's page
+ * cm-voice-toggle, and Gemini voices with the user's own key, cm-voice-gemini), Storage and About, whose version opens ClearMovie's page
  * on GitHub. Presets are made and edited from Home (cm-home-presets). With
  * Change voice off, Storage shows the voice pack, Hindi HD and standard
  * Hindi only for what is on the phone, to remove it, with nothing to
@@ -214,6 +222,12 @@ fun SettingsScreen(
     voiceChange: Boolean? = true,
     voiceChangeSupported: Boolean = true,
     onVoiceChange: (Boolean) -> Unit = {},
+    /** Gemini voices (cm-voice-gemini); null until read (its rows wait for it). */
+    gemini: GeminiState? = null,
+    onGeminiAgree: () -> Unit = {},
+    onGeminiOff: () -> Unit = {},
+    onGeminiSaveKey: (String, (GeminiKeySave) -> Unit) -> Unit = { _, _ -> },
+    onGeminiRemoveKey: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -298,6 +312,13 @@ fun SettingsScreen(
                         onCheckedChange = onVoiceChange,
                         modifier = Modifier.testTag(SETTINGS_VOICE_CHANGE_TAG),
                     )
+                    // Gemini voices (cm-voice-gemini): shown with Change voice on, and whenever they are on or a key is
+                    // saved, so they can always be turned off and the key removed.
+                    gemini?.let { g ->
+                        if (voiceChange || g.on || g.keyEnd != null) {
+                            GeminiRows(g, voiceChange, onGeminiAgree, onGeminiOff, onGeminiSaveKey, onGeminiRemoveKey)
+                        }
+                    }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 }
 
@@ -517,7 +538,7 @@ private fun RadioRow(
 }
 
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     title: String,
     summary: String,
     checked: Boolean,

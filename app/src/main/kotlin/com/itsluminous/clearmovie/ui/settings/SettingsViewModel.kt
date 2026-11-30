@@ -5,8 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.itsluminous.clearmovie.data.files.StorageReport
 import com.itsluminous.clearmovie.data.files.StorageUsage
 import com.itsluminous.clearmovie.data.project.CrashLog
+import com.itsluminous.clearmovie.data.settings.GeminiAccess
+import com.itsluminous.clearmovie.data.settings.GeminiState
 import com.itsluminous.clearmovie.data.settings.SettingsRepository
 import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
+import com.itsluminous.clearmovie.data.voice.GeminiSpeech
 import com.itsluminous.clearmovie.data.voice.HindiOnPhone
 import com.itsluminous.clearmovie.data.voice.PackDownloadState
 import com.itsluminous.clearmovie.data.voice.PackDownloads
@@ -130,7 +133,36 @@ class SettingsViewModel
         private val crashLog: CrashLog? = null,
         private val packDownloads: PackDownloads = PackDownloads.NONE,
         private val voiceChange: VoiceChangeSetting = VoiceChangeSetting.ON,
+        private val geminiAccess: GeminiAccess = GeminiAccess.NONE,
     ) : ViewModel() {
+        /** Gemini voices (cm-voice-gemini): on or off, and the saved key's last four characters; null until read. */
+        val gemini: StateFlow<GeminiState?> get() = geminiAccess.state
+
+        /** The user agreed to the notice: Gemini voices are on. */
+        fun agreeGemini() {
+            viewModelScope.launch { geminiAccess.agree() }
+        }
+
+        /** Gemini voices off: nothing is sent to Google again until the user agrees again. */
+        fun turnOffGemini() {
+            viewModelScope.launch { geminiAccess.turnOff() }
+        }
+
+        /** Saves [key] (sealed with an Android Keystore key); [done] is told how it went. */
+        fun saveGeminiKey(
+            key: String,
+            done: (GeminiKeySave) -> Unit,
+        ) {
+            val trimmed = key.trim()
+            if (!GeminiSpeech.validKey(trimmed)) return done(GeminiKeySave.NOT_A_KEY)
+            viewModelScope.launch { done(if (geminiAccess.saveKey(trimmed)) GeminiKeySave.SAVED else GeminiKeySave.FAILED) }
+        }
+
+        /** Removes the saved Gemini key. */
+        fun removeGeminiKey() {
+            viewModelScope.launch { geminiAccess.removeKey() }
+        }
+
         private val crashState = MutableStateFlow<CrashLog.Crash?>(null)
 
         /** The last crash, which About offers to share (cm-crash-after-media-pick); null when none is kept. */

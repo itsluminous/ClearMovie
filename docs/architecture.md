@@ -22,7 +22,7 @@ their imports.
 | `data.project` | `ProjectRepository` (autosave, named save, recovery), `AutosaveGuard`, `NewVideos` (new drafts), `ShareDrafts` (a share's pending draft), `ProjectMedia` (a project's files) | `ui` |
 | `data.preset` | `PresetStore`, the key-colour check, `LoudnessMeter`, `MediaProbe` | `ui` |
 | `data.media` | `MediaAccess`, `MediaResolver`, `MediaCopier`, `CopyBudget`, `MediaPermissions`, persisted grants, `newMainItems` (picked items to clips); for shares `ShareLinks`, `ShareTypes`, `CaptureOrder` and `CaptureDates`, `PendingShare` | `ui` |
-| `data.voice` | `VoicePackStore` (the voice pack on the phone, and taking in downloaded files), `VoiceEngine` (Vosk and Kokoro from the pack), `VoiceTools` / `PackVoiceTools` (a recording's words, and words to a new voice file); `VoiceSource` and `VoiceSources` (where voices come from), `SpokenVoices` (the phrase fitting and file every source shares), `PhoneVoiceSource`, `PhoneTts` / `AndroidPhoneTts` and `Wav` (the phone's own voices, cm-voice-phone-tts); `PiperVoiceSource` (Piper's Hindi voices, cm-voice-piper); the pack download (cm-voice-pack-download): `PackDownloader` (the only code that uses the network), `PackDownloadJob`, `PackDownloads` | `ui` |
+| `data.voice` | `VoicePackStore` (the voice pack on the phone, and taking in downloaded files), `VoiceEngine` (Vosk and Kokoro from the pack), `VoiceTools` / `PackVoiceTools` (a recording's words, and words to a new voice file); `VoiceSource` and `VoiceSources` (where voices come from), `SpokenVoices` (the phrase fitting and file every source shares), `PhoneVoiceSource`, `PhoneTts` / `AndroidPhoneTts` and `Wav` (the phone's own voices, cm-voice-phone-tts); `PiperVoiceSource` (Piper's Hindi voices, cm-voice-piper); `GeminiVoiceSource`, `GeminiSpeech` (the Gemini API client), `GeminiKeyStore` and `KeystoreCipher` (Google Gemini's voices with the user's own key, cm-voice-gemini); the pack download (cm-voice-pack-download): `PackDownloader`, `PackDownloadJob`, `PackDownloads`. `PackDownloader` and `GeminiSpeech` are the only code that uses the network | `ui` |
 | `data.record` | `VoiceRecorder` (microphone to AAC in M4A), `MicSource` and `AudioRecordMic`, `VoiceRecordings` (the files, and removing unused ones) | `ui` |
 | `data.files` | `AppFiles` (where files live), `SafeFileName`, `StorageUsage` | `ui` |
 | `data.export` | `ExportStore`: the export's hidden-then-shown entry in `Movies/ClearMovie` | `ui` |
@@ -853,8 +853,9 @@ the screen; the playhead is saved by `EditorViewModel`.
   (`hi-IN`, `en-IN`, `en-GB` or `en-US`; a malformed or unknown id is
   refused as an unknown enum value was; schema 9). A `VoiceSource` speaks
   the voices of its `kind`: `VoiceTools` (the pack) and the `VoiceSources`
-  list from `RecordModule`, today `PiperVoiceSource` then `PhoneVoiceSource`;
-  a new source (Gemini) adds its own kind of `VoiceChoice` and goes into
+  list from `RecordModule`, today `PiperVoiceSource`, `PhoneVoiceSource`
+  then `GeminiVoiceSource`;
+  a new source adds its own kind of `VoiceChoice` and goes into
   that list (`usesPack` is true for No change and the pack only). The controller asks
   the voice's own source to speak it, and every source makes its file
   through `SpokenVoices` (each phrase at its time, up to 1.3x faster,
@@ -935,16 +936,57 @@ the screen; the playhead is saved by `EditorViewModel`.
   in the app's external files, and skips, saying why, without them or on an
   app heap under 32 MB; `PiperScreenshots` (`-e pipershots <prefix>`)
   takes its screens.
+- **Gemini voices** (cm-voice-gemini). `GeminiVoice` (`Source.GEMINI`,
+  stored as `gemini_charon`, `gemini_kore`, `gemini_orus` and
+  `gemini_aoede`, in schema 9) is four of the Gemini API's prebuilt voices,
+  shown as "Gemini, male", "Gemini, female", "Gemini, male 2" and "Gemini,
+  female 2" under their own "Gemini, online" header. Each says English and
+  Hindi. They are opt-in: Settings > Voice has a Gemini voices switch
+  (`GeminiRows`) that turns on only after its notice is agreed to (the
+  words of a Gemini voice item go to Google; on Google's free tier people
+  at Google may read them and Google may use them to improve its products;
+  Google's terms are for people of 18 or older), and a field for the user's
+  own AI Studio key. `GeminiAccess` (`StoredGeminiAccess`) keeps the
+  agreement in the settings DataStore and the key in `GeminiKeyStore`:
+  sealed with AES-256-GCM by a key in the Android Keystore
+  (`KeystoreCipher`), in `noBackupFilesDir/gemini/key`, which neither a
+  backup nor a device transfer takes (`allowBackup` is off and the
+  extraction rules exclude everything). The key is never logged and is shown
+  back only by its last four characters; Remove deletes the file and the
+  Keystore key. Turning the switch off, removing the key or Stop closes a
+  request that waits on Google, and no further one is sent. The switch
+  can be turned on only with Change voice on, and off (and the key removed)
+  always. `GeminiVoiceSource` lists the voices only while the switch is on
+  and a key is saved, and tells the editor when that changes (`changes`),
+  so a menu open over Settings lists again and drops a Gemini voice no
+  longer offered. It sends each phrase on its own to `GeminiSpeech`, which
+  POSTs to `https://generativelanguage.googleapis.com/v1beta/interactions`
+  (model `gemini-3.8-flash-tts`, `speech_config` with the voice and
+  `hi-IN` or `en-IN`, a `speech_metadata` style, `response_format` raw
+  16-bit PCM at 24 kHz, `store: false`), with the key in `x-goog-api-key`,
+  follows no redirect, and reads the last `model_output` audio part (raw
+  PCM or WAV). A phrase fitted faster before the next one is sped up on the
+  phone (`Tempo`, Media3's Sonic), never asked for again; then the shared
+  phrase fit and AAC file (`SpokenVoices`). A rate limit (429) is waited out
+  twice (its Retry-After, or 2 then 4 s, at most 20 s); a key Google refuses
+  (401, 403), a used-up limit (429 `quota_exceeded`, 402), words Google will
+  not say (its blocked codes), no connection and a slow answer each end the
+  job with their own `VoiceFailure.Reason`, which `VoiceTrouble.why` turns
+  into a plain message with Try again. Finding a recording's words still
+  uses the pack's recognizer on the phone, and recording never waits on the
+  network. `GeminiVoiceDeviceTest` runs the real pipeline and export against
+  `FakeGeminiServer` (an in-process connection: no test reaches Google, and
+  no key is real), and takes its screens with `-e geminishots <prefix>`.
 - **Voice pack download** (cm-voice-pack-download). The internet is used
-  for this alone. Download in the pack dialog starts the unique
+  for this and for Gemini voices only. Download in the pack dialog starts the unique
   `VoicePackDownloadWorker` (WorkManager, a `dataSync` foreground worker
   that needs a connection, with a notification and Cancel), so it goes on
   while the user edits or leaves the editor. It fetches the files this phone
   needs: `voices.zip`, the engine for its processor type, and the words
   file of the language in use ("Spoken in", English unless Hindi was
   chosen); the other language's file comes later, the same way, if its
-  words are to be found. `PackDownloader`, the only code allowed to use the
-  network, opens only `https://raw.githubusercontent.com/itsluminous/ClearMovie/<commit>/voice-packs/<folder>/<file>`
+  words are to be found. `PackDownloader`, one of the two classes allowed
+  to use the network (with `GeminiSpeech`), opens only `https://raw.githubusercontent.com/itsluminous/ClearMovie/<commit>/voice-packs/<folder>/<file>`
   at the commit pinned in `VoicePackSource` (so a later push cannot change
   the bytes), follows no redirect, takes no more than the listed size, and
   resumes a part on disk with a Range request. A dropped connection is
@@ -961,12 +1003,13 @@ the screen; the playhead is saved by `EditorViewModel`.
   (`VoicePackDownloadWorker.active`), so a stopping worker cannot add a
   file back into a removed pack. The network security config
   (`res/xml/network_security_config.xml`) allows no plain HTTP and trusts
-  only `raw.githubusercontent.com`. `NetworkUseConventionTest` fails the
-  build if any other source uses networking APIs or a networking library
-  is added; `scripts/verify-release-apks.sh` checks the release APK's exact
-  permissions, its network security config, that every network call in
-  its code is the downloader's or a known library method the app never
-  reaches, and (`scripts/check-native-network.py`) that no native library
+  only `raw.githubusercontent.com` and `generativelanguage.googleapis.com`.
+  `NetworkUseConventionTest` fails the build if any other source uses
+  networking APIs, a networking library is added, or `GeminiSpeech` names
+  any address but its own host; `scripts/verify-release-apks.sh` checks the
+  release APK's exact permissions, its network security config, that every
+  network call in its code is the downloader's, the Gemini client's or a
+  known library method the app never reaches, and (`scripts/check-native-network.py`) that no native library
   in the APK or the pack's engines imports socket, name lookup or TLS
   functions, since native code is not bound by the network security config.
 - **Fit with blur.** The export blurs the background with a separable

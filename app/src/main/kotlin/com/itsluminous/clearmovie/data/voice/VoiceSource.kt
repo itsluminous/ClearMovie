@@ -4,10 +4,13 @@ import com.itsluminous.clearmovie.domain.model.ProjectId
 import com.itsluminous.clearmovie.domain.model.SpokenLanguage
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.VoicePhrase
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * One place voices come from (cm-voice-phone-tts): the voice pack ([VoiceTools]), the phone's
- * own text-to-speech ([PhoneVoiceSource]), and later others. Each speaks the voices of its
+ * own text-to-speech ([PhoneVoiceSource]), Piper's Hindi voices ([PiperVoiceSource]) and Google
+ * Gemini's ([GeminiVoiceSource], cm-voice-gemini). Each speaks the voices of its
  * [kind]; the editor asks the source of a voice to speak it, and every source makes the same
  * kind of file (AAC in M4A, each phrase at its time, [SpokenVoices]), so the plan,
  * loudness and ducking treat them alike. A source must not use the network unless the app's
@@ -22,6 +25,13 @@ interface VoiceSource {
      * one), or null when they could not be listed now (an engine slow to start): worth asking again.
      */
     fun voices(): List<VoiceChoice>?
+
+    /**
+     * Tells when [voices] may have changed while the app runs (cm-voice-gemini: Gemini voices turned
+     * on or off, or the key saved or removed, in Settings over the editor), so the menu lists them
+     * again. Most sources' voices do not change this way.
+     */
+    val changes: Flow<Unit> get() = emptyFlow()
 
     /**
      * [phrases] spoken in [voice] into a new file of project [projectId]. A recording's phrases

@@ -22,7 +22,7 @@
     <string name="settings_section_language">Language</string>
     <string name="settings_section_voice">Voice</string>
     <string name="settings_voice_change">Change voice</string>
-    <string name="settings_voice_change_summary">Your recordings, or words you type, can sound like another voice: one from the free voice pack, or one already on your phone.</string>
+    <string name="settings_voice_change_summary">Your recordings, or words you type, can sound like another voice: one from the free voice pack, one already on your phone, or a Gemini voice.</string>
     <string name="language_system">Phone language</string>
     <!-- The name of THIS file's language, in its own script. Settings shows
          every language by the value from its own folder. -->
@@ -560,7 +560,7 @@
     <string name="record_starting">Starting the microphone</string>
     <string name="record_saving">Saving your recording</string>
     <string name="mic_title">Use the microphone?</string>
-    <string name="mic_body">ClearMovie records your voice only while this screen says \"Recording\". The recording stays inside ClearMovie and never leaves this phone: ClearMovie uses the internet only to download the voice pack, once.</string>
+    <string name="mic_body">ClearMovie records your voice only while this screen says \"Recording\". The recording stays inside ClearMovie and never leaves this phone. If you choose a Gemini voice, only its words are sent to Google, never the recording.</string>
     <string name="mic_off_title">The microphone is off for ClearMovie</string>
     <string name="mic_off_body">To record your voice, open Settings, tap Permissions, then Microphone, and allow it while using the app.</string>
     <string name="record_kept">Recording stopped. What you said is kept.</string>
@@ -818,7 +818,7 @@
     <string name="pack_still_missing">Some voice pack files are still missing.</string>
     <string name="pack_wrong_file">That file is not part of the voice pack. Download it again from the page.</string>
     <string name="pack_no_space">There is not enough room on this phone for the voice pack.</string>
-    <string name="pack_privacy">ClearMovie uses the internet only for this download. Your recordings and videos never leave the phone.</string>
+    <string name="pack_privacy">ClearMovie uses the internet for this download, and for Gemini voices only if you turn them on. Your recordings and videos never leave the phone.</string>
     <string name="pack_mobile_data">You are on mobile data. This download uses about %1$s of it.</string>
     <string name="pack_metered">This connection may charge for data. This download uses about %1$s.</string>
     <string name="pack_offline">There is no internet connection now. The download starts once the phone is connected.</string>
@@ -917,4 +917,42 @@
     <string name="settings_piper_not_added">Not added</string>
     <string name="settings_storage_voice_pack_includes_piper">Includes the Piper Hindi voices below.</string>
     <string name="settings_storage_voice_pack_includes_all">Includes the Hindi speech recognition and the Piper Hindi voices below.</string>
+    <!-- cm-voice-gemini -->
+    <string name="voice_gemini_male">Gemini, male</string>
+    <string name="voice_gemini_female">Gemini, female</string>
+    <string name="voice_gemini_male_2">Gemini, male 2</string>
+    <string name="voice_gemini_female_2">Gemini, female 2</string>
+    <string name="voice_group_gemini">Gemini, online</string>
+    <string name="voice_gemini_note">Made by Google: the words are sent to Google</string>
+    <string name="voice_gemini_no_key">Add your Gemini key in Settings, then try again.</string>
+    <string name="voice_gemini_bad_key">Google did not accept the Gemini key. Check it in Settings.</string>
+    <string name="voice_gemini_busy">Google is busy, or the key\'s limit is reached. Try again in a minute.</string>
+    <string name="voice_gemini_quota">The Gemini key\'s daily limit is used up. Try again tomorrow.</string>
+    <string name="voice_gemini_refused">Google won\'t say these words. Change them and try again.</string>
+    <string name="voice_gemini_offline">Can\'t reach Google. Check the internet, then try again.</string>
+    <string name="voice_gemini_timed_out">Google took too long to answer. Try again.</string>
+    <string name="voice_gemini_off">Gemini voices were turned off, so the voice was not made.</string>
+    <string name="settings_gemini_title">Gemini voices</string>
+    <string name="settings_gemini_summary">Natural voices made online by Google, with your own key. The words of each Gemini voice item are sent to Google.</string>
+    <string name="settings_gemini_summary_need_key">Add your own Gemini API key below to use them.</string>
+    <string name="settings_gemini_summary_off">Turn on Change voice above to use them.</string>
+    <string name="settings_gemini_key_label">Gemini API key</string>
+    <string name="settings_gemini_key_help">Free from Google AI Studio. Kept encrypted on this phone.</string>
+    <string name="settings_gemini_key_not_a_key">That doesn\'t look like a Gemini API key.</string>
+    <string name="settings_gemini_key_failed">The key could not be saved. Try again.</string>
+    <string name="settings_gemini_key_save">Save key</string>
+    <string name="settings_gemini_get_key">Get a key</string>
+    <string name="settings_gemini_key_saved">Gemini API key</string>
+    <string name="settings_gemini_key_end">Ends in %1$s</string>
+    <string name="settings_gemini_key_remove">Remove key</string>
+    <string name="settings_gemini_key_remove_title">Remove the Gemini key?</string>
+    <string name="settings_gemini_key_remove_body">ClearMovie forgets the key. Voices you already made stay in your videos.</string>
+    <string name="settings_gemini_notice_title">Use Gemini voices?</string>
+    <string name="settings_gemini_notice_sent">Gemini voices are made by Google, not on your phone. When you make one, its words are sent to Google over the internet.</string>
+    <string name="settings_gemini_notice_free_tier">On Google\'s free tier, people at Google may read them, and Google may use them to improve its products.</string>
+    <string name="settings_gemini_notice_age">Google\'s terms say you must be 18 or older to use Gemini.</string>
+    <string name="settings_gemini_notice_key">You need your own Gemini API key, free from Google AI Studio.</string>
+    <string name="settings_gemini_notice_account">Your key ties these requests to your Google account, and Google\'s Gemini API terms apply to them.</string>
+    <string name="settings_gemini_notice_off">You can turn Gemini voices off, and remove your key, in Settings at any time.</string>
+    <string name="settings_gemini_agree">Agree</string>
 </resources>

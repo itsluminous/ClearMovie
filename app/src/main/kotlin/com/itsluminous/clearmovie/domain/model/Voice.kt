@@ -16,8 +16,10 @@ import kotlinx.serialization.encoding.Encoder
  * come from a [Source] (cm-voice-phone-tts): the bundled voice pack's
  * speakers ([BuiltInVoice], a Kokoro voice each, so an id sounds the same on
  * every phone), Piper's two Hindi voices in an add-on of the pack
- * ([PiperVoice], cm-voice-piper), or one of the phone's own text-to-speech
- * voices ([PhoneVoice], which only the phone it is on may have). A voice is stored
+ * ([PiperVoice], cm-voice-piper), one of the phone's own text-to-speech
+ * voices ([PhoneVoice], which only the phone it is on may have), or one of
+ * Google Gemini's voices ([GeminiVoice], cm-voice-gemini: made online, only
+ * once the user has agreed and added their own key). A voice is stored
  * by its [id]; a preset can store one as its default. A new source adds its
  * own kind of voice here and to [Source]. The labels live in the app's strings.
  */
@@ -71,9 +73,10 @@ sealed interface VoiceChoice {
 
     /**
      * Where a voice is made: nowhere (No change), the voice pack's voices, Piper's Hindi voices (an
-     * add-on of the pack, cm-voice-piper), or the phone's own text-to-speech.
+     * add-on of the pack, cm-voice-piper), the phone's own text-to-speech, or Google's Gemini API
+     * (cm-voice-gemini, the only one made off the phone).
      */
-    enum class Source { NONE, PACK, PIPER, PHONE }
+    enum class Source { NONE, PACK, PIPER, PHONE, GEMINI }
 
     enum class Gender { MALE, FEMALE }
 
@@ -108,7 +111,10 @@ sealed interface VoiceChoice {
 
         /** The voice with [id], or null for an id this version does not know (or a malformed one). */
         fun fromId(id: String?): VoiceChoice? =
-            BuiltInVoice.entries.firstOrNull { it.id == id } ?: PiperVoice.entries.firstOrNull { it.id == id } ?: PhoneVoice.fromId(id)
+            BuiltInVoice.entries.firstOrNull { it.id == id }
+                ?: PiperVoice.entries.firstOrNull { it.id == id }
+                ?: GeminiVoice.entries.firstOrNull { it.id == id }
+                ?: PhoneVoice.fromId(id)
 
         /** The voice pack's voices that can say words in [language], No change first. */
         fun forLanguage(language: SpokenLanguage): List<VoiceChoice> = MENU.filter { it.speaks(language) }
@@ -158,6 +164,32 @@ enum class PiperVoice(
     override val needsPiper: Boolean get() = true
 
     override fun speaks(language: SpokenLanguage): Boolean = language == SpokenLanguage.HINDI
+
+    /** Its id, so a test tag or log names it apart from the pack's voices. */
+    override fun toString(): String = id
+}
+
+/**
+ * Google Gemini's voices (cm-voice-gemini): four of the Gemini API's prebuilt text-to-speech voices,
+ * [apiName] as the API names them, made online with the user's own key once they have agreed to
+ * send the words to Google. Each says English and Hindi (the API finds the language itself, and is
+ * told it, with an Indian accent). Google's Cloud Chirp 3 HD list, which uses the same voices, gives
+ * their gender.
+ */
+enum class GeminiVoice(
+    override val id: String,
+    override val gender: VoiceChoice.Gender,
+    val apiName: String,
+) : VoiceChoice {
+    MALE("gemini_charon", VoiceChoice.Gender.MALE, "Charon"),
+    FEMALE("gemini_kore", VoiceChoice.Gender.FEMALE, "Kore"),
+    MALE_2("gemini_orus", VoiceChoice.Gender.MALE, "Orus"),
+    FEMALE_2("gemini_aoede", VoiceChoice.Gender.FEMALE, "Aoede"),
+    ;
+
+    override val source: VoiceChoice.Source get() = VoiceChoice.Source.GEMINI
+
+    override fun speaks(language: SpokenLanguage): Boolean = true
 
     /** Its id, so a test tag or log names it apart from the pack's voices. */
     override fun toString(): String = id

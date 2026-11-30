@@ -252,9 +252,13 @@ jobs:
         run: rm -f "$RUNNER_TEMP/keystore.jks"
 
       # Exactly one APK, ClearMovie-<versionName>.apk; native libraries for all
-      # four ABIs; versionCode base*10 and above 0.0.1's per-ABI codes; and,
-      # when signed, a v2 and v3 signature (scripts/verify-release-apks.sh).
-      - name: Verify release APK (name, native libraries, versionCode, signatures)
+      # four ABIs; versionCode base*10 and above 0.0.1's per-ABI codes; the
+      # network rule: only the voice pack downloader (raw.githubusercontent.com)
+      # and the Gemini client (generativelanguage.googleapis.com) call the
+      # network, the network security config trusts only those two hosts, and
+      # no native library imports network functions; and, when signed, a v2
+      # and v3 signature (scripts/verify-release-apks.sh).
+      - name: Verify release APK (name, native libraries, versionCode, network rule, signatures)
         env:
           VERIFY_SIGNATURES: ${{ env.HAS_SIGNING_SECRETS }}
         run: scripts/verify-release-apks.sh app/build/outputs/apk/release

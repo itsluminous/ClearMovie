@@ -17,16 +17,22 @@
 #      above 14, the highest code 0.0.1's per-ABI APKs used, so every 0.0.1
 #      install accepts it as an update.
 #   4. The internet is used only to download the voice pack
-#      (cm-voice-pack-download):
+#      (cm-voice-pack-download) and, once the user turns them on, for Gemini
+#      voices (cm-voice-gemini):
 #      a. The APK asks for exactly the permissions listed below; a new one,
 #         from the app or a library, fails until it is added here on purpose.
 #      b. Its network security config allows no plain HTTP, and trusts no
-#         host but raw.githubusercontent.com (no trust anchors elsewhere, no
-#         debug overrides).
+#         host but raw.githubusercontent.com and
+#         generativelanguage.googleapis.com, each on its own, without
+#         subdomains (no trust anchors elsewhere, no debug overrides).
 #      c. Every call into the network in its code is in the voice pack
-#         downloader (data/voice/PackDownloader.kt), or one of a known list
+#         downloader (data/voice/PackDownloader.kt) or the Gemini client
+#         (data/voice/GeminiSpeech.kt), one call each, or one of a known list
 #         of library methods the app never reaches (Media3's HTTP and UDP
-#         sources, JNA reading its own resources). A new one fails.
+#         sources, JNA reading its own resources). A new one fails. The
+#         Gemini client names one web address, its endpoint on
+#         generativelanguage.googleapis.com, and no string in any other code
+#         names that host.
 #      d. No native library in the APK, nor any voice pack engine (loaded
 #         into the app's process, where the network security config does not
 #         reach), imports socket, name lookup or TLS functions
@@ -182,10 +188,18 @@ T: 'raw.githubusercontent.com'
 E: trust-anchors
 E: certificates
 A: src="system" (Raw: "system")
+E: domain-config
+A: cleartextTrafficPermitted=false
+E: domain
+A: includeSubdomains=false
+T: 'generativelanguage.googleapis.com'
+E: trust-anchors
+E: certificates
+A: src="system" (Raw: "system")
 EOF
 )"
 shape="$(printf '%s\n' "$nsc" | sed -E 's/^ +//; s/ \(line=[0-9]+\)$//')"
-[ "$shape" = "$expected_nsc" ] || fail "the network security config in $name is not the expected one (no plain HTTP, only raw.githubusercontent.com trusted)"
+[ "$shape" = "$expected_nsc" ] || fail "the network security config in $name is not the expected one (no plain HTTP, only raw.githubusercontent.com and generativelanguage.googleapis.com trusted)"
 
 # 4c. The code that calls the network, as "<class> <method> -> <call>", from every dex file.
 # Run at the top level (not in a pipeline or $(...)), so a dexdump that fails fails the check.
@@ -216,9 +230,20 @@ LC_ALL=C NETWORK_RE="$network_re" awk 'BEGIN { re = ENVIRON["NETWORK_RE"] }
   /invoke-/ && $0 ~ re { match($0, re); print cls " " m " -> " substr($0, RSTART, RLENGTH) }' "$dex_dir"/classes*.dex.txt | sort -u > "$dex_dir/calls.txt" ||
   fail "could not list the network calls of $name"
 calls="$(cat "$dex_dir/calls.txt")"
+# The web addresses in the code, as "<class> <address>": the Gemini client's must be its endpoint alone, and
+# no other class may name the Gemini API's host (cm-voice-gemini), so the one exception reaches one host only.
+LC_ALL=C awk '/Class descriptor/ { cls = $NF; gsub(/\047/, "", cls) }
+  /const-string/ && match($0, /"https?:\/\/[^"]*"/) { print cls " " substr($0, RSTART + 1, RLENGTH - 2) }' "$dex_dir"/classes*.dex.txt | sort -u > "$dex_dir/urls.txt" ||
+  fail "could not list the web addresses in the code of $name"
+gemini_urls="$(grep -E '^Lcom/itsluminous/clearmovie/data/voice/GeminiSpeech[;$]' "$dex_dir/urls.txt" | cut -d' ' -f2- | sort -u || true)"
+# Any string naming the host, in any case and with or without a scheme, outside the Gemini client.
+gemini_host_elsewhere="$(LC_ALL=C awk '/Class descriptor/ { cls = $NF; gsub(/\047/, "", cls) }
+  /const-string/ && tolower($0) ~ /generativelanguage\.googleapis\.com/ { print cls }' "$dex_dir"/classes*.dex.txt |
+  grep -v -E '^Lcom/itsluminous/clearmovie/data/voice/GeminiSpeech[;$]' | sort -u || true)"
 rm -rf "$dex_dir"
 expected_calls="$(sort <<'EOF'
 Lcom/itsluminous/clearmovie/data/voice/PackDownloader; connect -> Ljava/net/URL;.openConnection
+Lcom/itsluminous/clearmovie/data/voice/GeminiSpeech; connect -> Ljava/net/URL;.openConnection
 Landroidx/media3/datasource/DefaultHttpDataSource; makeConnection -> Ljava/net/URL;.openConnection
 Landroidx/media3/datasource/UdpDataSource; open -> Ljava/net/DatagramSocket;.<init>
 Landroidx/media3/datasource/UdpDataSource; open -> Ljava/net/InetAddress;.getByName
@@ -245,8 +270,15 @@ printf '%s\n' "$calls" | sed 's/^/  /'
 if [ "$calls" != "$expected_calls" ]; then
   echo "Differences (< expected, > in the APK):" >&2
   diff <(printf '%s\n' "$expected_calls") <(printf '%s\n' "$calls") >&2 || true
-  fail "$name has network calls other than the voice pack downloader's and the known library ones"
+  fail "$name has network calls other than the voice pack downloader's, the Gemini client's and the known library ones"
 fi
+
+echo
+echo "Web addresses in the Gemini client of $name:"
+printf '%s\n' "$gemini_urls" | sed 's/^/  /'
+[ "$gemini_urls" = "https://generativelanguage.googleapis.com/v1beta/interactions" ] ||
+  fail "the Gemini client in $name names other web addresses than its endpoint"
+[ -z "$gemini_host_elsewhere" ] || fail "code other than the Gemini client in $name names the Gemini API's host: $gemini_host_elsewhere"
 
 # 4d. Native code: neither the APK's libraries nor the voice pack's engines (loaded into the app's
 # process, where the network security config does not reach) may import socket, lookup or TLS functions.
@@ -259,7 +291,7 @@ echo
 pack_manifest="$script_dir/../app/src/main/assets/voice-pack/manifest-v1.json"
 python3 "$script_dir/check-native-network.py" --manifest "$pack_manifest" "$apk" "${engines[@]}" ||
   fail "native code that ClearMovie runs imports network functions, or the engines checked are not the pack's"
-echo "INTERNET only with the network security config, and only the voice pack downloader calls the network."
+echo "INTERNET only with the network security config, and only the voice pack downloader and the Gemini client call the network."
 
 # 5. Signatures (CI sets VERIFY_SIGNATURES=true when the signing secrets exist).
 if [ "${VERIFY_SIGNATURES:-false}" = "true" ]; then

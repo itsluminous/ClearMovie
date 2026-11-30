@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- ClearMovie uses the internet only to download the voice pack (below).
+    <!-- ClearMovie uses the internet only to download the voice pack, and for
+         Gemini voices once the user turns them on (below).
          The permissions read the phone's photos and videos, asked for once
          on a plain-language screen (data/media/MediaPermissions.kt), and use
          the microphone for Record voice (below).
@@ -21,12 +22,17 @@
          the recording panel; the recording stays in the app's own storage. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-    <!-- cm-voice-pack-download: the internet, used only to download the voice
+    <!-- cm-voice-pack-download: the internet, used to download the voice
          pack, once, from the app's GitHub repository
-         (data/voice/PackDownloader.kt, the only code that uses the network;
-         NetworkUseConventionTest and scripts/verify-release-apks.sh enforce
-         that). The network security config (res/xml/network_security_config.xml)
-         allows no plain HTTP and trusts no host but raw.githubusercontent.com.
+         (data/voice/PackDownloader.kt). cm-voice-gemini: and, only once the
+         user has agreed to send a Gemini voice item's words to Google and
+         added their own key, to make Gemini voices
+         (data/voice/GeminiSpeech.kt). Those two are the only code that uses
+         the network; NetworkUseConventionTest and scripts/verify-release-apks.sh
+         enforce that. The network security config
+         (res/xml/network_security_config.xml) allows no plain HTTP and trusts
+         no host but raw.githubusercontent.com and
+         generativelanguage.googleapis.com.
          ACCESS_NETWORK_STATE: waiting for a connection, and the mobile data
          warning before the download. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -57,7 +63,9 @@
 
     <!-- allowBackup is false: projects (from cm-storage on) hold links to this
          phone's gallery, which mean nothing on another phone, and settings are
-         three switches. Nothing is worth an automatic cloud copy.
+         three switches. Nothing is worth an automatic cloud copy, and the
+         user's Gemini key (cm-voice-gemini, sealed in noBackupFilesDir with an
+         Android Keystore key that never leaves the phone) must never be in one.
          dataExtractionRules repeats that for Android 12+ device transfer.
          DataExtractionRules lint asks for fullBackupContent too; with backup
          off on every version there is nothing for it to configure. -->

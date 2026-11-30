@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 12+ ignores allowBackup="false" for device-to-device transfer, so
      both cloud backup and transfer exclude everything explicitly (see the
-     comment on <application> in AndroidManifest.xml). -->
+     comment on <application> in AndroidManifest.xml). That includes the
+     user's sealed Gemini key (cm-voice-gemini), kept in noBackupFilesDir
+     ("root" domain, no_backup/gemini/), and the Gemini voices setting. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />

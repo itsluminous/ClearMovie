@@ -18,7 +18,7 @@
     <string name="settings_section_language">भाषा</string>
     <string name="settings_section_voice">आवाज़</string>
     <string name="settings_voice_change">स्वर बदलें</string>
-    <string name="settings_voice_change_summary">आपकी रिकॉर्डिंग, या टाइप किए शब्द, दूसरी आवाज़ में सुनाई दे सकते हैं: मुफ़्त आवाज़ पैक की किसी आवाज़ में, या फ़ोन में पहले से मौजूद आवाज़ में।</string>
+    <string name="settings_voice_change_summary">आपकी रिकॉर्डिंग, या टाइप किए शब्द, दूसरी आवाज़ में सुनाई दे सकते हैं: मुफ़्त आवाज़ पैक की किसी आवाज़ में, फ़ोन में पहले से मौजूद आवाज़ में, या Gemini की आवाज़ में।</string>
     <string name="language_system">फ़ोन की भाषा</string>
     <string name="language_name_native">हिन्दी</string>
 
@@ -509,7 +509,7 @@
     <string name="record_starting">माइक्रोफ़ोन चालू हो रहा है</string>
     <string name="record_saving">रिकॉर्डिंग सेव हो रही है</string>
     <string name="mic_title">माइक्रोफ़ोन इस्तेमाल करें?</string>
-    <string name="mic_body">ClearMovie आपकी आवाज़ तभी रिकॉर्ड करता है जब इस स्क्रीन पर \"रिकॉर्ड हो रहा है\" लिखा हो। रिकॉर्डिंग इसी फ़ोन पर, ClearMovie के अंदर रहती है और कभी फ़ोन से बाहर नहीं जाती: ClearMovie इंटरनेट सिर्फ़ एक बार, आवाज़ पैक डाउनलोड करने के लिए इस्तेमाल करता है।</string>
+    <string name="mic_body">ClearMovie आपकी आवाज़ तभी रिकॉर्ड करता है जब इस स्क्रीन पर \"रिकॉर्ड हो रहा है\" लिखा हो। रिकॉर्डिंग इसी फ़ोन पर, ClearMovie के अंदर रहती है और कभी फ़ोन से बाहर नहीं जाती। अगर आप Gemini की आवाज़ चुनें, तो सिर्फ़ उसके शब्द Google को भेजे जाते हैं, रिकॉर्डिंग कभी नहीं।</string>
     <string name="mic_off_title">ClearMovie के लिए माइक्रोफ़ोन बंद है</string>
     <string name="mic_off_body">अपनी आवाज़ रिकॉर्ड करने के लिए सेटिंग्स खोलें, अनुमतियाँ पर टैप करें, फिर माइक्रोफ़ोन में ऐप इस्तेमाल करते समय की अनुमति दें।</string>
     <string name="record_kept">रिकॉर्डिंग रुक गई। आपने जो बोला, वह रखा गया है।</string>
@@ -767,7 +767,7 @@
     <string name="pack_still_missing">आवाज़ पैक की कुछ फ़ाइलें अभी बाकी हैं।</string>
     <string name="pack_wrong_file">यह फ़ाइल आवाज़ पैक की नहीं है। पेज से फिर डाउनलोड करें।</string>
     <string name="pack_no_space">इस फ़ोन पर आवाज़ पैक के लिए जगह नहीं है।</string>
-    <string name="pack_privacy">ClearMovie इंटरनेट सिर्फ़ इसी डाउनलोड के लिए इस्तेमाल करता है। आपकी रिकॉर्डिंग और वीडियो कभी इस फ़ोन से बाहर नहीं जाते।</string>
+    <string name="pack_privacy">ClearMovie इंटरनेट इसी डाउनलोड के लिए इस्तेमाल करता है, और Gemini आवाज़ों के लिए सिर्फ़ तब जब आप उन्हें चालू करें। आपकी रिकॉर्डिंग और वीडियो कभी इस फ़ोन से बाहर नहीं जाते।</string>
     <string name="pack_mobile_data">आप मोबाइल डेटा पर हैं। यह डाउनलोड उसमें से करीब %1$s लेगा।</string>
     <string name="pack_metered">इस कनेक्शन पर डेटा का पैसा लग सकता है। यह डाउनलोड करीब %1$s लेगा।</string>
     <string name="pack_offline">अभी इंटरनेट कनेक्शन नहीं है। फ़ोन कनेक्ट होते ही डाउनलोड शुरू होगा।</string>
@@ -851,4 +851,42 @@
     <string name="settings_piper_not_added">नहीं जुड़ीं</string>
     <string name="settings_storage_voice_pack_includes_piper">इसमें नीचे दी गई पाइपर हिंदी आवाज़ें भी शामिल हैं।</string>
     <string name="settings_storage_voice_pack_includes_all">इसमें नीचे दी गई हिंदी शब्दों की पहचान और पाइपर हिंदी आवाज़ें भी शामिल हैं।</string>
+    <!-- cm-voice-gemini -->
+    <string name="voice_gemini_male">Gemini, पुरुष</string>
+    <string name="voice_gemini_female">Gemini, महिला</string>
+    <string name="voice_gemini_male_2">Gemini, पुरुष 2</string>
+    <string name="voice_gemini_female_2">Gemini, महिला 2</string>
+    <string name="voice_group_gemini">Gemini, ऑनलाइन</string>
+    <string name="voice_gemini_note">Google बनाता है: शब्द Google को भेजे जाते हैं</string>
+    <string name="voice_gemini_no_key">सेटिंग्स में अपनी Gemini key जोड़ें, फिर कोशिश करें।</string>
+    <string name="voice_gemini_bad_key">Google ने Gemini key नहीं मानी। सेटिंग्स में उसे जाँचें।</string>
+    <string name="voice_gemini_busy">Google व्यस्त है, या key की सीमा पूरी हो गई। एक मिनट बाद कोशिश करें।</string>
+    <string name="voice_gemini_quota">Gemini key की आज की सीमा पूरी हो गई। कल फिर कोशिश करें।</string>
+    <string name="voice_gemini_refused">Google ये शब्द नहीं बोलेगा। इन्हें बदलकर फिर कोशिश करें।</string>
+    <string name="voice_gemini_offline">Google तक नहीं पहुँच सके। इंटरनेट जाँचें, फिर कोशिश करें।</string>
+    <string name="voice_gemini_timed_out">Google ने जवाब देने में बहुत देर की। फिर कोशिश करें।</string>
+    <string name="voice_gemini_off">Gemini आवाज़ें बंद कर दी गईं, इसलिए स्वर नहीं बना।</string>
+    <string name="settings_gemini_title">Gemini आवाज़ें</string>
+    <string name="settings_gemini_summary">Google की ऑनलाइन बनाई स्वाभाविक आवाज़ें, आपकी अपनी key से। हर Gemini आवाज़ आइटम के शब्द Google को भेजे जाते हैं।</string>
+    <string name="settings_gemini_summary_need_key">इन्हें इस्तेमाल करने के लिए नीचे अपनी Gemini API key जोड़ें।</string>
+    <string name="settings_gemini_summary_off">इन्हें इस्तेमाल करने के लिए ऊपर स्वर बदलें चालू करें।</string>
+    <string name="settings_gemini_key_label">Gemini API key</string>
+    <string name="settings_gemini_key_help">Google AI Studio से मुफ़्त। इस फ़ोन पर एन्क्रिप्ट करके रखी जाती है।</string>
+    <string name="settings_gemini_key_not_a_key">यह Gemini API key जैसी नहीं लगती।</string>
+    <string name="settings_gemini_key_failed">Key सेव नहीं हो सकी। फिर कोशिश करें।</string>
+    <string name="settings_gemini_key_save">Key सेव करें</string>
+    <string name="settings_gemini_get_key">Key पाएँ</string>
+    <string name="settings_gemini_key_saved">Gemini API key</string>
+    <string name="settings_gemini_key_end">आख़िर में %1$s</string>
+    <string name="settings_gemini_key_remove">Key हटाएँ</string>
+    <string name="settings_gemini_key_remove_title">Gemini key हटाएँ?</string>
+    <string name="settings_gemini_key_remove_body">ClearMovie यह key भूल जाएगा। जो आवाज़ें आप बना चुके हैं, वे आपके वीडियो में रहेंगी।</string>
+    <string name="settings_gemini_notice_title">Gemini आवाज़ें इस्तेमाल करें?</string>
+    <string name="settings_gemini_notice_sent">Gemini आवाज़ें Google बनाता है, आपका फ़ोन नहीं। जब आप ऐसी आवाज़ बनाते हैं, तो उसके शब्द इंटरनेट से Google को भेजे जाते हैं।</string>
+    <string name="settings_gemini_notice_free_tier">Google के मुफ़्त टियर पर Google के लोग इन्हें पढ़ सकते हैं, और Google इन्हें अपने प्रोडक्ट बेहतर बनाने में इस्तेमाल कर सकता है।</string>
+    <string name="settings_gemini_notice_age">Google की शर्तों के अनुसार Gemini इस्तेमाल करने के लिए आपकी उम्र 18 साल या ज़्यादा होनी चाहिए।</string>
+    <string name="settings_gemini_notice_key">इसके लिए आपकी अपनी Gemini API key चाहिए, जो Google AI Studio से मुफ़्त मिलती है।</string>
+    <string name="settings_gemini_notice_account">आपकी key इन अनुरोधों को आपके Google खाते से जोड़ती है, और इन पर Google की Gemini API की शर्तें लागू होती हैं।</string>
+    <string name="settings_gemini_notice_off">आप सेटिंग्स में कभी भी Gemini आवाज़ें बंद कर सकते हैं, और अपनी key हटा सकते हैं।</string>
+    <string name="settings_gemini_agree">सहमत हूँ</string>
 </resources>

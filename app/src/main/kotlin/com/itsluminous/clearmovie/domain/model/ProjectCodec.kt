@@ -48,9 +48,10 @@ class ProjectMigrations(
          * `lowerToDb`) on photo-and-video rows too. 8 (cm-voice-choice): a
          * voice item's words spoken in another voice (`voiceOver`). 9
          * (cm-voice-phone-tts): a voice may be one of the phone's own
-         * (`phone:...`). 10 (cm-ending-audio): a spoken ending is the
-         * closing message alone, pinned to the end of the video, with no held
-         * last frame on MAIN.
+         * (`phone:...`), Piper's (`piper_...`, cm-voice-piper) or Gemini's
+         * (`gemini_...`, cm-voice-gemini). 10 (cm-ending-audio): a spoken
+         * ending is the closing message alone, pinned to the end of the
+         * video, with no held last frame on MAIN.
          */
         const val CURRENT_VERSION = 10
 
@@ -95,7 +96,8 @@ class ProjectMigrations(
          *
          * 8 to 9: nothing to rewrite. Every older voice is one of the voice
          * pack's, which version 9 reads the same. An older app refuses a
-         * version 9 file rather than fail on a phone voice it does not know.
+         * version 9 file rather than fail on a phone, Piper or Gemini voice it
+         * does not know.
          *
          * 9 to 10: nothing to rewrite in the JSON. After reading, a spoken
          * ending's held last frame leaves MAIN and the closing message is

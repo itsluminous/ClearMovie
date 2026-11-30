@@ -7,10 +7,14 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.itsluminous.clearmovie.data.settings.GeminiAccess
 import com.itsluminous.clearmovie.data.settings.SettingsRepository
 import com.itsluminous.clearmovie.data.settings.SettingsRepositoryImpl
+import com.itsluminous.clearmovie.data.settings.StoredGeminiAccess
 import com.itsluminous.clearmovie.data.settings.StoredVoiceChange
 import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
+import com.itsluminous.clearmovie.data.voice.GeminiKeyStore
+import com.itsluminous.clearmovie.data.voice.KeystoreCipher
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import dagger.Binds
 import dagger.Lazy
@@ -21,6 +25,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import java.io.File
 import javax.inject.Singleton
 
 @Module
@@ -51,6 +56,25 @@ object DataModule {
         StoredVoiceChange(
             dataStore,
             packAdded = { StoredVoiceChange.packAdded(tools.get()) },
+            io = Dispatchers.IO,
+            scope = scope,
+        )
+
+    /**
+     * Gemini voices (cm-voice-gemini): the user's agreement, in the settings DataStore, and their own
+     * key, sealed with an Android Keystore key in the no-backup folder (never in a backup or a device
+     * transfer, as the manifest's rules also say).
+     */
+    @Provides
+    @Singleton
+    fun provideGeminiAccess(
+        @ApplicationContext context: Context,
+        dataStore: DataStore<Preferences>,
+        @ApplicationScope scope: CoroutineScope,
+    ): GeminiAccess =
+        StoredGeminiAccess(
+            dataStore,
+            GeminiKeyStore(File(context.noBackupFilesDir, "gemini/key"), KeystoreCipher("clearmovie_gemini_key")),
             io = Dispatchers.IO,
             scope = scope,
         )

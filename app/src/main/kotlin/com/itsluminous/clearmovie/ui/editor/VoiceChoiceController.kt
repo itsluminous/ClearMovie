@@ -94,6 +94,11 @@ enum class VoiceOutcome { WORDS_FOUND, VOICE_MADE, STOPPED, FAILED }
 data class VoiceTrouble(
     val clipId: ClipId?,
     val finding: Boolean,
+    /**
+     * Why it failed, when the message can say more than "try again" (cm-voice-gemini: no key, a key
+     * Google refused, a rate or daily limit, no connection, too slow, words Google will not say).
+     */
+    val why: VoiceFailure.Reason? = null,
 )
 
 /** Something the editor says once about voices. */
@@ -118,6 +123,9 @@ enum class VoiceNote {
 
     /** The voice pack's engine cannot run here, but other voices (the phone's own) still can. */
     PACK_NOT_ON_THIS_PHONE,
+
+    /** Gemini voices were turned off in Settings while a Gemini voice was being made (cm-voice-gemini). */
+    GEMINI_OFF,
 }
 
 /**
@@ -254,6 +262,15 @@ class VoiceChoiceController(
     /** The voices to offer (cm-voice-phone-tts): the pack's where it runs, then the other sources' once listed. */
     val menu: StateFlow<VoiceMenu> = menuState.asStateFlow()
 
+    /** A change came while the voices were being listed: they are listed again once that ends. */
+    private var relistAfter = false
+
+    /** The sources whose voices changed since the last listing began (cm-voice-gemini). */
+    private val changedKinds = mutableSetOf<VoiceChoice.Source>()
+
+    /** The user picked a voice (No change too) in this editor: a preset's voice coming back does not override it. */
+    private var picked = false
+
     /** Whether the other sources' voices were listed (they are, once Change voice is known to be on). */
     private var listed = others.isEmpty()
     private var listing = false
@@ -283,11 +300,38 @@ class VoiceChoiceController(
     private fun listOthers() {
         if (listed || listing || !voicesOn) return
         listing = true
+        // What this listing answers: a change that comes while it runs is the next listing's.
+        val changed = changedKinds.toSet()
+        changedKinds.clear()
         scope.launch {
             val lists = withContext(io) { others.map { s -> runCatching { s.voices() }.getOrNull() } }
             // Piper's voices run on the pack's engine (cm-voice-piper): none where it has turned out not to run meanwhile.
             menuState.value = menuState.value.copy(others = lists.flatMap { it.orEmpty() }.filter { available || !it.needsPiper })
             listing = false
+            // A voice of a source that said its voices changed (Gemini voices turned off, or the key removed), and is
+            // no longer offered, is not kept as the choice. Other sources' choices stay to be checked as they speak.
+            val chosen = choiceState.value
+            val listedNow = others.zip(lists).filter { (_, l) -> l != null }.map { it.first.kind }
+            if (chosen.source in changed && chosen.source in listedNow && chosen !in menuState.value.others) {
+                choiceState.value = VoiceChoice.NONE
+                preselected = false
+            }
+            // Offered again over the editor: the preset's default starts the choice, as a new visit would.
+            val kept = presetVoice
+            if (kept != null && !picked && kept.source in changed && choiceState.value == VoiceChoice.NONE &&
+                kept in menuState.value.others
+            ) {
+                SpokenLanguage.entries.firstOrNull { it == languageState.value && kept.speaks(it) }
+                    ?: SpokenLanguage.entries.firstOrNull(kept::speaks)?.also { languageState.value = it }
+                choiceState.value = kept
+                preselected = true
+            }
+            if (relistAfter) {
+                relistAfter = false
+                listed = others.isEmpty()
+                listOthers()
+                return@launch
+            }
             if (lists.any { it == null }) return@launch
             listed = true
             val (voice, preset) = waiting ?: return@launch
@@ -369,6 +413,23 @@ class VoiceChoiceController(
 
     init {
         scope.launch { downloads.state.collect(::onDownload) }
+        // A source whose voices change while the editor is open (cm-voice-gemini: turned on or off, or its key
+        // saved or removed, in Settings over the editor) is listed again.
+        others.forEach { source -> scope.launch { source.changes.collect { relist(source.kind) } } }
+        listOthers()
+    }
+
+    /**
+     * Lists the other sources' voices again (cm-voice-gemini). A voice chosen that is no longer offered
+     * goes back to No change; a job already running ends on its own (Gemini's checks before each phrase).
+     */
+    private fun relist(kind: VoiceChoice.Source) {
+        changedKinds += kind
+        if (listing) {
+            relistAfter = true
+            return
+        }
+        listed = others.isEmpty()
         listOthers()
     }
 
@@ -574,6 +635,7 @@ class VoiceChoiceController(
         // Only a voice the menu offers: the pack's where it runs, another source's once listed.
         if (!voicesOn || !menuState.value.has(voice)) return
         preselected = false
+        picked = true
         waiting = null
         val v = menuState.value.fallback(voice, languageState.value)
         choiceState.value = v
@@ -1160,6 +1222,21 @@ class VoiceChoiceController(
 
             VoiceFailure.Reason.NO_VOICE -> {
                 onNote(VoiceNote.VOICE_GONE)
+            }
+
+            // Gemini voices were turned off in Settings meanwhile (cm-voice-gemini): nothing more is sent, and
+            // there is nothing to try again until they are on.
+            VoiceFailure.Reason.GEMINI_OFF -> {
+                onNote(VoiceNote.GEMINI_OFF)
+            }
+
+            VoiceFailure.Reason.GEMINI_NO_KEY, VoiceFailure.Reason.GEMINI_BAD_KEY, VoiceFailure.Reason.GEMINI_BUSY,
+            VoiceFailure.Reason.GEMINI_QUOTA, VoiceFailure.Reason.GEMINI_REFUSED, VoiceFailure.Reason.OFFLINE,
+            VoiceFailure.Reason.TIMED_OUT,
+            -> {
+                again = retry
+                troubleState.value = trouble.copy(why = (e as VoiceFailure).reason)
+                outcomeFlow.trySend(VoiceOutcome.FAILED)
             }
 
             else -> {
