@@ -218,9 +218,6 @@ interface TimelineActions {
 
     fun menu(id: ClipId)
 
-    /** Opens the transition from MAIN item [lead] into the next one (its marker was tapped). */
-    fun transition(lead: ClipId)
-
     fun showAllRows()
 
     fun showFewerRows()
@@ -272,7 +269,7 @@ interface TimelineActions {
  * phone held sideways, under 480 dp tall) the rows are slimmer, MAIN 64 dp
  * and the others 40 dp with 4 dp between them, so at least four rows show on
  * a 411 dp tall phone (cm-timeline-scroll). MAIN keeps room for a transition
- * marker under its lifted "+" (TimelineGeometry.markerCentre is 48 dp down).
+ * marker under its lifted "+" (TimelineGeometry.markerCentre, on its centre line).
  */
 data class RowMetrics(
     val fontScale: Float,
@@ -800,7 +797,7 @@ fun TimelineView(
                                 if (row.type == RowType.MAIN && shownSlots.isNotEmpty()) {
                                     // In this box the row's top edge is at y = lift.
                                     val markerY = lift + (geometry.markerCentre - geometry.mainTop)
-                                    for (m in geometry.markers()) TransitionMarker(m, markerY, shownSlots, actions)
+                                    for (m in geometry.markers()) TransitionMarker(m, markerY, shownSlots)
                                     val plus = geometry.plusPoints()
                                     for (b in 0..shownSlots.size) {
                                         PlusButton(
@@ -900,8 +897,6 @@ private class LatestActions(
     ) = latest().insert(anchor, side)
 
     override fun menu(id: ClipId) = latest().menu(id)
-
-    override fun transition(lead: ClipId) = latest().transition(lead)
 
     override fun showAllRows() = latest().showAllRows()
 
@@ -1326,10 +1321,6 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                                     if (s != null) actions.insert(s.clip.id, start.point.side)
                                 }
 
-                                is Hit.OnMarker -> {
-                                    c.slots.getOrNull(start.point.leadIndex)?.let { actions.transition(it.clip.id) }
-                                }
-
                                 is Hit.OnTimedPlus -> {
                                     actions.insert(start.plus.anchor, start.plus.side)
                                 }
@@ -1607,13 +1598,6 @@ private sealed interface Hit {
     data class OnPlus(
         val point: PlusPoint,
     ) : Hit {
-        override val kind get() = GestureStart.PLUS
-    }
-
-    data class OnMarker(
-        val point: MarkerPoint,
-    ) : Hit {
-        // A tap target like a "+": no drag, no long-press.
         override val kind get() = GestureStart.PLUS
     }
 
@@ -1909,16 +1893,13 @@ private fun hitBelow(
 ): Hit {
     if (xDp >= metrics.headerDp && yDp >= metrics.rulerDp) {
         // A "+" lifted over a transition marker reaches above the MAIN row, and wins there over the
-        // rows (as every "+" and marker does over what is under it), but never over the ruler: a
-        // touch on the ruler always scrubs, so the playhead can't be lost under a "+".
+        // rows (as every "+" does over what is under it), but never over the ruler: a touch on the
+        // ruler always scrubs, so the playhead can't be lost under a "+". A marker is drawn only.
         val gy = metrics.rulerDp + (yDp - metrics.rulerDp + rowScrollDp - c.mainTopInRows)
-        // Never below MAIN: in the slimmer sideways rows a marker's 48 dp hit area would reach the next row.
+        // Never below MAIN, where the next row starts.
         if (gy < c.geometry.mainBottom) {
-            when (val t = c.geometry.hitTest(xDp - metrics.headerDp - START_PAD_DP, gy)) {
-                is HitTarget.Plus -> return Hit.OnPlus(t.point)
-                is HitTarget.Marker -> return Hit.OnMarker(t.point)
-                else -> Unit
-            }
+            val t = c.geometry.hitTest(xDp - metrics.headerDp - START_PAD_DP, gy)
+            if (t is HitTarget.Plus) return Hit.OnPlus(t.point)
         }
     }
     if (yDp < metrics.rulerDp) return if (xDp < metrics.headerDp) Hit.Elsewhere else Hit.OnRuler
@@ -1958,8 +1939,6 @@ private fun hitBelow(
     val mainY = inRows - band.topDp
     return when (val t = c.geometry.hitTest(sx, metrics.rulerDp + mainY)) {
         is HitTarget.Plus -> Hit.OnPlus(t.point)
-
-        is HitTarget.Marker -> Hit.OnMarker(t.point)
 
         is HitTarget.TrimStart -> Hit.OnTrim(GestureStart.TRIM_START)
 
@@ -2827,47 +2806,46 @@ private fun TrimHandlePair(
     }
 }
 
-/** A transition's marker: a bow tie on the row's centre line ([centreDp] in the overlay) that opens it. */
+/**
+ * A transition's marker: a small bow tie at [centreDp] in the overlay, drawn
+ * only (cm-animation-icon-tap). It takes no touch, so a tap on it is a tap on
+ * the item under it, and TalkBack reads it as the item's state, not a button;
+ * the bar's Transition opens the transition.
+ */
 @Composable
 private fun TransitionMarker(
     point: MarkerPoint,
     centreDp: Double,
     slots: List<MainSlot>,
-    actions: TimelineActions,
 ) {
     val lead = slots.getOrNull(point.leadIndex) ?: return
     val kind = lead.clip.transitionToNext?.kind ?: return
     val kindName = stringResource(transitionName(kind))
     val leadName = stringResource(itemName(lead.clip))
     val description = stringResource(R.string.timeline_transition_marker, leadName, kindName)
+    // A circle smaller than a "+", in a quiet surface colour, so it reads as a mark on the items and the row reads
+    // calmly. No click, role or pointer input of its own: the timeline's handler takes the touch as the item's.
+    val shape = CircleShape
     Box(
         Modifier
             .offset(
-                x = (START_PAD_DP + point.xDp - TimelineGeometry.MARKER_HIT_DP / 2).dp,
-                y = (centreDp - TimelineGeometry.MARKER_HIT_DP / 2).dp,
-            ).size(TimelineGeometry.MARKER_HIT_DP.dp)
+                x = (START_PAD_DP + point.xDp - TimelineGeometry.MARKER_DP / 2).dp,
+                y = (centreDp - TimelineGeometry.MARKER_DP / 2).dp,
+            ).size(TimelineGeometry.MARKER_DP.dp)
             .testTag(markerTag(point.boundary))
-            .semantics {
-                contentDescription = description
-                role = Role.Button
-                onClick {
-                    actions.transition(lead.clip.id)
-                    true
-                }
-            },
+            .semantics { contentDescription = description }
+            .shadow(1.dp, shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest, shape)
+            // The outline colour, as the "+" has: the circle keeps its edge on white or busy photos.
+            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), shape),
         contentAlignment = Alignment.Center,
     ) {
-        // The same size and shape as the "+", in a quiet surface colour, so the row reads calmly.
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            shadowElevation = 2.dp,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.size(TimelineGeometry.MARKER_DP.dp),
-        ) {
-            Icon(painterResource(R.drawable.ic_transition), contentDescription = null, modifier = Modifier.padding(2.dp))
-        }
+        Icon(
+            painterResource(R.drawable.ic_transition),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(2.dp),
+        )
     }
 }
 

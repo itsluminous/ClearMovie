@@ -5,10 +5,14 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -21,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpRect
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.domain.model.AnimKind
@@ -201,16 +206,26 @@ class EffectsScreenTest {
     }
 
     @Test
-    fun `tapping the junction marker opens that transition`() {
+    fun `a tap on the junction marker is a tap on the item there, and the bar opens the transition and the animation`() {
         val h = show(project.setTransition(ClipId("v2"), Transition(TransitionKind.CIRCLE, 1000)))
         h.fitAll()
         compose.waitForIdle()
         val boundary = h.project.mainClips.indexOfFirst { it.id == ClipId("v2") } + 1
-        compose.onNodeWithTag(markerTag(boundary)).performClick()
+        // Drawn only: no button for TalkBack, and a tap on it selects the item under it (v2, where the overlap
+        // starts) and opens nothing (cm-animation-icon-tap).
+        compose.onNodeWithTag(markerTag(boundary)).assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+        compose.onNodeWithTag(markerTag(boundary)).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Role))
+        compose.onNodeWithTag(markerTag(boundary)).performTouchInput { click(center) }
         compose.waitForIdle()
-        assertThat(h.state!!.panel).isEqualTo(OpenPanel(Panel.TRANSITION, ClipId("v2")))
+        assertThat(h.state!!.panel).isNull()
         assertThat(h.state!!.selected).isEqualTo(ClipId("v2"))
+        tapBar(EditAction.TRANSITION)
+        assertThat(h.state!!.panel).isEqualTo(OpenPanel(Panel.TRANSITION, ClipId("v2")))
         panel(transitionTileTag(TransitionKind.CIRCLE)).assertIsSelected()
+        compose.runOnIdle { h.state!!.panel = null }
+        compose.waitForIdle()
+        tapBar(EditAction.ANIMATION)
+        assertThat(h.state!!.panel).isEqualTo(OpenPanel(Panel.ANIMATION, ClipId("v2")))
     }
 
     @Test
@@ -233,7 +248,7 @@ class EffectsScreenTest {
                 val marker = runCatching { compose.onNodeWithTag(markerTag(b)).fetchSemanticsNode() }.getOrNull() ?: continue
                 markersSeen++
                 val m = compose.onNodeWithTag(markerTag(b)).getUnclippedBoundsInRoot()
-                assertThat(width(m).value).isWithin(0.5f).of(TimelineGeometry.MARKER_HIT_DP.toFloat())
+                assertThat(width(m).value).isWithin(0.5f).of(TimelineGeometry.MARKER_DP.toFloat())
                 val plus = runCatching { compose.onNodeWithTag(plusTag(b)).fetchSemanticsNode() }.getOrNull()
                 if (plus != null) {
                     val p = compose.onNodeWithTag(plusTag(b)).getUnclippedBoundsInRoot()

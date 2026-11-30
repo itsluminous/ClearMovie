@@ -249,10 +249,10 @@ class RowGeometryTest {
         assertThat(listOf(upright.mainDp, upright.rowDp, upright.gapDp)).containsExactly(72.0, 48.0, 8.0).inOrder()
         val sideways = RowMetrics(1f, compact = true)
         assertThat(listOf(sideways.mainDp, sideways.rowDp, sideways.gapDp)).containsExactly(64.0, 40.0, 4.0).inOrder()
-        // MAIN keeps its transition marker inside it: centred 48 dp down, 12 dp each way.
-        assertThat(
-            sideways.mainDp,
-        ).isAtLeast(TimelineGeometry.PLUS_HIT_DP / 2 + TimelineGeometry.MARKER_HIT_DP / 2 + TimelineGeometry.MARKER_DP / 2 + 4)
+        // MAIN keeps its transition marker on its centre line, inside it and below a lifted "+" touch area
+        // (24 dp down), with the mark (9 dp each way) clear of the items' length chips at the bottom.
+        assertThat(sideways.mainDp / 2 - TimelineGeometry.MARKER_DP / 2).isAtLeast(TimelineGeometry.PLUS_HIT_DP / 2 - 1)
+        assertThat(sideways.mainDp).isAtLeast(TimelineGeometry.PLUS_HIT_DP / 2 + TimelineGeometry.MARKER_DP + 16)
         val big = RowMetrics(2f, compact = true)
         assertThat(big.rowDp).isEqualTo(80.0)
         assertThat(big.mainDp).isEqualTo(88.0)

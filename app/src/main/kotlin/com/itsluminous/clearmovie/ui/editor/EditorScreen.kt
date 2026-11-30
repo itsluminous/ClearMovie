@@ -555,11 +555,6 @@ fun EditorScreen(
                     state.panel = OpenPanel(Panel.ITEM_MENU, id)
                 }
 
-                override fun transition(lead: ClipId) {
-                    state.selected = lead
-                    state.panel = OpenPanel(Panel.TRANSITION, lead)
-                }
-
                 override fun showAllRows() = state.layoutEvent(LayoutEvent.ShowAllRows)
 
                 override fun showFewerRows() = state.layoutEvent(LayoutEvent.ShowFewerRows)

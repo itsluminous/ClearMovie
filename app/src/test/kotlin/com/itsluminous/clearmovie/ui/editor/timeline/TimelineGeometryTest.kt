@@ -303,8 +303,8 @@ class TimelineGeometryTest {
     }
 
     @Test
-    fun `a transition marker near 0 00 moves right so its 48 dp touch area is clear of the row icons`() {
-        val clear = TimelineGeometry.MARKER_HIT_DP / 2 - TimelineGeometry.START_ROOM_DP
+    fun `a transition marker near 0 00 moves right so its 48 dp room is clear of the row icons`() {
+        val clear = TimelineGeometry.MARKER_ROOM_DP / 2 - TimelineGeometry.START_ROOM_DP
         assertThat(TimelineGeometry.markerX(4.0)).isEqualTo(clear)
         assertThat(TimelineGeometry.markerX(-6.0)).isEqualTo(clear)
         // Away from the start, where its overlap is; scrolled off, it goes off with it (moved at most 24 dp).
@@ -314,11 +314,13 @@ class TimelineGeometryTest {
         val spans = listOf(SlotSpan("a", 0, 3000, content = true), SlotSpan("b", 2500, 6000, content = true))
         val g = TimelineGeometry(spans, ZoomState(100.0, 0.0, fitAll = false), 600.0, 28.0, 72.0, null, 0.0, false)
         assertThat(g.markers().single().xDp).isWithin(1e-9).of(27.5)
-        // The same at 600 ms a dp: the middle at 4.6 dp, drawn at 18 dp, hit there.
+        // The same at 600 ms a dp: the middle at 4.6 dp, drawn at 18 dp. Drawn only: a tap there is a tap on what is
+        // under it, here past both items (cm-animation-icon-tap), and one on the item is the item.
         val far = TimelineGeometry(spans, ZoomState(600.0, 0.0, fitAll = false), 600.0, 28.0, 72.0, null, 0.0, false)
         val m = far.markers().single()
         assertThat(m.xDp).isEqualTo(clear)
-        assertThat(far.hitTest(-5.0, far.markerCentre)).isEqualTo(HitTarget.Marker(m))
+        assertThat(far.hitTest(m.xDp, far.markerCentre)).isEqualTo(HitTarget.Empty)
+        assertThat(far.hitTest(2.0, far.markerCentre)).isEqualTo(HitTarget.Clip(0))
     }
 
     @Test

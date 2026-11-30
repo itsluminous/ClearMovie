@@ -39,7 +39,8 @@ data class PlusPoint(
 /**
  * A transition marker (ARCHITECTURE section 11.10): a bow tie on the row's
  * centre line, in the middle of the overlap between item [leadIndex] and the
- * next one. Tapping it opens that transition.
+ * next one. Drawn only (cm-animation-icon-tap): a tap on it is a tap on the
+ * item under it, and the bar's Transition opens the transition.
  */
 data class MarkerPoint(
     val boundary: Int,
@@ -51,10 +52,6 @@ data class MarkerPoint(
 sealed interface HitTarget {
     data class Plus(
         val point: PlusPoint,
-    ) : HitTarget
-
-    data class Marker(
-        val point: MarkerPoint,
     ) : HitTarget
 
     data class TrimStart(
@@ -89,14 +86,15 @@ sealed interface HitTarget {
  *   points move outside it, [HANDLE_GAP_DP] clear of the handles' hit area.
  * - No two "+" hit areas overlap, and none overlaps a trim handle's.
  * - A junction with a transition has a marker in the middle of the overlap,
- *   in the lower part of the row; its "+" moves up to the row's top edge
- *   (ARCHITECTURE section 11.6), its hit area just above the marker's, so
- *   the two never share a spot and both keep a 48 dp hit area. A "+" that
- *   would come within a marker's hit area moves up the same way. A marker
- *   gives way to the selected item's trim handles (the bar's Transition
- *   opens it then), to an earlier marker closer than its hit area and, with
+ *   on the row's centre line ([markerCentre]). It is drawn only: a touch on it is a touch
+ *   on what is under it, and the bar's Transition opens it. It keeps
+ *   [MARKER_ROOM_DP] around it clear, as when it took taps, so the row looks
+ *   the same: its "+" moves up to the row's top edge (ARCHITECTURE section
+ *   11.6), its touch area above the mark, and a "+" that would come within
+ *   that room moves up the same way. A marker gives way to the selected
+ *   item's trim handles, to an earlier marker closer than its room and, with
  *   nothing selected, to the row's own "+" floating at the right edge
- *   ([endPlusX]) when their touch areas would meet.
+ *   ([endPlusX]) when the two would meet.
  */
 class TimelineGeometry(
     val spans: List<SlotSpan>,
@@ -145,16 +143,16 @@ class TimelineGeometry(
             val x = markerX((left(b) + right(b - 1)) / 2)
             val clear =
                 handles.all { h ->
-                    x + MARKER_HIT_DP / 2 + HANDLE_GAP_DP <= h.start ||
-                        x - MARKER_HIT_DP / 2 - HANDLE_GAP_DP >= h.endInclusive
+                    x + MARKER_ROOM_DP / 2 + HANDLE_GAP_DP <= h.start ||
+                        x - MARKER_ROOM_DP / 2 - HANDLE_GAP_DP >= h.endInclusive
                 }
             if (!clear) continue
-            // Nothing selected, MAIN's own "+" floats at the right edge on the row's middle: a marker whose touch area
+            // Nothing selected, MAIN's own "+" floats at the right edge on the row's middle: a marker whose room
             // would reach it is left out (the bar's Transition opens it), so the two never share a spot.
-            if (selected == null && x + MARKER_HIT_DP / 2 > endPlusX(widthDp) - PLUS_HIT_DP / 2 - EPS) continue
-            // Too close to the one before: the one with more of its touch area clear of the row icons stays (only the
-            // last kept can be that close: markers only move right, and those kept are a hit area apart).
-            val clash = kept.lastOrNull()?.takeIf { abs(it.xDp - x) < MARKER_HIT_DP }
+            if (selected == null && x + MARKER_ROOM_DP / 2 > endPlusX(widthDp) - PLUS_HIT_DP / 2 - EPS) continue
+            // Too close to the one before: the one with more of its room clear of the row icons stays (only the
+            // last kept can be that close: markers only move right, and those kept are a room apart).
+            val clash = kept.lastOrNull()?.takeIf { abs(it.xDp - x) < MARKER_ROOM_DP }
             if (clash != null) {
                 if (onSpan(x) <= onSpan(clash.xDp) + EPS) continue
                 kept.removeAt(kept.lastIndex)
@@ -164,14 +162,17 @@ class TimelineGeometry(
         return kept
     }
 
-    /** How much of a marker's touch area at [x] is clear of the row icons (left of -[START_ROOM_DP]). */
-    private fun onSpan(x: Double): Double = x + MARKER_HIT_DP / 2 - maxOf(x - MARKER_HIT_DP / 2, -START_ROOM_DP)
+    /** How much of a marker's room at [x] is clear of the row icons (left of -[START_ROOM_DP]). */
+    private fun onSpan(x: Double): Double = x + MARKER_ROOM_DP / 2 - maxOf(x - MARKER_ROOM_DP / 2, -START_ROOM_DP)
 
     /** The centre of [p]'s hit area, in the geometry's y. */
     fun plusCentreY(p: PlusPoint): Double = if (p.top) mainTop else mainCentre
 
-    /** The centre of a marker's hit area: right under a lifted "+", so the two hit areas touch and never overlap. */
-    val markerCentre: Double get() = mainTop + PLUS_HIT_DP / 2 + MARKER_HIT_DP / 2
+    /**
+     * Where a marker is drawn: on the row's centre line, clear of the items' length chips at their bottom edge, and
+     * never under a lifted "+" touch area (which reaches [PLUS_HIT_DP] / 2 down), so a tap on the mark is never a "+".
+     */
+    val markerCentre: Double get() = maxOf(mainCentre, mainTop + PLUS_HIT_DP / 2 + MARKER_DP / 2)
 
     /**
      * The "+" points to draw (the owner's rule, replacing cm-timeline's):
@@ -180,8 +181,8 @@ class TimelineGeometry(
      * - none between unselected items, and none at the end of the row: the
      *   row's own "+" floats at its right edge (cm-plus-position,
      *   [RowEndPlus]), and is hidden while an item on this row is selected.
-     * A "+" whose hit area would touch a transition marker's moves up to the
-     * row's top edge at the same x (section 11.6). A side "+" past the end of
+     * A "+" whose hit area would touch a transition marker's room moves up to
+     * the row's top edge at the same x (section 11.6). A side "+" past the end of
      * the view is left out: selecting moves the view so it shows (TimelineView),
      * and the item's menu has Add before and Add after.
      */
@@ -206,7 +207,7 @@ class TimelineGeometry(
         }
         // Never on a transition marker: a "+" that would touch one goes up to the row's top edge.
         return out
-            .map { p -> if (markers.any { abs(it.xDp - p.xDp) < (PLUS_HIT_DP + MARKER_HIT_DP) / 2 }) p.copy(top = true) else p }
+            .map { p -> if (markers.any { abs(it.xDp - p.xDp) < (PLUS_HIT_DP + MARKER_ROOM_DP) / 2 }) p.copy(top = true) else p }
             .sortedBy { it.boundary }
     }
 
@@ -223,7 +224,8 @@ class TimelineGeometry(
         x: Double,
         y: Double,
     ): HitTarget {
-        // The "+" points and markers come first, over whatever is under them (a lifted "+" reaches above the row).
+        // The "+" points come first, over whatever is under them (a lifted "+" reaches above the row). The transition
+        // markers are drawn only (cm-animation-icon-tap): a touch on one is a touch on what is under it.
         // A "+" left on an item's edge (beside a selected intro or ending, which have no handles). Over a narrow
         // item (under two "+" wide) it takes only taps on its circle, so that item can still be selected;
         // everywhere else it has its full 48 dp.
@@ -236,11 +238,6 @@ class TimelineGeometry(
                     abs(it.xDp - x) <= reach && abs(y - plusCentreY(it)) <= PLUS_HIT_DP / 2
                 }.minByOrNull { abs(it.xDp - x) }
         if (plus != null) return HitTarget.Plus(plus)
-        val marker =
-            markers()
-                .filter { abs(it.xDp - x) <= MARKER_HIT_DP / 2 && abs(y - markerCentre) <= MARKER_HIT_DP / 2 }
-                .minByOrNull { abs(it.xDp - x) }
-        if (marker != null) return HitTarget.Marker(marker)
         if (y < mainTop) return HitTarget.Ruler
         val onMain = y in mainTop..mainBottom
         if (onMain) {
@@ -264,8 +261,15 @@ class TimelineGeometry(
         const val PLUS_DP = 24.0
         const val PLUS_HIT_DP = 48.0
         const val HANDLE_DP = 24.0
-        const val MARKER_DP = 24.0
-        const val MARKER_HIT_DP = 48.0
+
+        /**
+         * A transition marker's drawn size: a small status mark on the items (18 dp, its bow tie 14 dp, the
+         * size of the item's own type icon), smaller than a "+" (24 dp) so it never reads as a button.
+         */
+        const val MARKER_DP = 18.0
+
+        /** The room a transition marker keeps clear around it: the 48 dp it had when it took taps, so the row looks the same. */
+        const val MARKER_ROOM_DP = 48.0
 
         /** How far a lifted "+" hit area reaches above the row (half of it: it is centred on the top edge). */
         const val ABOVE_ROW_DP = PLUS_HIT_DP / 2
@@ -289,11 +293,11 @@ class TimelineGeometry(
 
         /**
          * Where a marker whose overlap's middle is at [midDp] is drawn: there,
-         * or moved right (by at most half its touch area, so one scrolled off
-         * is never pulled back) until its 48 dp touch area is clear of the row
-         * icons, as [startHandleArea] does for a trim handle.
+         * or moved right (by at most half its room, so one scrolled off is
+         * never pulled back) until its 48 dp room is clear of the row icons,
+         * as [startHandleArea] does for a trim handle.
          */
-        fun markerX(midDp: Double): Double = midDp + (MARKER_HIT_DP / 2 - START_ROOM_DP - midDp).coerceIn(0.0, MARKER_HIT_DP / 2)
+        fun markerX(midDp: Double): Double = midDp + (MARKER_ROOM_DP / 2 - START_ROOM_DP - midDp).coerceIn(0.0, MARKER_ROOM_DP / 2)
 
         /** How far past the end of the time span a "+" may sit: the room under the rows' own "+" (TimelineView's END_PAD_DP). */
         const val END_ROOM_DP = 28.0

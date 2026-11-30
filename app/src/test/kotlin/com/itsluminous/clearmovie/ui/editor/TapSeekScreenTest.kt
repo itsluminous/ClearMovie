@@ -2,6 +2,7 @@ package com.itsluminous.clearmovie.ui.editor
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
@@ -134,7 +135,7 @@ class TapSeekScreenTest {
         assertThat(h.playheadUs / 1000).isIn(Range.closedOpen(hello.startMs, hello.endMs))
         val pip = h.project.clip(ClipId("pip1"))!!
         assertThat(tapMiddle(h, pip.id, pip.startMs, pip.endMs)).isNotNull()
-        // A photo away from the transition marker (whose 48 dp win over what is under them).
+        // A photo away from the transition marker (drawn only, so a tap on it would be a tap on the item too).
         val p1 = h.project.mainSlot(ClipId("p1"))!!
         assertThat(tapMiddle(h, p1.clip.id, p1.startMs, p1.endMs)).isNotNull()
         // Never played: the tap only moves the cursor.
@@ -324,15 +325,18 @@ class TapSeekScreenTest {
     }
 
     @Test
-    fun `a tap on a transition marker or a plus moves no cursor, and one on a trim handle keeps the item, inside it`() {
+    fun `a tap on a transition marker is a tap on the item, one on a plus moves no cursor, and one on a trim handle keeps the item`() {
         val h = show()
         val v2 = h.project.mainSlot(ClipId("v2"))!!
         val boundary = v2.index + 1
         h.calls.clear()
-        compose.onNodeWithTag(markerTag(boundary)).performClick()
+        // The marker is drawn only (cm-animation-icon-tap): the tap selects v2, where the overlap starts, moves the
+        // cursor inside it like any tap on it, and opens no panel.
+        compose.onNodeWithTag(markerTag(boundary)).performTouchInput { click(center) }
         compose.waitForIdle()
-        assertThat(h.state!!.panel).isEqualTo(OpenPanel(Panel.TRANSITION, ClipId("v2")))
-        assertThat(seeks(h)).isEmpty()
+        assertThat(h.state!!.panel).isNull()
+        assertThat(h.state!!.selected).isEqualTo(ClipId("v2"))
+        assertThat(seeks(h).single()).isIn(Range.closed(v2.startMs, v2.endMs - 1))
         // v4 selected: its "+" after it and its end handle.
         compose.runOnIdle {
             h.state!!.panel = null

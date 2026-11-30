@@ -611,8 +611,10 @@ the screen; the playhead is saved by `EditorViewModel`.
   tapped, kept inside the item: while playing on any row, and play goes on
   from there; while paused only on the rows the preview shows (MAIN, text,
   frames, picture in picture, switched on), so the preview shows that item
-  there. A tap on a sound while paused only selects it. A tap on a "+" or a
-  transition marker keeps its own meaning; a tap on a trim handle keeps the
+  there. A tap on a sound while paused only selects it. A tap on a "+" keeps
+  its own meaning. A transition marker is a small mark drawn only, so a tap on
+  it is a tap on the item under it (the bar's Transition opens the
+  transition); a tap on a trim handle keeps the
   item selected and is a tap on the item (on a narrow item the handles cover
   it). TalkBack's click only selects (it has no point to move to). While
   playing the view follows the playhead until the view is moved along the
