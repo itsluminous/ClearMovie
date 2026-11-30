@@ -35,6 +35,14 @@ class HindiHdRulesTest {
     }
 
     @Test
+    fun `the danda and the double danda each end a sentence as a full stop`() {
+        // cm-voice-piper made the double danda a full stop for every voice; cm-voice-trim keeps that.
+        val stop = phonemizer.hindi("भाई. अंत").phonemes
+        assertThat(phonemizer.hindi("भाई। अंत").phonemes).isEqualTo(stop)
+        assertThat(phonemizer.hindi("भाई॥ अंत").phonemes).isEqualTo(stop)
+    }
+
+    @Test
     fun `dates, times and lists are read as a person says them`() {
         fun same(
             a: String,
