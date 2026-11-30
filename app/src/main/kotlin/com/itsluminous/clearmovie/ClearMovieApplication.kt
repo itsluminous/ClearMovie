@@ -13,6 +13,7 @@ import com.itsluminous.clearmovie.data.project.ProjectRepository
 import com.itsluminous.clearmovie.data.settings.GeminiAccess
 import com.itsluminous.clearmovie.data.settings.SettingsRepository
 import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
+import com.itsluminous.clearmovie.data.voice.VoicePackStore
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.di.ApplicationScope
 import com.itsluminous.clearmovie.domain.model.AppSettings
@@ -113,7 +114,7 @@ class ClearMovieApplication :
             runCatching { mediaAccess.reconcileGrants(contentResolver.persistedUriPermissions.map { it.uri.toString() }) }
             // The files of voices earlier versions offered and this one does not (Piper's Hindi voices, Hindi HD's
             // voices file) are freed on their own, so nobody has to find and remove them (cm-voice-trim).
-            runCatching { voiceTools.get().clearRetired() }
+            runCatching { if (VoicePackStore.retiredLeft(filesDir)) voiceTools.get().clearRetired() }
         }
     }
 }

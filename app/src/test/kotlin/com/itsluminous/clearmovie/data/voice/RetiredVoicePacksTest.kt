@@ -33,7 +33,7 @@ class RetiredVoicePacksTest {
                 val o = e.jsonObject
                 Triple(
                     o.getValue("file").jsonPrimitive.content,
-                    o.getValue("part").jsonPrimitive.content,
+                    o.getValue("part").jsonPrimitive.content + " " + o.getValue("sha256").jsonPrimitive.content,
                     o.getValue("bytes").jsonPrimitive.long,
                 )
             }
@@ -41,7 +41,7 @@ class RetiredVoicePacksTest {
     @Test
     fun `the retired files stay in the repository with the bytes their manifests list`() {
         for ((folder, part) in listOf("piper-hindi-v1" to "voices-piper-hi", "hindi-hd-v1" to VoicePackFile.VOICES_HI_HD)) {
-            val (name, _, bytes) = listed(folder).single { it.second == part }
+            val (name, _, bytes) = listed(folder).single { it.second.substringBefore(' ') == part }
             val zip = File(repoFile("voice-packs/$folder/manifest.json").parentFile, name)
             assertThat(zip.isFile).isTrue()
             assertThat(zip.length()).isEqualTo(bytes)
@@ -51,8 +51,11 @@ class RetiredVoicePacksTest {
 
     @Test
     fun `what the app clears is what earlier versions added for them, and nothing the app still takes`() {
-        val (piperFile, piperPart, _) = listed("piper-hindi-v1").single()
-        val (hdFile, hdPart, _) = listed("hindi-hd-v1").single { it.second == VoicePackFile.VOICES_HI_HD }
+        val (piperFile, piperPartSha, _) = listed("piper-hindi-v1").single()
+        val (hdFile, hdPartSha, _) = listed("hindi-hd-v1").single { it.second.substringBefore(' ') == VoicePackFile.VOICES_HI_HD }
+        val (piperPart, piperSha) = piperPartSha.split(' ')
+        val (hdPart, hdSha) = hdPartSha.split(' ')
+        assertThat(VoicePackStore.RETIRED.map { it.sha256 }).containsExactly(hdSha, piperSha).inOrder()
         // This version no longer reads Piper's manifest at all.
         assertThat(VoicePackManifest.parse(repoFile("voice-packs/piper-hindi-v1/manifest.json").readText())).isNull()
         assertThat(VoicePackStore.RETIRED.map { it.zip }).containsExactly(hdFile, piperFile).inOrder()

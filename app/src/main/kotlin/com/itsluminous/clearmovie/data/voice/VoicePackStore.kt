@@ -189,10 +189,11 @@ class VoicePackStore(
         }
     }
 
-    /** A zip of voices earlier versions offered (cm-voice-trim): its name, its part, and the folder it unpacked into. */
-    internal data class Retired(
+    /** A zip of voices earlier versions offered (cm-voice-trim): its name, part, SHA-256, and the folder it unpacked into. */
+    data class Retired(
         val zip: String,
         val part: String,
+        val sha256: String,
         val folder: String,
     )
 
@@ -219,6 +220,8 @@ class VoicePackStore(
     fun add(
         sources: List<() -> InputStream?>,
         progress: (Float) -> Unit = {},
+        /** The retired zips to leave out without a word (a test passes stand-ins with its own bytes). */
+        retired: List<Retired> = RETIRED,
     ): PackAddResult {
         incoming.deleteRecursively()
         incoming.mkdirs()
@@ -244,6 +247,10 @@ class VoicePackStore(
                         to.delete()
                         if (!copy.renameTo(to)) rejected++
                     }
+
+                    // A retired voices file (cm-voice-trim), still on the pack folder's page for older versions:
+                    // left out without a word, since the page itself offered it.
+                    f == null && retired.any { it.sha256.equals(sha, ignoreCase = true) } -> {}
 
                     f == null || copy.length() != f.bytes -> {
                         rejected++
@@ -503,8 +510,30 @@ class VoicePackStore(
          */
         internal val RETIRED: List<Retired> =
             listOf(
-                Retired("voices-hindi-hd.zip", VoicePackFile.VOICES_HI_HD, "tts-hd"),
-                Retired("voices-piper-hindi.zip", "voices-piper-hi", "tts-piper"),
+                Retired(
+                    "voices-hindi-hd.zip",
+                    VoicePackFile.VOICES_HI_HD,
+                    "6d865fc775cb9210c23151f706d6c94afbf7adad4a631b9b619408824e8050ae",
+                    "tts-hd",
+                ),
+                Retired(
+                    "voices-piper-hindi.zip",
+                    "voices-piper-hi",
+                    "deb203998c271c426c4a737e8750bebbd86cc366982736b243401a486b26cec3",
+                    "tts-piper",
+                ),
             )
+
+        /**
+         * Whether anything of [RETIRED] may be left in the version 1 pack's folder under [filesDir]: a
+         * check of a few names, so start-up makes the voice tools only on a phone that needs the tidy-up.
+         */
+        fun retiredLeft(filesDir: File): Boolean {
+            val root = File(filesDir, "voice-pack/v1")
+            if (!root.isDirectory) return false
+            return RETIRED.any { r ->
+                listOf(r.folder, ".staging-${r.part}", ".added-${r.zip}", ".download/${r.zip}.part").any { File(root, it).exists() }
+            }
+        }
     }
 }

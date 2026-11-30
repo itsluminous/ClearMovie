@@ -325,10 +325,36 @@ class HindiHdPackTest {
         assertThat(s.missing(SpokenLanguage.HINDI)).isEmpty()
         assertThat(s.hindiOnPhone().hd && s.hindiOnPhone().standard).isTrue()
         assertThat(s.voicesFile.readText()).isEqualTo("six")
-        // Nothing to clear: nothing happens.
+        // Nothing to clear: nothing happens, and start-up has nothing to tidy.
+        assertThat(VoicePackStore.retiredLeft(tmp.root)).isFalse()
         s.clearRetired()
         assertThat(s.missing(null, VoiceChoice.INDIAN_FEMALE)).isEmpty()
+        // Any one of the names left is enough for start-up to tidy up.
+        for (name in listOf("tts-piper", ".staging-voices-hi-hd", ".added-voices-hindi-hd.zip", ".download/voices-piper-hindi.zip.part")) {
+            val f = s.root.resolve(name).also { it.parentFile?.mkdirs() }
+            f.writeText("old")
+            assertThat(VoicePackStore.retiredLeft(tmp.root)).isTrue()
+            f.delete()
+        }
+        assertThat(VoicePackStore.retiredLeft(tmp.newFolder("no-pack"))).isFalse()
     }
+
+    @Test
+    fun `a retired voices file added by hand from the folder's page is left out without counting as a wrong file`() {
+        val s = store(HindiModel.LIGHT)
+        // The real retired zips' SHA-256 are what the app knows; a zip with those bytes stands in for them here.
+        val retired = File(tmp.newFolder("retired"), "voices-hindi-hd.zip").also { it.writeBytes(all.getValue("voices-hindi-hd.zip")) }
+        val withSha = VoicePackStore.RETIRED.map { it.copy(sha256 = sha(retired)) }
+        val r = s.add(listOf({ retired.inputStream() }), retired = withSha)
+        assertThat(r.added).isEmpty()
+        assertThat(r.rejected).isEqualTo(0)
+        assertThat(s.root.resolve("tts-hd").exists()).isFalse()
+        // Any other file that is not the pack's still counts.
+        val other = File(tmp.newFolder("other"), "x.zip").also { it.writeText("not a pack file") }
+        assertThat(s.add(listOf({ other.inputStream() })).rejected).isEqualTo(1)
+    }
+
+    private fun sha(f: File): String = MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
 
     @Test
     fun `pieces are checked one by one, joined in order and unpacked into the one model folder`() {

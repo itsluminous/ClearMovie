@@ -289,7 +289,8 @@ What has shipped, and what is still to come:
 - **No proprietary dependencies.** It is built on AndroidX and Jetpack Media3, with no Firebase or Play Services.
   Gemini voices use Google's web API directly, with no Google library in the app.
   The voice pack uses open-source engines: Vosk finds spoken words, and Kokoro (run by
-  sherpa-onnx) makes the other voices.
+  sherpa-onnx) makes the other voices. Voices that earlier versions made with the Piper
+  Hindi voices are for non-commercial use only (CC BY-NC-SA 4.0).
 - **No watermarks.**
 
 ## Building
