@@ -871,4 +871,34 @@
     <string name="settings_gemini_notice_account">Aapki key in requests ko aapke Google account se jodti hai, aur in par Google ki Gemini API ki sharten laagu hoti hain.</string>
     <string name="settings_gemini_notice_off">Aap Settings mein kabhi bhi Gemini awaazein band kar sakte hain, aur apni key hata sakte hain.</string>
     <string name="settings_gemini_agree">Sahmat hoon</string>
+    <!-- Record from another app (cm-record-other-app). -->
+    <string name="other_app_record">Doosre app se record karein</string>
+    <string name="other_app_record_body">Doosre app mein chal rahi awaaz, %1$s se</string>
+    <string name="other_app_title">Doosre app se record karein?</string>
+    <string name="other_app_explain">Android aapki screen share karne ke liye poochega, par ClearMovie sirf awaaz record karta hai, picture kabhi nahin. Zyaadatar gaane, video aur browser ki awaaz record ho sakti hai, par Gemini app ki apni boli nahin.</string>
+    <string name="other_app_start">Shuru karein</string>
+    <string name="other_app_overlay_title">Chhota Record button dikhayein?</string>
+    <string name="other_app_overlay_body">ClearMovie doosre app ke upar ek chhota Record button dikha sakta hai. Agli screen par ClearMovie dhoondhein aur Display over other apps chalu karein. Ya iski jagah notification mein Record use karein.</string>
+    <string name="other_app_overlay_skip">Notification use karein</string>
+    <string name="other_app_record_action">Record</string>
+    <string name="other_app_stop">Rokein</string>
+    <string name="other_app_end">Khatam karein</string>
+    <string name="other_app_back">ClearMovie par lautein</string>
+    <string name="other_app_recording_cd">Recording, %1$s. Rokein</string>
+    <string name="notification_channel_other_app">Doosre app se recording</string>
+    <string name="notification_channel_other_app_description">Jab ClearMovie doosre app ki awaaz record kar sakta hai, tab Record aur Rokein ke saath dikhti hai.</string>
+    <string name="other_app_ready_title">Doosre app se record karne ko taiyaar</string>
+    <string name="other_app_ready_text">Awaaz chalayein, phir Record dabayein.</string>
+    <string name="other_app_recording_title">Doosre app ki awaaz record ho rahi hai</string>
+    <string name="other_app_recording_text">Ise video mein daalne ke liye Rokein dabayein.</string>
+    <string name="other_app_saving_title">Recording save ho rahi hai</string>
+    <string name="other_app_silent">Us recording mein kuch sunai nahin diya, isliye use nahin joda gaya. Android apps ko Gemini app ki apni boli, calls ya kuch apps ki awaaz record nahin karne deta.</string>
+    <string name="other_app_failed">Android ne abhi ClearMovie ko record nahin karne diya. Phir se koshish karein.</string>
+    <string name="other_app_no_room">Pehle video mein thoda peeche jaayein: yahan awaaz daalne ke liye video nahin bacha hai.</string>
+    <string name="other_app_cut">Recording ka sirf %1$s video mein aata hai. Aur photos ya videos jodein, phir baaki sunne ke liye use trim karein.</string>
+    <string name="other_app_silent_short">Kuch sunai nahin diya, isliye nahin joda gaya.</string>
+    <string name="other_app_mic_off_body">Doosre app ki awaaz record karne ke liye Android chahta hai ki ClearMovie ko microphone ki permission ho, halaanki microphone band hi rehta hai. Settings kholein, Permissions par tap karein, phir Microphone, aur app use karte samay ise allow karein.</string>
+    <string name="other_app_overlay_needed_body">ClearMovie ki notifications band hain, isliye record karne ke liye doosre app ke upar chhota Record button chahiye. Agli screen par ClearMovie dhoondhein aur Display over other apps chalu karein.</string>
+    <string name="other_app_mic_needed_body">Doosre app ki awaaz record karne se pehle Android chahta hai ki ClearMovie ko microphone ki permission ho, halaanki microphone band hi rehta hai.</string>
+    <string name="other_app_saving">Save ho raha hai</string>
 </resources>

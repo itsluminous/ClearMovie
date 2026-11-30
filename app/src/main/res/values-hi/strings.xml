@@ -863,4 +863,34 @@
     <string name="settings_gemini_notice_account">आपकी key इन अनुरोधों को आपके Google खाते से जोड़ती है, और इन पर Google की Gemini API की शर्तें लागू होती हैं।</string>
     <string name="settings_gemini_notice_off">आप सेटिंग्स में कभी भी Gemini आवाज़ें बंद कर सकते हैं, और अपनी key हटा सकते हैं।</string>
     <string name="settings_gemini_agree">सहमत हूँ</string>
+    <!-- Record from another app (cm-record-other-app). -->
+    <string name="other_app_record">दूसरे ऐप से रिकॉर्ड करें</string>
+    <string name="other_app_record_body">दूसरे ऐप में चल रही आवाज़, %1$s से</string>
+    <string name="other_app_title">दूसरे ऐप से रिकॉर्ड करें?</string>
+    <string name="other_app_explain">Android आपकी स्क्रीन शेयर करने के लिए पूछेगा, पर ClearMovie सिर्फ़ आवाज़ रिकॉर्ड करता है, तस्वीर कभी नहीं। ज़्यादातर गाने, वीडियो और ब्राउज़र की आवाज़ रिकॉर्ड हो सकती है, पर Gemini ऐप की अपनी बोली नहीं।</string>
+    <string name="other_app_start">शुरू करें</string>
+    <string name="other_app_overlay_title">छोटा रिकॉर्ड बटन दिखाएँ?</string>
+    <string name="other_app_overlay_body">ClearMovie दूसरे ऐप के ऊपर एक छोटा रिकॉर्ड बटन दिखा सकता है। अगली स्क्रीन पर ClearMovie ढूँढें और उसे दूसरे ऐप के ऊपर दिखने की अनुमति दें। या इसके बजाय सूचना में रिकॉर्ड इस्तेमाल करें।</string>
+    <string name="other_app_overlay_skip">सूचना इस्तेमाल करें</string>
+    <string name="other_app_record_action">रिकॉर्ड करें</string>
+    <string name="other_app_stop">रोकें</string>
+    <string name="other_app_end">खत्म करें</string>
+    <string name="other_app_back">ClearMovie पर लौटें</string>
+    <string name="other_app_recording_cd">रिकॉर्डिंग, %1$s। रोकें</string>
+    <string name="notification_channel_other_app">दूसरे ऐप से रिकॉर्डिंग</string>
+    <string name="notification_channel_other_app_description">जब ClearMovie दूसरे ऐप की आवाज़ रिकॉर्ड कर सकता है, तब रिकॉर्ड और रोकें के साथ दिखती है।</string>
+    <string name="other_app_ready_title">दूसरे ऐप से रिकॉर्ड करने को तैयार</string>
+    <string name="other_app_ready_text">आवाज़ चलाएँ, फिर रिकॉर्ड दबाएँ।</string>
+    <string name="other_app_recording_title">दूसरे ऐप की आवाज़ रिकॉर्ड हो रही है</string>
+    <string name="other_app_recording_text">इसे वीडियो में डालने के लिए रोकें दबाएँ।</string>
+    <string name="other_app_saving_title">रिकॉर्डिंग सेव हो रही है</string>
+    <string name="other_app_silent">उस रिकॉर्डिंग में कुछ सुनाई नहीं दिया, इसलिए उसे नहीं जोड़ा गया। Android ऐप को Gemini ऐप की अपनी बोली, कॉल या कुछ ऐप की आवाज़ रिकॉर्ड नहीं करने देता।</string>
+    <string name="other_app_failed">Android ने अभी ClearMovie को रिकॉर्ड नहीं करने दिया। फिर से कोशिश करें।</string>
+    <string name="other_app_no_room">पहले वीडियो में थोड़ा पीछे जाएँ: यहाँ आवाज़ डालने के लिए वीडियो नहीं बचा है।</string>
+    <string name="other_app_cut">रिकॉर्डिंग का सिर्फ़ %1$s वीडियो में आता है। और फ़ोटो या वीडियो जोड़ें, फिर बाकी सुनने के लिए उसे ट्रिम करें।</string>
+    <string name="other_app_silent_short">कुछ सुनाई नहीं दिया, इसलिए नहीं जोड़ा गया।</string>
+    <string name="other_app_mic_off_body">दूसरे ऐप की आवाज़ रिकॉर्ड करने के लिए Android चाहता है कि ClearMovie को माइक्रोफ़ोन की अनुमति हो, हालाँकि माइक्रोफ़ोन बंद ही रहता है। सेटिंग्स खोलें, अनुमतियाँ पर टैप करें, फिर माइक्रोफ़ोन, और ऐप इस्तेमाल करते समय इसकी अनुमति दें।</string>
+    <string name="other_app_overlay_needed_body">ClearMovie की सूचनाएँ बंद हैं, इसलिए रिकॉर्ड करने के लिए दूसरे ऐप के ऊपर छोटा रिकॉर्ड बटन चाहिए। अगली स्क्रीन पर ClearMovie ढूँढें और उसे दूसरे ऐप के ऊपर दिखने की अनुमति दें।</string>
+    <string name="other_app_mic_needed_body">दूसरे ऐप की आवाज़ रिकॉर्ड करने से पहले Android चाहता है कि ClearMovie को माइक्रोफ़ोन की अनुमति हो, हालाँकि माइक्रोफ़ोन बंद ही रहता है।</string>
+    <string name="other_app_saving">सेव हो रहा है</string>
 </resources>

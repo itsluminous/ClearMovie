@@ -23,10 +23,11 @@ their imports.
 | `data.preset` | `PresetStore`, the key-colour check, `LoudnessMeter`, `MediaProbe` | `ui` |
 | `data.media` | `MediaAccess`, `MediaResolver`, `MediaCopier`, `CopyBudget`, `MediaPermissions`, persisted grants, `newMainItems` (picked items to clips); for shares `ShareLinks`, `ShareTypes`, `CaptureOrder` and `CaptureDates`, `PendingShare` | `ui` |
 | `data.voice` | `VoicePackStore` (the voice pack on the phone, and taking in downloaded files), `VoiceEngine` (Vosk and Kokoro from the pack), `VoiceTools` / `PackVoiceTools` (a recording's words, and words to a new voice file); `VoiceSource` and `VoiceSources` (where voices come from), `SpokenVoices` (the phrase fitting and file every source shares), `PhoneVoiceSource`, `PhoneTts` / `AndroidPhoneTts` and `Wav` (the phone's own voices, cm-voice-phone-tts); `GeminiVoiceSource`, `GeminiSpeech` (the Gemini API client), `GeminiKeyStore` and `KeystoreCipher` (Google Gemini's voices with the user's own key, cm-voice-gemini); the pack download (cm-voice-pack-download): `PackDownloader`, `PackDownloadJob`, `PackDownloads`. `PackDownloader` and `GeminiSpeech` are the only code that uses the network | `ui` |
-| `data.record` | `VoiceRecorder` (microphone to AAC in M4A), `MicSource` and `AudioRecordMic`, `VoiceRecordings` (the files, and removing unused ones) | `ui` |
+| `data.record` | `VoiceRecorder` (microphone to AAC in M4A), `MicSource` and `AudioRecordMic`, `VoiceRecordings` (the files, and removing unused ones); for Record from another app (cm-record-other-app) `PlaybackCaptureMic` (another app's sound through Android's audio playback capture) and `OtherAppRecorder` (one session's Record and Stop clips) | `ui` |
 | `data.files` | `AppFiles` (where files live), `SafeFileName`, `StorageUsage` | `ui` |
 | `data.export` | `ExportStore`: the export's hidden-then-shown entry in `Movies/ClearMovie` | `ui` |
 | `work` | `ExportWorker` (the foreground worker), `ExportPipeline` (what one export does), its notifications and Stop receiver; `VoicePackDownloadWorker` and `WorkPackDownloads` (the voice pack download), its notifications and Cancel receiver | |
+| `capture` | Record from another app's session (cm-record-other-app): `OtherAppCaptureService` (the mediaProjection foreground service that holds the user's screen-share consent, reads no picture and ends on End, the return to ClearMovie, the screen turning off or Android ending the share), `FloatingRecordButton` (the movable Record / Stop bar over other apps) and `OtherAppNotifications` | |
 | `di` | Hilt modules (the settings DataStore, the database, the storage classes, the app scope) | |
 | `ui.theme` | `ClearMovieTheme`, the branded fallback colour schemes, `MediaColors` | |
 | `ui.navigation` | `ClearMovieApp` (the navigation graph), `NewVideoFlow` (which screen follows which), `Routes` | |
@@ -735,6 +736,44 @@ the screen; the playhead is saved by `EditorViewModel`.
   `VoiceRecorderSyncTest` (a click 1 s after the picture is 1 s into the
   file) and by hand with `RecordVoiceRealCheck` (`-e cm.recordsync true`),
   which records over real clips through the editor and exports.
+- **Record from another app** (cm-record-other-app). A voice row's chooser
+  also offers Record from another app, beside Record voice. A dialog says
+  first that Android will ask to share the screen and that ClearMovie keeps
+  only the sound, and which sound can be recorded (`RecordOtherApp.kt`). Then,
+  each only when needed: the microphone permission (Android requires it for
+  any sound capture, though the microphone stays off), notifications on
+  Android 13+, and once ever "Display over other apps", explained first and
+  skippable. Last comes Android's screen-share question (the whole screen on
+  Android 14+, so no app list). On Yes, `OtherAppCaptureService` starts as a
+  mediaProjection foreground service and ClearMovie moves to the back. Each
+  Record makes a `PlaybackCaptureMic`, an `AudioRecord` with an
+  `AudioPlaybackCaptureConfiguration` for media, game and unknown sound (the
+  only kinds Android hands over, from apps that allow it), and
+  `OtherAppRecorder` records it with `VoiceRecorder` into a `voice-*.m4a` in
+  the video's folder, as Record voice does. No virtual display is ever made.
+  A clip whose loudest sample stays under about -60 dBFS heard nothing
+  (`OtherAppTake.SILENT_PEAK`): the Gemini app's read-aloud plays as
+  assistant sound, which Android never hands over. Its file is dropped, a
+  toast says so over the other app, and the editor says why on the return.
+  `OtherAppPlacement` (in the view model) puts each clip on the voice row
+  whose "+" started it, at the playhead, as one undo step each, and the next
+  one where the last ended, or back at the playhead on another free row once
+  the video is used up. A clip is cut where the video ends and the file keeps
+  all of it, as a voice recording's does. The session ends, keeping a clip
+  being recorded, on End in the notification, on Back to ClearMovie in the
+  floating bar or any other return to ClearMovie (`ProcessLifecycleOwner`),
+  on `ACTION_SCREEN_OFF`, and when Android ends the share
+  (`MediaProjection.Callback.onStop`). The service is `START_NOT_STICKY`
+  and not exported, and Record, Stop and End do nothing without a session.
+  The floating bar (`FloatingRecordButton`, a Compose view in a
+  `TYPE_APPLICATION_OVERLAY` window that is not focusable) has Record, or
+  Stop with the time recorded, and Back to ClearMovie. A finger that moves
+  past the touch slop drags it and cancels the button under it
+  (`FloatingPosition.isDrag`). It is kept whole on the screen, clear of the
+  status and navigation bars and cutouts, and stays where it is let go. Its
+  place is kept as a fraction of the room it moves in, so it comes back
+  there the next session and after a turn. Without the overlay permission
+  the notification's Record and Stop do the same.
 - **Voice choice** (cm-voice-choice). A voice row's sheet has "Voice in
   the video" (an exposed dropdown: No change, then British, Indian and
   American voices, male and female; `VoiceChoice` in `domain.model`, ids

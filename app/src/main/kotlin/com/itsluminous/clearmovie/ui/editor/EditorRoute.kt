@@ -22,6 +22,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import com.itsluminous.clearmovie.R
@@ -79,6 +81,7 @@ import com.itsluminous.clearmovie.ui.export.ExportFlow
 import com.itsluminous.clearmovie.ui.media.MediaIntakeDialogs
 import com.itsluminous.clearmovie.ui.media.rememberMediaAccessController
 import com.itsluminous.clearmovie.ui.preset.presetName
+import kotlinx.coroutines.flow.first
 
 /**
  * The editor wired to its view model, the layered preview and the gallery:
@@ -152,6 +155,7 @@ fun EditorRoute(
         }
     }
 
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(viewModel) {
         viewModel.events.collect {
             when (it) {
@@ -226,6 +230,43 @@ fun EditorRoute(
                     )
                 }
 
+                is EditorEvent.OtherApp -> {
+                    val text =
+                        when (it.note) {
+                            OtherAppNote.SILENT -> {
+                                resources.getString(R.string.other_app_silent)
+                            }
+
+                            OtherAppNote.FAILED -> {
+                                resources.getString(R.string.other_app_failed)
+                            }
+
+                            OtherAppNote.TOO_SHORT -> {
+                                resources.getString(R.string.record_too_short)
+                            }
+
+                            OtherAppNote.NO_ROOM -> {
+                                resources.getString(R.string.other_app_no_room)
+                            }
+
+                            OtherAppNote.CUT -> {
+                                resources.getString(
+                                    R.string.other_app_cut,
+                                    (it.ms + 500).let { ms ->
+                                        resources.getString(
+                                            R.string.duration_minutes_seconds,
+                                            ms / 60_000,
+                                            (ms / 1000) % 60,
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    // Said once ClearMovie is on screen again: a clip stopped in the other app is told on the return.
+                    lifecycle.currentStateFlow.first { state -> state.isAtLeast(Lifecycle.State.RESUMED) }
+                    snackbar.showSnackbar(text, withDismissAction = true, duration = SnackbarDuration.Long)
+                }
+
                 is EditorEvent.Recorded -> {
                     snackbar.showSnackbar(
                         resources.getString(
@@ -294,6 +335,8 @@ fun EditorRoute(
     KeepScreenOnWhile((live.playing && !live.suppressed) || recordingNow != null)
     val askToRecord = rememberRecordVoice { row, atMs -> viewModel.recordVoice(row, atMs) }
     val latestAskToRecord by rememberUpdatedState(askToRecord)
+    val askToRecordOtherApp = rememberRecordOtherApp(viewModel::prepareOtherApp, viewModel::otherAppDeclined, viewModel::startOtherApp)
+    val latestAskToRecordOtherApp by rememberUpdatedState(askToRecordOtherApp)
 
     if (ui.failed) {
         CannotOpen(onBack = onClosed)
@@ -433,6 +476,14 @@ fun EditorRoute(
                 ) {
                     viewModel.pause()
                     latestAskToRecord(trackId, atMs)
+                }
+
+                override fun recordOtherApp(
+                    trackId: TrackId,
+                    atMs: Long,
+                ) {
+                    viewModel.pause()
+                    latestAskToRecordOtherApp(trackId, atMs)
                 }
 
                 override fun presetFrameArea(): NormRect? =

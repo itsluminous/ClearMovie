@@ -247,6 +247,17 @@ interface EditorCallbacks {
         atMs: Long,
     ) = Unit
 
+    /**
+     * "Record from another app" on a voice row (cm-record-other-app): says
+     * what happens, asks for what it needs, then Android's screen-share
+     * question; each clip recorded goes on row [trackId] (or a free voice
+     * row) from [atMs].
+     */
+    fun recordOtherApp(
+        trackId: TrackId,
+        atMs: Long,
+    ) = Unit
+
     /** The preset frame's own window (in units of its picture), for its look when this video has not set one. */
     fun presetFrameArea(): NormRect? = null
 

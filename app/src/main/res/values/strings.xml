@@ -926,4 +926,34 @@
     <string name="settings_gemini_notice_account">Your key ties these requests to your Google account, and Google\'s Gemini API terms apply to them.</string>
     <string name="settings_gemini_notice_off">You can turn Gemini voices off, and remove your key, in Settings at any time.</string>
     <string name="settings_gemini_agree">Agree</string>
+    <!-- Record from another app (cm-record-other-app). "Display over other apps" is the name Android's own settings screen shows. -->
+    <string name="other_app_record">Record from another app</string>
+    <string name="other_app_record_body">Sound playing in another app, from %1$s</string>
+    <string name="other_app_title">Record from another app?</string>
+    <string name="other_app_explain">Android will ask to share your screen, but ClearMovie records only the sound, never the picture. Most music, video and browser sound can be recorded, but not the Gemini app\'s own speech.</string>
+    <string name="other_app_start">Start</string>
+    <string name="other_app_overlay_title">Show a small Record button?</string>
+    <string name="other_app_overlay_body">ClearMovie can show a small Record button over the other app. On the next screen, find ClearMovie and turn on Display over other apps. Or use Record in the notification instead.</string>
+    <string name="other_app_overlay_skip">Use the notification</string>
+    <string name="other_app_record_action">Record</string>
+    <string name="other_app_stop">Stop</string>
+    <string name="other_app_end">End</string>
+    <string name="other_app_back">Back to ClearMovie</string>
+    <string name="other_app_recording_cd">Recording, %1$s. Stop</string>
+    <string name="notification_channel_other_app">Recording from another app</string>
+    <string name="notification_channel_other_app_description">Shows while ClearMovie can record sound from another app, with Record and Stop.</string>
+    <string name="other_app_ready_title">Ready to record from another app</string>
+    <string name="other_app_ready_text">Play the sound, then tap Record.</string>
+    <string name="other_app_recording_title">Recording sound from another app</string>
+    <string name="other_app_recording_text">Tap Stop to put it in your video.</string>
+    <string name="other_app_saving_title">Saving the recording</string>
+    <string name="other_app_silent">Nothing was heard in that recording, so it was not added. Android does not let apps record the Gemini app\'s own speech, calls or some apps\' sound.</string>
+    <string name="other_app_failed">Android did not let ClearMovie record just then. Try again.</string>
+    <string name="other_app_no_room">Go back a little in the video first: there is no video left here to put the sound on.</string>
+    <string name="other_app_cut">Only %1$s of the recording fits in the video. Add more photos or videos, then trim it to hear the rest.</string>
+    <string name="other_app_silent_short">Nothing was heard, so it was not added.</string>
+    <string name="other_app_mic_off_body">To record another app\'s sound, Android asks that ClearMovie may use the microphone, though the microphone stays off. Open Settings, tap Permissions, then Microphone, and allow it while using the app.</string>
+    <string name="other_app_overlay_needed_body">Notifications are off for ClearMovie, so a small Record button over the other app is the way to record. On the next screen, find ClearMovie and turn on Display over other apps.</string>
+    <string name="other_app_mic_needed_body">Android asks that ClearMovie may use the microphone before it can record another app\'s sound, though the microphone stays off.</string>
+    <string name="other_app_saving">Saving</string>
 </resources>

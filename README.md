@@ -150,6 +150,14 @@ What ClearMovie on `main` does:
   video plays, lined up with the picture. Pause voice turns the microphone off while the
   video plays on, and Resume voice starts a new voice item. Pause both stops the microphone
   and the video, and Resume carries the same item on.
+- **Record from another app** - on a voice row's "+", Record from another app records the
+  sound another app plays, such as a video, music or a page read aloud in the browser. Android
+  asks to share the screen each time, and ClearMovie keeps only the sound. A small Record button
+  floats over the other app. Drag it anywhere on the screen and it stays there, next time too.
+  When notifications are allowed, the notification has Record and Stop as well. Each clip goes on a voice row at the playhead,
+  one after another, and coming back to ClearMovie or turning the screen off ends the session.
+  Android lets no app record the Gemini app's own read-aloud, calls or some apps' sound, and
+  ClearMovie says so when a clip hears nothing.
 - **Change voice, only if you want it** - Settings > Voice > Change voice. Off, every
   recording keeps your own voice, and no voice list shows. A new install
   starts with it off. An install that already had the voice pack starts with it on.
@@ -234,6 +242,7 @@ What has shipped, and what is still to come:
 - [x] Lower for talk: choose how low music, a frame's sound or your videos' sound goes under the layers above it
 - [x] Trim handles at both ends of a selected item
 - [x] Record voice: speak over the video as it plays, lined up with the picture, with Pause voice and Pause both
+- [x] Record from another app: a video's, music's or the browser's sound, with a floating Record button you can move and Record and Stop in the notification
 - [x] Change voice in Settings: off keeps your own voice and hides the voice list
 - [x] Voice in the video: say a voice item in another voice, spoken or typed, in English or Hindi
 - [x] The phone's own offline voices
@@ -286,6 +295,10 @@ What has shipped, and what is still to come:
   phone. A phone voice is made by a speech engine that came with the phone, which is another
   app: ClearMovie gives it the words, and offers only the voices that the engine says need no
   internet. What that app does with the words is up to it. A Gemini voice sends its words, never your recording, to Google.
+- **Other apps' sound only when you ask.** Record from another app records only in a session
+  you start, from your Record to your Stop, and only the sound, never the picture. Android shows
+  that the screen is shared for as long as the session lasts. The clips stay inside the app and
+  never leave the phone.
 - **No proprietary dependencies.** It is built on AndroidX and Jetpack Media3, with no Firebase or Play Services.
   Gemini voices use Google's web API directly, with no Google library in the app.
   The voice pack uses open-source engines: Vosk finds spoken words, and Kokoro (run by

@@ -23,6 +23,9 @@ import com.itsluminous.clearmovie.data.project.OpenResult
 import com.itsluminous.clearmovie.data.project.ProjectMedia
 import com.itsluminous.clearmovie.data.project.ProjectMediaSet
 import com.itsluminous.clearmovie.data.project.ProjectRepository
+import com.itsluminous.clearmovie.data.record.OtherAppRecorder
+import com.itsluminous.clearmovie.data.record.OtherAppState
+import com.itsluminous.clearmovie.data.record.OtherAppTarget
 import com.itsluminous.clearmovie.data.record.VoiceRecordings
 import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
 import com.itsluminous.clearmovie.data.voice.PackDownloads
@@ -75,6 +78,7 @@ import com.itsluminous.clearmovie.domain.model.setShape
 import com.itsluminous.clearmovie.domain.model.withEffectDefaultsFor
 import com.itsluminous.clearmovie.domain.model.withFrameLoudness
 import com.itsluminous.clearmovie.domain.model.withVideoSound
+import com.itsluminous.clearmovie.domain.record.OtherAppTake
 import com.itsluminous.clearmovie.domain.voice.HindiModel
 import com.itsluminous.clearmovie.render.media3.MediaResolver
 import com.itsluminous.clearmovie.render.media3.SoundTracks
@@ -94,9 +98,12 @@ import com.itsluminous.clearmovie.work.ExportsInProgress
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,6 +113,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -179,6 +187,12 @@ sealed interface EditorEvent {
     /** Something to say about a voice or the voice pack (cm-voice-choice). */
     data class Voice(
         val note: VoiceNote,
+    ) : EditorEvent
+
+    /** Something to say about a clip recorded from another app (cm-record-other-app); [ms] is how much of it plays, for CUT. */
+    data class OtherApp(
+        val note: OtherAppNote,
+        val ms: Long,
     ) : EditorEvent
 
     /** A recording's words are being found, or were: its panel opens so they can be checked. */
@@ -308,6 +322,8 @@ class EditorViewModel
         private val voiceChange: VoiceChangeSetting = VoiceChangeSetting.ON,
         /** The voice sources besides the pack (cm-voice-phone-tts). */
         private val voiceSources: VoiceSources = VoiceSources.NONE,
+        /** Record from another app (cm-record-other-app); null in tests that do not use it. */
+        private val otherApp: OtherAppRecorder? = null,
     ) : ViewModel() {
         val projectId: ProjectId = ProjectId(requireNotNull(savedState.get<String>(Routes.ARG_PROJECT)))
 
@@ -354,6 +370,83 @@ class EditorViewModel
 
         /** The recording in progress, or null. */
         val recording: StateFlow<RecordingUi?> = voice.state
+
+        /** Record from another app (cm-record-other-app): its clips go on this video as each is stopped. */
+        private val otherAppPlacement =
+            otherApp?.let { recorder ->
+                OtherAppPlacement(
+                    viewModelScope,
+                    projectId,
+                    recorder.clips,
+                    videoEndMs = { engine.schedule?.durationUs?.div(1000) },
+                    // One clip, one change: one undo step.
+                    place = { clip, row -> edit { addRecordings(listOf(clip), row) } },
+                    onPlaced = { id -> viewModelScope.launch { eventChannel.send(EditorEvent.Inserted(id)) } },
+                    onNote = { note, ms -> viewModelScope.launch { eventChannel.send(EditorEvent.OtherApp(note, ms)) } },
+                    handled = recorder::placed,
+                )
+            }
+
+        /**
+         * Ends a Record from another app session for this video and waits (up to a few seconds) until its last clip
+         * is saved and placed, so Back or Delete never loses it.
+         */
+        private suspend fun settleOtherApp() {
+            val recorder = otherApp ?: return
+            if (!recorder.targetsProject(projectId) && recorder.unplaced.value == 0) return
+            if (recorder.targetsProject(projectId)) recorder.end()
+            withTimeoutOrNull(OTHER_APP_SETTLE_MS) {
+                combine(recorder.state, recorder.unplaced) { state, left -> state == OtherAppState.Off && left == 0 }.first { it }
+            }
+        }
+
+        /**
+         * After Android's screen-share question was answered Yes: starts the session with [start] and waits until it is
+         * on. False (and said) when it did not start.
+         */
+        suspend fun startOtherApp(start: () -> Unit): Boolean {
+            val recorder = otherApp ?: return false
+            val ok =
+                coroutineScope {
+                    val first =
+                        async(start = CoroutineStart.UNDISPATCHED) { withTimeoutOrNull(OTHER_APP_START_MS) { recorder.starts.first() } }
+                    start()
+                    first.await() == true
+                }
+            if (!ok) {
+                recorder.unprepare()
+                eventChannel.send(EditorEvent.OtherApp(OtherAppNote.FAILED, 0))
+            }
+            return ok
+        }
+
+        /**
+         * Record from another app from [atMs] onto voice row [row]: true when Android's screen-share question may be
+         * shown now; false (and said) when there is no video left there, or a session is on already.
+         */
+        fun prepareOtherApp(
+            row: TrackId?,
+            atMs: Long,
+        ): Boolean {
+            val recorder = otherApp ?: return false
+            if (recorder.active || voice.active) return false
+            engine.pause()
+            val endMs = engine.schedule?.durationUs?.div(1000) ?: return false
+            val start = atMs.coerceIn(0, endMs)
+            if (OtherAppTake.nextStart(start, start, endMs) == null) {
+                viewModelScope.launch { eventChannel.send(EditorEvent.OtherApp(OtherAppNote.NO_ROOM, 0)) }
+                return false
+            }
+            val target = OtherAppTarget(projectId, row, start)
+            recorder.prepare(target)
+            otherAppPlacement?.started(target)
+            return true
+        }
+
+        /** The user said no to Android's screen-share question. */
+        fun otherAppDeclined() {
+            otherApp?.unprepare()
+        }
 
         /** Whether a voice choice was saved with the screen (a rotation or a process death), before it is written again below. */
         private val voiceRestored = savedState.contains(KEY_VOICE)
@@ -1152,6 +1245,8 @@ class EditorViewModel
 
         /** Drops any intake in flight and its saved links (the screen is leaving). */
         override fun onCleared() {
+            // The editor is going: a session for this video ends (a clip being recorded is still saved).
+            otherApp?.let { if (it.targetsProject(projectId)) it.end() }
             voices.close()
             voice.release()
             intake.cancel()
@@ -1176,6 +1271,7 @@ class EditorViewModel
             if (voiceBusy()) return
             engine.pause()
             viewModelScope.launch {
+                settleOtherApp()
                 val busy = withContext(Dispatchers.IO) { exports.of(projectId) }
                 deleteChannel.send(if (busy) DeletePrompt.BLOCKED else DeletePrompt.ASK)
             }
@@ -1200,6 +1296,8 @@ class EditorViewModel
             setDeleting(true)
             engine.pause()
             viewModelScope.launch {
+                // A clip being saved writes into the video's folder: it is finished first.
+                settleOtherApp()
                 if (withContext(Dispatchers.IO) { exports.of(projectId) }) {
                     setDeleting(false)
                     deleteChannel.send(DeletePrompt.BLOCKED)
@@ -1243,6 +1341,8 @@ class EditorViewModel
             }
             engine.pause()
             viewModelScope.launch {
+                // The last clip recorded from another app is saved and placed before the video is written.
+                settleOtherApp()
                 val last = session.current
                 val closed = repository.close()
                 if (closed && last != null) launch(Dispatchers.IO) { runCatching { recordings.sweepUnused(last) } }
@@ -1261,6 +1361,12 @@ class EditorViewModel
 
             /** How long the first-time shape question waits for the first item's size. */
             const val SUGGEST_TIMEOUT_MS = 3_000L
+
+            /** How long Back or Delete waits for a clip from another app to be saved and placed. */
+            const val OTHER_APP_SETTLE_MS = 8_000L
+
+            /** How long the editor waits for a session to start after Android's question. */
+            const val OTHER_APP_START_MS = 10_000L
 
             /** Longer than measuring the longest frame takes (the meter reads at most 10 minutes of sound). */
             const val MEASURE_TIMEOUT_MS = 60_000L

@@ -88,6 +88,7 @@ const val REMOVE_ROW_CONFIRM_TAG = "remove_row_confirm"
 
 /** The "Record voice" option's name in [insertOptionTag]. */
 const val RECORD_OPTION = "record"
+const val RECORD_OTHER_APP_OPTION = "record_other_app"
 
 fun pipCornerTag(corner: Corner) = "pip_corner_${corner.name}"
 
@@ -253,6 +254,18 @@ internal fun TimedInsertPanel(
                 ) {
                     onPanel(null)
                     callbacks.recordVoice(track.id, from)
+                }
+                // cm-record-other-app: the sound another app plays, from the same place. Kept as it is (no voice is
+                // made from it), so it never waits for a voice job.
+                Choice(
+                    stringResource(R.string.other_app_record),
+                    stringResource(R.string.other_app_record_body, durationText(from * 1000)),
+                    null,
+                    R.drawable.ic_record_other_app,
+                    insertOptionTag(RECORD_OTHER_APP_OPTION),
+                ) {
+                    onPanel(null)
+                    callbacks.recordOtherApp(track.id, from)
                 }
                 if (voices != null && changeVoice && voice != VoiceChoice.NONE) {
                     Choice(

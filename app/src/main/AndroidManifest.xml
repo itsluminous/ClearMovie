@@ -22,6 +22,19 @@
          the recording panel; the recording stays in the app's own storage. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- Record from another app (cm-record-other-app): the sound other apps
+         play, through Android's audio playback capture, which needs
+         RECORD_AUDIO (above), the user's screen-share consent for each
+         session and a foreground service of type mediaProjection
+         (capture/OtherAppCaptureService.kt). Only the sound is read, never
+         the picture, and only between Record and Stop in a session the user
+         started; clips stay in the app's own storage. SYSTEM_ALERT_WINDOW:
+         the small floating Record / Stop button over the other app, asked for
+         once after a plain explanation; without it the notification has
+         Record and Stop. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <!-- cm-voice-pack-download: the internet, used to download the voice
          pack, once, from the app's GitHub repository
          (data/voice/PackDownloader.kt). cm-voice-gemini: and, only once the
@@ -109,6 +122,14 @@
             android:exported="false"
             android:foregroundServiceType="dataSync|mediaProcessing"
             tools:node="merge" />
+
+        <!-- Record from another app's session (cm-record-other-app). Not
+             exported: only the app's own explicit intents and immutable
+             PendingIntents (its notification's Record, Stop and End) reach it. -->
+        <service
+            android:name=".capture.OtherAppCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
 
         <!-- The voice pack download notification's Cancel button. Not exported:
              only the app's own immutable PendingIntent reaches it. -->

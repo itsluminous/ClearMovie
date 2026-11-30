@@ -272,6 +272,13 @@ class EditorHarness(
                 calls += "playPart:${clipId.value}"
             }
 
+            override fun recordOtherApp(
+                trackId: TrackId,
+                atMs: Long,
+            ) {
+                calls += "recordOtherApp:${trackId.value}:$atMs"
+            }
+
             override fun pickFrameFrom(
                 trackId: TrackId,
                 atMs: Long,
