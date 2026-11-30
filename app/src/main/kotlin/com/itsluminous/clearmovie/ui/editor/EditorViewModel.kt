@@ -14,6 +14,7 @@ import com.itsluminous.clearmovie.data.media.MediaAccess
 import com.itsluminous.clearmovie.data.media.MediaAccessState
 import com.itsluminous.clearmovie.data.media.MediaFactsProbe
 import com.itsluminous.clearmovie.data.media.MediaStatus
+import com.itsluminous.clearmovie.data.media.Waveforms
 import com.itsluminous.clearmovie.data.media.newMainItems
 import com.itsluminous.clearmovie.data.preset.FrameSample
 import com.itsluminous.clearmovie.data.preset.FrameStills
@@ -80,6 +81,7 @@ import com.itsluminous.clearmovie.domain.model.withFrameLoudness
 import com.itsluminous.clearmovie.domain.model.withVideoSound
 import com.itsluminous.clearmovie.domain.record.OtherAppTake
 import com.itsluminous.clearmovie.domain.voice.HindiModel
+import com.itsluminous.clearmovie.domain.waveform.Peaks
 import com.itsluminous.clearmovie.render.media3.MediaResolver
 import com.itsluminous.clearmovie.render.media3.SoundTracks
 import com.itsluminous.clearmovie.render.plan.LoudnessTable
@@ -324,6 +326,8 @@ class EditorViewModel
         private val voiceSources: VoiceSources = VoiceSources.NONE,
         /** Record from another app (cm-record-other-app); null in tests that do not use it. */
         private val otherApp: OtherAppRecorder? = null,
+        /** The sound items' waveforms (cm-audio-waveform). */
+        private val waveforms: Waveforms = Waveforms.NONE,
     ) : ViewModel() {
         val projectId: ProjectId = ProjectId(requireNotNull(savedState.get<String>(Routes.ARG_PROJECT)))
 
@@ -335,6 +339,15 @@ class EditorViewModel
 
         /** The timeline's thumbnail strips: many small pictures. */
         private val strips = StillLoader(context, maxSide = STRIP_SIDE, cacheSize = STRIP_CACHE)
+
+        /**
+         * The resolver of the media last loaded, for the waveforms, which wait for the first. Made before any init
+         * block: the first load can run inside the constructor (an open project) and sets it.
+         */
+        private val loadedResolver = MutableStateFlow<MediaResolver?>(null)
+
+        /** The waveforms already read for this video, by file, so an item scrolled back into view has its own at once. */
+        private val waves = java.util.concurrent.ConcurrentHashMap<MediaRef, Peaks>()
 
         private val session = EditSession()
 
@@ -1037,6 +1050,30 @@ class EditorViewModel
         /** Whether Play for [clipId] plays sound only (a spoken ending: the closing message). */
         fun isSoundPart(clipId: ClipId): Boolean = session.current?.closingMessage()?.id == clipId
 
+        /** [media]'s levels if already read (cm-audio-waveform); never waits. */
+        fun cachedWaveform(media: MediaRef): Peaks? = waves[media]
+
+        /**
+         * [media]'s levels for its waveform (cm-audio-waveform), read from the phone's cache or worked out once,
+         * off the main thread; null when the file can't be read.
+         */
+        suspend fun waveform(media: MediaRef): Peaks? {
+            val r = loadedResolver.filterNotNull().first()
+            // Not runCatching: a cancellation (the item scrolled away) must cancel, not read as a file that is gone.
+            val uri =
+                try {
+                    withContext(Dispatchers.IO) { r.resolve(media) }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Gone, refused, or a path that can't be resolved: no waveform, never a crash.
+                    null
+                }
+            val peaks = uri?.let { waveforms.peaks(it) }
+            if (peaks != null) waves[media] = peaks else waves.remove(media)
+            return peaks
+        }
+
         /** A picture for a thumbnail strip: [clip] at [sourceMs] of its file. */
         suspend fun stripFrame(
             clip: MainClip,
@@ -1161,6 +1198,7 @@ class EditorViewModel
             val set = projectMedia.forProject(project)
             media = set
             resolver = set.resolver
+            loadedResolver.value = set.resolver
             val withSound = framesWithSound(project)
             lookAtVideos(project, set)
             val table = loudnessFor(set)

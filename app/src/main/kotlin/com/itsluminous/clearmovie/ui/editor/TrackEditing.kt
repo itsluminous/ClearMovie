@@ -29,6 +29,7 @@ import com.itsluminous.clearmovie.domain.model.isPinnedToEnd
 import com.itsluminous.clearmovie.domain.model.moveRow
 import com.itsluminous.clearmovie.domain.model.nudgeClip
 import com.itsluminous.clearmovie.domain.model.nudgedStart
+import com.itsluminous.clearmovie.domain.model.playedMedia
 import com.itsluminous.clearmovie.domain.model.resizeRanges
 import com.itsluminous.clearmovie.domain.model.rotate
 import com.itsluminous.clearmovie.domain.model.sendBackward
@@ -36,6 +37,7 @@ import com.itsluminous.clearmovie.domain.model.sendToBottom
 import com.itsluminous.clearmovie.domain.model.setTrackEnabled
 import com.itsluminous.clearmovie.domain.model.setTrackMuted
 import com.itsluminous.clearmovie.domain.model.splitRange
+import com.itsluminous.clearmovie.domain.waveform.SoundShape
 import com.itsluminous.clearmovie.ui.editor.timeline.BarAction
 import com.itsluminous.clearmovie.ui.editor.timeline.ClipActions
 import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
@@ -43,6 +45,7 @@ import com.itsluminous.clearmovie.ui.editor.timeline.RowClip
 import com.itsluminous.clearmovie.ui.editor.timeline.RowClipKind
 import com.itsluminous.clearmovie.ui.editor.timeline.RowFacts
 import com.itsluminous.clearmovie.ui.editor.timeline.RowOrder
+import com.itsluminous.clearmovie.ui.editor.timeline.RowSound
 import com.itsluminous.clearmovie.ui.editor.timeline.RowType
 import com.itsluminous.clearmovie.ui.editor.timeline.SelectionKind
 import com.itsluminous.clearmovie.ui.editor.timeline.StackPlace
@@ -129,6 +132,11 @@ private fun rowClip(
         resize,
         // The closing message says it is the ending: it is not on the photos and videos row (cm-ending-audio).
         ending = c.isPinnedToEnd,
+        // What it plays, for its waveform: the voice made for a voice item, else its own file (cm-audio-waveform).
+        sound =
+            (c as? AudioClip)?.let {
+                RowSound(it.playedMedia, SoundShape(it.trimStartMs, it.trimEndMs, it.repeat, it.volumeDb, it.fadeInMs, it.fadeOutMs))
+            },
     )
 
 /** What the bar treats a clip on a row other than MAIN as. */

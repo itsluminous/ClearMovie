@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +58,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -2237,6 +2239,24 @@ private fun rowClipIcon(
 /** How much of a caption's words are drawn on its item and read with it. */
 private const val TEXT_SHOWN = 60
 
+/** How faint an item on a row that is off is drawn. */
+private const val DISABLED_ALPHA = 0.4f
+
+/** A waveform's bars: the item's own content colour, softened so its icon and words stay first (cm-audio-waveform). */
+private const val WAVE_ALPHA = 0.55f
+
+/** On a sound item with a waveform, its words take at most this much room. */
+private const val SOUND_WORDS_MAX_DP = 72
+
+/** A sound item at least this wide (as seen) shows its words beside its icon; a narrower one shows its icon alone. */
+private const val LABEL_PATCH_MIN_DP = 160.0
+
+/** The chip under a sound item's icon and words: as the photos and videos row's length chip. */
+private const val LABEL_CHIP_ALPHA = 0.85f
+
+/** The chip under a sound item's icon and words reaches this far past them. */
+private const val LABEL_CHIP_PAD_DP = 4
+
 /**
  * A row other than MAIN: its items at their times, each one a TalkBack stop
  * that selects it (and, held, opens its menu). The item being dragged moves
@@ -2272,7 +2292,11 @@ private fun TimedRowContent(
     val selectedLabel = stringResource(R.string.timeline_selected)
     val playingLabel = stringResource(R.string.editor_item_current)
     val menuLabel = stringResource(R.string.row_menu)
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+    val rowFill = MaterialTheme.colorScheme.surfaceContainerLow
+    val waves = LocalWaveforms.current
+    // The item's colour as it is seen over the row (a row that is off draws it faint), for the patch under its words.
+    val chipFill = (if (row.enabled) fill else fill.copy(alpha = DISABLED_ALPHA)).compositeOver(rowFill)
+    Box(Modifier.fillMaxSize().background(rowFill)) {
         for (clip in row.clips) {
             val dragged = drag?.id == clip.id
             val preview = trim?.takeIf { it.id == clip.id }
@@ -2340,13 +2364,49 @@ private fun TimedRowContent(
                     }.padding(vertical = 5.dp, horizontal = 1.dp)
                     .then(if (dragged) Modifier.shadow(8.dp, RoundedCornerShape(6.dp)) else Modifier)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(if (row.enabled) fill else fill.copy(alpha = 0.4f))
+                    .background(if (row.enabled) fill else fill.copy(alpha = DISABLED_ALPHA))
                     .then(if (isSelected) Modifier.border(BorderStroke(3.dp, primary), RoundedCornerShape(6.dp)) else Modifier),
             ) {
+                // A sound's waveform, under its icon and words (cm-audio-waveform).
+                val sound = clip.sound?.takeIf { waves.enabled }
+                // Over a waveform the icon and words sit on a small chip of the item's colour, as the length chip on
+                // the photos and videos row does: from the item's left edge, only as tall as the icon, so a loud
+                // stretch under it still shows above and below it. On a short item the chip holds the icon alone;
+                // the Ending keeps its word, which tells it apart (cm-ending-audio).
+                val patched = sound != null
+                val wordsShown = sound == null || seen >= LABEL_PATCH_MIN_DP || clip.ending
+                if (sound != null) {
+                    SoundWave(
+                        clip.id,
+                        sound,
+                        startMs = clip.startMs,
+                        shownStartMs = shownStart,
+                        shownEndMs = shownEnd,
+                        itemXDp = x,
+                        boxLeftDp = left,
+                        msPerDp = zoom.msPerDp,
+                        // Faint on a row that is off or muted: nothing of it is heard.
+                        color = on.copy(alpha = if (row.enabled && !row.muted) WAVE_ALPHA else WAVE_ALPHA * DISABLED_ALPHA),
+                    )
+                }
                 // On the selected item the handles take its edges: its icon and words sit between them.
                 val inset = if (isSelected && clip.resize != null) TimelineGeometry.HANDLE_DP.dp + 4.dp else 6.dp
+                val chip = if (patched) LABEL_CHIP_PAD_DP.dp else 0.dp
                 Row(
-                    Modifier.align(Alignment.CenterStart).padding(start = inset + hiddenStart.dp, end = inset),
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = if (patched) hiddenStart.dp else inset + hiddenStart.dp, end = inset - chip)
+                        .then(
+                            if (patched) {
+                                Modifier
+                                    .background(
+                                        chipFill.copy(alpha = LABEL_CHIP_ALPHA),
+                                        RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp),
+                                    ).padding(start = inset, end = chip, top = 2.dp, bottom = 2.dp)
+                            } else {
+                                Modifier
+                            },
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (working) {
@@ -2359,7 +2419,7 @@ private fun TimedRowContent(
                             modifier = Modifier.size(16.dp),
                         )
                     }
-                    if (words != null && seen >= 48 + if (inset > 6.dp) 2 * TimelineGeometry.HANDLE_DP else 0.0) {
+                    if (words != null && wordsShown && seen >= 48 + if (inset > 6.dp) 2 * TimelineGeometry.HANDLE_DP else 0.0) {
                         Spacer(Modifier.width(4.dp))
                         Text(
                             words,
@@ -2367,7 +2427,18 @@ private fun TimedRowContent(
                             color = on,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.clearAndSetSemantics { },
+                            // Over a waveform the words take a short stretch only, so the sound stays in sight.
+                            modifier =
+                                Modifier
+                                    .then(
+                                        if (sound !=
+                                            null
+                                        ) {
+                                            Modifier.widthIn(max = SOUND_WORDS_MAX_DP.dp)
+                                        } else {
+                                            Modifier
+                                        },
+                                    ).clearAndSetSemantics { },
                         )
                     }
                 }

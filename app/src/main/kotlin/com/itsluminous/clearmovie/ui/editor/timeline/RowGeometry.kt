@@ -12,7 +12,8 @@ enum class RowClipKind { TEXT, PHOTO, VIDEO, OVERLAY, SOUND }
  * One item on a row other than MAIN. [text] is a caption's words. [resize]
  * is where its handles may take each side (null: no handles). [ending] is
  * the closing message (cm-ending-audio): it is named the Ending on it, and
- * nothing goes after it, as on MAIN.
+ * nothing goes after it, as on MAIN. [sound] is what a sound item plays, for
+ * its waveform (cm-audio-waveform); null for every other item.
  */
 data class RowClip(
     val id: ClipId,
@@ -22,6 +23,7 @@ data class RowClip(
     val text: String? = null,
     val resize: ResizeRange? = null,
     val ending: Boolean = false,
+    val sound: RowSound? = null,
 )
 
 /** A "+" on a row other than MAIN: a new item goes on [side] of [anchor]; [xDp] is its centre on the time span. */

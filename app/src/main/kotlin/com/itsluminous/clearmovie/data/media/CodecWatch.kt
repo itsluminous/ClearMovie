@@ -39,7 +39,7 @@ internal class CodecWatch(
         tick()
         val idle = activeNs - progressAtNs
         if (idle > stallNs) throw CodecStalledException("no progress for ${idle / NS_PER_MS} ms")
-        if (activeNs > totalNs) throw CodecStalledException("still running after ${totalNs / NS_PER_MS} ms")
+        if (activeNs > totalNs) throw CodecStalledException("still running after ${totalNs / NS_PER_MS} ms", totalTime = true)
     }
 
     private fun tick() {
@@ -64,4 +64,6 @@ internal class CodecWatch(
 /** A codec stopped making progress, or a loop ran out of time; an [IllegalStateException], as the platform's codec errors are. */
 internal class CodecStalledException(
     message: String,
+    /** The loop ran out of time, as opposed to its codec making no progress. */
+    val totalTime: Boolean = false,
 ) : IllegalStateException(message)

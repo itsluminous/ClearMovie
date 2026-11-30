@@ -72,9 +72,12 @@ import com.itsluminous.clearmovie.domain.model.Side
 import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.closingMessage
+import com.itsluminous.clearmovie.domain.waveform.Peaks
 import com.itsluminous.clearmovie.ui.components.KeepScreenOnWhile
 import com.itsluminous.clearmovie.ui.components.PlayFileDialog
 import com.itsluminous.clearmovie.ui.editor.timeline.InsertSide
+import com.itsluminous.clearmovie.ui.editor.timeline.LocalWaveforms
+import com.itsluminous.clearmovie.ui.editor.timeline.WaveformSource
 import com.itsluminous.clearmovie.ui.editor.timeline.itemName
 import com.itsluminous.clearmovie.ui.export.ExportBlock
 import com.itsluminous.clearmovie.ui.export.ExportFlow
@@ -497,8 +500,17 @@ fun EditorRoute(
                 ): FrameSample? = viewModel.frameStill(clip, atUs)
             }
         }
+    // The sound items' waveforms (cm-audio-waveform), read through the view model, which knows where each file is.
+    val waves =
+        remember(viewModel) {
+            object : WaveformSource {
+                override fun cached(media: MediaRef): Peaks? = viewModel.cachedWaveform(media)
+
+                override suspend fun load(media: MediaRef): Peaks? = viewModel.waveform(media)
+            }
+        }
     // The shape the preview and its caption images are drawn for (cm-aspect-ratio).
-    CompositionLocalProvider(LocalCanvasShape provides (ui.project?.shape ?: CanvasShape.LANDSCAPE)) {
+    CompositionLocalProvider(LocalCanvasShape provides (ui.project?.shape ?: CanvasShape.LANDSCAPE), LocalWaveforms provides waves) {
         EditorScreen(
             ui = ui,
             title = title,
