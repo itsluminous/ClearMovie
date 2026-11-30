@@ -10,7 +10,14 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.android.ComposeNotIdleException
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performScrollToNode
 import androidx.media3.common.util.UnstableApi
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -30,6 +37,8 @@ import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.mainSlot
 import com.itsluminous.clearmovie.domain.model.setTransition
 import com.itsluminous.clearmovie.export.ExportHarness
+import com.itsluminous.clearmovie.ui.editor.BAR_TAG
+import com.itsluminous.clearmovie.ui.editor.EDITOR_POPUP_TAG
 import com.itsluminous.clearmovie.ui.editor.PANEL_TAG
 import com.itsluminous.clearmovie.ui.editor.TIME_TAG
 import com.itsluminous.clearmovie.ui.editor.animationTabTag
@@ -98,6 +107,10 @@ class TransitionMarkerTapDeviceTest {
             val slot = requireNotNull(project.mainSlot(photo.id))
             val marker = markerTag(slot.index + 1)
             poll { live(marker) != null }
+            // A tap sent before the window takes input, or while the opening zoom still moves the items, is lost or
+            // lands elsewhere (a slow CI emulator): wait until the window has focus and the mark stays put.
+            poll(LAUNCH_TIMEOUT_MS) { hasFocus() }
+            settled(marker)
             // Drawn only: no click and no button role for TalkBack, just what it is.
             val node = live(marker)!!
             assertThat(node.config.getOrNull(SemanticsActions.OnClick)).isNull()
@@ -107,37 +120,77 @@ class TransitionMarkerTapDeviceTest {
 
             press(marker)
             // The photo, where the overlap starts, is selected and the cursor moves into it, as a tap on it does.
-            poll { selected(clipTag(photo.id)) }
+            pollOr({ "photo not selected; panel open: ${live(PANEL_TAG) != null}; mark at ${live(marker)?.boundsInWindow}" }) {
+                selected(clipTag(photo.id))
+            }
             poll { positionUs() in Range.closed(slot.startMs * 1000, slot.endMs * 1000) }
             runFor(1000)
             assertThat(live(PANEL_TAG)).isNull()
 
-            // The bar's Animation is the way to change it.
-            click(barActionTag(EditAction.ANIMATION))
+            // The bar's Animation is the way to change it: a real tap on it (on a small screen the bar scrolls to it
+            // first).
+            scrollBarTo(barActionTag(EditAction.ANIMATION))
+            press(barActionTag(EditAction.ANIMATION))
             poll { live(PANEL_TAG) != null && live(animationTabTag(AnimSlot.START)) != null }
+        }
+    }
+
+    private fun hasFocus(): Boolean {
+        var focus = false
+        scenario.onActivity { focus = it.hasWindowFocus() }
+        return focus
+    }
+
+    /** Waits until [tag]'s bounds are the same for [SETTLED_MS] in a row. */
+    private fun settled(tag: String) {
+        var last = live(tag)?.boundsInWindow
+        var since = System.currentTimeMillis()
+        poll {
+            val now = live(tag)?.boundsInWindow
+            if (now != last) {
+                last = now
+                since = System.currentTimeMillis()
+            }
+            now != null && System.currentTimeMillis() - since >= SETTLED_MS
+        }
+    }
+
+    /** Scrolls the bottom bar to [tag] when the bar scrolls (all its buttons do not fit). */
+    private fun scrollBarTo(tag: String) {
+        read {
+            val scroller = compose.onAllNodes(hasScrollToNodeAction() and hasAnyAncestor(hasTestTag(BAR_TAG)))
+            if (scroller.fetchSemanticsNodes().isNotEmpty()) scroller.onFirst().performScrollToNode(hasTestTag(tag))
+        }
+        runFor(500)
+    }
+
+    /** [block], tried again while Compose is busy (the preview's players post frames on a software-GPU emulator). */
+    private fun <T> read(block: () -> T): T {
+        val end = System.currentTimeMillis() + TIMEOUT_MS
+        while (true) {
+            try {
+                return block()
+            } catch (e: ComposeNotIdleException) {
+                if (System.currentTimeMillis() > end) throw e
+            } catch (e: ComposeTimeoutException) {
+                if (System.currentTimeMillis() > end) throw e
+            } catch (e: AssertionError) {
+                if (System.currentTimeMillis() > end) throw e
+            } catch (e: IllegalStateException) {
+                if (System.currentTimeMillis() > end) throw e
+            }
+            Thread.sleep(200)
         }
     }
 
     private fun selected(tag: String): Boolean = live(tag)?.config?.getOrNull(SemanticsProperties.Selected) == true
 
-    /** The button's own click, as TalkBack or a tap on it gives it (the bar may need scrolling to show it). */
-    private fun click(tag: String) {
-        poll { live(tag) != null }
-        var done = false
-        scenario.onActivity { activity ->
-            done = find(activity, tag)
-                ?.config
-                ?.getOrNull(SemanticsActions.OnClick)
-                ?.action
-                ?.invoke() == true
-        }
-        assertThat(done).isTrue()
-    }
-
-    /** A real tap on the middle of [tag], from the shell. */
+    /** A real tap on the middle of [tag], from the shell (never under the small floating preview). */
     private fun press(tag: String) {
         val node = live(tag) ?: error("no $tag")
         val box = node.boundsInWindow
+        check(box.width > 0f && box.height > 0f) { "$tag is off screen" }
+        live(EDITOR_POPUP_TAG)?.boundsInWindow?.let { popup -> check(!popup.overlaps(box)) { "$tag is under the small preview" } }
         val origin = node.positionOnScreen - node.positionInWindow
         val x = origin.x + box.center.x
         val y = origin.y + box.center.y
@@ -180,6 +233,18 @@ class TransitionMarkerTapDeviceTest {
         return null
     }
 
+    /** [poll], failing with [why] when it times out. */
+    private fun pollOr(
+        why: () -> String,
+        check: () -> Boolean,
+    ) {
+        try {
+            poll(check = check)
+        } catch (e: IllegalStateException) {
+            throw IllegalStateException(why(), e)
+        }
+    }
+
     /** Waits for [check], asked every 50 ms, moving the app's frames on with the test's clock. */
     private fun poll(
         timeoutMs: Long = TIMEOUT_MS,
@@ -213,5 +278,6 @@ class TransitionMarkerTapDeviceTest {
         const val TIMEOUT_MS = 20_000L
         const val LAUNCH_TIMEOUT_MS = 60_000L
         const val FRAME_MS = 50L
+        const val SETTLED_MS = 1000L
     }
 }
