@@ -25,6 +25,7 @@ import com.itsluminous.clearmovie.domain.model.bringForward
 import com.itsluminous.clearmovie.domain.model.bringToTop
 import com.itsluminous.clearmovie.domain.model.canFollowItem
 import com.itsluminous.clearmovie.domain.model.followItem
+import com.itsluminous.clearmovie.domain.model.isPinnedToEnd
 import com.itsluminous.clearmovie.domain.model.moveRow
 import com.itsluminous.clearmovie.domain.model.nudgeClip
 import com.itsluminous.clearmovie.domain.model.nudgedStart
@@ -125,6 +126,8 @@ private fun rowClip(
         },
         (c as? TextClip)?.text,
         resize,
+        // The closing message says it is the ending: it is not on the photos and videos row (cm-ending-audio).
+        ending = c.isPinnedToEnd,
     )
 
 /** What the bar treats a clip on a row other than MAIN as. */
@@ -136,20 +139,22 @@ fun timedKind(
         is TextClip -> SelectionKind.TEXT
         is PhotoClip -> SelectionKind.PIP_PHOTO
         is VideoClip -> SelectionKind.PIP_VIDEO
-        is AudioClip -> SelectionKind.SOUND
+        is AudioClip -> if (clip.isPinnedToEnd) SelectionKind.ENDING else SelectionKind.SOUND
         is OverlayClip -> if (project.trackOf(clip.id)?.presetRole == PresetRole.FRAME) SelectionKind.FRAME else SelectionKind.OVERLAY
         else -> SelectionKind.NOTHING
     }
 
 /**
  * The bar for an item on a row other than MAIN. [framesWithSound] are the frame videos that have their own sound.
- * A voice item offers Change voice only while Settings' Change voice is on ([changeVoice], cm-voice-toggle).
+ * A voice item offers Change voice only while Settings' Change voice is on ([changeVoice], cm-voice-toggle). An item
+ * in [missing] (its file is gone) puts Replace first where it has one.
  */
 fun timedBar(
     project: Project,
     clip: Clip,
     framesWithSound: Set<MediaRef> = emptySet(),
     changeVoice: Boolean = true,
+    missing: Set<ClipId> = emptySet(),
 ): List<BarAction> {
     val track = requireNotNull(project.trackOf(clip.id))
     val facts =
@@ -164,6 +169,7 @@ fun timedBar(
             hasSound = clip is OverlayClip && project.playsFrameSound(clip, framesWithSound),
             hasVideoSound = track.hasVideoSound(),
             isVoice = changeVoice && clip is AudioClip && track.audioRole == AudioRole.VOICE && track.presetRole == null,
+            missing = clip.id in missing,
         )
     return ClipActions.forTimed(timedKind(project, clip), facts)
 }
@@ -355,6 +361,8 @@ internal fun onTimedAction(
         EditAction.MOVE_TO_ROW -> state.panel = OpenPanel(Panel.MOVE_TO_ROW, id)
         EditAction.KEY_COLOUR -> state.panel = OpenPanel(Panel.FRAME_COLOUR, id)
         EditAction.PICTURE_AREA -> state.panel = OpenPanel(Panel.FRAME_AREA, id)
+        EditAction.PLAY -> actions.playPart(id)
+        EditAction.REPLACE -> actions.pickForReplace(id)
         else -> Unit
     }
 }
@@ -369,5 +377,10 @@ fun timedItemName(
         is PhotoClip -> R.string.editor_item_photo
         is VideoClip -> R.string.editor_item_video
         is OverlayClip -> R.string.timeline_row_frame
-        else -> project?.trackOf(clip.id)?.let { rowLook(rowTypeOf(it)).second } ?: R.string.timeline_row_sound
+        else -> if (clip.isPinnedToEnd) R.string.preset_slot_ending else soundName(project, clip)
     }
+
+private fun soundName(
+    project: Project?,
+    clip: Clip,
+): Int = project?.trackOf(clip.id)?.let { rowLook(rowTypeOf(it)).second } ?: R.string.timeline_row_sound

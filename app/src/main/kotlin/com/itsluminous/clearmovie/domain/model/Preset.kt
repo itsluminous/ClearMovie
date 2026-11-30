@@ -66,7 +66,11 @@ data class EndingSpec(
     val kind: EndingKind,
 )
 
-/** `coverEnding`: whether the frame stays on over the ending. AUTO keeps it for a spoken ending only. */
+/**
+ * `coverEnding`: whether the frame stays on over the ending. AUTO keeps it for a spoken ending only. A spoken ending
+ * adds no time of its own since cm-ending-audio (it is the closing message, over the last items), so for one the frame
+ * always runs to the video's end, whatever this says; it decides only for a video ending.
+ */
 enum class CoverEnding {
     AUTO,
     YES,

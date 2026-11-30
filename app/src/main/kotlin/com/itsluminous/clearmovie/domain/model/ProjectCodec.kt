@@ -48,9 +48,11 @@ class ProjectMigrations(
          * `lowerToDb`) on photo-and-video rows too. 8 (cm-voice-choice): a
          * voice item's words spoken in another voice (`voiceOver`). 9
          * (cm-voice-phone-tts): a voice may be one of the phone's own
-         * (`phone:...`).
+         * (`phone:...`). 10 (cm-ending-audio): a spoken ending is the
+         * closing message alone, pinned to the end of the video, with no held
+         * last frame on MAIN.
          */
-        const val CURRENT_VERSION = 9
+        const val CURRENT_VERSION = 10
 
         /**
          * 1 to 2: nothing to rewrite. A version 1 caption has no `attachedTo`,
@@ -94,6 +96,12 @@ class ProjectMigrations(
          * 8 to 9: nothing to rewrite. Every older voice is one of the voice
          * pack's, which version 9 reads the same. An older app refuses a
          * version 9 file rather than fail on a phone voice it does not know.
+         *
+         * 9 to 10: nothing to rewrite in the JSON. After reading, a spoken
+         * ending's held last frame leaves MAIN and the closing message is
+         * pinned to the end of the video (`withSpokenEndingPinned`), since
+         * that needs the model. An older app refuses a version 10 file rather
+         * than play the closing message over a video with no time left for it.
          */
         val APP_STEPS: Map<Int, (JsonObject) -> JsonObject> =
             mapOf(
@@ -105,6 +113,7 @@ class ProjectMigrations(
                 6 to { old -> old },
                 7 to { old -> old },
                 8 to { old -> old },
+                9 to { old -> old },
             )
     }
 }
@@ -230,8 +239,26 @@ class ProjectCodec(
             }
         // Schema 4 kept a dragged side as its time in the video; the model keeps it as a distance from the item's edge.
         val read = if (version == 4) decoded.withDetachedSidesAsDistances() else decoded
+        // Before schema 10 a spoken ending held the last frame on MAIN; it is now the closing message alone. The
+        // user's items over that frame move with the speech, unless that leaves the project unreadable: then they
+        // stay where they were, as they would without the move, rather than the video being refused.
+        if (version >= SPOKEN_ENDING_PINNED) return settle(read, read, version)
+        val moved = read.withSpokenEndingPinned(moveTail = true)
+        val first = settle(moved, read, version)
+        if (first is ProjectDecodeResult.Ok) return first
+        val unmoved = read.withSpokenEndingPinned(moveTail = false)
+        // Refused without the move too: the reason is the file's own, not one the move made.
+        return if (unmoved == moved) first else settle(unmoved, read, version)
+    }
+
+    /** [pinned] (made from [read] by the readings above) as it loads: valid, repaired, or refused with its problems. */
+    private fun settle(
+        pinned: Project,
+        read: Project,
+        version: Int,
+    ): ProjectDecodeResult {
         // A voice item stored mid-way by an earlier build plays its recording (the words are kept).
-        val project = read.withVoicesThatPlay()
+        val project = pinned.withVoicesThatPlay()
         val problems = project.validate()
         if (problems.isEmpty()) return ProjectDecodeResult.Ok(project, version, repaired = project !== read)
         // Values the model derives (spans that follow MAIN, fitted transitions,
@@ -265,6 +292,9 @@ class ProjectCodec(
         /** A project with thousands of clips is still well under this. */
         const val MAX_CHARS = 4 * 1024 * 1024
         private const val VERSION_KEY = "schemaVersion"
+
+        /** The first schema in which a spoken ending is the closing message alone (cm-ending-audio). */
+        private const val SPOKEN_ENDING_PINNED = 10
 
         internal val json =
             Json {

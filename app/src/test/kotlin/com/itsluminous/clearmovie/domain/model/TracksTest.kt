@@ -126,7 +126,7 @@ class TracksTest {
 
     @Test
     fun `MAIN and the preset frame row are never removed`() {
-        val p = Fixtures.presetProject().assertValid()
+        val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a")), ids = ids).assertValid()
         val frame = p.byRole(PresetRole.FRAME)
         assertThrows(IllegalArgumentException::class.java) { p.removeRow(p.main.id) }
         assertThrows(IllegalArgumentException::class.java) { p.removeRow(frame.id) }

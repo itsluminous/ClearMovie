@@ -90,7 +90,7 @@ Android types, so all of it is tested on the JVM.
   first). Moving a row on screen never changes the video; Show on top, Bring
   forward, Send backward and Show at bottom change only `stacking`. Row types
   are MAIN (exactly one: the photos and videos that set the video's length,
-  with the intro first and the ending last), VISUAL (picture in picture),
+  with the intro first and a video ending last), VISUAL (picture in picture),
   TEXT, OVERLAY (frames) and AUDIO (music, voice or effect), as many of each
   as wanted. A new row goes on screen directly above the rows of its type, and
   into `stacking` by type: text on top, frames under the lowest text row,
@@ -119,6 +119,21 @@ Android types, so all of it is tested on the JVM.
   their own. A row emptied by a delete or move is removed in the same step,
   except MAIN and the preset frame row; deleting the preset frame switches
   its row off and keeps the frame.
+- **The closing message** (cm-ending-audio, `ClosingMessage.kt`). A
+  preset's spoken ending is one voice item on its own voice row (the preset's
+  Closing message row), and nothing on MAIN: it is pinned to the end of the
+  video (`SpanAnchor.Ending`, `pinnedToEnd`), ending where the last photo or
+  video ends and starting its own length before that, over the last items,
+  so it moves by itself whenever MAIN's length changes. In a video shorter
+  than it, it starts at 0 and is cut at the end (its trims are kept, so it
+  comes back whole). It is never moved, nudged, resized or split by hand (no
+  handles; a drag leaves it, as the preset's other rows); Trim plays less of
+  it and keeps it at the end. Its bar has Play, Volume, Trim, Fade, Replace
+  and Skip; Skip deletes it and its row. A video ending stays on MAIN as
+  before. Before schema 10 a spoken ending also held the last frame on MAIN
+  for its length; reading such a project drops that held frame (and the
+  transition into it) and pins the closing message row's sound again
+  (`withSpokenEndingPinned`), keeping its file, trims, volume and fades.
 - **Captions** (`Attachments.kt`). "Add caption" on a photo or video makes
   a caption attached to it (`TextClip.attachedTo`): normalising places it
   where its item plays, between the middles of the transitions into and out
@@ -184,7 +199,10 @@ Android types, so all of it is tested on the JVM.
   every older row already carries `lowerWhenTalking`, so a row the user
   turned off stays off and the rest take the ladder; schema 8 added a
   voice item's `voiceOver`, and its step rewrites nothing, so an older
-  voice item plays its recording). Golden files under `app/src/test/resources/fixtures/project/` must
+  voice item plays its recording; schema 9 lets a voice be the phone's own
+  or Piper's; schema 10 makes a spoken ending the closing message alone,
+  and its step rewrites nothing in the JSON: reading pins it after decoding,
+  above, and flags the project to be saved back). Golden files under `app/src/test/resources/fixtures/project/` must
   round-trip byte for byte.
 
 ## Rendering
@@ -208,8 +226,8 @@ Rendering has two layers, both under `render`:
   frame row is on; picture in picture goes in its corner of the window, a
   16:9 box it fills or fits by its own fit, as MAIN's items do, with the
   white border round the box. The
-  frame repeats and its last copy is cut. A spoken ending shows the last item's
-  last frame. Sound is planned per row with a `GainEnvelope` in each item's own
+  frame repeats and its last copy is cut. A spoken ending adds no picture:
+  the last items play on under the closing message. Sound is planned per row with a `GainEnvelope` in each item's own
   time: volume, loudness normalisation, fades, an equal-power crossfade (a
   dip to silence for a fade through black or white), and
   ducking computed from the timeline on the Lower for talk ladder (frame
@@ -310,8 +328,8 @@ in a plain player with the other rows drawn over it.
 lays it out for players:
 
 - **MAIN** becomes one ExoPlayer playlist and is the clock. A video is a
-  clipped item; anything else (a photo, the held last frame of a spoken
-  ending, a card) is a silent gap in the player, drawn by the UI over it.
+  clipped item; anything else (a photo, a card) is a silent gap in the
+  player, drawn by the UI over it.
   Where a transition overlaps two items, the end of the outgoing one (the
   schedule's tail) plays in a second player, picture and sound, under or
   over the incoming one as the export's lanes are, and the UI draws both

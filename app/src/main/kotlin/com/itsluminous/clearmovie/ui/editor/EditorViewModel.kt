@@ -66,6 +66,7 @@ import com.itsluminous.clearmovie.domain.model.addRecordings
 import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.domain.model.chooseShape
+import com.itsluminous.clearmovie.domain.model.closingMessage
 import com.itsluminous.clearmovie.domain.model.insertAt
 import com.itsluminous.clearmovie.domain.model.mainLayout
 import com.itsluminous.clearmovie.domain.model.replaceMainItem
@@ -902,8 +903,9 @@ class EditorViewModel
             item: IntakeItem?,
             project: Project,
         ) {
-            val part = project.mainClips.firstOrNull { it.id == clipId } ?: return
-            val wantSound = part is EndingClip && part.kind == EndingKind.AUDIO
+            // The intro or a video ending on MAIN, or the closing message (a spoken ending, cm-ending-audio).
+            val wantSound = project.closingMessage()?.id == clipId
+            if (!wantSound && project.mainClips.none { it.id == clipId }) return
             val ref = item?.ref
             val facts = ref?.let { probe.probe(projectId, it, item.info?.mime) }
             val ms = facts?.durationMs
@@ -915,14 +917,14 @@ class EditorViewModel
             edit { replacePresetPart(clipId, ref, ms) }
         }
 
-        /** What Play plays for the intro or the ending: its file, or null when it can't be opened. */
+        /** What Play plays for the intro or the ending (a spoken one is the closing message): its file, or null when it can't be opened. */
         fun playable(clipId: ClipId): Uri? {
-            val clip = session.current?.mainClips?.firstOrNull { it.id == clipId } ?: return null
+            val project = session.current ?: return null
             val ref =
-                when (clip) {
+                when (val clip = project.mainClips.firstOrNull { it.id == clipId }) {
                     is IntroClip -> clip.media
                     is EndingClip -> clip.media
-                    else -> return null
+                    else -> project.closingMessage()?.takeIf { it.id == clipId }?.media ?: return null
                 }
             return runCatching { resolver?.resolve(ref) }.getOrNull()
         }
@@ -939,9 +941,8 @@ class EditorViewModel
         /** Whether [clipId] is a frame on a frame row: one just added asks for its look. */
         fun isFrame(clipId: ClipId): Boolean = session.current?.clip(clipId) is OverlayClip
 
-        /** Whether Play for [clipId] plays sound only (a spoken ending). */
-        fun isSoundPart(clipId: ClipId): Boolean =
-            (session.current?.mainClips?.firstOrNull { it.id == clipId } as? EndingClip)?.kind == EndingKind.AUDIO
+        /** Whether Play for [clipId] plays sound only (a spoken ending: the closing message). */
+        fun isSoundPart(clipId: ClipId): Boolean = session.current?.closingMessage()?.id == clipId
 
         /** A picture for a thumbnail strip: [clip] at [sourceMs] of its file. */
         suspend fun stripFrame(
@@ -954,7 +955,7 @@ class EditorViewModel
                     is PhotoClip -> Source.Photo(clip.media)
                     is VideoClip -> Source.VideoFrame(clip.media, sourceMs * 1000)
                     is IntroClip -> Source.VideoFrame(clip.media, sourceMs * 1000)
-                    is EndingClip -> if (clip.kind == EndingKind.VIDEO) Source.VideoFrame(clip.media, sourceMs * 1000) else return null
+                    is EndingClip -> Source.VideoFrame(clip.media, sourceMs * 1000)
                     else -> return null
                 }
             return strips.load(source, r)

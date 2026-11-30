@@ -10,9 +10,8 @@ package com.itsluminous.clearmovie.domain.model
  *   gets one (section 6.4).
  * - Each transition is fitted to the clips it joins (at most half the shorter
  *   one), or dropped when it no longer fits.
- * - Clips anchored to the frame span or the ending follow the MAIN row; a
- *   clip anchored to an ending that is gone is removed, and so is a row
- *   that leaves empty (MAIN and the preset frame row excepted).
+ * - Clips anchored to the frame span follow the MAIN row, and the closing
+ *   message ends with the video (`pinnedToEnd`).
  * - A clip an anchored clip grew over is moved to another row, so rows
  *   never overlap.
  * - Captions attached to a photo or video follow it (see `Attachments`); one
@@ -125,12 +124,29 @@ internal val Clip.detachedSides: Pair<Long?, Long?>
             else -> null to null
         }
 
-/** An anchored clip placed on [span], each detached side at its distance from that edge of the span. */
+/**
+ * An anchored clip placed on [span], each detached side at its distance from that edge of the span. The closing
+ * message instead takes the span's end ([pinnedToEnd]).
+ */
 internal fun Clip.following(span: Pair<Long, Long>): Clip {
+    if (this is AudioClip && anchor == SpanAnchor.Ending) return pinnedToEnd(span.first, span.second)
     val (ds, de) = detachedSides
     if (ds == null && de == null) return respanned(span.first, span.second)
     val (start, end) = sidesOn(span, ds, de)
     return respanned(start, end)
+}
+
+/**
+ * The closing message on a video from [videoStart] to [videoEnd] (cm-ending-audio): it ends with the video and plays
+ * all of its sound before that, over the last items; a video shorter than its sound has it from the start, cut at the
+ * end. It keeps no dragged side.
+ */
+internal fun AudioClip.pinnedToEnd(
+    videoStart: Long,
+    videoEnd: Long,
+): AudioClip {
+    val length = minOf(trimEndMs - trimStartMs, videoEnd - videoStart).coerceAtLeast(0L)
+    return copy(startMs = videoEnd - length, durationMs = length, detachedStartOffsetMs = null, detachedEndOffsetMs = null)
 }
 
 /** The clip moved to [start] and stretched to [end] (capped at its media when it does not repeat). */

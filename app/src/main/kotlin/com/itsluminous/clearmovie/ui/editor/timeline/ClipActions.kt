@@ -149,6 +149,8 @@ data class TimedFacts(
     val hasVideoSound: Boolean = false,
     /** A sound on a voice row (cm-voice-choice): it can be said in another voice. */
     val isVoice: Boolean = false,
+    /** Its file is gone (the closing message's own replacement, say): Replace comes first. */
+    val missing: Boolean = false,
 )
 
 /**
@@ -304,6 +306,14 @@ object ClipActions {
 
             SelectionKind.FRAME -> {
                 listOf(BarAction(EditAction.FRAME_ON, checked = facts.frameOn)) + frameLook
+            }
+
+            // A spoken ending, the closing message (cm-ending-audio): the ending's Play, Replace and Skip with the
+            // sound's own controls. It stays at the end of the video, so it has no moves (nor Split).
+            SelectionKind.ENDING -> {
+                val all = listOf(EditAction.PLAY, EditAction.VOLUME, EditAction.TRIM, EditAction.FADE, EditAction.REPLACE, EditAction.SKIP)
+                // A file that is gone: Replace first, as on MAIN.
+                (if (facts.missing) listOf(EditAction.REPLACE) + (all - EditAction.REPLACE) else all).map(::BarAction)
             }
 
             // A frame with sound has the sound's controls of a music item, after its look (cm-frame-audio).

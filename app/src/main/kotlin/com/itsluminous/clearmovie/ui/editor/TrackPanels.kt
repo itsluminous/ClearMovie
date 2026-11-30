@@ -52,6 +52,7 @@ import com.itsluminous.clearmovie.domain.model.addRow
 import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.domain.model.deleteClip
 import com.itsluminous.clearmovie.domain.model.insertAt
+import com.itsluminous.clearmovie.domain.model.isPinnedToEnd
 import com.itsluminous.clearmovie.domain.model.mainLayout
 import com.itsluminous.clearmovie.domain.model.moveClip
 import com.itsluminous.clearmovie.domain.model.moveClipToNewRow
@@ -647,11 +648,17 @@ internal fun TimedItemMenuPanel(
     Choice(stringResource(R.string.menu_add_before), null, null, R.drawable.ic_add, "menu_add_before") {
         onPanel(OpenPanel(Panel.INSERT, clip.id, InsertSide.BEFORE))
     }
-    Choice(stringResource(R.string.menu_add_after), null, null, R.drawable.ic_add, "menu_add_after") {
-        onPanel(OpenPanel(Panel.INSERT, clip.id, InsertSide.AFTER))
+    // Nothing goes after the closing message: it ends with the video. Taking it out skips the ending (cm-ending-audio).
+    val ending = clip.isPinnedToEnd
+    if (!ending) {
+        Choice(stringResource(R.string.menu_add_after), null, null, R.drawable.ic_add, "menu_add_after") {
+            onPanel(OpenPanel(Panel.INSERT, clip.id, InsertSide.AFTER))
+        }
     }
     if (track.presetRole != PresetRole.FRAME) {
-        Choice(stringResource(R.string.action_delete), null, null, R.drawable.ic_delete, "menu_delete") {
+        val label = if (ending) R.string.bar_skip else R.string.action_delete
+        val icon = if (ending) R.drawable.ic_skip_next else R.drawable.ic_delete
+        Choice(stringResource(label), null, null, icon, "menu_delete") {
             if (callbacks.edit { deleteClip(clip.id) }) onDeleted(clip)
             onPanel(null)
         }

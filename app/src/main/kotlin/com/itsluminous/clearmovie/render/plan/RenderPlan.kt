@@ -160,7 +160,7 @@ sealed interface Source {
         val media: MediaRef,
     ) : Source
 
-    /** One frame of a video, held (the `holdLast` ending). */
+    /** One frame of a video, as a still (the preview and thumbnails). */
     data class VideoFrame(
         val media: MediaRef,
         val atUs: Long,

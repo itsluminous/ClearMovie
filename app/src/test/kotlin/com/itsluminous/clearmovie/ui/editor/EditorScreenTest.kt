@@ -376,7 +376,8 @@ class EditorScreenTest {
 
     @Test
     fun `thumbnails are planned again for the new zoom`() {
-        val h = show(ScreenSize.COMPACT)
+        // A last photo as long as the spoken ending once was on MAIN keeps v4 in view after two zooms in.
+        val h = show(ScreenSize.COMPACT, h = harness(project.addToMain(listOf(Fixtures.photo("p6", 6000)))))
         h.fitAll()
         compose.waitForIdle()
         val node = compose.onAllNodesWithTag(thumbTag(ClipId("v4")), useUnmergedTree = true)[0]

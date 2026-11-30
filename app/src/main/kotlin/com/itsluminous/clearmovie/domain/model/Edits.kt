@@ -193,8 +193,8 @@ fun Project.addToTrack(
  * Deletes a clip. A row left empty is removed in the same step, except MAIN
  * and the preset frame row (section 6.1). Deleting the preset frame itself
  * switches its row off and keeps the frame, so switching it on again brings
- * it back. Deleting the intro or ending skips it for this video; skipping a
- * spoken ending also removes its closing message.
+ * it back. Deleting the intro or ending skips it for this video; for a
+ * spoken ending that is deleting the closing message (Skip on it).
  */
 fun Project.deleteClip(clipId: ClipId): Project {
     val track = requireNotNull(trackOf(clipId)) { "No such clip" }
@@ -206,16 +206,7 @@ fun Project.deleteClip(clipId: ClipId): Project {
     // A photo's or video's captions go with it, in the same step (undo brings both back).
     val captioned = if (clip is MediaClip) withoutCaptionsOf(setOf(clipId)) else this
     val home = captioned.requireTrack(track.id)
-    var project = captioned.withTrackClips(home.id, home.clips.filterNot { it.id == clipId }).afterRemovingFrom(home.id)
-    if (clip is EndingClip) {
-        for (t in project.tracks) {
-            val spoken = t.clips.filter { it is AudioClip && it.anchor == SpanAnchor.Ending }
-            if (spoken.isNotEmpty()) {
-                project = project.withTrackClips(t.id, t.clips - spoken.toSet()).afterRemovingFrom(t.id)
-            }
-        }
-    }
-    return project.normalized()
+    return captioned.withTrackClips(home.id, home.clips.filterNot { it.id == clipId }).afterRemovingFrom(home.id).normalized()
 }
 
 /** Removes row [trackId] if an edit just emptied it (or switches the preset frame off). */
@@ -251,9 +242,9 @@ private fun Project.dropTrack(trackId: TrackId): Project =
  * Moves a timed clip in time and, optionally, to another row of the same
  * type. When the target row is busy at that time, the clip goes on a new row
  * of that type (section 6.1). A row left empty is removed. A clip on a row
- * the preset manages (the frame, its music, the closing message) moves only
- * in time, on its own row, and moving it by hand detaches it from the span it
- * followed.
+ * the preset manages (the frame, its music) moves only in time, on its own
+ * row, and moving it by hand detaches it from the span it followed. The
+ * closing message is never moved: it stays at the end of the video.
  */
 fun Project.moveClip(
     clipId: ClipId,
@@ -263,6 +254,7 @@ fun Project.moveClip(
 ): Project {
     val source = requireNotNull(trackOf(clipId)) { "No such clip" }
     require(source.type.isTimed) { "Use moveMainClip on the MAIN row" }
+    require(!requireClip(clipId).isPinnedToEnd) { "The closing message stays at the end of the video" }
     val target = requireTrack(targetTrackId ?: source.id)
     require(target.type == source.type) { "A clip moves only to a row of the same kind" }
     require(source.type != TrackType.AUDIO || target.audioRole == source.audioRole) { "Sound moves only to a row of the same kind" }
@@ -309,6 +301,7 @@ fun Project.nudgeClip(
     val track = requireNotNull(trackOf(clipId)) { "No such clip" }
     require(track.type.isTimed) { "Use moveMainClip on the MAIN row" }
     require(deltaMs != 0L) { "No move" }
+    require(!requireClip(clipId).isPinnedToEnd) { "The closing message stays at the end of the video" }
     val target = requireNotNull(nudgedStart(clipId, deltaMs)) { "No room to move that way" }
     val clip = placedByHand(requireClip(clipId).detached(), target)
     return withTrackClips(track.id, track.clips.map { if (it.id == clipId) clip else it }).normalized()
@@ -322,6 +315,7 @@ fun Project.nudgedStart(
     val track = trackOf(clipId) ?: return null
     if (!track.type.isTimed || deltaMs == 0L) return null
     val clip = requireClip(clipId)
+    if (clip.isPinnedToEnd) return null
     val others = track.clips.filter { it.id != clipId && it.durationMs > 0 }
     val target =
         if (deltaMs < 0) {
@@ -511,7 +505,10 @@ fun Project.trimVideo(
         it.copy(trimStartMs = startMs, trimEndMs = endMs).requireSensibleLength()
     }
 
-/** Trims a sound to [startMs]..[endMs] of its source; its length follows unless it repeats. */
+/**
+ * Trims a sound to [startMs]..[endMs] of its source; its length follows unless it repeats. The closing message stays
+ * pinned to the end of the video; any other anchored sound becomes the user's own.
+ */
 fun Project.trimAudio(
     clipId: ClipId,
     startMs: Long,
@@ -524,7 +521,7 @@ fun Project.trimAudio(
             trimStartMs = startMs,
             trimEndMs = endMs,
             durationMs = length,
-            anchor = null,
+            anchor = it.anchor.takeIf { a -> a == SpanAnchor.Ending },
             detachedStartOffsetMs = null,
             detachedEndOffsetMs = null,
         )
@@ -761,6 +758,7 @@ fun Project.splitClip(
 ): Project {
     val track = requireNotNull(trackOf(clipId)) { "No such clip" }
     val clip = requireClip(clipId)
+    require(!clip.isPinnedToEnd) { "The closing message stays whole at the end of the video" }
     require(clip is VideoClip) { "Only videos can be split" }
     require(clip.loops == 1) { "Turn loop off before splitting" }
     require(clip(newId) == null) { "Clip id already used" }
@@ -944,10 +942,10 @@ fun Project.replaceMainItem(
 }
 
 /**
- * "Replace (this video only)" for the intro or the ending: plays [media],
- * [durationMs] long, instead. For a spoken ending the closing message plays
- * the new sound as well, so the held last frame and the speech stay the same
- * length.
+ * "Replace (this video only)" for the intro, a video ending or the closing
+ * message (a spoken ending): plays [media], [durationMs] long, instead. The
+ * closing message plays all of the new sound and stays pinned to the end of
+ * the video, keeping its volume and fades.
  */
 fun Project.replacePresetPart(
     clipId: ClipId,
@@ -956,11 +954,15 @@ fun Project.replacePresetPart(
 ): Project {
     require(media !is MediaRef.Preset) { "A replacement is the user's own file" }
     require(durationMs in Limits.MIN_CLIP_MS..Limits.MAX_MEDIA_MS) { "A replacement needs a usable length" }
+    closingMessage()?.takeIf { it.id == clipId }?.let { closing ->
+        val renewed = closing.copy(media = media, sourceDurationMs = durationMs, trimStartMs = 0, trimEndMs = durationMs, voiceOver = null)
+        return updateClip(clipId) { renewed }
+    }
     val clips = main.clips
     val i = clips.indexOfFirst { it.id == clipId }
     require(i >= 0) { "No such clip on the MAIN row" }
     val part = clips[i]
-    var project =
+    val project =
         when (part) {
             is IntroClip -> {
                 withTrackClips(
@@ -980,21 +982,6 @@ fun Project.replacePresetPart(
                 throw IllegalArgumentException("Only the intro and the ending are replaced this way")
             }
         }
-    if (part is EndingClip && part.kind == EndingKind.AUDIO) {
-        for (t in project.tracks) {
-            val spoken = t.clips.filter { it is AudioClip && it.anchor == SpanAnchor.Ending }
-            if (spoken.isEmpty()) continue
-            val renewed =
-                t.clips.map {
-                    if (it is AudioClip && it.anchor == SpanAnchor.Ending) {
-                        it.copy(media = media, sourceDurationMs = durationMs, trimStartMs = 0, trimEndMs = durationMs)
-                    } else {
-                        it
-                    }
-                }
-            project = project.withTrackClips(t.id, renewed)
-        }
-    }
     return project.normalized()
 }
 

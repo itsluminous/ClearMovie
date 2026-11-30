@@ -69,6 +69,14 @@ class RowGeometryTest {
     }
 
     @Test
+    fun `the selected closing message gets a plus before it only, as nothing goes after the ending`() {
+        // cm-ending-audio: the spoken ending ends with the video, so its "+" after it would add past the end.
+        val ending = clip("end", 2000, 2950).copy(ending = true)
+        val points = TimedRowGeometry.plusPoints(listOf(clip("v", 0, 1000), ending), zoom, ending.id, 300.0)
+        assertThat(points.map { it.anchor to it.side }).containsExactly(ending.id to InsertSide.BEFORE)
+    }
+
+    @Test
     fun `a row dragged down two rows lands after them, folded rows keep their places`() {
         val bands = RowOrder.bands(listOf("t" to 48.0, "f" to 48.0, "m" to 72.0, "a" to 48.0), 8.0)
         assertThat(bands.map { it.topDp }).containsExactly(0.0, 56.0, 112.0, 192.0).inOrder()

@@ -43,14 +43,16 @@ class PresetChoicesTest {
     }
 
     @Test
-    fun `a replaced spoken ending changes the closing message and the held frame's length`() {
-        val p = build(PresetChoices(ending = PartChoice.Replace(myVoice, 9000))).assertValid()
-        val ending = p.mainClips.last() as EndingClip
+    fun `a replaced spoken ending is the closing message with the user's sound, and adds nothing to MAIN`() {
+        val p =
+            build(PresetChoices(ending = PartChoice.Replace(myVoice, 9000)))
+                .addToMain(listOf(Fixtures.photo("a", 10_000)))
+                .assertValid()
+        assertThat(p.mainClips.none { it is EndingClip }).isTrue()
         val speech = p.byRole(PresetRole.CLOSING_MESSAGE).clips.single() as AudioClip
-        assertThat(ending.durationMs).isEqualTo(9000)
-        assertThat(ending.media).isEqualTo(myVoice)
         assertThat(speech.media).isEqualTo(myVoice)
         assertThat(speech.durationMs).isEqualTo(9000)
+        assertThat(speech.endMs).isEqualTo(p.totalDurationMs())
     }
 
     @Test
@@ -67,15 +69,8 @@ class PresetChoicesTest {
         val next = start.withPresetChoices(preset, bound, PresetChoices(intro = PartChoice.Skip), SequentialIds("n")).assertValid()
         assertThat(next.id).isEqualTo(start.id)
         assertThat(next.name).isEqualTo("Party")
-        assertThat(next.mainClips.map { it.id.value })
-            .containsExactly(
-                "a",
-                "b",
-                next.mainClips
-                    .last()
-                    .id.value,
-            ).inOrder()
-        assertThat(next.mainClips.last()).isInstanceOf(EndingClip::class.java)
+        assertThat(next.mainClips.map { it.id.value }).containsExactly("a", "b").inOrder()
+        assertThat(next.closingMessage()!!.endMs).isEqualTo(next.totalDurationMs())
         // And back to the preset's intro: the choice can be undone.
         val back = next.withPresetChoices(preset, bound, PresetChoices(), SequentialIds("m")).assertValid()
         assertThat(back.mainClips.first()).isInstanceOf(IntroClip::class.java)
@@ -139,7 +134,7 @@ class PresetChoicesTest {
         assertThat(text).contains("\"slot\": \"ending\"") // the closing message keeps its file
         val decoded = (codec.decode(text) as ProjectDecodeResult.Ok).project
         assertThat((decoded.mainClips.first() as IntroClip).media).isEqualTo(MediaRef.Preset(PresetSlot.INTRO))
-        assertThat((decoded.mainClips.last() as EndingClip).media).isEqualTo(MediaRef.Preset(PresetSlot.ENDING))
+        assertThat(decoded.closingMessage()!!.media).isEqualTo(MediaRef.Preset(PresetSlot.ENDING))
     }
 
     @Test
@@ -167,7 +162,9 @@ class PresetChoicesTest {
         val text = requireNotNull(javaClass.getResource("/fixtures/project/rich-v1-before-flow.json")).readText()
         val decoded = ProjectCodec().decode(text) as ProjectDecodeResult.Ok
         assertThat((decoded.project.mainClips.first() as IntroClip).media).isEqualTo(MediaRef.Preset(PresetSlot.INTRO))
-        assertThat((decoded.project.mainClips.last() as EndingClip).media).isEqualTo(MediaRef.Preset(PresetSlot.ENDING))
+        // Its spoken ending is the closing message alone now, with the preset's own file.
+        assertThat(decoded.project.mainClips.none { it is EndingClip }).isTrue()
+        assertThat(decoded.project.closingMessage()!!.media).isEqualTo(MediaRef.Preset(PresetSlot.ENDING))
         assertThat(decoded.project).isEqualTo(Fixtures.richProjectV1())
     }
 }

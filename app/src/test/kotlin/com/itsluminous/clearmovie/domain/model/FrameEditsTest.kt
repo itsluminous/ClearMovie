@@ -60,7 +60,9 @@ class FrameEditsTest {
     @Test
     fun `skipping the intro or a transition on every join after the cut moves neither side of the handover`() {
         val at = presetFrame.startMs + 4000
-        val p = project.addFrameFrom(frameRow.id, Fixtures.overlay("n", 0, 1500), at, presetFrame.id, ids)
+        // A fourth photo keeps the cut inside the video once the intro is skipped.
+        val longer = project.addToMain(listOf(Fixtures.photo("d", 6000)))
+        val p = longer.addFrameFrom(frameRow.id, Fixtures.overlay("n", 0, 1500), at, presetFrame.id, ids)
         val intro =
             p.main.clips
                 .first()

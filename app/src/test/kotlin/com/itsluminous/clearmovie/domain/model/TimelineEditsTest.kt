@@ -10,7 +10,8 @@ import org.junit.Test
 /** The MAIN operations the timeline adds in cm-timeline: duplicate, replace, replace a preset part, card colour. */
 class TimelineEditsTest {
     private val ids = SequentialIds("n")
-    private val base = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a"), Fixtures.video("b", 4000), Fixtures.photo("c")))
+    private val base = Fixtures.videoEndingProject().addToMain(listOf(Fixtures.photo("a"), Fixtures.video("b", 4000), Fixtures.photo("c")))
+    private val spoken = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a"), Fixtures.video("b", 4000), Fixtures.photo("c")))
     private val intro = base.mainClips.first() as IntroClip
     private val ending = base.mainClips.last() as EndingClip
 
@@ -80,15 +81,27 @@ class TimelineEditsTest {
     }
 
     @Test
-    fun `replacing a spoken ending changes the held frame and the closing message together`() {
+    fun `replacing a spoken ending plays the new sound whole, still ending with the video`() {
         val sound = MediaRef.Store("content://media/external/audio/media/4")
-        val p = base.replacePresetPart(ending.id, sound, 8000).assertValid()
-        val newEnding = p.mainClips.last() as EndingClip
-        assertThat(newEnding.durationMs).isEqualTo(8000)
+        val closing = spoken.closingMessage()!!
+        val quieter = spoken.setVolume(closing.id, -6.0).setAudioFades(closing.id, 300, 500)
+        val p = quieter.replacePresetPart(closing.id, sound, 8000).assertValid()
+        assertThat(p.totalDurationMs()).isEqualTo(spoken.totalDurationMs())
         val speech = p.byRole(PresetRole.CLOSING_MESSAGE).clips.single() as AudioClip
         assertThat(speech.media).isEqualTo(sound)
         assertThat(speech.durationMs).isEqualTo(8000)
-        assertThat(speech.startMs).isEqualTo(p.endingSlot()!!.startMs)
+        assertThat(speech.endMs).isEqualTo(p.totalDurationMs())
+        assertThat(speech.volumeDb).isEqualTo(-6.0)
+        assertThat(speech.fadeInMs to speech.fadeOutMs).isEqualTo(300L to 500L)
+        assertThat(p.mainClips.none { it is EndingClip }).isTrue()
+    }
+
+    @Test
+    fun `replacing a video ending plays the new video for its own length`() {
+        val mine = MediaRef.Store("content://media/external/video/media/5")
+        val p = base.replacePresetPart(ending.id, mine, 9000).assertValid()
+        assertThat((p.mainClips.last() as EndingClip).media).isEqualTo(mine)
+        assertThat(p.totalDurationMs()).isEqualTo(base.totalDurationMs() + 3000)
     }
 
     @Test

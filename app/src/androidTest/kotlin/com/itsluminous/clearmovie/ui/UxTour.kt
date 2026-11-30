@@ -69,7 +69,6 @@ import com.itsluminous.clearmovie.domain.model.AudioClip
 import com.itsluminous.clearmovie.domain.model.AudioRole
 import com.itsluminous.clearmovie.domain.model.CardClip
 import com.itsluminous.clearmovie.domain.model.ClipId
-import com.itsluminous.clearmovie.domain.model.EndingClip
 import com.itsluminous.clearmovie.domain.model.IntroClip
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.OverlayClip
@@ -86,6 +85,7 @@ import com.itsluminous.clearmovie.domain.model.addCaptionFor
 import com.itsluminous.clearmovie.domain.model.addText
 import com.itsluminous.clearmovie.domain.model.addTimedClip
 import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.domain.model.isPinnedToEnd
 import com.itsluminous.clearmovie.ui.editor.BAR_TAG
 import com.itsluminous.clearmovie.ui.editor.CaptionTab
 import com.itsluminous.clearmovie.ui.editor.EDITOR_EXPORT_TAG
@@ -530,7 +530,8 @@ class UxTour {
         runCatching { compose.onNodeWithTag(ZOOM_FIT_TAG).performClick() }
         val video = clip { it is VideoClip && it.pip == null }
         val intro = clip { it is IntroClip }
-        val ending = clip { it is EndingClip }
+        // A spoken ending is the closing message, on its voice row (cm-ending-audio).
+        val ending = clip { it.isPinnedToEnd }
         val caption = clip { it is TextClip && it.attachedTo != null }
         val frame = runCatching { clip { it is OverlayClip } }.getOrNull()
 

@@ -77,8 +77,11 @@ class RowEndPlusScreenTest {
 
     private fun Project.rowOf(id: ClipId): TrackId = trackOf(id)!!.id
 
-    private fun show(): EditorHarness {
-        val h = EditorHarness(project, Fixtures.preset)
+    private fun show(
+        p: Project = project,
+        preset: com.itsluminous.clearmovie.domain.model.Preset = Fixtures.preset,
+    ): EditorHarness {
+        val h = EditorHarness(p, preset)
         compose.setContent { h.At(ScreenSize.EXPANDED, 1f) }
         compose.waitForIdle()
         return h
@@ -438,7 +441,12 @@ class RowEndPlusScreenTest {
 
     @Test
     fun `a selected ending just off the left edge is brought in so its plus before it shows`() {
-        val h = show()
+        // A video ending: a spoken one is the closing message, on its voice row (cm-ending-audio).
+        val withVideoEnding =
+            ProjectFactory
+                .fromPreset(Fixtures.PROJECT_ID, Fixtures.videoEndingPreset, Fixtures.presetMedia, SequentialIds("e"))
+                .addToMain(listOf(Fixtures.photo("p1"), Fixtures.video("v2", 4000), Fixtures.photo("p3")))
+        val h = show(withVideoEnding, Fixtures.videoEndingPreset)
         val clips = h.project.main.clips
         val ending = clips.last()
         assertThat(ending).isInstanceOf(com.itsluminous.clearmovie.domain.model.EndingClip::class.java)

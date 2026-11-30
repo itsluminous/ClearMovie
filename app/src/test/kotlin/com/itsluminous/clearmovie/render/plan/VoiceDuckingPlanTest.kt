@@ -264,7 +264,7 @@ class VoiceDuckingPlanTest {
         val base =
             Fixtures
                 .presetProject(presetIds)
-                .addToMain(listOf(Fixtures.photo("pp", 9000)), ids = presetIds)
+                .addToMain(listOf(Fixtures.photo("pp", 15_000)), ids = presetIds)
         val frameMusic = base.tracks.single { it.presetRole == PresetRole.FRAME_MUSIC }
         assertThat(frameMusic.soundRank).isEqualTo(SoundRank.FRAME)
         val p =
@@ -281,8 +281,8 @@ class VoiceDuckingPlanTest {
         val musicDb = (frameMusic.clips.single() as AudioClip).volumeDb
         val fm = (frameMusic.clips.single() as AudioClip).media
         val plan = RenderPlanBuilder(Fixtures.preset, measured).build(p)
-        // The intro (0..6.5 s) has sound; the photo is 6.5..15.5 s. The user's frame (7..10 s) and the frame music
-        // are both frame sound: neither lowers the other.
+        // The intro (0..6.5 s) has sound; the photo is 6.5..21.5 s, the closing message over its last 6 s (15.5..21.5 s).
+        // The user's frame (7..10 s) and the frame music are both frame sound: neither lowers the other.
         assertThat(plan.frame(8_000_000)).isWithin(1e-6).of(frameDb)
         assertThat(plan.dbOf(fm, 8_000_000)).isWithin(1e-6).of(musicDb)
         // The user's music (9..12 s) lowers both, and is not lowered by them.
@@ -303,7 +303,8 @@ class VoiceDuckingPlanTest {
     @Test
     fun `the closing message lowers at its own level, to a row's own level when it has one, and not when turned down`() {
         val presetIds = SequentialIds("vc")
-        val base0 = Fixtures.presetProject(presetIds).addToMain(listOf(Fixtures.photo("pp", 3000)), ids = presetIds)
+        // A photo long enough that the closing message, over its end, is clear of the intro's sound.
+        val base0 = Fixtures.presetProject(presetIds).addToMain(listOf(Fixtures.photo("pp", 9000)), ids = presetIds)
         val closing =
             base0.tracks
                 .single { it.presetRole == PresetRole.CLOSING_MESSAGE }

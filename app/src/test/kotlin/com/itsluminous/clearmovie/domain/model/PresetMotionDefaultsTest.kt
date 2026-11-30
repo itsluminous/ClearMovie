@@ -71,9 +71,12 @@ class PresetMotionDefaultsTest {
         }
     }
 
-    /** A project made from a preset with [effects], with a photo, a video and a photo added the way the picker adds them. */
+    /**
+     * A project made from a preset (with a video ending) with [effects], with a photo, a video and a photo added the way
+     * the picker adds them.
+     */
     private fun madeWith(effects: EffectDefaults): Project {
-        val preset = Fixtures.preset.copy(effects = effects)
+        val preset = Fixtures.videoEndingPreset.copy(effects = effects)
         val items = listOf(Fixtures.photo("a"), Fixtures.video("b"), Fixtures.photo("c"))
         return ProjectFactory
             .fromPreset(Fixtures.PROJECT_ID, preset, Fixtures.presetMedia, SequentialIds("x"))

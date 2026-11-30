@@ -2289,7 +2289,7 @@ private fun TimedRowContent(
             val hiddenStart = maxOf(0.0, -left)
             val seen = minOf(x + w, viewDp) - maxOf(x, 0.0)
             val isSelected = clip.id == selected
-            val words = clip.text?.takeIf { it.isNotBlank() }?.take(TEXT_SHOWN)
+            val words = clipWords(clip)
             val kind = stringResource(rowClipName(clip.kind, row.type))
             val name = if (words != null) stringResource(R.string.timeline_named_item, kind, words) else kind
             val description =
@@ -2512,9 +2512,14 @@ private fun timedItemLabel(
     row: TimelineRow,
 ): String {
     val kind = stringResource(rowClipName(clip.kind, row.type))
-    val words = clip.text?.takeIf { it.isNotBlank() }?.take(TEXT_SHOWN)
+    val words = clipWords(clip)
     return if (words != null) stringResource(R.string.timeline_named_item, kind, words) else kind
 }
+
+/** What an item on a row other than MAIN says on it: a caption's words, or the closing message's name, the Ending. */
+@Composable
+private fun clipWords(clip: RowClip): String? =
+    clip.text?.takeIf { it.isNotBlank() }?.take(TEXT_SHOWN) ?: if (clip.ending) stringResource(R.string.preset_slot_ending) else null
 
 /** A MAIN item as a "+" names it: "Video 2", its place among the photos, videos and cards, so every "+" reads differently. */
 @Composable
@@ -2746,7 +2751,7 @@ fun itemName(clip: MainClip): Int =
 fun itemIcon(clip: MainClip): Int =
     when (clip) {
         is IntroClip -> R.drawable.ic_movie
-        is EndingClip -> if (clip.kind == EndingKind.AUDIO) R.drawable.ic_music_note else R.drawable.ic_movie
+        is EndingClip -> R.drawable.ic_movie
         is PhotoClip -> R.drawable.ic_image
         is VideoClip -> R.drawable.ic_videocam
         is CardClip -> if (clip.text.isNullOrBlank()) R.drawable.ic_palette else R.drawable.ic_text_fields

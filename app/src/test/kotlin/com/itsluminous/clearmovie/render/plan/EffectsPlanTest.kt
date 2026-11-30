@@ -177,7 +177,7 @@ class EffectsPlanTest {
     }
 
     @Test
-    fun `a spoken ending holds the last photo's final gentle-zoom pose`() {
+    fun `under a spoken ending the last photo's gentle zoom plays on to the video's end, with no held copy`() {
         val photo = PhotoClip(ClipId("ph"), Fixtures.media("ph"), 3000)
         val project =
             ProjectFactory
@@ -185,20 +185,14 @@ class EffectsPlanTest {
                 .addToMain(listOf(photo), ids = ids)
                 .withEffectDefaultsFor(listOf(photo.id))
         val plan = RenderPlanBuilder(Fixtures.preset).build(project, shortSide = 720)
-        val photos =
+        val item =
             plan.visual
                 .flatMap { it.segments }
                 .filterIsInstance<VisualSegment.Picture>()
-                .filter { it.source is Source.Photo }
-                .sortedBy { it.startUs }
-        val (item, held) = photos
-        val endPose = item.motionAt(item.durationUs)
-        val heldStart = held.motionAt(held.clipOffsetUs)
-        val heldLater = held.motionAt(held.clipOffsetUs + 2_000_000)
-        assertThat(heldStart.scale).isWithin(1e-5f).of(endPose.scale)
-        assertThat(heldStart.dx).isWithin(1e-6f).of(endPose.dx)
-        assertThat(heldLater.scale).isWithin(1e-5f).of(endPose.scale)
-        assertThat(heldLater.dy).isWithin(1e-6f).of(endPose.dy)
+                .single { it.source is Source.Photo }
+        assertThat(item.endUs).isEqualTo(plan.durationUs)
+        // The zoom moves all through it, to its end.
+        assertThat(item.motionAt(item.durationUs).scale).isNotEqualTo(item.motionAt(0).scale)
     }
 
     /** dB to the linear gain the preview players get. */

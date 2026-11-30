@@ -157,8 +157,17 @@ private fun Project.checkAnchors(fail: (Violation.Rule, String) -> Unit) {
                 } ?: continue
             val span = spans[anchor]
             when {
-                span == null -> fail(Violation.Rule.ANCHOR, "${clip.id.value} follows an ending that is not there")
-                clip.following(span) != clip -> fail(Violation.Rule.ANCHOR, "${clip.id.value} does not follow its span")
+                anchor == SpanAnchor.Ending && (clip !is AudioClip || track.presetRole != PresetRole.CLOSING_MESSAGE) -> {
+                    fail(Violation.Rule.ANCHOR, "${clip.id.value} follows the end of the video off the closing message row")
+                }
+
+                span == null -> {
+                    fail(Violation.Rule.ANCHOR, "${clip.id.value} follows a span that is not there")
+                }
+
+                clip.following(span) != clip -> {
+                    fail(Violation.Rule.ANCHOR, "${clip.id.value} does not follow its span")
+                }
             }
         }
     }
@@ -240,6 +249,8 @@ private fun Project.checkMain(
         if (clip.startMs != 0L) fail(Violation.Rule.OVERLAP, "MAIN item ${clip.id.value} has a start time")
         if (clip is IntroClip && i != 0) fail(Violation.Rule.CLIP_KIND, "the intro must come first")
         if (clip is EndingClip && i != clips.lastIndex) fail(Violation.Rule.CLIP_KIND, "the ending must come last")
+        // A spoken ending is the closing message alone (cm-ending-audio): nothing of it on MAIN.
+        if (clip is EndingClip && clip.kind != EndingKind.VIDEO) fail(Violation.Rule.CLIP_KIND, "a spoken ending is on MAIN")
     }
     val main = clips.filterIsInstance<MainClip>()
     main.forEachIndexed { i, clip ->

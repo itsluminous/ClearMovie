@@ -55,7 +55,8 @@ class KeyingRenderTest {
                     listOf(
                         PhotoClip(ids.clipId(), fixture("photo_quadrants.png"), 3000),
                         VideoClip(ids.clipId(), fixture("clip_dark.mp4"), sourceDurationMs = 3000),
-                        PhotoClip(ids.clipId(), fixture("photo_blue.png"), 4000),
+                        // Long enough that the 3 s spoken ending, over its end, leaves the video 15 s long.
+                        PhotoClip(ids.clipId(), fixture("photo_blue.png"), 7000),
                     ),
                     ids = ids,
                 )
@@ -117,7 +118,7 @@ class KeyingRenderTest {
                 Check(3.5, "photo-quadrants", 0.75, 0.75, intArrayOf(255, 255, 255)),
                 Check(6.5, "video-dark", 0.5, 0.5, darkCentre),
                 Check(10.0, "photo-blue", 0.5, 0.5, intArrayOf(32, 64, 224)),
-                Check(13.5, "held-last-under-closing", 0.5, 0.5, intArrayOf(32, 64, 224)),
+                Check(13.5, "photo-blue-under-closing", 0.5, 0.5, intArrayOf(32, 64, 224)),
                 Check(14.5, "second-frame-copy", 0.5, 0.5, intArrayOf(32, 64, 224)),
             )
         for ((timeS, group) in checks.groupBy { it.timeS }) {

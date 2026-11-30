@@ -117,6 +117,7 @@ import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.domain.model.canJoin
 import com.itsluminous.clearmovie.domain.model.deleteClip
 import com.itsluminous.clearmovie.domain.model.duplicateClip
+import com.itsluminous.clearmovie.domain.model.isPinnedToEnd
 import com.itsluminous.clearmovie.domain.model.joinClips
 import com.itsluminous.clearmovie.domain.model.moveClip
 import com.itsluminous.clearmovie.domain.model.moveMainClip
@@ -306,6 +307,8 @@ fun EditorScreen(
             val message =
                 if (clip is IntroClip || clip is EndingClip) {
                     resources.getString(R.string.editor_part_skipped, resources.getString(itemName(clip)))
+                } else if (clip.isPinnedToEnd) {
+                    resources.getString(R.string.editor_part_skipped, resources.getString(R.string.preset_slot_ending))
                 } else {
                     resources.getString(R.string.editor_deleted)
                 }
@@ -588,7 +591,7 @@ fun EditorScreen(
 
             selectedClip != null && slot == null && project != null -> {
                 val clip = selectedClip
-                if (action == EditAction.DELETE) {
+                if (action == EditAction.DELETE || action == EditAction.SKIP) {
                     if (actions.edit { deleteClip(clip.id) }) deleted(clip)
                 } else {
                     onTimedAction(action, clip, project, state, actions)
@@ -837,7 +840,7 @@ fun EditorScreen(
                                         }
 
                                         project != null && timedClip != null -> {
-                                            timedBar(project, timedClip, ui.framesWithSound, changeVoice).offWhileVoiceBusy(
+                                            timedBar(project, timedClip, ui.framesWithSound, changeVoice, missing).offWhileVoiceBusy(
                                                 timedClip.id == busyClip,
                                             )
                                         }

@@ -14,9 +14,9 @@ class EffectDefaultsTest {
     private val ids = SequentialIds("fx")
     private val defaults = Fixtures.preset.effects
 
-    /** The preset project with [items] added the way the picker adds them. */
+    /** The preset project, with a video ending, with [items] added the way the picker adds them. */
     private fun withNew(vararg items: MainClip): Project {
-        val p = Fixtures.presetProject(SequentialIds("x")).addToMain(items.toList(), ids = ids)
+        val p = Fixtures.videoEndingProject(SequentialIds("x")).addToMain(items.toList(), ids = ids)
         return p.withEffectDefaultsFor(items.map { it.id }).assertValid()
     }
 

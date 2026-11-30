@@ -175,7 +175,12 @@ class EffectsScreenTest {
 
     @Test
     fun `the last item's Transition is greyed out, and the intro has one`() {
-        val h = show()
+        // A video ending (a spoken one is the closing message, on its voice row: cm-ending-audio).
+        val withVideoEnding =
+            ProjectFactory
+                .fromPreset(Fixtures.PROJECT_ID, Fixtures.videoEndingPreset, Fixtures.presetMedia, SequentialIds("v"))
+                .addToMain(listOf(Fixtures.photo("p1")))
+        val h = show(withVideoEnding)
         h.select(
             h.project.mainClips
                 .last()

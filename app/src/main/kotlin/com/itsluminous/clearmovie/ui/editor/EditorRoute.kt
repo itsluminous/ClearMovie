@@ -69,6 +69,7 @@ import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.Side
 import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.TrackType
+import com.itsluminous.clearmovie.domain.model.closingMessage
 import com.itsluminous.clearmovie.ui.components.KeepScreenOnWhile
 import com.itsluminous.clearmovie.ui.components.PlayFileDialog
 import com.itsluminous.clearmovie.ui.editor.timeline.InsertSide
@@ -386,19 +387,18 @@ fun EditorRoute(
                 ) = pickFor(TrackType.OVERLAY, IntakePurpose.FrameFrom(trackId, atMs, takeOver))
 
                 override fun pickForReplace(clipId: ClipId) {
-                    val clip =
-                        viewModel.ui.value.project
-                            ?.mainClips
-                            ?.firstOrNull { it.id == clipId } ?: return
+                    val project = viewModel.ui.value.project ?: return
+                    if (project.closingMessage()?.id == clipId) {
+                        // A spoken ending (cm-ending-audio): another sound, for this video only.
+                        pick(IntakePurpose.ReplacePart(clipId)) { pickSound.launch(arrayOf("audio/*")) }
+                        return
+                    }
+                    val clip = project.mainClips.firstOrNull { it.id == clipId } ?: return
                     when {
-                        clip is IntroClip || (clip is EndingClip && clip.kind == EndingKind.VIDEO) -> {
+                        clip is IntroClip || clip is EndingClip -> {
                             pick(IntakePurpose.ReplacePart(clipId)) {
                                 pickOne.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
                             }
-                        }
-
-                        clip is EndingClip -> {
-                            pick(IntakePurpose.ReplacePart(clipId)) { pickSound.launch(arrayOf("audio/*")) }
                         }
 
                         else -> {
@@ -511,10 +511,13 @@ fun EditorRoute(
         val clipId = runCatching { ClipId(id) }.getOrNull()
         val uri = clipId?.let(viewModel::playable)
         val clip = clipId?.let { c -> ui.project?.mainClips?.firstOrNull { it.id == c } }
-        if (uri == null || clip == null) {
+        // The closing message (a spoken ending) is on its voice row, named as the ending is (cm-ending-audio).
+        val closing = clipId?.let { c -> ui.project?.closingMessage()?.takeIf { it.id == c } }
+        val name = clip?.let(::itemName) ?: closing?.let { R.string.preset_slot_ending }
+        if (uri == null || name == null) {
             playingPart = null
         } else {
-            PlayFileDialog(uri, stringResource(itemName(clip)), audioOnly = viewModel.isSoundPart(clipId), onClose = { playingPart = null })
+            PlayFileDialog(uri, stringResource(name), audioOnly = viewModel.isSoundPart(clipId), onClose = { playingPart = null })
         }
     }
     if (exportInfo) {

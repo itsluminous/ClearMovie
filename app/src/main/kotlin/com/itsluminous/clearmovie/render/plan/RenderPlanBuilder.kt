@@ -2,7 +2,6 @@ package com.itsluminous.clearmovie.render.plan
 
 import com.itsluminous.clearmovie.domain.model.Anim
 import com.itsluminous.clearmovie.domain.model.Animations
-import com.itsluminous.clearmovie.domain.model.ArgbColor
 import com.itsluminous.clearmovie.domain.model.AudioClip
 import com.itsluminous.clearmovie.domain.model.AudioRole
 import com.itsluminous.clearmovie.domain.model.CanvasShape
@@ -219,15 +218,8 @@ class RenderPlanBuilder(
                 slot.takeIf { i < ctx.slots.lastIndex && it.overlapToNextMs > 0 }?.let {
                     TransitionPart(it.clip.transitionToNext!!.kind, durUs - it.overlapToNextMs * US, durUs, TransitionRole.OUT, upper)
                 }
-            val held = heldPose(ctx, slot)
             for (part in mainParts(ctx, slot)) {
-                val motion =
-                    if (held != null) {
-                        // A clip length of 0 puts the "during" curve at its end for the whole hold.
-                        motionFor(Animations(during = held), 0, part.placement, into, out)
-                    } else {
-                        motionFor(slot.clip.animations, durUs, part.placement, into, out)
-                    }
+                val motion = motionFor(slot.clip.animations, durUs, part.placement, into, out)
                 lane.add(part.copy(motion = motion, startUs = slot.startMs * US + part.clipOffsetUs))
             }
         }
@@ -248,12 +240,9 @@ class RenderPlanBuilder(
                 listOf(picture(durUs, Source.Video(clip.media, durUs, 0, durUs), ctx.parts))
             }
 
+            // Only a video ending is on MAIN: a spoken one is the closing message, over the last items (cm-ending-audio).
             is EndingClip -> {
-                if (clip.kind == EndingKind.VIDEO) {
-                    listOf(picture(durUs, Source.Video(clip.media, durUs, 0, durUs), ctx.parts))
-                } else {
-                    listOf(holdLast(ctx, slot, durUs))
-                }
+                listOf(picture(durUs, Source.Video(clip.media, durUs, 0, durUs), ctx.parts))
             }
 
             is PhotoClip -> {
@@ -273,43 +262,6 @@ class RenderPlanBuilder(
         }
     }
 
-    /** The `holdLast` ending: the last frame of the item before it, where that item was drawn. */
-    private fun holdLast(
-        ctx: Context,
-        slot: MainSlot,
-        durUs: Long,
-    ): VisualSegment.Picture {
-        val prevSlot = ctx.slots.getOrNull(slot.index - 1)
-        val prev = prevSlot?.clip
-        // Where the item before it was drawn, so the held picture does not jump at the cut (cm-frame-area).
-        val window = prevSlot?.let { windowFor(ctx, it.startMs, it.startMs + it.durationMs) } ?: ctx.window
-        return when (prev) {
-            is VideoClip -> {
-                val lastUs = (prev.trimEndMs * US - FRAME_US).coerceAtLeast(prev.trimStartMs * US)
-                picture(durUs, Source.VideoFrame(prev.media, lastUs), Placement.Window(window, prev.fit, prev.rotation))
-            }
-
-            is PhotoClip -> {
-                picture(durUs, Source.Photo(prev.media), Placement.Window(window, prev.fit, prev.rotation))
-            }
-
-            is CardClip -> {
-                val style = prev.style.resolve(ctx.project.captionDefaults)
-                picture(durUs, Source.Card(prev.color, prev.text, style), Placement.Window(window, Fit.FILL_CROP))
-            }
-
-            is IntroClip -> {
-                // A spoken ending straight after the intro holds the intro's last frame, full frame.
-                val lastUs = (prev.durationMs * US - FRAME_US).coerceAtLeast(0)
-                picture(durUs, Source.VideoFrame(prev.media, lastUs), ctx.parts)
-            }
-
-            else -> {
-                picture(durUs, Source.Card(ArgbColor.BLACK, null, ctx.project.captionDefaults), Placement.Window(window, Fit.FILL_CROP))
-            }
-        }
-    }
-
     private fun picture(
         durationUs: Long,
         source: Source,
@@ -322,25 +274,6 @@ class RenderPlanBuilder(
         placement = placement,
         clipOffsetUs = clipOffsetUs,
     )
-
-    /**
-     * A spoken ending holds the last picture of the item before it, so it
-     * holds that picture's last "during" pose too (a photo's gentle zoom ends
-     * zoomed in and panned; the held frame stays there instead of jumping
-     * back). Null for any other slot, or when that item has no such pose.
-     */
-    private fun heldPose(
-        ctx: Context,
-        slot: MainSlot,
-    ): Anim? {
-        val ending = slot.clip as? EndingClip ?: return null
-        if (ending.kind != EndingKind.AUDIO) return null
-        return ctx.slots
-            .getOrNull(slot.index - 1)
-            ?.clip
-            ?.animations
-            ?.during
-    }
 
     /** The motion of a picture drawn at [placement] for a clip [durUs] long, or null when it does not move. */
     private fun motionFor(
@@ -778,7 +711,6 @@ class RenderPlanBuilder(
 
     companion object {
         const val US = 1000L
-        private const val FRAME_US = 33_334L
         const val MIN_HEIGHT = 144
         const val MAX_HEIGHT = 2160
 

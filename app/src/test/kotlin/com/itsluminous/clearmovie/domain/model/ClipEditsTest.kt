@@ -199,8 +199,8 @@ class ClipEditsTest {
     }
 
     @Test
-    fun `trimming a sound by hand detaches it from the frame`() {
-        val p = Fixtures.presetProject()
+    fun `trimming a sound by hand detaches it from the frame, and the closing message stays at the end`() {
+        val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("long", 9000)), ids = ids)
         val music = p.byRole(PresetRole.FRAME_MUSIC).clips.single() as AudioClip
         assertThat(music.anchor).isNotNull()
         val trimmed = p.trimAudio(music.id, 1000, 5000).assertValid().requireClip(music.id) as AudioClip
@@ -210,8 +210,11 @@ class ClipEditsTest {
         assertThat(trimmed.durationMs).isEqualTo(music.durationMs)
 
         val voice = p.byRole(PresetRole.CLOSING_MESSAGE).clips.single() as AudioClip
-        val shorter = p.trimAudio(voice.id, 0, 3000).requireClip(voice.id) as AudioClip
+        val shorter = p.trimAudio(voice.id, 1000, 4000).assertValid().requireClip(voice.id) as AudioClip
         assertThat(shorter.durationMs).isEqualTo(3000)
+        assertThat(shorter.trimStartMs).isEqualTo(1000)
+        assertThat(shorter.isPinnedToEnd).isTrue()
+        assertThat(shorter.endMs).isEqualTo(p.totalDurationMs())
         assertThrows(IllegalArgumentException::class.java) { p.trimAudio(voice.id, 0, 99_000) }
         assertThrows(IllegalArgumentException::class.java) { p.trimAudio(a, 0, 1000) }
     }
@@ -299,7 +302,11 @@ class ClipEditsTest {
 
     @Test
     fun `moving the frame by hand detaches it, and sound moves only between rows of its role`() {
-        val p = Fixtures.presetProject().addRow(TrackType.AUDIO, AudioRole.VOICE, id = TrackId("voice2"))
+        val p =
+            Fixtures
+                .presetProject()
+                .addToMain(listOf(Fixtures.photo("long", 9000)), ids = ids)
+                .addRow(TrackType.AUDIO, AudioRole.VOICE, id = TrackId("voice2"))
         val frame = p.byRole(PresetRole.FRAME)
         val moved = p.moveClip(frame.clips.single().id, 100, ids = ids).assertValid()
         assertThat((moved.requireClip(frame.clips.single().id) as OverlayClip).anchor).isNull()
@@ -312,6 +319,13 @@ class ClipEditsTest {
                 .id
         assertThrows(IllegalArgumentException::class.java) { p.moveClip(music, 0, TrackId("voice2"), ids) }
         assertThrows(IllegalArgumentException::class.java) { p.moveClip(music, -1, ids = ids) }
+        // The closing message is never moved: not in time, not to another voice row, not by Earlier or Later.
+        val closing = p.closingMessage()!!.id
+        assertThrows(IllegalArgumentException::class.java) { p.moveClip(closing, 100, ids = ids) }
+        assertThrows(IllegalArgumentException::class.java) { p.moveClip(closing, 0, TrackId("voice2"), ids) }
+        assertThrows(IllegalArgumentException::class.java) { p.moveClipToNewRow(closing, ids) }
+        assertThrows(IllegalArgumentException::class.java) { p.nudgeClip(closing, -500) }
+        assertThat(p.nudgedStart(closing, -500)).isNull()
     }
 
     @Test

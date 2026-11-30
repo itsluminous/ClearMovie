@@ -1,6 +1,7 @@
 package com.itsluminous.clearmovie.domain.model
 
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.itsluminous.clearmovie.domain.model.Fixtures.byRole
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -31,9 +32,16 @@ class ProjectCodecTest {
         return (result as ProjectDecodeResult.Failed).reason
     }
 
+    /**
+     * What a stored [name] ("rich" or "blank") of any older schema saves as now: the blank fixture, or the rich
+     * project with the ids the factory gave before cm-ending-audio (its spoken ending held a frame on MAIN then).
+     */
+    private fun current(name: String): String =
+        if (name == "rich") codec.encode(Fixtures.richProject(legacy = true)) else fixture("$name-v10.json")
+
     @Test
     fun `golden fixtures round-trip byte for byte`() {
-        for (name in listOf("rich-v9.json", "blank-v9.json")) {
+        for (name in listOf("rich-v10.json", "blank-v10.json")) {
             val text = fixture(name)
             assertThat(codec.encode(ok(text).project)).isEqualTo(text)
         }
@@ -45,10 +53,11 @@ class ProjectCodecTest {
         for (name in listOf("rich", "blank")) {
             val result = ok(fixture("$name-v2.json"))
             assertThat(result.fromVersion).isEqualTo(2)
-            assertThat(result.repaired).isFalse()
+            // Only the rich one has a spoken ending, which reading puts on its voice row alone (cm-ending-audio).
+            assertThat(result.repaired).isEqualTo(name == "rich")
             assertThat(result.project.shape).isEqualTo(CanvasShape.LANDSCAPE)
             assertThat(result.project.askShape).isFalse()
-            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v9.json"))
+            assertThat(codec.encode(result.project)).isEqualTo(current(name))
         }
     }
 
@@ -58,8 +67,9 @@ class ProjectCodecTest {
         for (name in listOf("rich", "blank")) {
             val result = ok(fixture("$name-v3.json"))
             assertThat(result.fromVersion).isEqualTo(3)
-            assertThat(result.repaired).isFalse()
-            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v9.json"))
+            // Only the rich one has a spoken ending, which reading puts on its voice row alone (cm-ending-audio).
+            assertThat(result.repaired).isEqualTo(name == "rich")
+            assertThat(codec.encode(result.project)).isEqualTo(current(name))
             val captions =
                 result.project.tracks
                     .flatMap { it.clips }
@@ -159,8 +169,9 @@ class ProjectCodecTest {
         for (name in listOf("rich", "blank")) {
             val result = ok(fixture("$name-v5.json"))
             assertThat(result.fromVersion).isEqualTo(5)
-            assertThat(result.repaired).isFalse()
-            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v9.json"))
+            // Only the rich one has a spoken ending, which reading puts on its voice row alone (cm-ending-audio).
+            assertThat(result.repaired).isEqualTo(name == "rich")
+            assertThat(codec.encode(result.project)).isEqualTo(current(name))
             val frames =
                 result.project.tracks
                     .flatMap { it.clips }
@@ -177,8 +188,9 @@ class ProjectCodecTest {
             val text = fixture("$name-v6.json")
             val result = ok(text)
             assertThat(result.fromVersion).isEqualTo(6)
-            assertThat(result.repaired).isFalse()
-            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v9.json"))
+            // Only the rich one has a spoken ending, which reading puts on its voice row alone (cm-ending-audio).
+            assertThat(result.repaired).isEqualTo(name == "rich")
+            assertThat(codec.encode(result.project)).isEqualTo(current(name))
         }
     }
 
@@ -188,8 +200,9 @@ class ProjectCodecTest {
         for (name in listOf("rich", "blank")) {
             val result = ok(fixture("$name-v8.json"))
             assertThat(result.fromVersion).isEqualTo(8)
-            assertThat(result.repaired).isFalse()
-            assertThat(codec.encode(result.project)).isEqualTo(fixture("$name-v9.json"))
+            // Only the rich one has a spoken ending, which reading puts on its voice row alone (cm-ending-audio).
+            assertThat(result.repaired).isEqualTo(name == "rich")
+            assertThat(codec.encode(result.project)).isEqualTo(current(name))
         }
     }
 
@@ -253,8 +266,8 @@ class ProjectCodecTest {
     fun `the rich fixture is the project the test builds`() {
         // If the model changes shape, this fails before the byte comparison
         // hides why; regenerate the fixture only for an intended change.
-        assertThat(ok(fixture("rich-v9.json")).project).isEqualTo(Fixtures.richProject())
-        assertThat(codec.encode(Fixtures.richProject())).isEqualTo(fixture("rich-v9.json"))
+        assertThat(ok(fixture("rich-v10.json")).project).isEqualTo(Fixtures.richProject())
+        assertThat(codec.encode(Fixtures.richProject())).isEqualTo(fixture("rich-v10.json"))
     }
 
     @Test
@@ -263,8 +276,8 @@ class ProjectCodecTest {
         for (name in listOf("rich-v1.json", "blank-v1.json")) {
             val result = ok(fixture(name))
             assertThat(result.fromVersion).isEqualTo(1)
-            assertThat(result.repaired).isFalse()
-            assertThat(codec.encode(result.project)).startsWith("{\n    \"schemaVersion\": 9,")
+            assertThat(result.repaired).isEqualTo(name.startsWith("rich"))
+            assertThat(codec.encode(result.project)).startsWith("{\n    \"schemaVersion\": 10,")
         }
         val rich = ok(fixture("rich-v1.json")).project
         assertThat(rich).isEqualTo(Fixtures.richProjectV1())
@@ -278,7 +291,7 @@ class ProjectCodecTest {
         assertThat(ok(codec.encode(rich)).project).isEqualTo(rich)
         // The app's chain starts at schema 1.
         assertThat(ProjectMigrations().oldestVersion).isEqualTo(1)
-        assertThat(ProjectMigrations.CURRENT_VERSION).isEqualTo(9)
+        assertThat(ProjectMigrations.CURRENT_VERSION).isEqualTo(10)
     }
 
     @Test
@@ -370,7 +383,30 @@ class ProjectCodecTest {
         val result = ok(stale)
         assertThat(result.repaired).isTrue()
         assertThat(result.project).isEqualTo(Fixtures.richProjectV1())
-        assertThat(ok(rich).repaired).isFalse()
+        // The file as stored is repaired too, but only for its spoken ending (cm-ending-audio).
+        assertThat(ok(rich).project).isEqualTo(Fixtures.richProjectV1())
+        // The same at the current schema, where nothing else needs repairing: only a stale span is flagged.
+        val current = fixture("rich-v10.json")
+        val staleNow =
+            current.replace(
+                "\"startMs\": 6500,\n                    \"durationMs\": 21933",
+                "\"startMs\": 0,\n                    \"durationMs\": 21933",
+            )
+        assertThat(staleNow).isNotEqualTo(current)
+        assertThat(ok(staleNow).repaired).isTrue()
+        assertThat(ok(staleNow).project).isEqualTo(Fixtures.richProject())
+        assertThat(ok(current).repaired).isFalse()
+    }
+
+    @Test
+    fun `an older rich project reads as the golden file of its migration, byte for byte`() {
+        // cm-ending-audio: its spoken ending's held frame leaves MAIN. Pinned here so a later change to the
+        // migration shows; regenerate only for an intended change.
+        val golden = fixture("rich-v9-read-v10.json")
+        for (v in listOf(2, 3, 5, 6, 7, 8, 9)) {
+            assertWithMessage("rich-v$v").that(codec.encode(ok(fixture("rich-v$v.json")).project)).isEqualTo(golden)
+        }
+        assertThat(golden).isEqualTo(codec.encode(Fixtures.richProject(legacy = true)))
     }
 
     @Test
@@ -386,7 +422,7 @@ class ProjectCodecTest {
         assertThat(onMain).isNotEqualTo(blank)
         assertThat(failed(onMain)).isEqualTo(ProjectDecodeResult.Reason.INVALID)
         // A stale frame that would now cover the user's overlay is refused rather than moving the overlay.
-        val p = Fixtures.presetProject()
+        val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a", 6000)))
         val frameRow = p.byRole(PresetRole.FRAME)
         val user = Fixtures.overlay("user", 7000, 1000)
         val stale =
@@ -408,7 +444,7 @@ class ProjectCodecTest {
     @Test(timeout = 20_000)
     fun `repairing a hostile file stays cheap`() {
         // Thousands of overlapping overlays next to an anchored frame: refused quickly.
-        val p = Fixtures.presetProject()
+        val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a", 6000)))
         val frameRow = p.byRole(PresetRole.FRAME)
         val crowd = (1..3000).map { Fixtures.overlay("o$it", 6500, 1000) }
         val hostile =
@@ -435,7 +471,7 @@ class ProjectCodecTest {
 
     @Test
     fun `a project from a newer app is refused`() {
-        val newer = fixture("blank-v9.json").replace("\"schemaVersion\": 9", "\"schemaVersion\": 10")
+        val newer = fixture("blank-v10.json").replace("\"schemaVersion\": 10", "\"schemaVersion\": 11")
         assertThat(failed(newer)).isEqualTo(ProjectDecodeResult.Reason.NEWER_VERSION)
     }
 

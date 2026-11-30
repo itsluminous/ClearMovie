@@ -148,7 +148,14 @@ sealed interface SpanAnchor {
         val coverEnding: Boolean,
     ) : SpanAnchor
 
-    /** The span of the MAIN row's ending (the closing message). */
+    /**
+     * The closing message (a preset's spoken ending, cm-ending-audio): pinned
+     * to the end of the video. It ends where the last photo or video ends and
+     * starts its own length before that, over the last items; in a video
+     * shorter than it, it starts at 0 and is cut at the end. It is never
+     * moved, nudged or resized by hand, so it has no detached sides. Before
+     * schema 10 it followed a MAIN ending that held the last frame.
+     */
     @Serializable
     @SerialName("ending")
     data object Ending : SpanAnchor
@@ -160,7 +167,11 @@ enum class EndingKind {
     @SerialName("video")
     VIDEO,
 
-    /** A spoken message over the last content frame (`visual = holdLast`). */
+    /**
+     * A spoken message (`visual = holdLast` in a preset): the closing
+     * message, a voice item pinned to the end of the video over the last
+     * items. Only a project stored before schema 10 had it on MAIN too.
+     */
     @SerialName("audio")
     AUDIO,
 }
@@ -328,11 +339,11 @@ data class IntroClip(
 }
 
 /**
- * The preset ending, pinned last on MAIN. For an [EndingKind.AUDIO] ending
- * this is the held last frame; the speech itself is a VOICE clip on the
- * closing-message row, anchored to this clip, and [media] names the same
- * file as that clip. For a video ending, [media] is the video played: the
- * preset's own, or the one the user chose instead for this video only.
+ * The preset's video ending, pinned last on MAIN. [media] is the video
+ * played: the preset's own, or the one the user chose instead for this video
+ * only. [kind] is always [EndingKind.VIDEO]: a spoken ending is the closing
+ * message alone ([SpanAnchor.Ending], cm-ending-audio); the held last frame a
+ * project stored before schema 10 had for it on MAIN is dropped on reading.
  */
 @Serializable
 @SerialName("ending")

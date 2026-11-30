@@ -55,11 +55,19 @@ object Fixtures {
 
     val presetMedia = PresetMedia(introMs = 6500, frameMs = 304_000, endingMs = 6000)
 
+    /** [preset] with a video ending in place of the spoken one: MAIN ends with it, and the frame stops before it. */
+    val videoEndingPreset: Preset = preset.copy(ending = EndingSpec(EndingKind.VIDEO))
+
     /**
-     * The preset project: Text, Frame, MAIN (intro, ending), Music, Closing.
+     * The preset project: Text, Frame, MAIN (the intro), Music, Closing (the
+     * spoken ending, pinned to the end of the video).
      * Track ids are t1.., clip ids c1.. (see [ids]).
      */
     fun presetProject(ids: IdSource = SequentialIds("x")): Project = ProjectFactory.fromPreset(PROJECT_ID, preset, presetMedia, ids)
+
+    /** The project of [videoEndingPreset]: Text, Frame, MAIN (intro, ending), Music. */
+    fun videoEndingProject(ids: IdSource = SequentialIds("x")): Project =
+        ProjectFactory.fromPreset(PROJECT_ID, videoEndingPreset, presetMedia, ids)
 
     /** A blank project (Text row and MAIN) with [clips] on MAIN. */
     fun blankWith(
@@ -82,12 +90,27 @@ object Fixtures {
     }
 
     /**
+     * The ids the factory handed out before cm-ending-audio, when a spoken
+     * ending also put a held frame on MAIN, which took the second id: so an
+     * older golden file, read the new way, is [richProject] built with these.
+     */
+    fun legacyIds(prefix: String): IdSource {
+        val inner = SequentialIds(prefix)
+        var n = 0
+        return IdSource {
+            if (++n == 2) inner.next()
+            inner.next()
+        }
+    }
+
+    /**
      * A project that uses every clip kind, media reference, anchor and
      * optional field at least once: the source of the golden fixture
-     * `fixtures/project/rich-v7.json`.
+     * `fixtures/project/rich-v10.json`. With [legacy] its ids are the ones
+     * the older golden files have ([legacyIds]).
      */
-    fun richProject(): Project {
-        val ids = SequentialIds("g")
+    fun richProject(legacy: Boolean = false): Project {
+        val ids = if (legacy) legacyIds("g") else SequentialIds("g")
         val pipRow = TrackId("pip")
         val overlayRow = TrackId("overlay")
         val voiceRow = TrackId("voice")
@@ -139,7 +162,7 @@ object Fixtures {
      * could be attached, "Welcome" was a free caption over photo1's whole slot.
      */
     fun richProjectV1(): Project {
-        val p = richProject()
+        val p = richProject(legacy = true)
         return p.copy(
             tracks =
                 p.tracks.map { t ->

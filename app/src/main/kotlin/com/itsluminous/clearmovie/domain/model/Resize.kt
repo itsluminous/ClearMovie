@@ -39,7 +39,8 @@ object ResizeRules {
 
 /**
  * The range of each handle of item [clipId] on a row other than MAIN, or
- * null for an item without handles (on MAIN, or empty). The limits:
+ * null for an item without handles (on MAIN, empty, or the closing
+ * message, pinned to the end of the video). The limits:
  * - never before the video's start, nor over the neighbours on its row, nor
  *   past the video's end (or the item's own end, if it already runs past it);
  * - at least [ResizeRules.MIN_STILL_MS] long ([ResizeRules.MIN_MOVING_MS] for
@@ -68,7 +69,8 @@ private fun rangeOf(
 ): ResizeRange? {
     if (!track.type.isTimed) return null
     val clipId = clip.id
-    if (clip.durationMs <= 0) return null
+    // The closing message stays at the end of the video (cm-ending-audio); its Trim keeps it there.
+    if (clip.durationMs <= 0 || clip.isPinnedToEnd) return null
     val others = track.clips.filter { it.id != clipId && it.durationMs > 0 }
     val floor = others.filter { it.endMs <= clip.startMs }.maxOfOrNull { it.endMs } ?: 0L
     val ceiling = others.filter { it.startMs >= clip.endMs }.minOfOrNull { it.startMs } ?: max(totalMs, clip.endMs)
@@ -129,8 +131,8 @@ private fun rangeOf(
  * that side, so what plays stays in step with the time. A caption made on a
  * photo or video detaches only the side that was dragged (both detached: it
  * is free); a caption placed by hand inside its item keeps following it from
- * its new place. The preset's frame, its music and the closing message keep
- * following the video on the side that was not dragged. One undo step.
+ * its new place. The preset's frame and its music keep following the video
+ * on the side that was not dragged. One undo step.
  */
 fun Project.resizeClip(
     clipId: ClipId,

@@ -15,6 +15,7 @@ import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.domain.model.addTimedClip
+import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.setTalkLowering
 import com.itsluminous.clearmovie.domain.model.setTrackEnabled
 import com.itsluminous.clearmovie.domain.model.setTrackMuted
@@ -136,7 +137,12 @@ class FrameSoundPlanTest {
 
     @Test
     fun `the preset's frame plays its sound once, as the frame music row`() {
-        val p = Fixtures.presetProject().let { it.addTimedClip(frame(start = 8000, ms = 3000), ids = SequentialIds("u")) }
+        // A long photo after the intro, so the video runs past the user's frame.
+        val p =
+            Fixtures
+                .presetProject()
+                .addToMain(listOf(Fixtures.photo("long", 9000)), ids = SequentialIds("l"))
+                .let { it.addTimedClip(frame(start = 8000, ms = 3000), ids = SequentialIds("u")) }
         val plan = RenderPlanBuilder(Fixtures.preset, measured).build(p)
         val presetFrame = p.tracks.single { it.presetRole == PresetRole.FRAME }.id
         assertThat(plan.audio.none { it.trackId == presetFrame }).isTrue()
@@ -223,7 +229,8 @@ class FrameSoundPlanTest {
 
     @Test
     fun `a silent intro lowers nothing either, and only what would lower something is looked at`() {
-        val preset = Fixtures.presetProject()
+        // A long photo after the intro: the closing message, over it, lowers everything, so it stays clear of 0..5 s.
+        val preset = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("long", 9000)), ids = SequentialIds("l"))
         val intro = MediaRef.Preset(com.itsluminous.clearmovie.domain.model.PresetSlot.INTRO)
         val p = preset.addTimedClip(frame(start = 0, ms = 5000), ids = SequentialIds("u"))
         val row = p.tracks.single { it.type == TrackType.OVERLAY && it.presetRole == null }.id

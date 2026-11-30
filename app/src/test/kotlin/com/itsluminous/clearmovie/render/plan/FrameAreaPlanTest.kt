@@ -180,8 +180,8 @@ class FrameAreaPlanTest {
     }
 
     @Test
-    fun `a spoken ending holds the last picture where it was drawn, not where the ending's own time would put it`() {
-        // No preset frame: a frame the user added covers the photo only, and ends where the spoken ending starts.
+    fun `under a spoken ending the last picture stays where the frame puts it, with no held copy`() {
+        // No preset frame: a frame the user added covers the photo, under the closing message.
         val ids = SequentialIds("k")
         val preset = Fixtures.preset.copy(intro = null, frame = null)
         val p =
@@ -190,7 +190,7 @@ class FrameAreaPlanTest {
                 .addToMain(listOf(photo("p")), ids = ids)
                 .addTimedClip(Fixtures.overlay("o", 0, 3000), ids = ids)
                 .setFrameLook(ClipId("o"), magenta, area)
-        val held =
+        val rects =
             RenderPlanBuilder(preset)
                 .build(p)
                 .visual
@@ -199,8 +199,6 @@ class FrameAreaPlanTest {
                 .filterIsInstance<VisualSegment.Picture>()
                 .filter { it.source is Source.Photo }
                 .map { (it.placement as Placement.Window).rect }
-        // The photo and its held copy under the spoken ending: both in the frame's area (before the fix the
-        // held copy took the ending's own time, where no frame is, and filled the canvas).
-        assertThat(held).containsExactly(area, area)
+        assertThat(rects).containsExactly(area)
     }
 }

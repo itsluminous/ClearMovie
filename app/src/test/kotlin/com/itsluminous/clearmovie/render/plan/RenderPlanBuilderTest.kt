@@ -229,8 +229,8 @@ class RenderPlanBuilderTest {
 
     @Test
     fun `the frame repeats and its last copy is cut`() {
-        // Intro 2 s, 3 photos of 3 s, ending 3 s: frame from 2 s to 14 s over a 4 s source.
-        val plan = RenderPlanBuilder(preset).build(presetProject(photo("a"), photo("b"), photo("c")))
+        // Intro 2 s and four 3 s photos (the spoken ending is over the last): frame from 2 s to 14 s over a 4 s source.
+        val plan = RenderPlanBuilder(preset).build(presetProject(photo("a"), photo("b"), photo("c"), photo("d")))
         assertThat(plan.durationUs).isEqualTo(14_000_000)
         val copies = plan.layer(LayerRole.OVERLAY).segments.filterIsInstance<VisualSegment.Picture>()
         assertThat(copies.map { it.startUs to it.durationUs })
@@ -242,7 +242,7 @@ class RenderPlanBuilderTest {
         val odd =
             ProjectFactory
                 .fromPreset(ProjectId("p"), preset, PresetMedia(introMs = 2000, frameMs = 5000, endingMs = 3000), ids)
-                .addToMain(listOf(photo("a"), photo("b"), photo("c")), ids = ids)
+                .addToMain(listOf(photo("a"), photo("b"), photo("c"), photo("d")), ids = ids)
         val last =
             RenderPlanBuilder(preset)
                 .build(odd)
@@ -268,25 +268,33 @@ class RenderPlanBuilderTest {
     }
 
     @Test
-    fun `a spoken ending holds the last item, and the frame stays over it`() {
-        val plan =
-            RenderPlanBuilder(
-                preset,
-            ).build(presetProject(photo("a"), VideoClip(ClipId("v"), media("v"), sourceDurationMs = 4000, trimEndMs = 3000)))
-        val held = plan.layer(LayerRole.MAIN).segments.last() as VisualSegment.Picture
-        val src = held.source as Source.VideoFrame
-        assertThat(src.media).isEqualTo(media("v"))
-        assertThat(src.atUs).isLessThan(3_000_000L)
-        assertThat(src.atUs).isAtLeast(2_900_000L)
-        assertThat(held.startUs to held.endUs).isEqualTo(8_000_000L to 11_000_000L)
-        assertThat(
+    fun `a spoken ending holds nothing, the last item plays to the end under the frame and the closing message`() {
+        val project = presetProject(photo("a"), VideoClip(ClipId("v"), media("v"), sourceDurationMs = 4000, trimEndMs = 3000))
+        val plan = RenderPlanBuilder(preset).build(project)
+        // Intro 2 s, a photo and a video of 3 s: 8 s, with no time added for the 3 s ending.
+        assertThat(plan.durationUs).isEqualTo(8_000_000L)
+        val last = plan.layer(LayerRole.MAIN).segments.last() as VisualSegment.Picture
+        assertThat((last.source as Source.Video).media).isEqualTo(media("v"))
+        assertThat(last.startUs to last.endUs).isEqualTo(5_000_000L to 8_000_000L)
+        assertThat(plan.layer(LayerRole.MAIN).segments.none { (it as? VisualSegment.Picture)?.source is Source.VideoFrame }).isTrue()
+        val overlay = plan.layer(LayerRole.OVERLAY).segments.last()
+        assertThat(overlay).isInstanceOf(VisualSegment.Picture::class.java)
+        assertThat(overlay.endUs).isEqualTo(8_000_000L)
+        val speech =
             plan
-                .layer(LayerRole.OVERLAY)
+                .audioOf(AudioLayerRole.CLOSING_MESSAGE)
+                .single()
                 .segments
-                .last()
-                .endUs,
-        ).isEqualTo(11_000_000L)
-        assertThat(plan.layer(LayerRole.OVERLAY).segments.last()).isInstanceOf(VisualSegment.Picture::class.java)
+                .filterIsInstance<AudioSegment.Sound>()
+                .single()
+        assertThat(speech.media).isEqualTo(MediaRef.Preset(PresetSlot.ENDING))
+        assertThat(speech.startUs to speech.endUs).isEqualTo(5_000_000L to 8_000_000L)
+        // The video's own sound plays under it, lowered (everything is, for the closing message).
+        val clip =
+            plan.audioOf(AudioLayerRole.CLIP).flatMap { it.segments }.filterIsInstance<AudioSegment.Sound>().single {
+                it.media == media("v")
+            }
+        assertThat(clip.gain.dbAt(2_000_000)).isWithin(1e-6).of(project.ducking.speechDuckDb)
     }
 
     @Test
@@ -414,7 +422,8 @@ class RenderPlanBuilderTest {
         val ids = SequentialIds("d")
         return ProjectFactory
             .fromPreset(ProjectId("d"), preset, PresetMedia(introMs = 2000, frameMs = 20_000, endingMs = 3000), ids)
-            .addToMain(listOf(photo("p1"), video("v"), photo("p2")), ids = ids)
+            // A last photo of its own under the 3 s closing message, so it lowers nothing the video's sound does.
+            .addToMain(listOf(photo("p1"), video("v"), photo("p2"), photo("p3")), ids = ids)
     }
 
     private fun RenderPlan.musicGainAt(timeUs: Long): Double {
@@ -684,16 +693,21 @@ class RenderPlanBuilderTest {
     }
 
     @Test
-    fun `a spoken ending straight after the intro holds the intro's last frame`() {
+    fun `a spoken ending with only the intro plays over the intro, cut at the video's end`() {
         val plan = RenderPlanBuilder(preset).build(presetProject())
-        val held = plan.layer(LayerRole.MAIN).segments.last() as VisualSegment.Picture
-        val src = held.source as Source.VideoFrame
-        assertThat(src.media).isEqualTo(MediaRef.Preset(PresetSlot.INTRO))
-        assertThat(src.atUs).isIn(
-            com.google.common.collect.Range
-                .closed(1_900_000L, 2_000_000L),
-        )
-        assertThat(held.placement).isEqualTo(Placement.FullFrame)
+        assertThat(plan.durationUs).isEqualTo(2_000_000L)
+        val intro = plan.layer(LayerRole.MAIN).segments.single() as VisualSegment.Picture
+        assertThat((intro.source as Source.Video).media).isEqualTo(MediaRef.Preset(PresetSlot.INTRO))
+        assertThat(intro.placement).isEqualTo(Placement.FullFrame)
+        val speech =
+            plan
+                .audioOf(AudioLayerRole.CLOSING_MESSAGE)
+                .single()
+                .segments
+                .filterIsInstance<AudioSegment.Sound>()
+                .single()
+        assertThat(speech.startUs to speech.endUs).isEqualTo(0L to 2_000_000L)
+        assertThat(speech.clipStartUs to speech.clipEndUs).isEqualTo(0L to 2_000_000L)
     }
 
     @Test

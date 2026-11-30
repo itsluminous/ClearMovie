@@ -40,6 +40,7 @@ import com.itsluminous.clearmovie.domain.model.PresetId
 import com.itsluminous.clearmovie.domain.model.PresetSlot
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.VideoClip
+import com.itsluminous.clearmovie.domain.model.closingMessage
 import com.itsluminous.clearmovie.share.SharingAppProvider
 import com.itsluminous.clearmovie.ui.editor.EDITOR_TIMELINE_TAG
 import com.itsluminous.clearmovie.ui.home.HOME_LIST_TAG
@@ -546,7 +547,9 @@ class ShareDeviceTest {
 
         val project = waitForProject { it.items().size == 2 && it.presetId == id }
         assertThat(project.main.clips.first()).isInstanceOf(IntroClip::class.java)
-        assertThat(project.main.clips.last()).isInstanceOf(EndingClip::class.java)
+        // The preset's spoken ending is the closing message over the last item (cm-ending-audio).
+        assertThat(project.main.clips.none { it is EndingClip }).isTrue()
+        assertThat(project.closingMessage()).isNotNull()
         assertThat(project.names()).containsExactly("t1_photo_blue.png", "t2_photo_quadrants.png").inOrder()
         finishAll()
         runBlocking { app.projectRepository.close() }

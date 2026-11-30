@@ -39,17 +39,17 @@ import java.io.File
  * changes item. On the emulator's SwiftShader GL, while a draw left texture
  * unit 1 active, after most item switches some of the next frames (often
  * every third frame for up to about 0.8 s) showed the MAIN clip's picture
- * where the frame layer should be (no frame, no strip). This exports an 11 s
+ * where the frame layer should be (no frame, no strip). This exports an 8 s
  * framed video whose rows switch item at these boundaries: intro to clip, a
  * crossfade, a wipe, cuts from video to photo and back, a clip with a blurred
- * background, the last clip's held frame under the spoken ending, two
- * captions starting and ending, and a picture in picture appearing and going.
+ * background, the spoken ending starting over the last items, two captions
+ * starting and ending, and a picture in picture appearing and going.
  * It checks the frame's blue strip on every frame the frame row covers.
  * Without the fix it found 28-32 bad frames of 269 in three runs: after the
  * captions, the picture in picture, the wipe's start, both transitions' ends
  * and the cut back to video (once, the intro cut). The crossfade's start, the
- * cut to the photo and the cut to the ending are checked too but did not
- * trigger it there.
+ * cut to the photo and the cut to the ending (a held frame before
+ * cm-ending-audio) were checked too but did not trigger it there.
  */
 @UnstableApi
 @RunWith(AndroidJUnit4::class)
@@ -78,8 +78,8 @@ class LayerSwitchRenderTest {
                 .setTransition(main[0].id, Transition(TransitionKind.CROSSFADE, TRANSITION_MS))
                 .setTransition(main[1].id, Transition(TransitionKind.WIPE_LEFT, TRANSITION_MS))
         // MAIN: intro 0-2.0 s, clips 2.0-3.5, 3.1-4.6 (crossfade 3.1-3.5) and 4.2-5.7 s
-        // (wipe 4.2-4.6), the photo 5.7-6.5 s, the last clip 6.5-8.0 s, then the spoken
-        // ending to 11.0 s under that clip's held frame. Each caption and the picture in
+        // (wipe 4.2-4.6), the photo 5.7-6.5 s and the last clip 6.5-8.0 s, the spoken ending
+        // over the last 3 s (5.0-8.0 s). Each caption and the picture in
         // picture starts 0.2 s after a MAIN switch and ends 0.4 s or more before the next.
         for (startMs in listOf(2_200L, 6_700L)) {
             project = project.addTimedClip(TextClip(ids.clipId(), startMs = startMs, durationMs = 500, text = "Hi"), ids = ids)
@@ -172,7 +172,7 @@ class LayerSwitchRenderTest {
     }
 
     private companion object {
-        /** Each video clip's trimmed length, short so the export is 11 s (17.8 s before) on slow CI emulators. */
+        /** Each video clip's trimmed length, short so the export is 8 s (17.8 s, then 11 s, before) on slow CI emulators. */
         const val CLIP_MS = 1_500L
 
         /** At most half of [CLIP_MS] (Timeline.maxTransitionMs); the second clip has a transition at each end. */

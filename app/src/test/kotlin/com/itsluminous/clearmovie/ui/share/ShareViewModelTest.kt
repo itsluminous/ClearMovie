@@ -42,6 +42,8 @@ import com.itsluminous.clearmovie.domain.model.ProjectId
 import com.itsluminous.clearmovie.domain.model.ThemeMode
 import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.domain.model.closingMessage
+import com.itsluminous.clearmovie.domain.model.totalDurationMs
 import com.itsluminous.clearmovie.testing.FakeMediaProvider
 import com.itsluminous.clearmovie.testing.FakeOtherAppProvider
 import com.itsluminous.clearmovie.testing.FakeUriGrants
@@ -583,8 +585,10 @@ class ShareViewModelTest {
             assertThat(project.presetId).isEqualTo(PresetId("event-frame"))
             val main = project.main.clips
             assertThat(main.first()).isInstanceOf(IntroClip::class.java)
-            assertThat(main.last()).isInstanceOf(EndingClip::class.java)
-            assertThat(main.drop(1).dropLast(1).map { (it as? PhotoClip)?.media ?: (it as VideoClip).media })
+            // Its spoken ending is the closing message over the last item, not a clip on MAIN (cm-ending-audio).
+            assertThat(main.none { it is EndingClip }).isTrue()
+            assertThat(project.closingMessage()!!.endMs).isEqualTo(project.totalDurationMs())
+            assertThat(main.drop(1).map { (it as? PhotoClip)?.media ?: (it as VideoClip).media })
                 .containsExactly(MediaRef.Store(a.toString()), MediaRef.Store(b.toString()))
                 .inOrder()
             assertThat(project.tracks.flatMap { it.clips }.any { it is com.itsluminous.clearmovie.domain.model.OverlayClip }).isTrue()

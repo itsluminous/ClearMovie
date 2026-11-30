@@ -125,12 +125,6 @@ fun ThumbStripContent(
         CardThumb(clip, modifier)
         return
     }
-    if (clip is EndingClip && clip.kind == EndingKind.AUDIO) {
-        Box(modifier, contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_music_note), contentDescription = null, modifier = Modifier.size(24.dp))
-        }
-        return
-    }
     BoxWithConstraints(modifier) {
         val cellDp = (maxHeight.value * 4.0 / 3).coerceAtLeast(32.0)
         val bucket = ThumbPlan.bucketOf(msPerDp)

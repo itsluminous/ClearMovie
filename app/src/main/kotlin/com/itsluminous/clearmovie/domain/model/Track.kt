@@ -58,7 +58,7 @@ enum class PresetRole {
     @SerialName("frameMusic")
     FRAME_MUSIC,
 
-    /** The spoken ending, under the held last frame. */
+    /** The spoken ending: one voice item, pinned to the end of the video over the last items (cm-ending-audio). */
     @SerialName("closingMessage")
     CLOSING_MESSAGE,
 }

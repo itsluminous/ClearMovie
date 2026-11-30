@@ -33,7 +33,7 @@ class InsertTest {
 
     @Test
     fun `MAIN keeps the intro first and the ending last`() {
-        val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a")), ids = ids)
+        val p = Fixtures.videoEndingProject().addToMain(listOf(Fixtures.photo("a")), ids = ids)
         val intro =
             p.main.clips
                 .first()
@@ -165,7 +165,7 @@ class InsertTest {
 
     @Test
     fun `addToMain appends before the ending or at a content position`() {
-        val p = Fixtures.presetProject()
+        val p = Fixtures.videoEndingProject()
         val two = p.addToMain(listOf(Fixtures.photo("a"), Fixtures.video("b")), ids = ids).assertValid()
         assertThat(two.mainIds().subList(1, 3)).containsExactly("a", "b").inOrder()
         assertThat(two.main.clips.last()).isInstanceOf(EndingClip::class.java)

@@ -10,7 +10,9 @@ enum class RowClipKind { TEXT, PHOTO, VIDEO, OVERLAY, SOUND }
 
 /**
  * One item on a row other than MAIN. [text] is a caption's words. [resize]
- * is where its handles may take each side (null: no handles).
+ * is where its handles may take each side (null: no handles). [ending] is
+ * the closing message (cm-ending-audio): it is named the Ending on it, and
+ * nothing goes after it, as on MAIN.
  */
 data class RowClip(
     val id: ClipId,
@@ -19,6 +21,7 @@ data class RowClip(
     val kind: RowClipKind,
     val text: String? = null,
     val resize: ResizeRange? = null,
+    val ending: Boolean = false,
 )
 
 /** A "+" on a row other than MAIN: a new item goes on [side] of [anchor]; [xDp] is its centre on the time span. */
@@ -88,9 +91,10 @@ object TimedRowGeometry {
         sel?.let { c ->
             val outward = if (handles != null) TimelineGeometry.DISPLACE_DP else half
             out +=
-                listOf(
+                listOfNotNull(
                     TimedPlus(c.id, InsertSide.BEFORE, zoom.xOf(c.startMs.toDouble()) - outward).kept(),
-                    TimedPlus(c.id, InsertSide.AFTER, zoom.xOf(c.endMs.toDouble()) + outward).kept(),
+                    // Nothing goes after the closing message: it ends with the video.
+                    TimedPlus(c.id, InsertSide.AFTER, zoom.xOf(c.endMs.toDouble()) + outward).kept().takeUnless { c.ending },
                 ).filter(::clear)
         }
         return out.sortedBy { it.xDp }

@@ -55,9 +55,10 @@ object ProjectFactory {
      * | Music (frame's)    | AUDIO, MUSIC  | (mixed)      |
      * | Closing message    | AUDIO, VOICE  | (mixed)      |
      *
-     * MAIN starts with the intro and ending. The frame and its music follow the
-     * frame span (after the intro, to the end, or to the ending when the frame
-     * does not cover it); the closing message follows a spoken ending. The
+     * MAIN starts with the intro and a video ending. The frame and its music
+     * follow the frame span (after the intro, to the end, or to a video ending
+     * when the frame does not cover it); a spoken ending is the closing
+     * message, pinned to the end of the video over the last items. The
      * preset's shape, caption style, photo length, fit, effects, ducking and
      * default voice are copied into the project. A bound file whose length is under
      * [Limits.MIN_CLIP_MS] or over [Limits.MAX_MEDIA_MS] is refused with
@@ -75,7 +76,8 @@ object ProjectFactory {
         val mainClips = mutableListOf<MainClip>()
         if (preset.intro != null && media.introMs != null) mainClips += IntroClip(ids.clipId(), media.introMs, media = media.intro)
         val ending = preset.ending?.takeIf { media.endingMs != null }
-        if (ending != null) mainClips += EndingClip(ids.clipId(), media.endingMs!!, ending.kind, media = media.ending)
+        // A spoken ending is the closing message alone, over the last items (cm-ending-audio); only a video goes on MAIN.
+        if (ending?.kind == EndingKind.VIDEO) mainClips += EndingClip(ids.clipId(), media.endingMs!!, ending.kind, media = media.ending)
 
         val text = Track(ids.trackId(), TrackType.TEXT)
         val main = Track(ids.trackId(), TrackType.MAIN, clips = mainClips)

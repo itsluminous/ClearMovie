@@ -51,10 +51,11 @@ class PreviewScheduleTest {
     }
 
     @Test
-    fun `MAIN is one playlist with the intro full frame, the items in the window and the held last frame`() {
+    fun `MAIN is one playlist with the intro full frame and the items in the window, with nothing after them`() {
         val s = schedule(presetProject(Fixtures.photo("a"), Fixtures.video("b")))
         assertCovers(s.main.map { it.startUs to it.durationUs }, s.durationUs)
-        assertThat(s.main).hasSize(4)
+        // A spoken ending holds no frame: it is the closing message, a sound lane over the last items.
+        assertThat(s.main).hasSize(3)
         val intro = s.main[0]
         assertThat(intro.placement).isEqualTo(Placement.FullFrame)
         assertThat((intro.content as MainContent.Video).media).isEqualTo(MediaRef.Preset(PresetSlot.INTRO))
@@ -62,12 +63,11 @@ class PreviewScheduleTest {
         assertThat(photo.content).isEqualTo(MainContent.Still(Source.Photo(Fixtures.media("a"))))
         assertThat((photo.placement as Placement.Window).rect).isEqualTo(preset.frame!!.contentRect)
         assertThat(s.main[2].content).isInstanceOf(MainContent.Video::class.java)
-        // The spoken ending holds the video's last frame, where the video was drawn.
-        val held = (s.main[3].content as MainContent.Still).source as Source.VideoFrame
-        assertThat(held.media).isEqualTo(Fixtures.media("b"))
+        assertThat(s.main[2].startUs + s.main[2].durationUs).isEqualTo(s.durationUs)
+        assertThat(s.sounds.map { it.role }).contains(AudioLayerRole.CLOSING_MESSAGE)
         assertThat(s.mainIndexAt(0)).isEqualTo(0)
         assertThat(s.mainIndexAt(6_500_000)).isEqualTo(1)
-        assertThat(s.mainIndexAt(s.durationUs + 5)).isEqualTo(3)
+        assertThat(s.mainIndexAt(s.durationUs + 5)).isEqualTo(2)
     }
 
     @Test

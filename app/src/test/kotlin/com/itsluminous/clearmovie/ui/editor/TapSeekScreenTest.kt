@@ -177,7 +177,8 @@ class TapSeekScreenTest {
 
     @Test
     fun `while playing, the view goes on following the cursor after a tap, but not after a swipe along the time`() {
-        val h = show(playing = true)
+        // A last photo as long as the spoken ending once was on MAIN: the video is wider than the view, so it swipes.
+        val h = show(project.addToMain(listOf(Fixtures.photo("p6", 6000))), playing = true)
         val m1 = h.project.clip(ClipId("m1"))!!
         tapMiddle(h, m1.id, m1.startMs, m1.endMs)
         // The cursor runs out of view (here: to 1 s, left of the view): the view follows it.

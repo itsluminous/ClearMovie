@@ -130,7 +130,8 @@ class TransitionsTest {
 
     @Test
     fun `Apply to all sets every junction in one undo step`() {
-        val editor = ProjectEditor(Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a"), Fixtures.photo("b")), ids = ids), ids)
+        val editor =
+            ProjectEditor(Fixtures.videoEndingProject().addToMain(listOf(Fixtures.photo("a"), Fixtures.photo("b")), ids = ids), ids)
         assertThat(editor.edit { applyTransitionToAll(Transition(TransitionKind.FADE_BLACK, 800)) }).isEqualTo(EditResult.Applied)
         assertThat(editor.undoDepth).isEqualTo(1)
         val clips = editor.project.mainClips
@@ -170,34 +171,24 @@ class TransitionsTest {
     }
 
     @Test
-    fun `the frame follows the intro and the closing message follows the ending`() {
+    fun `the frame follows the intro and the closing message ends with the video`() {
         val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a", 3000), Fixtures.photo("b", 3000)), ids = ids).assertValid()
         val frame = p.byRole(PresetRole.FRAME).clips.single()
         val music = p.byRole(PresetRole.FRAME_MUSIC).clips.single()
         val speech = p.byRole(PresetRole.CLOSING_MESSAGE).clips.single()
-        // Intro 6.5 s, two photos, spoken ending 6 s: 18.5 s.
-        assertThat(p.totalDurationMs()).isEqualTo(18_500)
+        // Intro 6.5 s and two photos: 12.5 s. The 6 s spoken ending adds no time: it is over the last items.
+        assertThat(p.totalDurationMs()).isEqualTo(12_500)
+        assertThat(p.mainClips.none { it is EndingClip }).isTrue()
         assertThat(frame.startMs).isEqualTo(6500)
-        // A spoken ending: the frame covers it (coverEnding auto).
-        assertThat(frame.endMs).isEqualTo(18_500)
+        assertThat(frame.endMs).isEqualTo(12_500)
         assertThat(music.startMs to music.endMs).isEqualTo(frame.startMs to frame.endMs)
-        assertThat(speech.startMs to speech.endMs).isEqualTo(12_500L to 18_500L)
+        assertThat(speech.startMs to speech.endMs).isEqualTo(6500L to 12_500L)
 
-        // A transition into the ending moves the ending and the closing message earlier.
-        val ending =
-            p.main.clips
-                .last()
-                .id
-        val beforeEnding = p.main.clips[p.main.clips.lastIndex - 1].id
-        val t = p.setTransition(beforeEnding, crossfade).assertValid()
-        assertThat(
-            t
-                .byRole(PresetRole.CLOSING_MESSAGE)
-                .clips
-                .single()
-                .startMs,
-        ).isEqualTo(11_500)
-        assertThat(t.endingSlot()!!.clip.id).isEqualTo(ending)
+        // A transition before the last photo makes the video shorter: the closing message still ends with it.
+        val t = p.setTransition(ClipId("a"), crossfade).assertValid()
+        assertThat(t.totalDurationMs()).isEqualTo(12_500 - crossfade.durationMs)
+        assertThat(t.closingMessage()!!.endMs).isEqualTo(t.totalDurationMs())
+        assertThat(t.closingMessage()!!.durationMs).isEqualTo(6000)
 
         // Skipping the intro: the frame starts at 0.
         val noIntro =
@@ -214,9 +205,10 @@ class TransitionsTest {
                 .single()
                 .startMs,
         ).isEqualTo(0)
-        // Skipping the ending removes the closing message and its row.
-        val noEnding = p.deleteClip(ending).assertValid()
+        // Skipping the ending is deleting the closing message: its row goes, and the video keeps its length.
+        val noEnding = p.deleteClip(speech.id).assertValid()
         assertThat(noEnding.tracks.none { it.presetRole == PresetRole.CLOSING_MESSAGE }).isTrue()
+        assertThat(noEnding.totalDurationMs()).isEqualTo(p.totalDurationMs())
         assertThat(
             noEnding
                 .byRole(PresetRole.FRAME)
@@ -250,7 +242,7 @@ class TransitionsTest {
     fun `a growing anchored clip moves a clip it would cover to another row`() {
         // An ordinary overlay row holding a clip that follows the frame span, and a
         // short overlay before that span starts...
-        val base = Fixtures.presetProject()
+        val base = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a", 3000)), ids = ids)
         val follower = (base.byRole(PresetRole.FRAME).clips.single() as OverlayClip).copy(id = ClipId("follower"))
         val row = TrackId("ov")
         var p = base.addRow(TrackType.OVERLAY, id = row)

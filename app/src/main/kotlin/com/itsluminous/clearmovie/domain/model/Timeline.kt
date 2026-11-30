@@ -94,8 +94,8 @@ fun Project.endingSlot(): MainSlot? = mainLayout().lastOrNull()?.takeIf { it.cli
  * is from where the content after the intro starts (or 0) to the end of the
  * video, or, when the frame does not cover the ending, to where the content
  * before the ending stops. So the frame arrives and leaves with the content,
- * transitions included. Null for an [SpanAnchor.Ending] when there is no
- * ending.
+ * transitions included. For [SpanAnchor.Ending] it is the whole video, and
+ * the closing message takes its end (see `following`).
  */
 fun Project.anchorSpan(anchor: SpanAnchor): Pair<Long, Long>? =
     when (anchor) {
@@ -106,6 +106,6 @@ fun Project.anchorSpan(anchor: SpanAnchor): Pair<Long, Long>? =
         }
 
         SpanAnchor.Ending -> {
-            endingSlot()?.let { it.startMs to it.endMs }
+            0L to totalDurationMs()
         }
     }

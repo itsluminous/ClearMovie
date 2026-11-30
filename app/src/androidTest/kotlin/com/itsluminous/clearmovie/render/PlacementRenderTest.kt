@@ -37,8 +37,9 @@ import java.util.Locale
 
 /**
  * Placement and bitmap details the review asked to see in real exports:
- * translucent captions, rotation direction and bars, the held last frame of
- * a video, and refusing a clip longer than its file.
+ * translucent captions, rotation direction and bars, and refusing a clip
+ * longer than its file. (A spoken ending holds no frame since cm-ending-audio:
+ * `ClosingMessageRenderTest`.)
  */
 @UnstableApi
 @RunWith(AndroidJUnit4::class)
@@ -115,24 +116,6 @@ class PlacementRenderTest {
             if (!RenderHarness.close(got, want, 16)) failures += "$name ${got.toList()}"
         }
         assertWithMessage(failures.joinToString("; ")).that(failures).isEmpty()
-    }
-
-    /** A spoken ending after a video holds that video's last frame in the window. */
-    @Test
-    fun spokenEndingHoldsTheLastVideoFrame() {
-        val ids = SequentialIds("h")
-        val project =
-            ProjectFactory
-                .fromPreset(ProjectId("hold"), RenderHarness.preset, PresetMedia(introMs = 2000, frameMs = 12000, endingMs = 3000), ids)
-                .addToMain(listOf(VideoClip(ids.clipId(), fixture("clip_light.mp4"), sourceDurationMs = 3000)), ids = ids)
-        val out = RenderHarness.export(RenderPlanBuilder(RenderHarness.preset).build(project), "hold-last-video")
-        val f = frameAt(out.file, 6_500_000)
-        savePng(f, "hold-last-video-t6.5")
-        val window = RenderHarness.preset.frame!!.contentRect
-        val got = rgb(f, window.x + window.w * 0.5, window.y + window.h * 0.6)
-        val want = rgb(frameAt(File(RenderHarness.fixtureDir, "clip_light.mp4"), 2_900_000), 0.5, 0.6)
-        report("hold-last-video t=6.5 window ${got.toList()} last frame ${want.toList()}")
-        assertThat(RenderHarness.close(got, want, 14)).isTrue()
     }
 
     /** A clip that asks for more than its file holds fails the build instead of shifting later items. */

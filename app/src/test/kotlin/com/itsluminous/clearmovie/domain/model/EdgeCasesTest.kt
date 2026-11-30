@@ -14,21 +14,21 @@ class EdgeCasesTest {
 
     @Test
     fun `the frame music's fades shrink with it when the video gets shorter`() {
-        val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a", 3000)), ids = ids)
+        val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a", 3000), Fixtures.photo("b", 6000)), ids = ids)
         val music =
             p
                 .byRole(PresetRole.FRAME_MUSIC)
                 .clips
                 .single()
                 .id
-        // The frame span is 9 s: after the intro, through the spoken ending.
+        // The frame span is 9 s: the two photos after the intro.
         val faded = p.setAudioFades(music, 4500, 4500).assertValid()
         val editor = ProjectEditor(faded, ids)
-        assertThat(editor.edit { deleteClip(ClipId("a")) }).isEqualTo(EditResult.Applied)
+        assertThat(editor.edit { deleteClip(ClipId("b")) }).isEqualTo(EditResult.Applied)
         val clip = editor.project.requireClip(music) as AudioClip
-        assertThat(clip.durationMs).isEqualTo(6000)
+        assertThat(clip.durationMs).isEqualTo(3000)
         assertThat(clip.fadeInMs + clip.fadeOutMs).isAtMost(clip.durationMs)
-        assertThat(clip.fadeInMs).isEqualTo(3000)
+        assertThat(clip.fadeInMs).isEqualTo(1500)
     }
 
     @Test
@@ -177,35 +177,25 @@ class EdgeCasesTest {
     }
 
     @Test
-    fun `a closing message left without an ending goes with its row`() {
-        val p = Fixtures.presetProject()
+    fun `a closing message moved off the end of the video is put back by normalising`() {
+        val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a", 9000)), ids = ids)
         val voice = p.byRole(PresetRole.CLOSING_MESSAGE)
-        // A damaged state: the ending is gone but the closing message is still there.
-        val damaged = p.copy(tracks = p.tracks.map { if (it.type == TrackType.MAIN) it.copy(clips = it.clips.dropLast(1)) else it })
+        val closing = voice.clips.single() as AudioClip
+        // A damaged state: the closing message at the start of the video, with a dragged side.
+        val damaged = p.withTrackClips(voice.id, listOf(closing.copy(startMs = 0, detachedEndOffsetMs = -500)))
         assertThat(damaged.validate().map { it.rule }).contains(Violation.Rule.ANCHOR)
         val repaired = damaged.normalized().assertValid()
-        assertThat(repaired.track(voice.id)).isNull()
+        assertThat(repaired.closingMessage()).isEqualTo(closing)
+        assertThat(closing.endMs).isEqualTo(p.totalDurationMs())
     }
 
     @Test
-    fun `an ending-anchored sound on an ordinary row goes with its row when the ending is gone`() {
+    fun `only the closing message row's sound follows the end of the video`() {
         val p = Fixtures.presetProject()
         val voice = p.byRole(PresetRole.CLOSING_MESSAGE)
         val plain = p.copy(tracks = p.tracks.map { if (it.id == voice.id) it.copy(presetRole = null) else it })
-        val noEnding =
-            plain.copy(
-                tracks =
-                    plain.tracks.map {
-                        if (it.type ==
-                            TrackType.MAIN
-                        ) {
-                            it.copy(clips = it.clips.dropLast(1))
-                        } else {
-                            it
-                        }
-                    },
-            )
-        assertThat(noEnding.normalized().assertValid().track(voice.id)).isNull()
+        assertThat(plain.validate().map { it.rule }).contains(Violation.Rule.ANCHOR)
+        assertThat(plain.closingMessage()).isNull()
     }
 
     @Test
@@ -275,7 +265,7 @@ class EdgeCasesTest {
 
     @Test
     fun `the user's items never go on the rows a preset manages`() {
-        val p = Fixtures.presetProject()
+        val p = Fixtures.presetProject(SequentialIds("pp"))
         val frameRow = p.byRole(PresetRole.FRAME)
         val frame = frameRow.clips.single()
         // "+" next to the frame: the frame row is free before the frame starts, but the overlay goes on a row of its own.

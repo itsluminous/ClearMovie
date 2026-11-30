@@ -25,8 +25,8 @@ import java.util.Locale
  * Ducking, measured on the exported AAC track. Each source is a pure tone,
  * so its level can be read out of the mix: music 1000 Hz (the frame's
  * soundtrack), clip sound 440 Hz, a voice row 550 Hz, the closing message
- * 300 Hz. Timeline: intro 0-2, photo 2-5, video 5-8, photo 8-11, held last
- * frame 11-14 under the closing message; music 2-14; voice 9.5-12.5.
+ * 300 Hz. Timeline: intro 0-2, photo 2-5, video 5-8, photos 8-11 and 11-14,
+ * the closing message over the last one (11-14); music 2-14; voice 9.5-12.5.
  */
 @UnstableApi
 @RunWith(AndroidJUnit4::class)
@@ -42,6 +42,7 @@ class DuckingRenderTest {
                         PhotoClip(ids.clipId(), fixture("photo_quadrants.png"), 3000),
                         VideoClip(ids.clipId(), fixture("clip_dark.mp4"), sourceDurationMs = 3000),
                         PhotoClip(ids.clipId(), fixture("photo_blue.png"), 3000),
+                        PhotoClip(ids.clipId(), fixture("photo_quadrants.png"), 3000),
                     ),
                     ids = ids,
                 ).addTimedClip(
