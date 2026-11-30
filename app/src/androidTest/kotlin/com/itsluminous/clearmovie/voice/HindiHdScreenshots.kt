@@ -163,9 +163,9 @@ class HindiHdScreenshots {
             waitFor(hasTestTag(rowEndPlusTag(voiceRow.value)))
             compose.onNodeWithTag(rowEndPlusTag(voiceRow.value)).performClick()
             waitFor(hasTestTag(VOICE_CHOICE_TAG))
-            // 1. The voice menu, with the two new Indian voices.
+            // 1. The voice menu.
             compose.onNodeWithTag(VOICE_CHOICE_TAG).performClick()
-            waitFor(hasTestTag("${VOICE_CHOICE_TAG}_indian_female_2"))
+            waitFor(hasTestTag("${VOICE_CHOICE_TAG}_indian_female"))
             shot("$prefix-1-menu")
             compose.onNodeWithTag("${VOICE_CHOICE_TAG}_indian_male").performClick()
             // The pack dialog for English words first: Not now, then Spoken in Hindi.
@@ -176,8 +176,8 @@ class HindiHdScreenshots {
             compose.onNodeWithTag("${VOICE_LANGUAGE_TAG}_hindi").performClick()
             // 2. A new voice for Hindi words: the dialog lists Hindi HD with its size.
             compose.onNodeWithTag(VOICE_CHOICE_TAG).performClick()
-            waitFor(hasTestTag("${VOICE_CHOICE_TAG}_indian_female_2"))
-            compose.onNodeWithTag("${VOICE_CHOICE_TAG}_indian_female_2").performClick()
+            waitFor(hasTestTag("${VOICE_CHOICE_TAG}_indian_female"))
+            compose.onNodeWithTag("${VOICE_CHOICE_TAG}_indian_female").performClick()
             waitFor(hasTestTag(VOICE_PACK_DIALOG_TAG))
             shot("$prefix-2-pack-hindi-hd")
             compose.onNodeWithText(h.context.getString(R.string.media_access_not_now)).performClick()

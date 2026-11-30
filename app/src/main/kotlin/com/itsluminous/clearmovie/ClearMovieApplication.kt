@@ -13,9 +13,11 @@ import com.itsluminous.clearmovie.data.project.ProjectRepository
 import com.itsluminous.clearmovie.data.settings.GeminiAccess
 import com.itsluminous.clearmovie.data.settings.SettingsRepository
 import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
+import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.di.ApplicationScope
 import com.itsluminous.clearmovie.domain.model.AppSettings
 import com.itsluminous.clearmovie.ui.theme.applyNightMode
+import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -71,6 +73,10 @@ class ClearMovieApplication :
     @Inject
     lateinit var gemini: GeminiAccess
 
+    /** The voice pack's tools, made off the main thread only for the tidy-up below (cm-voice-trim). */
+    @Inject
+    lateinit var voiceTools: Lazy<VoiceTools>
+
     @Inject
     @ApplicationScope
     lateinit var appScope: CoroutineScope
@@ -105,6 +111,9 @@ class ClearMovieApplication :
             // A deleted preset whose last video is gone takes its files with it.
             runCatching { presetStore.sweepRetired() }
             runCatching { mediaAccess.reconcileGrants(contentResolver.persistedUriPermissions.map { it.uri.toString() }) }
+            // The files of voices earlier versions offered and this one does not (Piper's Hindi voices, Hindi HD's
+            // voices file) are freed on their own, so nobody has to find and remove them (cm-voice-trim).
+            runCatching { voiceTools.get().clearRetired() }
         }
     }
 }

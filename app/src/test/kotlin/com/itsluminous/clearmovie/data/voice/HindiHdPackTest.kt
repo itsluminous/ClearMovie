@@ -142,9 +142,9 @@ class HindiHdPackTest {
         assertThat(HindiModel.of(6_800_000_000)).isEqualTo(HindiModel.FULL)
         assertThat(HindiModel.of(7_300_000_000)).isEqualTo(HindiModel.FULL)
         assertThat(manifest.hindiSpeech(HindiModel.SMALL).map { it.file }).containsExactly("speech-hindi.zip")
-        assertThat(manifest.hindiSpeech(HindiModel.LIGHT).map { it.file }).containsExactly("voices-hindi-hd.zip", "speech-hindi-hd.zip")
+        assertThat(manifest.hindiSpeech(HindiModel.LIGHT).map { it.file }).containsExactly("speech-hindi-hd.zip")
         assertThat(manifest.hindiSpeech(HindiModel.FULL).map { it.file })
-            .containsExactly("voices-hindi-hd.zip", "speech-hindi-hd.zip", "speech-hindi-hd-rescore.zip")
+            .containsExactly("speech-hindi-hd.zip", "speech-hindi-hd-rescore.zip")
         // A pack without Hindi HD falls back to the small recognizer.
         assertThat(base.hindiSpeech(HindiModel.FULL).map { it.file }).containsExactly("speech-hindi.zip")
     }
@@ -154,16 +154,16 @@ class HindiHdPackTest {
         assertThat(store(HindiModel.SMALL).missing(SpokenLanguage.HINDI).map { it.file })
             .containsExactly("voices.zip", "engine-x86_64.zip", "speech-hindi.zip")
         assertThat(store(HindiModel.LIGHT).missing(SpokenLanguage.HINDI).map { it.file })
-            .containsExactly("voices.zip", "engine-x86_64.zip", "voices-hindi-hd.zip", "speech-hindi-hd.zip")
+            .containsExactly("voices.zip", "engine-x86_64.zip", "speech-hindi-hd.zip")
         assertThat(store(HindiModel.FULL).missing(SpokenLanguage.HINDI).map { it.file })
-            .containsExactly("voices.zip", "engine-x86_64.zip", "voices-hindi-hd.zip", "speech-hindi-hd.zip", "speech-hindi-hd-rescore.zip")
+            .containsExactly("voices.zip", "engine-x86_64.zip", "speech-hindi-hd.zip", "speech-hindi-hd-rescore.zip")
         // The small recognizer already here keeps working: Hindi asks for nothing more, and Settings offers Hindi HD.
         val s = store(HindiModel.FULL)
         addAll(s, voices, engine, small)
         assertThat(s.missing(SpokenLanguage.HINDI)).isEmpty()
         assertThat(s.asrDir(SpokenLanguage.HINDI).path).endsWith("asr/hi")
         assertThat(s.hindiHdMissing().map { it.file })
-            .containsExactly("voices-hindi-hd.zip", "speech-hindi-hd.zip", "speech-hindi-hd-rescore.zip")
+            .containsExactly("speech-hindi-hd.zip", "speech-hindi-hd-rescore.zip")
         assertThat(store(HindiModel.SMALL).hindiHdMissing()).isEmpty()
     }
 
@@ -189,7 +189,7 @@ class HindiHdPackTest {
             .containsExactly("voices.zip", "engine-x86_64.zip", "speech-hindi.zip")
         // A pick above the phone's memory gets what the phone runs: no rescoring files on a 4 GB phone.
         assertThat(store(HindiModel.LIGHT).missing(SpokenLanguage.HINDI, hindi = HindiModel.FULL).map { it.file })
-            .containsExactly("voices.zip", "engine-x86_64.zip", "voices-hindi-hd.zip", "speech-hindi-hd.zip")
+            .containsExactly("voices.zip", "engine-x86_64.zip", "speech-hindi-hd.zip")
         assertThat(store(HindiModel.SMALL).missing(SpokenLanguage.HINDI, hindi = HindiModel.FULL).map { it.file })
             .containsExactly("voices.zip", "engine-x86_64.zip", "speech-hindi.zip")
         // Standard Hindi picked and added: nothing more is asked for, and Settings still offers Hindi HD.
@@ -197,14 +197,14 @@ class HindiHdPackTest {
         addAll(s, voices, engine, small)
         assertThat(s.missing(SpokenLanguage.HINDI, hindi = HindiModel.FULL)).isEmpty()
         assertThat(s.hindiHdMissing().map { it.file })
-            .containsExactly("voices-hindi-hd.zip", "speech-hindi-hd.zip", "speech-hindi-hd-rescore.zip")
+            .containsExactly("speech-hindi-hd.zip", "speech-hindi-hd-rescore.zip")
     }
 
     @Test
-    fun `removing Hindi HD goes back to standard Hindi and keeps the two voices, and standard Hindi can go once Hindi HD is here`() {
+    fun `removing Hindi HD goes back to standard Hindi, and standard Hindi can go once Hindi HD is here`() {
         val s = store(HindiModel.FULL)
         assertThat(s.hindiOnPhone()).isEqualTo(HindiOnPhone())
-        addAll(s, voices, engine, small, hdVoices, hd, rescore)
+        addAll(s, voices, engine, small, hd, rescore)
         val hdBytes = listOf(hd, rescore).sumOf { it.file.unpackedBytes }
         assertThat(s.hindiOnPhone()).isEqualTo(HindiOnPhone(hdBytes = hdBytes, standardBytes = small.file.unpackedBytes))
         assertThat(s.asrDir(SpokenLanguage.HINDI).path).endsWith(VoicePackFile.HD_MODEL)
@@ -216,12 +216,11 @@ class HindiHdPackTest {
         assertThat(s.asrDir(SpokenLanguage.HINDI).path).endsWith(VoicePackFile.HD_MODEL)
         assertThat(s.missing(SpokenLanguage.HINDI)).isEmpty()
 
-        // Hindi HD goes too: its model folder is gone, its voices file stays, and Hindi asks again.
+        // Hindi HD goes too: its model folder is gone, the pack's voices stay, and Hindi asks again.
         s.removeHindi(HindiModel.FULL)
         assertThat(s.hindiOnPhone()).isEqualTo(HindiOnPhone())
         assertThat(s.root.resolve(VoicePackFile.HD_MODEL).exists()).isFalse()
-        assertThat(s.hdVoicesReady()).isTrue()
-        assertThat(s.missing(null, VoiceChoice.INDIAN_FEMALE_2)).isEmpty()
+        assertThat(s.missing(null, VoiceChoice.INDIAN_FEMALE)).isEmpty()
         assertThat(s.missing(SpokenLanguage.HINDI, hindi = HindiModel.SMALL).map { it.file }).containsExactly("speech-hindi.zip")
         assertThat(s.missing(SpokenLanguage.HINDI).map { it.file }).containsExactly("speech-hindi-hd.zip", "speech-hindi-hd-rescore.zip")
     }
@@ -230,7 +229,7 @@ class HindiHdPackTest {
     fun `Settings can get standard Hindi back where the phone runs Hindi HD, and never offers it where it has no choice`() {
         val s = store(HindiModel.FULL)
         assertThat(s.standardHindiMissing().map { it.file }).containsExactly("voices.zip", "engine-x86_64.zip", "speech-hindi.zip")
-        addAll(s, voices, engine, hdVoices, hd, rescore)
+        addAll(s, voices, engine, hd, rescore)
         // Hindi HD here: standard Hindi is still offered, to switch back to.
         assertThat(s.missing(SpokenLanguage.HINDI)).isEmpty()
         assertThat(s.standardHindiMissing().map { it.file }).containsExactly("speech-hindi.zip")
@@ -242,7 +241,7 @@ class HindiHdPackTest {
     @Test
     fun `removing Hindi HD also removes what was downloaded of its files, and only of them`() {
         val s = store(HindiModel.FULL)
-        addAll(s, voices, engine, hdVoices, hd)
+        addAll(s, voices, engine, hd)
         val r = listed(rescore)
         val checked = s.pieceFile(r.pieces[0].file).apply { parentFile?.mkdirs() }.also { it.writeText("piece") }
         val part = s.piecePart(r.pieces[1].file).also { it.writeText("half") }
@@ -257,7 +256,7 @@ class HindiHdPackTest {
     @Test
     fun `with standard Hindi here, removing Hindi HD hands recognition back to it`() {
         val s = store(HindiModel.LIGHT)
-        addAll(s, voices, engine, small, hdVoices, hd)
+        addAll(s, voices, engine, small, hd)
         s.removeHindi(HindiModel.LIGHT)
         assertThat(s.asrDir(SpokenLanguage.HINDI).path).endsWith("asr/hi")
         assertThat(s.root.resolve("asr/hi/am/final.mdl").readText()).isEqualTo("small")
@@ -266,15 +265,69 @@ class HindiHdPackTest {
     }
 
     @Test
-    fun `a voice of Hindi HD needs only its voices file`() {
+    fun `Hindi HD's voices file is never asked for or taken in, and the pack's own voices file speaks`() {
+        // cm-voice-trim: it held only the two retired Indian voices beside the pack's six.
+        for (model in HindiModel.entries) {
+            assertThat(manifest.hindiSpeech(model).map { it.part }).doesNotContain(VoicePackFile.VOICES_HI_HD)
+            assertThat(manifest.fitsPhone(listed(hdVoices), "x86_64", model)).isFalse()
+            assertThat(store(model).missing(SpokenLanguage.HINDI).map { it.file }).doesNotContain("voices-hindi-hd.zip")
+            assertThat(store(model).hindiHdMissing().map { it.file }).doesNotContain("voices-hindi-hd.zip")
+        }
         val s = store(HindiModel.LIGHT)
         addAll(s, voices, engine)
         assertThat(s.missing(null, VoiceChoice.INDIAN_MALE)).isEmpty()
-        assertThat(s.missing(null, VoiceChoice.INDIAN_FEMALE_2).map { it.file }).containsExactly("voices-hindi-hd.zip")
         assertThat(s.voicesFile.path).endsWith("tts/voices.bin")
-        addAll(s, hdVoices)
-        assertThat(s.missing(null, VoiceChoice.INDIAN_FEMALE_2)).isEmpty()
-        assertThat(s.voicesFile.readText()).isEqualTo("eight")
+        // Chosen by hand from the folder's page: refused, and nothing is unpacked.
+        val added = s.addDownloaded(listed(hdVoices), listOf(write("voices-hindi-hd.zip")))
+        assertThat(added.added).isEmpty()
+        assertThat(s.root.resolve("tts-hd").exists()).isFalse()
+        // The app's own manifest leaves it out altogether; the folder keeps it for older versions.
+        assertThat((base + addOn.withoutRetiredVoices()).files.map { it.file }).doesNotContain("voices-hindi-hd.zip")
+        assertThat(addOn.withoutRetiredVoices().files.map { it.file }).containsExactly("speech-hindi-hd.zip", "speech-hindi-hd-rescore.zip")
+    }
+
+    @Test
+    fun `what earlier versions added for the retired voices is cleared, and nothing else`() {
+        val s = store(HindiModel.FULL)
+        addAll(s, voices, engine, small, hd)
+        // As 0.0.8 left them: Hindi HD's voices file and Piper's Hindi voices, each with its marker,
+        // a download of each cut short, and a staging folder an unpack cut short left behind.
+        val left =
+            listOf(
+                s.root.resolve("tts-hd/voices.bin"),
+                s.root.resolve("tts-hd/LICENSE.txt"),
+                s.root.resolve(".added-voices-hindi-hd.zip"),
+                s.root.resolve("tts-piper/hi_IN-pratham-medium.onnx"),
+                s.root.resolve("tts-piper/tokens.txt"),
+                s.root.resolve(".added-voices-piper-hindi.zip"),
+                s.root.resolve(".download/voices-hindi-hd.zip.part"),
+                s.root.resolve(".download/voices-piper-hindi.zip.part"),
+                s.root.resolve(".staging-voices-piper-hi/tts-piper/tokens.txt"),
+                s.root.resolve(".staging-voices-hi-hd/tts-hd/voices.bin"),
+            )
+        for (f in left) {
+            f.parentFile?.mkdirs()
+            f.writeText("old")
+            // As the pack leaves its files: not writable.
+            f.setWritable(false, false)
+        }
+        val kept = s.downloadFile(listed(rescore)).also { it.writeText("rescore, half") }
+        val before = s.bytesOnDisk()
+        s.clearRetired()
+        for (f in left) assertThat(f.exists()).isFalse()
+        for (folder in listOf("tts-hd", "tts-piper", ".staging-voices-piper-hi", ".staging-voices-hi-hd")) {
+            assertThat(s.root.resolve(folder).exists()).isFalse()
+        }
+        assertThat(s.bytesOnDisk()).isLessThan(before)
+        // The rest of the pack is as it was: its voices, engine, both Hindi recognizers and the other download.
+        assertThat(kept.readText()).isEqualTo("rescore, half")
+        assertThat(s.missing(null, VoiceChoice.INDIAN_FEMALE)).isEmpty()
+        assertThat(s.missing(SpokenLanguage.HINDI)).isEmpty()
+        assertThat(s.hindiOnPhone().hd && s.hindiOnPhone().standard).isTrue()
+        assertThat(s.voicesFile.readText()).isEqualTo("six")
+        // Nothing to clear: nothing happens.
+        s.clearRetired()
+        assertThat(s.missing(null, VoiceChoice.INDIAN_FEMALE)).isEmpty()
     }
 
     @Test
@@ -303,13 +356,11 @@ class HindiHdPackTest {
     }
 
     @Test
-    fun `a phone with too little memory for Hindi HD's recognizer still takes its voices file for the two voices`() {
+    fun `a phone with too little memory for Hindi HD's recognizer gets standard Hindi and nothing of Hindi HD`() {
         val s = store(HindiModel.SMALL)
         addAll(s, voices, engine)
-        assertThat(s.missing(null, VoiceChoice.INDIAN_MALE_2).map { it.file }).containsExactly("voices-hindi-hd.zip")
-        assertThat(s.hdVoicesReady()).isFalse()
-        addAll(s, hdVoices)
-        assertThat(s.hdVoicesReady()).isTrue()
+        assertThat(s.missing(null, VoiceChoice.INDIAN_MALE)).isEmpty()
+        assertThat(s.hindiHdMissing()).isEmpty()
         assertThat(s.missing(SpokenLanguage.HINDI).map { it.file }).containsExactly("speech-hindi.zip")
     }
 
@@ -481,7 +532,7 @@ class HindiHdPackTest {
             .inOrder()
         assertThat(t.store.missing(SpokenLanguage.HINDI)).isEmpty()
         assertThat(t.store.asrDir(SpokenLanguage.HINDI).path).endsWith(VoicePackFile.HD_MODEL)
-        val total = listOf(voices, engine, hdVoices, hd).sumOf { it.file.bytes }
+        val total = listOf(voices, engine, hd).sumOf { it.file.bytes }
         assertThat(seen.last()).isEqualTo(PackProgress(total, total))
         assertThat(seen.all { it.done <= it.total }).isTrue()
     }

@@ -22,7 +22,7 @@ their imports.
 | `data.project` | `ProjectRepository` (autosave, named save, recovery), `AutosaveGuard`, `NewVideos` (new drafts), `ShareDrafts` (a share's pending draft), `ProjectMedia` (a project's files) | `ui` |
 | `data.preset` | `PresetStore`, the key-colour check, `LoudnessMeter`, `MediaProbe` | `ui` |
 | `data.media` | `MediaAccess`, `MediaResolver`, `MediaCopier`, `CopyBudget`, `MediaPermissions`, persisted grants, `newMainItems` (picked items to clips); for shares `ShareLinks`, `ShareTypes`, `CaptureOrder` and `CaptureDates`, `PendingShare` | `ui` |
-| `data.voice` | `VoicePackStore` (the voice pack on the phone, and taking in downloaded files), `VoiceEngine` (Vosk and Kokoro from the pack), `VoiceTools` / `PackVoiceTools` (a recording's words, and words to a new voice file); `VoiceSource` and `VoiceSources` (where voices come from), `SpokenVoices` (the phrase fitting and file every source shares), `PhoneVoiceSource`, `PhoneTts` / `AndroidPhoneTts` and `Wav` (the phone's own voices, cm-voice-phone-tts); `PiperVoiceSource` (Piper's Hindi voices, cm-voice-piper); `GeminiVoiceSource`, `GeminiSpeech` (the Gemini API client), `GeminiKeyStore` and `KeystoreCipher` (Google Gemini's voices with the user's own key, cm-voice-gemini); the pack download (cm-voice-pack-download): `PackDownloader`, `PackDownloadJob`, `PackDownloads`. `PackDownloader` and `GeminiSpeech` are the only code that uses the network | `ui` |
+| `data.voice` | `VoicePackStore` (the voice pack on the phone, and taking in downloaded files), `VoiceEngine` (Vosk and Kokoro from the pack), `VoiceTools` / `PackVoiceTools` (a recording's words, and words to a new voice file); `VoiceSource` and `VoiceSources` (where voices come from), `SpokenVoices` (the phrase fitting and file every source shares), `PhoneVoiceSource`, `PhoneTts` / `AndroidPhoneTts` and `Wav` (the phone's own voices, cm-voice-phone-tts); `GeminiVoiceSource`, `GeminiSpeech` (the Gemini API client), `GeminiKeyStore` and `KeystoreCipher` (Google Gemini's voices with the user's own key, cm-voice-gemini); the pack download (cm-voice-pack-download): `PackDownloader`, `PackDownloadJob`, `PackDownloads`. `PackDownloader` and `GeminiSpeech` are the only code that uses the network | `ui` |
 | `data.record` | `VoiceRecorder` (microphone to AAC in M4A), `MicSource` and `AudioRecordMic`, `VoiceRecordings` (the files, and removing unused ones) | `ui` |
 | `data.files` | `AppFiles` (where files live), `SafeFileName`, `StorageUsage` | `ui` |
 | `data.export` | `ExportStore`: the export's hidden-then-shown entry in `Movies/ClearMovie` | `ui` |
@@ -225,7 +225,7 @@ Android types, so all of it is tested on the JVM.
   turned off stays off and the rest take the ladder; schema 8 added a
   voice item's `voiceOver`, and its step rewrites nothing, so an older
   voice item plays its recording; schema 9 lets a voice be the phone's own
-  or Piper's; schema 10 makes a spoken ending the closing message alone,
+  or Piper's (whose ids now read as the Indian voices, cm-voice-trim); schema 10 makes a spoken ending the closing message alone,
   and its step rewrites nothing in the JSON: reading pins it after decoding,
   above, and flags the project to be saved back). Golden files under `app/src/test/resources/fixtures/project/` must
   round-trip byte for byte.
@@ -789,7 +789,9 @@ the screen; the playhead is saved by `EditorViewModel`.
   with each file marked by its folder, so its files unpack into the same
   `filesDir/voice-pack/v1/` and one Remove takes everything. Its parts:
   `voices-hi-hd` (a voices.bin with Kokoro hf_beta and hm_psi beside the
-  six of v1, for "Indian male voice 2" and "Indian female voice 2"),
+  six of v1, for the second Indian voices, which the app no longer offers:
+  `withoutRetiredVoices` drops it from the merged manifest and `fitsPhone`
+  refuses it, cm-voice-trim, and the folder keeps it for older versions),
   `speech-hi-hd` (Vosk `vosk-model-hi-0.22` without rescoring: am, conf,
   graph, ivector) and `speech-hi-hd-rescore` (its rescore and rnnlm
   folders), both into the one model folder `asr/hi-hd`. A zip over 100 MB
@@ -808,8 +810,8 @@ the screen; the playhead is saved by `EditorViewModel`.
   that runs only the small model is not asked. Settings > Storage shows Hindi
   HD (Download, which asks first with the pack dialog's own notice for no
   room, no connection, mobile data or a metered connection,
-  `PackDownloadNotice`; or Remove, which takes its model and rescoring files
-  and keeps its voices file) and, on a phone that runs Hindi HD, standard
+  `PackDownloadNotice`; or Remove, which takes its model and rescoring files)
+  and, on a phone that runs Hindi HD, standard
   Hindi (Download the same way, to switch back; Remove once Hindi HD is
   there). The download worker tags its work with the file names it fetches
   (`voice_pack_file:<name>`), so each row shows only its own download. The
@@ -853,8 +855,7 @@ the screen; the playhead is saved by `EditorViewModel`.
   (`hi-IN`, `en-IN`, `en-GB` or `en-US`; a malformed or unknown id is
   refused as an unknown enum value was; schema 9). A `VoiceSource` speaks
   the voices of its `kind`: `VoiceTools` (the pack) and the `VoiceSources`
-  list from `RecordModule`, today `PiperVoiceSource`, `PhoneVoiceSource`
-  then `GeminiVoiceSource`;
+  list from `RecordModule`, today `PhoneVoiceSource` then `GeminiVoiceSource`;
   a new source adds its own kind of `VoiceChoice` and goes into
   that list (`usesPack` is true for No change and the pack only). The controller asks
   the voice's own source to speak it, and every source makes its file
@@ -897,45 +898,21 @@ the screen; the playhead is saved by `EditorViewModel`.
   items. Tested with a fake engine (`RecordModule.testPhoneTts`, debug
   builds only): `PhoneVoiceDeviceTest`; `PhoneTtsRealCheck` (`-e
   cm.phonetts true`) renders with the device's real engine.
-- **Piper's Hindi voices** (cm-voice-piper). `PiperVoice` (`Source.PIPER`,
-  ids `piper_hindi_male` and `piper_hindi_female`, schema 9 as for phone
-  voices, which no release has written yet) is rhasspy's Piper `hi_IN`
-  pratham and priyamvada, medium, in k2-fsa's int8 export. They come in a
-  third add-on, `voice-packs/piper-hindi-v1/` (one zip, part
-  `voices-piper-hi`, into `tts-piper/`; manifest
-  `assets/voice-pack/manifest-piper-hindi-v1.json`, checked equal to the
-  folder's by a unit test, merged after Hindi HD's and pinned at the commit
-  that added the folder, `PIPER_HINDI_COMMIT`). They are CC BY-NC-SA 4.0,
-  for non-commercial use only: the zip carries the legal code and a
-  notice, the app carries both in
-  `assets/licenses/CC-BY-NC-SA-4.0-piper-hindi.txt` (with both model
-  cards), the Storage row's Licence shows it, and the pack dialog, the
-  Storage row and "Voice in the video" (its supporting line, while a Piper
-  voice is chosen) say so. `PiperVoiceSource` lists them where the pack runs
-  (its engine not known to fail) and its Piper file is in this app's
-  manifest, under the menu's "Voice pack" header after the pack's own
-  voices (`voiceGroup` groups `PACK` and `PIPER`), for Hindi only; they are
-  listed with the other sources, so only once Change voice is on. A Piper
-  voice needs the engine and its own file (`needsPiper`), never the voices
-  file, so choosing one asks for those as a pack voice asks for its files,
-  and an engine that fails takes them away with the pack's.
-  `PackVoiceTools.speak` makes them under the pack's lock: the app's Hindi
-  phonemes in Piper's espeak symbols (`PiperPhonemes`: affricates, `ɦ` and
-  the dental mark kept, which Kokoro's symbols drop, the nasal mark before
-  the length mark; English words through the voices file's dictionary when
-  it is here, else by rule, their Kokoro symbols mapped too), filtered to
-  its `tokens.txt`, each sentence spoken on its own by a VITS `OfflineTts`
-  (sherpa-onnx adds Piper's start, end and blank symbols) with 300 ms
-  between, then the shared
-  phrase fit and AAC file (`SpokenVoices`), so loudness and ducking treat
-  it as any voice. Settings > Storage has a Piper row (`PiperRow`,
-  `PiperOffer`): Download asks first with the pack's notice, Remove
-  (`VoicePackStore.removePiper`) takes its folder only; the whole pack's
-  Remove takes it too. `PiperVoiceDeviceTest` renders and exports with the
-  real engine when the engine zip and the Piper zip are under `piperpack/`
-  in the app's external files, and skips, saying why, without them or on an
-  app heap under 32 MB; `PiperScreenshots` (`-e pipershots <prefix>`)
-  takes its screens.
+- **Retired voices** (cm-voice-trim). Piper's two Hindi voices
+  (cm-voice-piper) and Hindi HD's second Indian voices are no longer
+  offered. Their ids (`piper_hindi_male`, `piper_hindi_female`,
+  `indian_male_2`, `indian_female_2`) read as the pack's Indian voice of
+  the same gender (`VoiceChoice.fromId`), in projects, presets and saved
+  screen state alike, and are never written again. The schema stays 10,
+  since every id written is one older versions read. A voice item made in
+  one keeps its `generated` file, so it plays and exports as before. Only
+  making it again uses the Indian voice. At start-up the app clears what
+  earlier versions added for them inside the pack's folder
+  (`VoicePackStore.clearRetired`: `tts-piper/`, `tts-hd/`, their markers,
+  downloads and staging folders), so nobody has to find and remove them.
+  The `voice-packs/piper-hindi-v1/` and `voice-packs/hindi-hd-v1/` folders
+  stay in the repository, since released versions download them at their
+  pinned commits.
 - **Gemini voices** (cm-voice-gemini). `GeminiVoice` (`Source.GEMINI`,
   stored as `gemini_charon`, `gemini_kore`, `gemini_orus` and
   `gemini_aoede`, in schema 9) is four of the Gemini API's prebuilt voices,

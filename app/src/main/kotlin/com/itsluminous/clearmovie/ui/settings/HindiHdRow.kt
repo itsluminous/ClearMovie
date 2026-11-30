@@ -174,9 +174,9 @@ internal fun RemoveDialog(
     )
 }
 
-/** A Hindi or Piper row's download progress: what it is doing, and its bar. */
+/** A Hindi row's download progress: what it is doing, and its bar. */
 @Composable
-internal fun DownloadProgress(download: PackDownloadState) {
+private fun DownloadProgress(download: PackDownloadState) {
     val progress = (download as? PackDownloadState.Running)?.progress
     StorageNote(
         when {
@@ -209,7 +209,7 @@ internal fun DownloadProgress(download: PackDownloadState) {
 
 /** Why the download for this row stopped, in the error colour. */
 @Composable
-internal fun DownloadError(failed: PackDownloadState.Failed) {
+private fun DownloadError(failed: PackDownloadState.Failed) {
     StorageNote(
         if (failed.error == PackDownloadError.NO_SPACE && failed.missingBytes > 0) {
             stringResource(R.string.pack_error_space, sizeText(failed.missingBytes))
@@ -236,14 +236,11 @@ internal fun HindiHdRow(
     onRemove: (HindiModel) -> Unit,
     /** False while Settings' Change voice is off (cm-voice-toggle): only Remove, nothing to download. */
     canDownload: Boolean = true,
-    /** Another part of the pack is being removed (cm-voice-piper: Piper's voices): this row only waits. */
-    otherBusy: Boolean = false,
 ) {
     val download = offer.download
     val mine = offer.downloadFor == offer.model && offer.model != HindiModel.SMALL
     val running = offer.running && mine
-    val ownBusy = (offer.running && !mine) || offer.busyRemoving
-    val busy = ownBusy || otherBusy
+    val busy = (offer.running && !mine) || offer.busyRemoving
     var confirm by rememberSaveable { mutableStateOf(false) }
     var remove by rememberSaveable { mutableStateOf(false) }
     // A download or a removal that starts closes the questions, so they never come back on their own.
@@ -258,19 +255,18 @@ internal fun HindiHdRow(
         stringResource(
             when {
                 offer.withPack -> R.string.settings_hindi_hd_offer_with_pack
-                offer.withVoices -> R.string.settings_hindi_hd_offer
                 else -> R.string.settings_hindi_hd_offer_no_voices
             },
             sizeText(offer.bytes),
             sizeText(offer.unpackedBytes),
         ) + lightNote
-    // Hindi HD is here but not all of it: the most accurate model's rescoring files, or its two voices.
+    // Hindi HD is here but not all of it: the most accurate model's rescoring files, or another of its files.
     val partialText =
         stringResource(
-            when {
-                offer.files.any { it.part == VoicePackFile.SPEECH_HI_HD_RESCORE } -> R.string.settings_hindi_hd_partial
-                offer.withVoices -> R.string.settings_hindi_hd_partial_voices
-                else -> R.string.settings_hindi_hd_partial_other
+            if (offer.files.any { it.part == VoicePackFile.SPEECH_HI_HD_RESCORE }) {
+                R.string.settings_hindi_hd_partial
+            } else {
+                R.string.settings_hindi_hd_partial_other
             },
             sizeText(offer.bytes),
         )
@@ -296,7 +292,7 @@ internal fun HindiHdRow(
             }
             // Why its download stopped, while it still has files to fetch.
             if (mine && offer.files.isNotEmpty()) (download as? PackDownloadState.Failed)?.let { DownloadError(it) }
-            if (offer.model != HindiModel.SMALL) BusyNote(offer, ownBusy, offer.model)
+            if (offer.model != HindiModel.SMALL) BusyNote(offer, busy, offer.model)
         },
         actions =
             when {
@@ -377,16 +373,13 @@ private fun BusyNote(
  * connection, with the [bytes] it downloads.
  */
 @Composable
-internal fun HindiDownloadDialog(
+private fun HindiDownloadDialog(
     title: String,
     text: String,
     bytes: Long,
     room: Long,
     onDownload: () -> Unit,
     onDismiss: () -> Unit,
-    /** Test tags of the dialog and its Download (the Piper row has its own, cm-voice-piper). */
-    tag: String = SETTINGS_HINDI_HD_CONFIRM_TAG,
-    downloadTag: String = SETTINGS_HINDI_HD_CONFIRM_DOWNLOAD_TAG,
 ) {
     val network = rememberNetwork()
     val context = LocalContext.current
@@ -403,7 +396,7 @@ internal fun HindiDownloadDialog(
         confirmButton = {
             TextButton(
                 onClick = onDownload,
-                modifier = Modifier.heightIn(min = 48.dp).testTag(downloadTag),
+                modifier = Modifier.heightIn(min = 48.dp).testTag(SETTINGS_HINDI_HD_CONFIRM_DOWNLOAD_TAG),
             ) { Text(stringResource(R.string.pack_download), maxLines = 1) }
         },
         dismissButton = {
@@ -411,7 +404,7 @@ internal fun HindiDownloadDialog(
                 Text(stringResource(R.string.media_access_not_now), maxLines = 1)
             }
         },
-        modifier = Modifier.testTag(tag),
+        modifier = Modifier.testTag(SETTINGS_HINDI_HD_CONFIRM_TAG),
     )
 }
 
@@ -427,14 +420,11 @@ internal fun StandardHindiRow(
     onDownload: (HindiModel) -> Unit,
     onCancel: () -> Unit,
     onRemove: (HindiModel) -> Unit,
-    /** Another part of the pack is being removed (cm-voice-piper: Piper's voices): this row only waits. */
-    otherBusy: Boolean = false,
 ) {
     val download = offer.download
     val mine = offer.downloadFor == HindiModel.SMALL
     val running = offer.running && mine
-    val ownBusy = (offer.running && !mine) || offer.busyRemoving
-    val busy = ownBusy || otherBusy
+    val busy = (offer.running && !mine) || offer.busyRemoving
     var confirm by rememberSaveable { mutableStateOf(false) }
     var remove by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(offer.running, offer.busyRemoving) {
@@ -483,7 +473,7 @@ internal fun StandardHindiRow(
                 }
             }
             if (mine && !offer.onPhone.standard) (download as? PackDownloadState.Failed)?.let { DownloadError(it) }
-            BusyNote(offer, ownBusy, HindiModel.SMALL)
+            BusyNote(offer, busy, HindiModel.SMALL)
         },
         actions =
             when {

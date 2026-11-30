@@ -215,12 +215,11 @@ class HindiHdDeviceTest {
             val stem = f.substringBeforeLast('.')
             voiced(File(dir, f), "hd-$stem-before-indian_male", before.getValue(f), VoiceChoice.INDIAN_MALE)
             voiced(File(dir, f), "hd-$stem-after-indian_male", after.getValue(f), VoiceChoice.INDIAN_MALE)
-            voiced(File(dir, f), "hd-$stem-after-indian_female_2", after.getValue(f), VoiceChoice.INDIAN_FEMALE_2)
-            voiced(File(dir, f), "hd-$stem-after-indian_male_2", after.getValue(f), VoiceChoice.INDIAN_MALE_2)
+            voiced(File(dir, f), "hd-$stem-after-indian_female", after.getValue(f), VoiceChoice.INDIAN_FEMALE)
         }
-        // Typed words with names and numbers in the two new voices.
+        // Typed words with names and numbers in the Indian voices.
         val typed = "राहुल और प्रियंका की शादी 25 दिसंबर 2026 को जयपुर में होगी। 1920 में बना यह महल 1,00,000 लोग देखते हैं।"
-        for (voice in listOf(VoiceChoice.INDIAN_FEMALE_2, VoiceChoice.INDIAN_MALE_2)) {
+        for (voice in listOf(VoiceChoice.INDIAN_FEMALE, VoiceChoice.INDIAN_MALE)) {
             val id = ProjectId(RandomIds.next())
             val made =
                 tools.speak(

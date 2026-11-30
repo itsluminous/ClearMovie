@@ -14,7 +14,7 @@ class GeminiVoiceTest {
             GeminiVoice.entries.map { it.id },
         ).containsExactly("gemini_charon", "gemini_kore", "gemini_orus", "gemini_aoede").inOrder()
         for (v in GeminiVoice.entries) assertThat(VoiceChoice.fromId(v.id)).isEqualTo(v)
-        val ids = VoiceChoice.entries.map { it.id } + PiperVoice.entries.map { it.id } + GeminiVoice.entries.map { it.id }
+        val ids = VoiceChoice.entries.map { it.id } + GeminiVoice.entries.map { it.id }
         assertThat(ids).containsNoDuplicates()
         for (bad in listOf("gemini", "gemini_", "GEMINI_KORE", "gemini_kore ", "gemini:Kore", "gemini_zephyr")) {
             assertThat(VoiceChoice.fromId(bad)).isNull()
@@ -29,8 +29,6 @@ class GeminiVoiceTest {
             assertThat(v.speaks(SpokenLanguage.ENGLISH)).isTrue()
             assertThat(v.forLanguage(SpokenLanguage.HINDI)).isEqualTo(v)
             assertThat(v.usesPack).isFalse()
-            assertThat(v.needsPiper).isFalse()
-            assertThat(v.needsHd).isFalse()
             assertThat(v.speaker).isEqualTo(-1)
             assertThat(v.accent).isNull()
         }

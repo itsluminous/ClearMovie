@@ -87,7 +87,7 @@ class GeminiVoiceSourceTest {
         assertThat(server.opens).isEqualTo(0)
         assertThat(GeminiVoice.entries.map { it.source }.toSet()).containsExactly(VoiceChoice.Source.GEMINI)
         assertThat(GeminiVoice.entries.all { it.speaks(SpokenLanguage.HINDI) && it.speaks(SpokenLanguage.ENGLISH) }).isTrue()
-        assertThat(GeminiVoice.entries.none { it.usesPack || it.needsPiper }).isTrue()
+        assertThat(GeminiVoice.entries.none { it.usesPack }).isTrue()
     }
 
     @Test

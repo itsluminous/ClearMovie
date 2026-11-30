@@ -68,7 +68,6 @@ import com.itsluminous.clearmovie.domain.model.GeminiVoice
 import com.itsluminous.clearmovie.domain.model.Limits
 import com.itsluminous.clearmovie.domain.model.PhoneLocale
 import com.itsluminous.clearmovie.domain.model.PhoneVoice
-import com.itsluminous.clearmovie.domain.model.PiperVoice
 import com.itsluminous.clearmovie.domain.model.SpokenLanguage
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.VoicePhrase
@@ -112,17 +111,8 @@ fun VoiceChoice.labelRes(): Int =
                 BuiltInVoice.BRITISH_FEMALE -> R.string.voice_british_female
                 BuiltInVoice.INDIAN_MALE -> R.string.voice_indian_male
                 BuiltInVoice.INDIAN_FEMALE -> R.string.voice_indian_female
-                BuiltInVoice.INDIAN_MALE_2 -> R.string.voice_indian_male_2
-                BuiltInVoice.INDIAN_FEMALE_2 -> R.string.voice_indian_female_2
                 BuiltInVoice.AMERICAN_MALE -> R.string.voice_american_male
                 BuiltInVoice.AMERICAN_FEMALE -> R.string.voice_american_female
-            }
-        }
-
-        is PiperVoice -> {
-            when (this) {
-                PiperVoice.HINDI_MALE -> R.string.voice_piper_hindi_male
-                PiperVoice.HINDI_FEMALE -> R.string.voice_piper_hindi_female
             }
         }
 
@@ -168,12 +158,12 @@ private fun voiceGroup(
 }
 
 /**
- * The menu group a voice of this source is listed in: the voice pack's own and Piper's (cm-voice-piper)
- * together, the phone's, or Google Gemini's (cm-voice-gemini, made online).
+ * The menu group a voice of this source is listed in: the voice pack's own, the phone's, or Google
+ * Gemini's (cm-voice-gemini, made online).
  */
 private fun VoiceChoice.Source.groupRes(): Int? =
     when (this) {
-        VoiceChoice.Source.PACK, VoiceChoice.Source.PIPER -> R.string.voice_group_pack
+        VoiceChoice.Source.PACK -> R.string.voice_group_pack
         VoiceChoice.Source.PHONE -> R.string.voice_group_phone
         VoiceChoice.Source.GEMINI -> R.string.voice_group_gemini
         VoiceChoice.Source.NONE -> null
@@ -338,9 +328,6 @@ internal fun VoiceChoiceField(
             when {
                 !menu.any -> stringResource(R.string.voice_not_on_phone)
 
-                // Piper's voices are licensed for non-commercial use only (cm-voice-piper): said beside them.
-                voice.needsPiper -> stringResource(R.string.voice_piper_licence_note)
-
                 // Gemini's voices are made online (cm-voice-gemini): said beside them, every time.
                 voice.source == VoiceChoice.Source.GEMINI -> stringResource(R.string.voice_gemini_note)
 
@@ -381,9 +368,6 @@ internal fun VoiceFields(
 
                     // A phone voice where the pack cannot run: typed words only, said before a recording is made.
                     forRecording && !voice.usesPack && menu.pack.isEmpty() -> stringResource(R.string.voice_words_not_on_phone)
-
-                    // Piper's voices are licensed for non-commercial use only (cm-voice-piper): said beside them.
-                    voice.needsPiper -> stringResource(R.string.voice_piper_licence_note)
 
                     // Gemini's voices are made online (cm-voice-gemini): said beside them, every time.
                     voice.source == VoiceChoice.Source.GEMINI -> stringResource(R.string.voice_gemini_note)
@@ -663,12 +647,6 @@ internal fun VoicePackDialog(voices: VoiceChoiceController) {
                     PackMode.CONFIRM -> {
                         Text(stringResource(R.string.pack_body, size(downloadBytes), size(unpacked)))
                         if (current.hindi != null) HindiChoice(current, ::size, voices::chooseHindi)
-                        // Piper's voices are not open source in the same way (cm-voice-piper): said before they download.
-                        if (current.files.any { it.part == VoicePackFile.VOICES_PIPER_HI }) {
-                            Text(
-                                stringResource(R.string.pack_piper_licence),
-                            )
-                        }
                         Text(stringResource(R.string.pack_privacy))
                         PackDownloadNotice(network, downloadBytes, current.room, ::size, Modifier.testTag(VOICE_PACK_WARNING_TAG))
                         BrowserInstead {
@@ -852,9 +830,7 @@ private fun HindiChoice(
                         stringResource(
                             when {
                                 option.model == HindiModel.SMALL -> R.string.pack_hindi_standard_body
-                                option.model == HindiModel.FULL && option.withVoices -> R.string.pack_hindi_hd_full
                                 option.model == HindiModel.FULL -> R.string.pack_hindi_hd_full_plain
-                                option.withVoices -> R.string.pack_hindi_hd_light
                                 else -> R.string.pack_hindi_hd_light_plain
                             },
                             size(option.bytes),

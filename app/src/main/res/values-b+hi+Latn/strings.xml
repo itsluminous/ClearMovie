@@ -721,8 +721,6 @@
     <string name="voice_british_female">British mahila awaaz</string>
     <string name="voice_indian_male">Bharatiya purush awaaz</string>
     <string name="voice_indian_female">Bharatiya mahila awaaz</string>
-    <string name="voice_indian_male_2">Bharatiya purush awaaz 2</string>
-    <string name="voice_indian_female_2">Bharatiya mahila awaaz 2</string>
     <string name="voice_american_male">American purush awaaz</string>
     <string name="voice_american_female">American mahila awaaz</string>
     <string name="voice_phone_hindi">Phone ki awaaz, Hindi</string>
@@ -800,22 +798,19 @@
     <string name="settings_remove_voice_pack">Hatayein</string>
     <string name="settings_remove_voice_pack_title">Awaaz pack hatayein?</string>
     <string name="settings_remove_voice_pack_body">Isse %1$s khaali hoga. Jo swar aap bana chuke hain woh aapke video mein rahenge. Naye banane ke liye pack phir jodein.</string>
-    <string name="pack_hindi_hd_full">Sabse sateek, saath mein do aur Bharatiya awaazein. %1$s aur judte hain.</string>
-    <string name="pack_hindi_hd_light">Zyada sateek, saath mein do aur Bharatiya awaazein. Is phone ke liye halka model. %1$s aur judte hain.</string>
     <string name="settings_hindi_hd_title">Hindi HD</string>
-    <string name="settings_hindi_hd_offer">Zyada sateek Hindi speech recognition aur do aur Bharatiya awaazein. Download: %1$s. Jodne ke baad yeh %2$s jagah lega.</string>
-    <string name="settings_hindi_hd_offer_with_pack">Zyada sateek Hindi speech recognition aur do aur Bharatiya awaazein. Download: %1$s, zaroori awaaz pack ke saath. Jodne ke baad yeh %2$s jagah lega.</string>
+    <string name="settings_hindi_hd_offer_with_pack">Zyada sateek Hindi speech recognition. Download: %1$s, zaroori awaaz pack ke saath. Jodne ke baad yeh %2$s jagah lega.</string>
     <string name="settings_hindi_hd_light_note">Is phone mein 8 GB se kam RAM hai, isliye ise halka model milta hai.</string>
-    <string name="settings_hindi_hd_low_memory">Hindi HD speech recognition ke liye kam se kam 4 GB RAM chahiye, isliye yeh phone normal recognition hi use karta hai. Do nayi Bharatiya awaazein phir bhi chalti hain: unhein jodne ke liye awaaz ki row mein koi ek chunein.</string>
-    <string name="settings_hindi_hd_added">Jud gaya. Hindi speech recognition isi se hoti hai, aur do nayi Bharatiya awaazein awaazon ki list mein hain.</string>
+    <string name="settings_hindi_hd_low_memory">Hindi HD speech recognition ke liye kam se kam 4 GB RAM chahiye, isliye yeh phone normal recognition hi use karta hai.</string>
+    <string name="settings_hindi_hd_added">Jud gaya. Hindi speech recognition isi se hoti hai.</string>
     <string name="settings_storage_cache_note">Zaroorat par phir ban jaati hain</string>
     <string name="settings_value_not_added">Nahin juda</string>
     <string name="settings_value_unavailable">Uplabdh nahin</string>
     <string name="settings_value_downloading">Download ho raha hai</string>
     <string name="settings_hindi_hd_download_title">Hindi HD download karein?</string>
     <string name="settings_hindi_hd_remove_title">Hindi HD hatayein?</string>
-    <string name="settings_hindi_hd_remove_body">Isse %1$s khaali hoga. Hindi speech recognition phir normal Hindi se hogi. Do aur Bharatiya awaazein bani rahengi.</string>
-    <string name="settings_hindi_hd_remove_body_none">Isse %1$s khaali hoga. Agli baar Hindi words ki zaroorat padne par ClearMovie poochhega ki kaun si Hindi download karni hai. Do aur Bharatiya awaazein bani rahengi.</string>
+    <string name="settings_hindi_hd_remove_body">Isse %1$s khaali hoga. Hindi speech recognition phir normal Hindi se hogi.</string>
+    <string name="settings_hindi_hd_remove_body_none">Isse %1$s khaali hoga. Agli baar Hindi words ki zaroorat padne par ClearMovie poochhega ki kaun si Hindi download karni hai.</string>
     <string name="settings_standard_hindi_title">Normal Hindi</string>
     <string name="settings_standard_hindi_in_use">Hindi speech recognition isi se hoti hai.</string>
     <string name="settings_standard_hindi_unused">Use mein nahin: Hindi speech recognition Hindi HD se hoti hai.</string>
@@ -830,7 +825,6 @@
     <string name="pack_hindi_hd_light_plain">Zyada sateek, is phone ke liye halke model mein. %1$s aur judte hain.</string>
     <string name="action_remove">Hatayein</string>
     <string name="settings_hindi_hd_partial">Hindi HD jud gaya hai. Sabse sateek model ki baaki files abhi bhi download ho sakti hain: %1$s.</string>
-    <string name="settings_hindi_hd_partial_voices">Hindi HD jud gaya hai. Uski do aur Bharatiya awaazein abhi bhi download ho sakti hain: %1$s.</string>
     <string name="settings_hindi_hd_partial_other">Hindi HD jud gaya hai. Uski baaki files abhi bhi download ho sakti hain: %1$s.</string>
     <string name="settings_standard_hindi_offer_with_pack">Chhoti Hindi speech recognition. Download: %1$s, zaroori awaaz pack ke saath. Jodne ke baad yeh %2$s jagah lega.</string>
     <string name="settings_hindi_hd_offer_no_voices">Zyada sateek Hindi speech recognition. Download: %1$s. Jodne ke baad yeh %2$s jagah lega.</string>
@@ -839,26 +833,6 @@
     <string name="settings_standard_hindi_download_title">Normal Hindi download karein?</string>
     <string name="settings_hindi_other_download">Awaaz pack ka ek aur download chal raha hai.</string>
     <string name="settings_hindi_removing">Hataya ja raha hai…</string>
-    <string name="voice_piper_hindi_male">Piper, Hindi, purush</string>
-    <string name="voice_piper_hindi_female">Piper, Hindi, mahila</string>
-    <string name="pack_piper_licence">Piper ki Hindi awaazein sirf non-commercial use ke liye hain (CC\u00A0BY-NC-SA\u00A04.0).</string>
-    <string name="settings_piper_title">Piper Hindi awaazein</string>
-    <!-- %1$s and %2$s are sizes such as 27 MB. -->
-    <string name="settings_piper_offer">Do aur Hindi awaazein, purush aur mahila. Sirf non-commercial use ke liye (CC\u00A0BY-NC-SA\u00A04.0). Download: %1$s. Jodne ke baad yeh %2$s jagah lengi.</string>
-    <!-- %1$s and %2$s are sizes such as 27 MB. -->
-    <string name="settings_piper_offer_with_pack">Do aur Hindi awaazein, purush aur mahila. Sirf non-commercial use ke liye (CC\u00A0BY-NC-SA\u00A04.0). Download: %1$s, awaaz pack ke us engine ke saath jo inhe chahiye. Jodne ke baad awaazein aur engine %2$s jagah lenge.</string>
-    <string name="settings_piper_added">Jud gayin. \"Piper, Hindi, purush\" aur \"Piper, Hindi, mahila\" Hindi awaazon ki list mein hain. Sirf non-commercial use ke liye (CC\u00A0BY-NC-SA\u00A04.0).</string>
-    <string name="settings_piper_download_title">Piper Hindi awaazein download karein?</string>
-    <string name="settings_piper_remove_title">Piper Hindi awaazein hatayein?</string>
-    <!-- %1$s is a size such as 37 MB. -->
-    <string name="settings_piper_remove_body">Isse %1$s khaali hoga. Inse banayi gayi awaazein aapke video mein rahengi.</string>
-    <string name="voice_piper_licence_note">Sirf non-commercial use ke liye (CC\u00A0BY-NC-SA\u00A04.0)</string>
-    <string name="settings_piper_added_off">Jud gayin. Inhe use karne ke liye upar Swar badlein chalu karein. Sirf non-commercial use ke liye (CC\u00A0BY-NC-SA\u00A04.0).</string>
-    <string name="settings_piper_licence">Licence</string>
-    <string name="settings_piper_licence_title">Piper Hindi awaazon ka licence</string>
-    <string name="settings_piper_not_added">Nahin judin</string>
-    <string name="settings_storage_voice_pack_includes_piper">Ismein neeche di gayi Piper Hindi awaazein bhi shaamil hain.</string>
-    <string name="settings_storage_voice_pack_includes_all">Ismein neeche di gayi Hindi speech recognition aur Piper Hindi awaazein bhi shaamil hain.</string>
     <!-- cm-voice-gemini -->
     <string name="voice_gemini_male">Gemini, purush</string>
     <string name="voice_gemini_female">Gemini, mahila</string>

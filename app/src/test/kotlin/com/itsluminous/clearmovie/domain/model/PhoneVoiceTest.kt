@@ -55,7 +55,6 @@ class PhoneVoiceTest {
         assertThat(VoiceChoice.INDIAN_MALE.usesPack).isTrue()
         assertThat(VoiceChoice.NONE.usesPack).isTrue()
         assertThat(hindi.speaker).isEqualTo(-1)
-        assertThat(hindi.needsHd).isFalse()
         assertThat(hindi.gender).isNull()
         // The model's own fallback for a language it cannot say is the pack's Indian voice; the menu picks better.
         assertThat(british.forLanguage(SpokenLanguage.HINDI)).isEqualTo(VoiceChoice.INDIAN_FEMALE)

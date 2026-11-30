@@ -113,7 +113,12 @@ class HindiHdRulesTest {
         }
         // With the pack it adds to, as the app loads them.
         val base = requireNotNull(VoicePackManifest.parse(repoFile("voice-packs/v1/manifest.json").readText()))
-        assertThat((base + m).hindiSpeech(HindiModel.FULL).map { it.folder }).containsExactly("hindi-hd-v1", "hindi-hd-v1", "hindi-hd-v1")
+        // Its voices file is never taken (cm-voice-trim): Hindi HD is its speech recognition alone.
+        assertThat((base + m).hindiSpeech(HindiModel.FULL).map { it.part })
+            .containsExactly(VoicePackFile.SPEECH_HI_HD, VoicePackFile.SPEECH_HI_HD_RESCORE)
+        assertThat(
+            (base + m.withoutRetiredVoices()).hindiSpeech(HindiModel.FULL).map { it.folder },
+        ).containsExactly("hindi-hd-v1", "hindi-hd-v1")
     }
 
     private companion object {

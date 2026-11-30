@@ -126,4 +126,27 @@ class PresetVoiceDefaultTest {
             assertThat(text).doesNotContain("defaultVoice")
         }
     }
+
+    @Test
+    fun `a preset or project default in a retired voice reads as the Indian voice of the same gender, with no warning`() {
+        // cm-voice-trim: Hindi HD's second Indian voices and Piper's two Hindi voices.
+        val retired =
+            mapOf(
+                "indian_male_2" to VoiceChoice.INDIAN_MALE,
+                "indian_female_2" to VoiceChoice.INDIAN_FEMALE,
+                "piper_hindi_male" to VoiceChoice.INDIAN_MALE,
+                "piper_hindi_female" to VoiceChoice.INDIAN_FEMALE,
+            )
+        val blank = fixture("blank-v10.json")
+        for ((id, kept) in retired) {
+            val r = parse(withVoice("\"$id\""))
+            assertThat(r.preset.voice).isEqualTo(kept)
+            assertThat(r.warnings).isEmpty()
+            assertThat(PresetWriter.write(r.preset)).contains("\"defaultVoice\": \"${kept.id}\"")
+            val text = blank.replace("    \"askShape\": false\n}", "    \"askShape\": false,\n    \"defaultVoice\": \"$id\"\n}")
+            val read = codec.decode(text) as ProjectDecodeResult.Ok
+            assertThat(read.project.defaultVoice).isEqualTo(kept)
+            assertThat(codec.encode(read.project)).contains("\"defaultVoice\": \"${kept.id}\"")
+        }
+    }
 }

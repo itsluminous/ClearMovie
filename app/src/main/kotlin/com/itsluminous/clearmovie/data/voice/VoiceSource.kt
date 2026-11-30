@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * One place voices come from (cm-voice-phone-tts): the voice pack ([VoiceTools]), the phone's
- * own text-to-speech ([PhoneVoiceSource]), Piper's Hindi voices ([PiperVoiceSource]) and Google
- * Gemini's ([GeminiVoiceSource], cm-voice-gemini). Each speaks the voices of its
+ * own text-to-speech ([PhoneVoiceSource]) and Google Gemini's ([GeminiVoiceSource],
+ * cm-voice-gemini). Each speaks the voices of its
  * [kind]; the editor asks the source of a voice to speak it, and every source makes the same
  * kind of file (AAC in M4A, each phrase at its time, [SpokenVoices]), so the plan,
  * loudness and ducking treat them alike. A source must not use the network unless the app's

@@ -203,12 +203,10 @@ class SettingsHindiViewModelTest {
         assertThat(o.copy(download = PackDownloadState.Running("w", PackProgress(1, 2), setOf(standard.file))).downloadFor)
             .isEqualTo(HindiModel.SMALL)
         assertThat(o.copy(download = PackDownloadState.Running("w", PackProgress(1, 2), setOf("speech-english.zip"))).downloadFor).isNull()
-        // Hindi HD's voices file alone: Hindi HD's row once its speech is here (finishing it), no row before.
+        // Hindi HD's voices file (cm-voice-trim: no longer offered) is no row's, with or without Hindi HD here.
         val voicesOnly = PackDownloadState.Running("w", PackProgress(1, 2), setOf("voices-hindi-hd.zip"))
-        assertThat(o.copy(download = voicesOnly, hdVoicesNames = setOf("voices-hindi-hd.zip")).downloadFor).isNull()
-        assertThat(
-            o.copy(download = voicesOnly, hdVoicesNames = setOf("voices-hindi-hd.zip"), onPhone = HindiOnPhone(hdBytes = 1)).downloadFor,
-        ).isEqualTo(HindiModel.FULL)
+        assertThat(o.copy(download = voicesOnly).downloadFor).isNull()
+        assertThat(o.copy(download = voicesOnly, onPhone = HindiOnPhone(hdBytes = 1)).downloadFor).isNull()
     }
 
     @Test

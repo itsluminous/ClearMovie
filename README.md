@@ -164,13 +164,14 @@ What ClearMovie on `main` does:
   Hindi". ClearMovie gives the words to a speech engine that came with the phone, and lists
   only the voices that the engine says need no internet. Typed words in a phone voice need
   nothing from the voice pack.
-- **The voice pack** - the pack's own voices, the Piper Hindi voices, and finding the words
+- **The voice pack** - the pack's own voices, and finding the words
   in a recording, need the free voice pack (about 150 MB). When a voice first needs it, ClearMovie offers to download it from this
   repository's [voice-packs](voice-packs/v1/) folder. Tap Download, then Hide to keep
   editing while it works. ClearMovie tells you first when you are on mobile data, and
   shows a progress bar. If the connection drops, trying again carries on from where it
-  stopped. You can also download the files in a browser and add them.
-- **Hindi HD** - more accurate Hindi speech recognition and two more Indian voices, from
+  stopped. You can also download the files in a browser and add them. Files that an
+  earlier version downloaded for voices ClearMovie no longer has are removed by themselves.
+- **Hindi HD** - more accurate Hindi speech recognition, from
   the [hindi-hd-v1](voice-packs/hindi-hd-v1/) folder. On a phone with 4 GB of memory or
   more, the first time Hindi words are needed (when you record or type in Hindi with Change
   voice on), ClearMovie asks whether to download Hindi HD or the smaller standard Hindi, and suggests
@@ -179,12 +180,7 @@ What ClearMovie on `main` does:
   leaves one Hindi on the phone. Download there asks first, and says when you are on
   mobile data. A phone with 8 GB of memory or more gets the most accurate model (about 1.6 GB to download), and one with
   4 GB or more a lighter one (about 350 MB). A phone with less keeps the standard Hindi
-  recognition, and can still use the two extra voices.
-- **Piper Hindi voices** - "Piper, Hindi, male" and "Piper, Hindi, female", in a small
-  add-on to the voice pack (about 27 MB to download) from the
-  [piper-hindi-v1](voice-packs/piper-hindi-v1/) folder. They need the voice pack's engine.
-  Settings > Storage has a row for them, with Download, Remove and Licence. They are for
-  non-commercial use only (CC BY-NC-SA 4.0).
+  recognition.
 - **Gemini voices** - for more natural voices, turn on Change voice and then Gemini voices
   in Settings, and add your own free Gemini API key from Google AI Studio. Four voices, two male and two female,
   say English and Hindi. Google makes them over the internet, so ClearMovie first tells you
@@ -240,10 +236,10 @@ What has shipped, and what is still to come:
 - [x] Record voice: speak over the video as it plays, lined up with the picture, with Pause voice and Pause both
 - [x] Change voice in Settings: off keeps your own voice and hides the voice list
 - [x] Voice in the video: say a voice item in another voice, spoken or typed, in English or Hindi
-- [x] The phone's own offline voices, and two Piper Hindi voices (non-commercial use only)
+- [x] The phone's own offline voices
 - [x] A progress bar, with Stop, while words are found or a voice is made
 - [x] Download the voice pack in the app, or add files downloaded in a browser
-- [x] Hindi HD (better Hindi speech recognition and two more Indian voices) or standard Hindi: chosen on a phone with 4 GB of memory or more, and changed in Settings > Storage
+- [x] Hindi HD (better Hindi speech recognition) or standard Hindi: chosen on a phone with 4 GB of memory or more, and changed in Settings > Storage
 - [x] Gemini voices with your own key: off until you agree to a notice, with the key kept encrypted and removable
 - [x] Captions with preset defaults, drag-to-place, drag-to-resize, fonts, size, colours, outline and background
 - [x] Undo and redo for every change
@@ -267,7 +263,7 @@ What has shipped, and what is still to come:
 
 - **The internet only for the voice pack and Gemini voices.** ClearMovie uses the
   internet for two things, and only when you ask. It downloads the optional voice pack
-  (and Hindi HD and the Piper Hindi voices, if you want them) from this repository on
+  (and Hindi HD, if you want it) from this repository on
   GitHub, after you tap Download.
   Each file is checked against a SHA-256 fingerprint built into the app before it is used.
   If you turn on Gemini voices in Settings, ClearMovie sends the words of each Gemini voice
@@ -292,9 +288,8 @@ What has shipped, and what is still to come:
   internet. What that app does with the words is up to it. A Gemini voice sends its words, never your recording, to Google.
 - **No proprietary dependencies.** It is built on AndroidX and Jetpack Media3, with no Firebase or Play Services.
   Gemini voices use Google's web API directly, with no Google library in the app.
-  The voice pack uses open-source engines: Vosk finds spoken words, and Kokoro and Piper
-  (both run by sherpa-onnx) make the other voices. The Piper Hindi voices are licensed
-  CC BY-NC-SA 4.0, for non-commercial use only.
+  The voice pack uses open-source engines: Vosk finds spoken words, and Kokoro (run by
+  sherpa-onnx) makes the other voices.
 - **No watermarks.**
 
 ## Building

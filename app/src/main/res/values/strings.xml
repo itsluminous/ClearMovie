@@ -764,8 +764,6 @@
     <string name="voice_british_female">British female voice</string>
     <string name="voice_indian_male">Indian male voice</string>
     <string name="voice_indian_female">Indian female voice</string>
-    <string name="voice_indian_male_2">Indian male voice 2</string>
-    <string name="voice_indian_female_2">Indian female voice 2</string>
     <string name="voice_american_male">American male voice</string>
     <string name="voice_american_female">American female voice</string>
     <string name="voice_phone_hindi">Phone voice, Hindi</string>
@@ -843,16 +841,11 @@
     <string name="settings_remove_voice_pack">Remove</string>
     <string name="settings_remove_voice_pack_title">Remove the voice pack?</string>
     <string name="settings_remove_voice_pack_body">This frees %1$s. Voices you already made stay in your videos. To make new ones, add the pack again.</string>
-    <!-- %1$s is a size such as 44 MB. -->
-    <string name="pack_hindi_hd_full">The most accurate, plus two more Indian voices. Adds %1$s.</string>
-    <!-- %1$s is a size such as 44 MB. -->
-    <string name="pack_hindi_hd_light">More accurate, plus two more Indian voices. A lighter model for this phone. Adds %1$s.</string>
     <string name="settings_hindi_hd_title">Hindi HD</string>
-    <string name="settings_hindi_hd_offer">More accurate Hindi speech recognition and two more Indian voices. Download: %1$s. Once added it takes %2$s of space.</string>
-    <string name="settings_hindi_hd_offer_with_pack">More accurate Hindi speech recognition and two more Indian voices. Download: %1$s, with the voice pack it needs. Once added it takes %2$s of space.</string>
+    <string name="settings_hindi_hd_offer_with_pack">More accurate Hindi speech recognition. Download: %1$s, with the voice pack it needs. Once added it takes %2$s of space.</string>
     <string name="settings_hindi_hd_light_note">This phone has less than 8 GB of RAM, so it gets the lighter model.</string>
-    <string name="settings_hindi_hd_low_memory">Hindi HD speech recognition needs at least 4 GB of RAM, so this phone keeps the standard one. The two extra Indian voices still work: choose one in a voice row to add them.</string>
-    <string name="settings_hindi_hd_added">Added. Hindi speech recognition uses it, and the two extra Indian voices are in the voice list.</string>
+    <string name="settings_hindi_hd_low_memory">Hindi HD speech recognition needs at least 4 GB of RAM, so this phone keeps the standard one.</string>
+    <string name="settings_hindi_hd_added">Added. Hindi speech recognition uses it.</string>
     <string name="settings_storage_cache_note">Made again when needed</string>
     <string name="settings_value_not_added">Not added</string>
     <string name="settings_value_unavailable">Not available</string>
@@ -860,9 +853,9 @@
     <string name="settings_hindi_hd_download_title">Download Hindi HD?</string>
     <string name="settings_hindi_hd_remove_title">Remove Hindi HD?</string>
     <!-- %1$s is a size such as 44 MB. -->
-    <string name="settings_hindi_hd_remove_body">This frees %1$s. Hindi speech recognition goes back to standard Hindi. The two extra Indian voices stay.</string>
+    <string name="settings_hindi_hd_remove_body">This frees %1$s. Hindi speech recognition goes back to standard Hindi.</string>
     <!-- %1$s is a size such as 44 MB. -->
-    <string name="settings_hindi_hd_remove_body_none">This frees %1$s. The next time Hindi words are needed, ClearMovie asks which Hindi to download. The two extra Indian voices stay.</string>
+    <string name="settings_hindi_hd_remove_body_none">This frees %1$s. The next time Hindi words are needed, ClearMovie asks which Hindi to download.</string>
     <string name="settings_standard_hindi_title">Standard Hindi</string>
     <string name="settings_standard_hindi_in_use">In use for Hindi speech recognition.</string>
     <string name="settings_standard_hindi_unused">Not in use: Hindi speech recognition uses Hindi HD.</string>
@@ -883,8 +876,6 @@
     <!-- %1$s is a size such as 44 MB. -->
     <string name="settings_hindi_hd_partial">Hindi HD is added. The most accurate model\'s other files can still be downloaded: %1$s.</string>
     <!-- %1$s is a size such as 44 MB. -->
-    <string name="settings_hindi_hd_partial_voices">Hindi HD is added. Its two extra Indian voices can still be downloaded: %1$s.</string>
-    <!-- %1$s is a size such as 44 MB. -->
     <string name="settings_hindi_hd_partial_other">Hindi HD is added. Its other files can still be downloaded: %1$s.</string>
     <!-- %1$s is the download size, %2$s the room it takes once added, such as 44 MB and 82 MB. -->
     <string name="settings_standard_hindi_offer_with_pack">Smaller Hindi speech recognition. Download: %1$s, with the voice pack it needs. Once added it takes %2$s of space.</string>
@@ -897,26 +888,6 @@
     <string name="settings_standard_hindi_download_title">Download standard Hindi?</string>
     <string name="settings_hindi_other_download">Another voice pack download is running.</string>
     <string name="settings_hindi_removing">Removing…</string>
-    <string name="voice_piper_hindi_male">Piper, Hindi, male</string>
-    <string name="voice_piper_hindi_female">Piper, Hindi, female</string>
-    <string name="pack_piper_licence">The Piper Hindi voices are for non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0).</string>
-    <string name="settings_piper_title">Piper Hindi voices</string>
-    <!-- %1$s and %2$s are sizes such as 27 MB. -->
-    <string name="settings_piper_offer">Two more Hindi voices, male and female. For non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0). Download: %1$s. Once added they take %2$s of space.</string>
-    <!-- %1$s and %2$s are sizes such as 27 MB. -->
-    <string name="settings_piper_offer_with_pack">Two more Hindi voices, male and female. For non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0). Download: %1$s, with the voice pack engine they need. Once added, the voices and the engine take %2$s of space.</string>
-    <string name="settings_piper_added">Added. \"Piper, Hindi, male\" and \"Piper, Hindi, female\" are in the voice list for Hindi. For non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0).</string>
-    <string name="settings_piper_download_title">Download the Piper Hindi voices?</string>
-    <string name="settings_piper_remove_title">Remove the Piper Hindi voices?</string>
-    <!-- %1$s is a size such as 37 MB. -->
-    <string name="settings_piper_remove_body">This frees %1$s. Voices you already made with them stay in your videos.</string>
-    <string name="voice_piper_licence_note">For non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0)</string>
-    <string name="settings_piper_added_off">Added. Turn on Change voice above to use them. For non-commercial use only (CC\u00A0BY-NC-SA\u00A04.0).</string>
-    <string name="settings_piper_licence">Licence</string>
-    <string name="settings_piper_licence_title">Piper Hindi voices licence</string>
-    <string name="settings_piper_not_added">Not added</string>
-    <string name="settings_storage_voice_pack_includes_piper">Includes the Piper Hindi voices below.</string>
-    <string name="settings_storage_voice_pack_includes_all">Includes the Hindi speech recognition and the Piper Hindi voices below.</string>
     <!-- cm-voice-gemini -->
     <string name="voice_gemini_male">Gemini, male</string>
     <string name="voice_gemini_female">Gemini, female</string>

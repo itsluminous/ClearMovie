@@ -15,9 +15,8 @@ import kotlinx.serialization.encoding.Encoder
  * change": the item plays the recording as it was made. The other voices
  * come from a [Source] (cm-voice-phone-tts): the bundled voice pack's
  * speakers ([BuiltInVoice], a Kokoro voice each, so an id sounds the same on
- * every phone), Piper's two Hindi voices in an add-on of the pack
- * ([PiperVoice], cm-voice-piper), one of the phone's own text-to-speech
- * voices ([PhoneVoice], which only the phone it is on may have), or one of
+ * every phone), one of the phone's own text-to-speech voices
+ * ([PhoneVoice], which only the phone it is on may have), or one of
  * Google Gemini's voices ([GeminiVoice], cm-voice-gemini: made online, only
  * once the user has agreed and added their own key). A voice is stored
  * by its [id]; a preset can store one as its default. A new source adds its
@@ -43,15 +42,6 @@ sealed interface VoiceChoice {
     /** The speaker in the voice pack, or -1 for a voice that is not one of its speakers. */
     val speaker: Int get() = -1
 
-    /** Whether this voice is in Hindi HD's voices file only (cm-hindi-voices). */
-    val needsHd: Boolean get() = false
-
-    /**
-     * Whether this voice is one of Piper's (cm-voice-piper): its model is the Piper add-on of the
-     * voice pack, spoken by the pack's engine, so even typed words need that add-on and the engine.
-     */
-    val needsPiper: Boolean get() = false
-
     /**
      * Whether making this voice takes the voice pack's voices file: the pack's own speakers, and No
      * change (finding words for it asks for the voices too, so a voice can be made from them next).
@@ -72,11 +62,10 @@ sealed interface VoiceChoice {
         }
 
     /**
-     * Where a voice is made: nowhere (No change), the voice pack's voices, Piper's Hindi voices (an
-     * add-on of the pack, cm-voice-piper), the phone's own text-to-speech, or Google's Gemini API
-     * (cm-voice-gemini, the only one made off the phone).
+     * Where a voice is made: nowhere (No change), the voice pack's voices, the phone's own
+     * text-to-speech, or Google's Gemini API (cm-voice-gemini, the only one made off the phone).
      */
-    enum class Source { NONE, PACK, PIPER, PHONE, GEMINI }
+    enum class Source { NONE, PACK, PHONE, GEMINI }
 
     enum class Gender { MALE, FEMALE }
 
@@ -95,8 +84,6 @@ sealed interface VoiceChoice {
         val BRITISH_FEMALE: VoiceChoice get() = BuiltInVoice.BRITISH_FEMALE
         val INDIAN_MALE: VoiceChoice get() = BuiltInVoice.INDIAN_MALE
         val INDIAN_FEMALE: VoiceChoice get() = BuiltInVoice.INDIAN_FEMALE
-        val INDIAN_MALE_2: VoiceChoice get() = BuiltInVoice.INDIAN_MALE_2
-        val INDIAN_FEMALE_2: VoiceChoice get() = BuiltInVoice.INDIAN_FEMALE_2
         val AMERICAN_MALE: VoiceChoice get() = BuiltInVoice.AMERICAN_MALE
         val AMERICAN_FEMALE: VoiceChoice get() = BuiltInVoice.AMERICAN_FEMALE
 
@@ -109,12 +96,29 @@ sealed interface VoiceChoice {
         /** The voice pack's own voices, without No change. */
         val PACK: List<VoiceChoice> get() = BuiltInVoice.entries.filter { it != BuiltInVoice.NONE }
 
-        /** The voice with [id], or null for an id this version does not know (or a malformed one). */
+        /**
+         * The voice with [id], or null for an id this version does not know (or a malformed one). A
+         * voice the app no longer offers ([RETIRED]) reads as the voice that took its place.
+         */
         fun fromId(id: String?): VoiceChoice? =
             BuiltInVoice.entries.firstOrNull { it.id == id }
-                ?: PiperVoice.entries.firstOrNull { it.id == id }
+                ?: id?.let { RETIRED[it] }
                 ?: GeminiVoice.entries.firstOrNull { it.id == id }
                 ?: PhoneVoice.fromId(id)
+
+        /**
+         * Voices earlier versions offered and this one does not (cm-voice-trim): Hindi HD's second
+         * Indian voices and Piper's two Hindi voices, each read as the voice pack's Indian voice of
+         * the same gender, which says Hindi and English. A voice item already made in one keeps
+         * playing its file; only making it again uses the new voice. Their ids are never written.
+         */
+        private val RETIRED: Map<String, VoiceChoice> =
+            mapOf(
+                "indian_male_2" to BuiltInVoice.INDIAN_MALE,
+                "indian_female_2" to BuiltInVoice.INDIAN_FEMALE,
+                "piper_hindi_male" to BuiltInVoice.INDIAN_MALE,
+                "piper_hindi_female" to BuiltInVoice.INDIAN_FEMALE,
+            )
 
         /** The voice pack's voices that can say words in [language], No change first. */
         fun forLanguage(language: SpokenLanguage): List<VoiceChoice> = MENU.filter { it.speaks(language) }
@@ -127,15 +131,12 @@ enum class BuiltInVoice(
     override val gender: VoiceChoice.Gender?,
     override val accent: VoiceChoice.Accent?,
     override val speaker: Int,
-    override val needsHd: Boolean = false,
 ) : VoiceChoice {
     NONE("none", null, null, -1),
     BRITISH_MALE("british_male", VoiceChoice.Gender.MALE, VoiceChoice.Accent.BRITISH, 26),
     BRITISH_FEMALE("british_female", VoiceChoice.Gender.FEMALE, VoiceChoice.Accent.BRITISH, 21),
     INDIAN_MALE("indian_male", VoiceChoice.Gender.MALE, VoiceChoice.Accent.INDIAN, 33),
     INDIAN_FEMALE("indian_female", VoiceChoice.Gender.FEMALE, VoiceChoice.Accent.INDIAN, 31),
-    INDIAN_MALE_2("indian_male_2", VoiceChoice.Gender.MALE, VoiceChoice.Accent.INDIAN, 34, needsHd = true),
-    INDIAN_FEMALE_2("indian_female_2", VoiceChoice.Gender.FEMALE, VoiceChoice.Accent.INDIAN, 32, needsHd = true),
     AMERICAN_MALE("american_male", VoiceChoice.Gender.MALE, VoiceChoice.Accent.AMERICAN, 16),
     AMERICAN_FEMALE("american_female", VoiceChoice.Gender.FEMALE, VoiceChoice.Accent.AMERICAN, 3),
     ;
@@ -143,30 +144,6 @@ enum class BuiltInVoice(
     override val source: VoiceChoice.Source get() = if (this == NONE) VoiceChoice.Source.NONE else VoiceChoice.Source.PACK
 
     override fun speaks(language: SpokenLanguage): Boolean = accent?.languages?.contains(language) ?: true
-}
-
-/**
- * Piper's Hindi voices (cm-voice-piper): rhasspy's `hi_IN` pratham (male) and priyamvada
- * (female), in the voice pack's Piper add-on and spoken by its engine. They say Hindi only, and
- * are licensed for non-commercial use only (CC BY-NC-SA 4.0). [model] is the model file's name
- * without `.onnx`.
- */
-enum class PiperVoice(
-    override val id: String,
-    override val gender: VoiceChoice.Gender,
-    val model: String,
-) : VoiceChoice {
-    HINDI_MALE("piper_hindi_male", VoiceChoice.Gender.MALE, "hi_IN-pratham-medium"),
-    HINDI_FEMALE("piper_hindi_female", VoiceChoice.Gender.FEMALE, "hi_IN-priyamvada-medium"),
-    ;
-
-    override val source: VoiceChoice.Source get() = VoiceChoice.Source.PIPER
-    override val needsPiper: Boolean get() = true
-
-    override fun speaks(language: SpokenLanguage): Boolean = language == SpokenLanguage.HINDI
-
-    /** Its id, so a test tag or log names it apart from the pack's voices. */
-    override fun toString(): String = id
 }
 
 /**

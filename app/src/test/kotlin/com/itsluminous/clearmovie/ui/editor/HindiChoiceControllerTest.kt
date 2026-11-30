@@ -173,9 +173,10 @@ class HindiChoiceControllerTest {
         val ask = c.packAsk.value!!
         assertThat(ask.hindi).isEqualTo(HindiModel.FULL)
         assertThat(ask.hindiOptions)
-            .containsExactly(HindiOption(HindiModel.FULL, 4L + 350 + 1200, withVoices = true), HindiOption(HindiModel.SMALL, 44))
+            .containsExactly(HindiOption(HindiModel.FULL, 350L + 1200), HindiOption(HindiModel.SMALL, 44))
             .inOrder()
-        assertThat(ask.files).containsExactly(listed(voices), listed(engine), listed(hdVoices), listed(hd), listed(rescore))
+        // Hindi HD's voices file (cm-voice-trim: only the retired voices) is never part of it.
+        assertThat(ask.files).containsExactly(listed(voices), listed(engine), listed(hd), listed(rescore))
         assertThat(ask.hindiRecommended).isEqualTo(HindiModel.FULL)
     }
 
@@ -185,7 +186,7 @@ class HindiChoiceControllerTest {
         assertThat(ask.hindi).isEqualTo(HindiModel.LIGHT)
         assertThat(
             ask.hindiOptions,
-        ).containsExactly(HindiOption(HindiModel.LIGHT, 354, withVoices = true), HindiOption(HindiModel.SMALL, 44)).inOrder()
+        ).containsExactly(HindiOption(HindiModel.LIGHT, 350), HindiOption(HindiModel.SMALL, 44)).inOrder()
         assertThat(ask.files).doesNotContain(listed(rescore))
     }
 
@@ -274,8 +275,6 @@ class HindiChoiceControllerTest {
         c.chooseHindi(HindiModel.FULL)
         assertThat(c.packAsk.value!!.hindi).isEqualTo(HindiModel.FULL)
         assertThat(c.packAsk.value!!.room).isGreaterThan(0)
-        // Both options say whether they bring the two extra Indian voices.
-        assertThat(ask.hindiOptions.map { it.withVoices }).containsExactly(true, false).inOrder()
     }
 
     @Test

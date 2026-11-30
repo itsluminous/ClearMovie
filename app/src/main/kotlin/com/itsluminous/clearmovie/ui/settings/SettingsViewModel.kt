@@ -53,8 +53,6 @@ data class HindiHdOffer(
     /** The names of Hindi HD's speech files and of standard Hindi's, to tell which row a download is for. */
     val hdNames: Set<String> = emptySet(),
     val standardNames: Set<String> = emptySet(),
-    /** The name of Hindi HD's voices file: a download of it alone is this row's while Hindi HD is here. */
-    val hdVoicesNames: Set<String> = emptySet(),
 ) {
     val bytes: Long get() = files.sumOf { it.bytes }
     val unpackedBytes: Long get() = files.sumOf { it.unpackedBytes }
@@ -63,9 +61,6 @@ data class HindiHdOffer(
 
     /** Whether the download includes the voice pack Hindi HD needs (the phone does not have it yet). */
     val withPack: Boolean get() = files.any { it.part !in VoicePackFile.HINDI_HD_PARTS }
-
-    /** Whether Hindi HD's download brings its two extra Indian voices (they are not here yet). */
-    val withVoices: Boolean get() = files.any { it.part == VoicePackFile.VOICES_HI_HD }
 
     /** Whether a recognizer is being removed now. */
     val busyRemoving: Boolean get() = removing != null
@@ -84,43 +79,10 @@ data class HindiHdOffer(
                 download == PackDownloadState.Waiting(SettingsViewModel.STARTING_HD) -> model
                 download == PackDownloadState.Waiting(SettingsViewModel.STARTING_STANDARD) -> HindiModel.SMALL
                 names.any { it in hdNames } -> model
-                onPhone.hd && names.any { it in hdVoicesNames } -> model
                 names.any { it in standardNames } -> HindiModel.SMALL
                 else -> null
             }
         }
-}
-
-/**
- * Piper's Hindi voices in Settings (cm-voice-piper): their file and the engine they need, still to
- * download ([files]; empty: added); the room they take once added ([onPhoneBytes]; 0: not added);
- * how many more bytes the phone must free before the download ([room]); the voice pack download
- * now; and whether they are being removed. [names] are their own file names, to tell whether a
- * download is this row's.
- */
-data class PiperOffer(
-    val files: List<VoicePackFile>,
-    val onPhoneBytes: Long = 0,
-    val download: PackDownloadState = PackDownloadState.Idle,
-    val room: Long = 0,
-    val removing: Boolean = false,
-    val names: Set<String> = emptySet(),
-) {
-    val bytes: Long get() = files.sumOf { it.bytes }
-    val unpackedBytes: Long get() = files.sumOf { it.unpackedBytes }
-
-    /** Whether the voices are on the phone. */
-    val added: Boolean get() = onPhoneBytes > 0
-
-    /** Whether the download includes the voice pack's engine, which the phone does not have yet. */
-    val withPack: Boolean get() = files.any { it.part != VoicePackFile.VOICES_PIPER_HI }
-
-    /** Whether a voice pack download is waiting or running now. */
-    val running: Boolean get() = download is PackDownloadState.Waiting || download is PackDownloadState.Running
-
-    /** Whether the download now (or the one that stopped) is this row's: it fetches the Piper voices. */
-    val mine: Boolean
-        get() = download == PackDownloadState.Waiting(SettingsViewModel.STARTING_PIPER) || download.fileNames.any { it in names }
 }
 
 @HiltViewModel
@@ -175,95 +137,16 @@ class SettingsViewModel
 
         /** Removes the voice pack, stopping a download of it first. Voices already made stay in their videos. */
         fun removeVoicePack() {
-            // Not while a Download checks its room or a part is being removed: both work on the pack.
-            if (requesting || removing != null || removingPiper) return
+            // Not while a Hindi Download checks its room or a Hindi recognizer is being removed: both work on the pack.
+            if (requesting || removing != null) return
             viewModelScope.launch(Dispatchers.IO) {
                 // A download still running, or still stopping, must not add its file back into the removed pack.
                 packDownloads.cancelAndWait()
                 voiceTools.removePack()
                 packState.value = voiceTools.packBytes()
                 hindiHdState.value = hindiHdOffer()
-                piperState.value = piperOffer()
             }
         }
-
-        private val piperState = MutableStateFlow<PiperOffer?>(null)
-
-        /** The Piper Hindi voices' row (cm-voice-piper); null where the voice pack cannot run, or has no Piper voices. */
-        val piper: StateFlow<PiperOffer?> = piperState.asStateFlow()
-
-        private fun piperOffer(): PiperOffer? {
-            val manifest = voiceTools.manifest ?: return null
-            if (!voiceTools.supported || manifest.piper().isEmpty()) return null
-            // Not offered where the pack's engine does not load (the editor lists none), unless they are here to remove.
-            if (voiceTools.engineWorks == false && voiceTools.piperBytes() == 0L) return null
-            val now = packDownloads.state.value
-            val before = piperState.value?.download
-            val download = if (before != null && starting(before) && now == PackDownloadState.Idle) before else now
-            val files = voiceTools.piperMissing()
-            return PiperOffer(
-                files,
-                voiceTools.piperBytes(),
-                download,
-                if (files.isEmpty()) 0L else voiceTools.roomNeeded(files),
-                removing = removingPiper,
-                names = manifest.piper().map { it.file }.toSet(),
-            )
-        }
-
-        /** Downloads Piper's Hindi voices, with the engine they need, in the background, once Settings' question was answered. */
-        fun downloadPiper() {
-            val offer = piperState.value ?: return
-            if (offer.running || offer.removing || removing != null || removingPiper || requesting || offer.files.isEmpty()) return
-            requesting = true
-            viewModelScope.launch {
-                val room =
-                    try {
-                        withContext(Dispatchers.IO) { runCatching { voiceTools.roomNeeded(offer.files) }.getOrDefault(0L) }
-                    } finally {
-                        requesting = false
-                    }
-                if (room > 0) {
-                    piperState.update { it?.copy(room = room) }
-                    return@launch
-                }
-                if (piperState.value?.running == true || hindiHdState.value?.running == true || removing != null || removingPiper) {
-                    return@launch
-                }
-                // Shown starting on every row at once, so no other row starts or removes anything meanwhile.
-                val waiting = PackDownloadState.Waiting(STARTING_PIPER)
-                piperState.update { it?.copy(download = waiting, room = 0) }
-                hindiHdState.update { it?.copy(download = waiting) }
-                packDownloads.start(offer.files)
-                delay(STARTING_MS)
-                settleStarting(waiting)
-            }
-        }
-
-        /** Every row still showing [waiting] (a download Settings started) shows the worker's own state instead. */
-        private fun settleStarting(waiting: PackDownloadState) {
-            hindiHdState.update { o -> if (o?.download == waiting) o.copy(download = packDownloads.state.value) else o }
-            piperState.update { o -> if (o?.download == waiting) o.copy(download = packDownloads.state.value) else o }
-        }
-
-        /** Removes Piper's Hindi voices (never while a download runs or starts); voices made with them stay in their videos. */
-        fun removePiper() {
-            val offer = piperState.value ?: return
-            val d = packDownloads.state.value
-            if (offer.running || offer.removing || removing != null || removingPiper || requesting) return
-            if (d is PackDownloadState.Waiting || d is PackDownloadState.Running) return
-            removingPiper = true
-            piperState.update { it?.copy(removing = true) }
-            viewModelScope.launch {
-                withContext(Dispatchers.IO) { runCatching { voiceTools.removePiper() } }
-                removingPiper = false
-                refresh()
-            }
-        }
-
-        /** Piper's voices are being removed (kept apart from the row, as [removing] is). */
-        @Volatile
-        private var removingPiper = false
 
         private val hindiHdState = MutableStateFlow<HindiHdOffer?>(null)
 
@@ -283,23 +166,13 @@ class SettingsViewModel
                             o?.copy(download = state)
                         }
                     }
-                    piperState.update { o ->
-                        if (o != null && starting(o.download) &&
-                            state == PackDownloadState.Idle
-                        ) {
-                            o
-                        } else {
-                            o?.copy(download = state)
-                        }
-                    }
                     if (state is PackDownloadState.Done) refresh()
                 }
             }
         }
 
         private fun starting(d: PackDownloadState) =
-            d == PackDownloadState.Waiting(STARTING_HD) || d == PackDownloadState.Waiting(STARTING_STANDARD) ||
-                d == PackDownloadState.Waiting(STARTING_PIPER)
+            d == PackDownloadState.Waiting(STARTING_HD) || d == PackDownloadState.Waiting(STARTING_STANDARD)
 
         private fun hindiHdOffer(): HindiHdOffer? {
             val manifest = voiceTools.manifest ?: return null
@@ -327,7 +200,6 @@ class SettingsViewModel
                 removing = removing,
                 hdNames = names(VoicePackFile.HINDI_HD_SPEECH_PARTS),
                 standardNames = names(setOf(VoicePackFile.SPEECH_HI)),
-                hdVoicesNames = names(setOf(VoicePackFile.VOICES_HI_HD)),
             )
         }
 
@@ -340,7 +212,7 @@ class SettingsViewModel
         fun downloadHindi(model: HindiModel) {
             val offer = hindiHdState.value ?: return
             // One request at a time: a second tap while the room is checked must not start a second download.
-            if (offer.running || offer.busyRemoving || removing != null || removingPiper || requesting) return
+            if (offer.running || offer.busyRemoving || removing != null || requesting) return
             val standard = model == HindiModel.SMALL
             val files = if (standard) offer.standardFiles else offer.files
             if (files.isEmpty()) return
@@ -357,17 +229,21 @@ class SettingsViewModel
                     hindiHdState.update { if (standard) it?.copy(standardRoom = room) else it?.copy(room = room) }
                     return@launch
                 }
-                if (hindiHdState.value?.running == true || piperState.value?.running == true || removing != null || removingPiper) {
-                    return@launch
-                }
-                // Shown at once, on the Piper row too (cm-voice-piper); the worker's own state follows when it starts.
-                val waiting = PackDownloadState.Waiting(id)
-                hindiHdState.update { it?.copy(download = waiting, room = 0, standardRoom = 0) }
-                piperState.update { it?.copy(download = waiting) }
+                if (hindiHdState.value?.running == true || removing != null) return@launch
+                // Shown at once; the worker's own state follows when it starts.
+                hindiHdState.update { it?.copy(download = PackDownloadState.Waiting(id), room = 0, standardRoom = 0) }
                 packDownloads.start(files)
                 // A worker that never reports (another download already queued) must not leave the row starting.
                 delay(STARTING_MS)
-                settleStarting(waiting)
+                hindiHdState.update { o ->
+                    if (o?.download ==
+                        PackDownloadState.Waiting(id)
+                    ) {
+                        o.copy(download = packDownloads.state.value)
+                    } else {
+                        o
+                    }
+                }
             }
         }
 
@@ -380,7 +256,7 @@ class SettingsViewModel
         fun removeHindi(model: HindiModel) {
             val offer = hindiHdState.value ?: return
             val d = packDownloads.state.value
-            if (offer.running || offer.busyRemoving || removing != null || removingPiper || requesting) return
+            if (offer.running || offer.busyRemoving || removing != null || requesting) return
             if (d is PackDownloadState.Waiting || d is PackDownloadState.Running) return
             removing = model
             hindiHdState.update { it?.copy(removing = model) }
@@ -402,7 +278,6 @@ class SettingsViewModel
         fun cancelDownload() {
             packDownloads.cancel()
             hindiHdState.update { it?.copy(download = PackDownloadState.Idle) }
-            piperState.update { it?.copy(download = PackDownloadState.Idle) }
         }
 
         private val storageState = MutableStateFlow<StorageReport?>(null)
@@ -423,11 +298,6 @@ class SettingsViewModel
                     val keep = old != null && starting(old.download) && packDownloads.state.value == PackDownloadState.Idle
                     if (keep && measured != null) measured.copy(download = old!!.download) else measured
                 }
-                val piper = withContext(Dispatchers.IO) { runCatching { piperOffer() }.getOrNull() }
-                piperState.update { old ->
-                    val keep = old != null && starting(old.download) && packDownloads.state.value == PackDownloadState.Idle
-                    if (keep && piper != null) piper.copy(download = old!!.download) else piper
-                }
                 crashState.value = withContext(Dispatchers.IO) { crashLog?.last() }
             }
         }
@@ -436,9 +306,6 @@ class SettingsViewModel
             /** The downloads Settings started (Hindi HD's, standard Hindi's), before the worker reports them. */
             const val STARTING_HD = "settings_hindi_hd"
             const val STARTING_STANDARD = "settings_standard_hindi"
-
-            /** The Piper Hindi voices' download Settings started (cm-voice-piper). */
-            const val STARTING_PIPER = "settings_piper_hindi"
             private const val STARTING_MS = 20_000L
         }
 

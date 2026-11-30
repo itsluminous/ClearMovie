@@ -33,13 +33,11 @@ class VoiceTest {
                 "british_female",
                 "indian_male",
                 "indian_female",
-                "indian_male_2",
-                "indian_female_2",
                 "american_male",
                 "american_female",
             ).inOrder()
         for (accent in VoiceChoice.Accent.entries) {
-            assertThat(VoiceChoice.MENU.filter { it.accent == accent && !it.needsHd }.map { it.gender })
+            assertThat(VoiceChoice.MENU.filter { it.accent == accent }.map { it.gender })
                 .containsExactly(VoiceChoice.Gender.MALE, VoiceChoice.Gender.FEMALE)
         }
         assertThat(
@@ -47,11 +45,7 @@ class VoiceTest {
                 .filter { it != VoiceChoice.NONE }
                 .map { it.speaker }
                 .toSet(),
-        ).hasSize(8)
-        // Hindi HD's two voices (cm-hindi-voices): Kokoro hm_psi and hf_beta, only in its voices file.
-        assertThat(VoiceChoice.MENU.filter { it.needsHd }).containsExactly(VoiceChoice.INDIAN_MALE_2, VoiceChoice.INDIAN_FEMALE_2)
-        assertThat(VoiceChoice.INDIAN_MALE_2.speaker).isEqualTo(34)
-        assertThat(VoiceChoice.INDIAN_FEMALE_2.speaker).isEqualTo(32)
+        ).hasSize(6)
         assertThat(VoiceChoice.fromId("indian_female")).isEqualTo(VoiceChoice.INDIAN_FEMALE)
         assertThat(VoiceChoice.fromId("klingon")).isNull()
         assertThat(SpokenLanguage.fromId("hi")).isEqualTo(SpokenLanguage.HINDI)
@@ -65,8 +59,6 @@ class VoiceTest {
                 VoiceChoice.NONE,
                 VoiceChoice.INDIAN_MALE,
                 VoiceChoice.INDIAN_FEMALE,
-                VoiceChoice.INDIAN_MALE_2,
-                VoiceChoice.INDIAN_FEMALE_2,
             ).inOrder()
         assertThat(VoiceChoice.forLanguage(SpokenLanguage.ENGLISH)).isEqualTo(VoiceChoice.MENU)
         assertThat(VoiceChoice.BRITISH_MALE.speaks(SpokenLanguage.HINDI)).isFalse()
@@ -252,5 +244,49 @@ class VoiceTest {
         assertThat(read.fromVersion).isEqualTo(7)
         assertThat(read.project.rec().voiceOver).isNull()
         assertThat(read.project.rec().playedMedia).isEqualTo(recording)
+    }
+
+    @Test
+    fun `the voices earlier versions offered read as the Indian voice of the same gender, and are never offered or written`() {
+        // cm-voice-trim: Hindi HD's second Indian voices and Piper's two Hindi voices.
+        val retired =
+            mapOf(
+                "indian_male_2" to VoiceChoice.INDIAN_MALE,
+                "indian_female_2" to VoiceChoice.INDIAN_FEMALE,
+                "piper_hindi_male" to VoiceChoice.INDIAN_MALE,
+                "piper_hindi_female" to VoiceChoice.INDIAN_FEMALE,
+            )
+        for ((id, kept) in retired) {
+            assertThat(VoiceChoice.fromId(id)).isEqualTo(kept)
+            assertThat(VoiceChoice.MENU.map { it.id }).doesNotContain(id)
+        }
+        assertThat(VoiceChoice.Source.entries.map { it.name }).containsExactly("NONE", "PACK", "PHONE", "GEMINI").inOrder()
+        assertThat(VoiceChoice.fromId(null)).isNull()
+    }
+
+    @Test
+    fun `a project saved with a retired voice opens, keeps playing the voice it made, and is saved with the kept voice`() {
+        val codec = ProjectCodec()
+        for ((id, kept, language) in listOf(
+            Triple("indian_male_2", VoiceChoice.INDIAN_MALE, SpokenLanguage.ENGLISH),
+            Triple("indian_female_2", VoiceChoice.INDIAN_FEMALE, SpokenLanguage.HINDI),
+            Triple("piper_hindi_male", VoiceChoice.INDIAN_MALE, SpokenLanguage.HINDI),
+            Triple("piper_hindi_female", VoiceChoice.INDIAN_FEMALE, SpokenLanguage.HINDI),
+        )) {
+            val voiced =
+                withRecording().setVoiceOver(ClipId("rec"), VoiceOver(kept, language, WordsSource.SPOKEN, words, made))
+            // The file an earlier version wrote: the same project, with the retired voice's id.
+            val saved = codec.encode(voiced).replace("\"voice\": \"${kept.id}\"", "\"voice\": \"$id\"")
+            assertThat(saved).contains("\"voice\": \"$id\"")
+            val opened = codec.decode(saved).let { r -> (r as? ProjectDecodeResult.Ok) ?: error("not opened: $r") }
+            val over = requireNotNull(opened.project.rec().voiceOver)
+            assertThat(over.voice).isEqualTo(kept)
+            assertThat(over.generated).isEqualTo(made)
+            assertThat(opened.project.rec().playedMedia).isEqualTo(made)
+            assertThat(opened.project).isEqualTo(voiced)
+            val again = codec.encode(opened.project)
+            assertThat(again).contains("\"voice\": \"${kept.id}\"")
+            assertThat(again).doesNotContain("\"$id\"")
+        }
     }
 }

@@ -41,15 +41,15 @@ data class VoicePackManifest(
     }
 
     /**
-     * The Hindi speech files for [model]: the small recognizer, or Hindi HD (its
-     * model and the voices file with the extra Indian voices), with its rescoring
-     * files for [HindiModel.FULL]. A pack without Hindi HD gives the small one.
+     * The Hindi speech files for [model]: the small recognizer, or Hindi HD's model,
+     * with its rescoring files for [HindiModel.FULL]. A pack without Hindi HD gives
+     * the small one.
      */
     fun hindiSpeech(model: HindiModel): List<VoicePackFile> {
-        val hd = files.filter { it.part == VoicePackFile.VOICES_HI_HD || it.part == VoicePackFile.SPEECH_HI_HD }
+        val hd = files.filter { it.part == VoicePackFile.SPEECH_HI_HD }
         val full = files.filter { it.part == VoicePackFile.SPEECH_HI_HD_RESCORE }
         return when {
-            model == HindiModel.SMALL || hd.size < 2 -> files.filter { it.part == VoicePackFile.SPEECH_HI }
+            model == HindiModel.SMALL || hd.isEmpty() -> files.filter { it.part == VoicePackFile.SPEECH_HI }
             model == HindiModel.FULL -> hd + full
             else -> hd
         }
@@ -64,19 +64,22 @@ data class VoicePackManifest(
         when (f.part) {
             VoicePackFile.ENGINE -> f.abi == abi
 
-            // The voices file is small (4 MB) and does not change Kokoro's memory: every phone takes it.
-            VoicePackFile.VOICES_HI_HD -> true
+            // Hindi HD's voices file held only the two retired Indian voices (cm-voice-trim): never taken in.
+            VoicePackFile.VOICES_HI_HD -> false
 
             VoicePackFile.SPEECH_HI_HD -> model != HindiModel.SMALL
 
             VoicePackFile.SPEECH_HI_HD_RESCORE -> model == HindiModel.FULL
 
-            // Piper's two Hindi voices (cm-voice-piper) are small and run on every phone the engine does.
             else -> true
         }
 
-    /** Piper's Hindi voices file (cm-voice-piper), when this pack has it. */
-    fun piper(): List<VoicePackFile> = files.filter { it.part == VoicePackFile.VOICES_PIPER_HI }
+    /**
+     * This manifest without Hindi HD's voices file (cm-voice-trim): it held the six voices of the
+     * pack's own voices file and the two second Indian voices, which the app no longer offers, so
+     * Hindi HD is its speech recognition alone. The folder keeps the file for older versions.
+     */
+    fun withoutRetiredVoices(): VoicePackManifest = copy(files = files.filter { it.part != VoicePackFile.VOICES_HI_HD })
 
     /** The listed split piece with these bytes' [sha256], and the file it belongs to, if any. */
     fun pieceBySha(sha256: String): Pair<VoicePackFile, VoicePackPiece>? =
@@ -111,7 +114,7 @@ data class VoicePackManifest(
     companion object {
         const val NAME = "clearmovie-voice-pack"
 
-        /** The page that lists the files of pack folder [folder] (`v1`, `hindi-hd-v1`, `piper-hindi-v1`). */
+        /** The page that lists the files of pack folder [folder] (`v1`, `hindi-hd-v1`). */
         fun folderUrl(folder: String): String = "https://github.com/itsluminous/ClearMovie/tree/${ref(folder)}/voice-packs/$folder"
 
         /** A file's link on its folder's page (the browser fallback). */
@@ -177,14 +180,15 @@ data class VoicePackFile(
         const val SPEECH_EN = "speech-en"
         const val SPEECH_HI = "speech-hi"
 
-        /** Hindi HD (cm-hindi-voices): the voices file with two more Indian voices, the big Hindi recognizer, and its rescoring files. */
+        /**
+         * Hindi HD (cm-hindi-voices): the voices file with two more Indian voices, the big Hindi
+         * recognizer, and its rescoring files. The voices file is no longer taken (cm-voice-trim):
+         * its part is kept so its manifest still reads, and so what earlier versions added is cleared.
+         */
         const val VOICES_HI_HD = "voices-hi-hd"
         const val SPEECH_HI_HD = "speech-hi-hd"
         const val SPEECH_HI_HD_RESCORE = "speech-hi-hd-rescore"
-
-        /** Piper's Hindi voices (cm-voice-piper): two models and their phonemes, CC BY-NC-SA 4.0. */
-        const val VOICES_PIPER_HI = "voices-piper-hi"
-        private val PARTS = setOf(VOICES, ENGINE, SPEECH_EN, SPEECH_HI, VOICES_HI_HD, SPEECH_HI_HD, SPEECH_HI_HD_RESCORE, VOICES_PIPER_HI)
+        private val PARTS = setOf(VOICES, ENGINE, SPEECH_EN, SPEECH_HI, VOICES_HI_HD, SPEECH_HI_HD, SPEECH_HI_HD_RESCORE)
         private val HD_PARTS = setOf(SPEECH_HI_HD, SPEECH_HI_HD_RESCORE)
 
         /** Hindi HD's own parts. */
@@ -206,7 +210,7 @@ data class VoicePackFile(
         const val MAX_ENTRIES = 2000
         private val FILE_NAME = Regex("^[a-z0-9_-]{1,40}\\.zip$")
         private val SHA = Regex("^[0-9a-fA-F]{64}$")
-        val FOLDER = Regex("^(v[1-9][0-9]{0,3}|hindi-hd-v[1-9][0-9]{0,3}|piper-hindi-v[1-9][0-9]{0,3})$")
+        val FOLDER = Regex("^(v[1-9][0-9]{0,3}|hindi-hd-v[1-9][0-9]{0,3})$")
 
         private fun maxUnpacked(part: String) = if (part in HD_PARTS) MAX_HD_UNPACKED_BYTES else MAX_UNPACKED_BYTES
 
@@ -229,7 +233,6 @@ data class VoicePackFile(
                 SPEECH_EN -> "asr/en"
                 SPEECH_HI -> "asr/hi"
                 VOICES_HI_HD -> "tts-hd"
-                VOICES_PIPER_HI -> "tts-piper"
                 else -> error("a part of more than one folder")
             }
 
@@ -305,9 +308,6 @@ enum class HindiModel {
 /** The commit that added `voice-packs/hindi-hd-v1/` ("feat(voice): Add the Hindi HD voice pack"). */
 internal const val HINDI_HD_COMMIT = "4ffa7dae44bf6bac7af2e2928dbdeb78abf596f0"
 
-/** The commit that added `voice-packs/piper-hindi-v1/` ("feat(voice): Add the Piper Hindi voice pack", cm-voice-piper). */
-internal const val PIPER_HINDI_COMMIT = "a15b8fb9619ac28350c038c4bebd48b55ee1e354"
-
 /**
  * Where the app itself downloads the voice pack from (cm-voice-pack-download):
  * the repository's raw file host over HTTPS, at one fixed commit, so a later
@@ -323,15 +323,12 @@ object VoicePackSource {
      * The commit each pack folder is downloaded at. `v1`: the commit that added
      * `voice-packs/v1/` ("feat(voice): Add the voice pack, version 1").
      * `hindi-hd-v1`: the commit that added `voice-packs/hindi-hd-v1/`
-     * ("feat(voice): Add the Hindi HD voice pack"). `piper-hindi-v1`: the
-     * commit that added `voice-packs/piper-hindi-v1/` ("feat(voice): Add the
-     * Piper Hindi voice pack").
+     * ("feat(voice): Add the Hindi HD voice pack").
      */
     val COMMITS: Map<String, String> =
         mapOf(
             "v1" to "33f2ac362e5196752fc5a084d9944eb225ff05d5",
             "hindi-hd-v1" to HINDI_HD_COMMIT,
-            "piper-hindi-v1" to PIPER_HINDI_COMMIT,
         )
 
     /** The link the app downloads [file] (a zip, or a piece of one) of pack folder [folder] from, or null for a folder without a pinned commit. */
@@ -354,7 +351,7 @@ object VoicePackSource {
     private val LINK =
         Regex(
             "^https://raw\\.githubusercontent\\.com/itsluminous/ClearMovie/([0-9a-f]{40})/voice-packs/" +
-                "(v[1-9][0-9]{0,3}|hindi-hd-v[1-9][0-9]{0,3}|piper-hindi-v[1-9][0-9]{0,3})/[a-z0-9_-]{1,40}\\.zip(\\.[0-9]{3})?$",
+                "(v[1-9][0-9]{0,3}|hindi-hd-v[1-9][0-9]{0,3})/[a-z0-9_-]{1,40}\\.zip(\\.[0-9]{3})?$",
         )
 }
 
