@@ -138,14 +138,6 @@ enum class VoiceNote {
     GEMINI_OFF,
 }
 
-/** What a voice sheet found when it opened (cm-voice-pick-sheet): the voice and language by id, kept with the screen. */
-data class VoiceSnapshot(
-    val voice: String,
-    val language: String,
-    val preselected: Boolean,
-    val picked: Boolean,
-)
-
 /**
  * The voice pack dialog: the files to download, whether the browser steps to
  * add them show instead of the app's own download, and what they are for:
@@ -657,14 +649,10 @@ class VoiceChoiceController(
     private fun roomFor(files: List<VoicePackFile>): Long = tools.roomNeeded(files)
 
     /**
-     * The choice for the next recording or typed words. Choosing a voice without the pack asks for it first.
-     * [keep]: kept with the video at once; the voice sheet and Type the words keep theirs only on Continue
-     * or Make voice ([keepShown]), and Cancel puts the choice back ([revert]).
+     * The choice for the next recording or typed words, kept with the video (cm-voice-pick-sheet). Choosing a voice
+     * without the pack asks for it first.
      */
-    fun choose(
-        voice: VoiceChoice,
-        keep: Boolean = true,
-    ) {
+    fun choose(voice: VoiceChoice) {
         // Only a voice the menu offers: the pack's where it runs, another source's once listed.
         if (!voicesOn || !menuState.value.has(voice)) return
         preselected = false
@@ -672,7 +660,7 @@ class VoiceChoiceController(
         waiting = null
         val v = menuState.value.fallback(voice, languageState.value)
         choiceState.value = v
-        if (keep) notePick()
+        notePick()
         // The voices and engine; the speech file for the language is asked for when a recording's words are found.
         // A phone voice needs nothing from the pack for typed words.
         if (v != VoiceChoice.NONE) askForPack(null, v)
@@ -688,10 +676,7 @@ class VoiceChoiceController(
         onPicked(pick)
     }
 
-    fun speakIn(
-        language: SpokenLanguage,
-        keep: Boolean = true,
-    ) {
+    fun speakIn(language: SpokenLanguage) {
         // The user's own pick: a voice still waiting for the listing no longer overrides it.
         waiting = null
         preselected = false
@@ -699,7 +684,7 @@ class VoiceChoiceController(
         languageState.value = language
         choiceState.value = menuState.value.fallback(choiceState.value, language)
         // Kept with the project only while there is a voice to pick (cm-voice-pick-sheet).
-        if (keep && voicesOn) notePick()
+        if (voicesOn) notePick()
     }
 
     /**
@@ -745,32 +730,13 @@ class VoiceChoiceController(
     }
 
     /**
-     * Continue in the voice sheet, or Make voice in Type the words (cm-voice-pick-sheet): what the sheet shows is
-     * kept with the video and used, so a saved voice still waiting for the phone's voices to be listed no longer
-     * takes over while it records, and a voice coming back to the menu does not replace it.
+     * Continue in the voice sheet (cm-voice-pick-sheet): the recording is made in the voice the sheet shows, so a
+     * saved voice still waiting for the phone's voices to be listed, or a voice coming back to the menu, does not
+     * take over while it records. What the video keeps is left as it is: only the user's own picks change it.
      */
-    fun keepShown(
-        /** The voice shown, when it is not the choice itself (Type the words falls back to one it offers). */
-        shown: VoiceChoice? = null,
-    ) {
+    fun takeShownChoice() {
         waiting = null
         picked = true
-        if (shown != null && shown != VoiceChoice.NONE && menuState.value.has(shown)) choiceState.value = shown
-        if (voicesOn) notePick()
-    }
-
-    /** The choice as a voice sheet found it, to put back on Cancel ([revert]). */
-    fun snapshot(): VoiceSnapshot = VoiceSnapshot(choiceState.value.id, languageState.value.id, preselected, picked)
-
-    /** Cancel in the voice sheet or Type the words: the choice goes back to what [snapshot] saw, and nothing is kept. */
-    fun revert(snapshot: VoiceSnapshot) {
-        val voice = VoiceChoice.fromId(snapshot.voice) ?: return
-        val language = SpokenLanguage.fromId(snapshot.language) ?: return
-        if (voicesOff || !menuState.value.has(voice)) return
-        languageState.value = language
-        choiceState.value = voice
-        preselected = snapshot.preselected
-        picked = snapshot.picked
     }
 
     /** The preset's default voice this editor was opened with ([preselect]), while it has not been dropped. */

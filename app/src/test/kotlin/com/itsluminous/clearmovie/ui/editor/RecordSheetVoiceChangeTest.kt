@@ -203,7 +203,7 @@ class RecordSheetVoiceChangeTest {
     }
 
     @Test
-    fun `the voice sheet's Cancel records nothing, keeps nothing and puts the choice back`() {
+    fun `the voice sheet's Cancel records nothing, and a pick made in it is kept as it was made`() {
         val (h, c) = show(changeVoice = true)
         compose.runOnIdle { h.state!!.panel = OpenPanel(Panel.VOICE_PICK, trackId = voiceRow, atMs = 2_000) }
         compose.waitForIdle()
@@ -218,12 +218,12 @@ class RecordSheetVoiceChangeTest {
         compose.waitForIdle()
         assertThat(h.state!!.panel).isNull()
         assertThat(h.calls.none { it.startsWith("recordVoice") }).isTrue()
-        assertThat(kept).isEmpty()
-        assertThat(c.language.value).isEqualTo(SpokenLanguage.ENGLISH)
+        assertThat(kept).containsExactly(VoicePick(VoiceChoice.NONE, SpokenLanguage.HINDI))
+        assertThat(c.language.value).isEqualTo(SpokenLanguage.HINDI)
     }
 
     @Test
-    fun `Continue keeps the pick with the video, and records in the voice it shows while a saved one is still listed`() {
+    fun `Continue records in the voice it shows while a saved one is still listed, and keeps the video's pick as it was`() {
         val slow = java.util.concurrent.CountDownLatch(1)
         val hindi =
             com.itsluminous.clearmovie.domain.model.PhoneVoice(
@@ -258,7 +258,8 @@ class RecordSheetVoiceChangeTest {
         compose.onNodeWithTag(VOICE_PICK_CONTINUE_TAG).performScrollTo().performClick()
         compose.waitForIdle()
         assertThat(h.calls).contains("recordVoice:voice:0")
-        assertThat(kept).containsExactly(VoicePick(VoiceChoice.NONE, SpokenLanguage.HINDI))
+        // Only the user's own picks change what the video keeps.
+        assertThat(kept).isEmpty()
         slow.countDown()
         compose.waitUntil(5_000) {
             c.menu.value.others
@@ -330,6 +331,9 @@ class RecordSheetVoiceChangeTest {
         compose.onNodeWithTag(VOICE_TYPED_TAG).performTextInput("Swagat hai")
         compose.waitForIdle()
         compose.onNodeWithTag(VOICE_MAKE_TAG).assertIsNotEnabled()
+        compose
+            .onNodeWithText(ApplicationProvider.getApplicationContext<android.content.Context>().getString(R.string.voice_choose_one))
+            .assertExists()
         // Picked, it is used.
         compose.runOnIdle { c.choose(GeminiVoice.FEMALE) }
         compose.waitForIdle()

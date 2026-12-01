@@ -196,10 +196,9 @@ class VoicePickSheetDeviceTest {
             waitFor(hasTestTag(VOICE_PACK_DIALOG_TAG))
             notNow()
             compose.onNodeWithTag(VOICE_CHOICE_TAG).assertTextContains(h.context.getString(R.string.voice_indian_female))
-            // Kept with the video on Continue, not before.
-            assertThat(stored(project)?.voicePick).isNull()
-            compose.onNodeWithTag(VOICE_PICK_CONTINUE_TAG).performScrollTo().performClick()
+            // Kept with the video as it is picked.
             compose.waitUntil(10_000) { stored(project)?.voicePick == VoicePick(VoiceChoice.INDIAN_FEMALE, SpokenLanguage.HINDI) }
+            compose.onNodeWithTag(VOICE_PICK_CONTINUE_TAG).performScrollTo().performClick()
             waitFor(hasTestTag(RECORDING_STOP_TAG), 20_000)
             Thread.sleep(RECORD_MS)
             compose.onNodeWithTag(RECORDING_STOP_TAG).performSemanticsAction(SemanticsActions.OnClick)

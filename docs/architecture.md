@@ -792,19 +792,21 @@ the screen; the playhead is saved by `EditorViewModel`.
   the same way, language first, in its own panel, and so does a voice
   item's Change voice panel. A voice row's "+" sheet, the voice sheet,
   Type the words and a voice item's panel may take 43% of an upright window
-  (other panels 30%), and never less than 380 dp while that leaves the rows
-  half the window, so a voice row's four choices show whole on a
-  1080 x 2400 phone, also at a larger display size (360 dp wide).
-  What the user picks is kept with the video as `Project.voicePick`
-  (`VoicePick`: the voice, No change too, and the language): in the voice
-  sheet and Type the words on Continue or Make voice (`keepShown`, which
-  also stops a saved phone or Gemini voice still waiting for its source's
-  list from taking over), while Cancel puts back what they found
-  (`snapshot`, `revert`); a voice item's own voice is the item's, not the
-  pick. It is written without an undo step (`EditSession.settle`),
-  and Undo and Redo keep the pick of the moment (`keepingPickOf`). Type the
-  words starts at the voice picked, else the first one made on the phone,
-  never a Gemini voice: with only those, none is picked and it says to
+  (other panels 30%), and at least 380 dp as long as that is at most half
+  the window, so a voice row's four choices show whole on a 1080 x 2400
+  phone, also at a larger display size (360 dp wide), where the rows above
+  may fold under "Show all rows" while it shows. Each language or voice the
+  user picks in the voice sheet or Type the words (`choose`, `speakIn`) is
+  kept with the video at once as `Project.voicePick` (`VoicePick`: the
+  voice, No change too, and the language); a voice item's own voice is the
+  item's, not the pick. Continue records in the voice the sheet shows
+  (`takeShownChoice`: a saved phone or Gemini voice still waiting for its
+  source's list, or one coming back to the menu, does not take over while
+  it records) and leaves the kept pick as it is. The pick is written
+  without an undo step (`EditSession.settle`), and Undo and Redo keep the
+  pick of the moment (`keepingPickOf`). Type the words starts at the voice
+  picked, else the first one made on the phone, never a Gemini voice: with
+  only those, none is picked and it says to
   choose one. A `voicePick` or `defaultVoiceLanguage` this version cannot
   read (a later app's voice or language in the same schema) is left out
   when the project is read (`withKnownVoicePrefs`), so the video still

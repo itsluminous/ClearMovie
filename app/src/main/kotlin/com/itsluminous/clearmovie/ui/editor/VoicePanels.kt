@@ -345,7 +345,7 @@ internal fun VoiceFields(
                     !menu.any -> stringResource(R.string.voice_not_on_phone)
 
                     // Typed words with no voice picked yet (only voices made online are offered): say what is missing.
-                    !allowNone && voice == VoiceChoice.NONE -> stringResource(R.string.voice_choose_one)
+                    !allowNone && voice == VoiceChoice.NONE && options.isNotEmpty() -> stringResource(R.string.voice_choose_one)
 
                     // A phone voice where the pack cannot run: typed words only, said before a recording is made.
                     forRecording && !voice.usesPack && menu.pack.isEmpty() -> stringResource(R.string.voice_words_not_on_phone)
@@ -382,17 +382,9 @@ internal fun VoicePickPanel(
     LaunchedEffect(Unit) { voices.refreshVoices() }
     val at = open.atMs ?: playheadMs
     val ready = work == null || voice == VoiceChoice.NONE
-    // What the sheet found, for Cancel to put back: only Continue keeps a pick with the video.
-    val entry = rememberSaveable(stateSaver = SnapshotSaver) { mutableStateOf(voices.snapshot()) }.value
-    PanelTitle(
-        stringResource(R.string.record_voice),
-        onDone = null,
-        onCancel = {
-            voices.revert(entry)
-            onCancel()
-        },
-    )
-    VoiceFields(voice, language, menu, { voices.choose(it, keep = false) }, { voices.speakIn(it, keep = false) })
+    PanelTitle(stringResource(R.string.record_voice), onDone = null, onCancel = onCancel)
+    // Each pick is kept with the video as it is made, as the voice row's sheet kept it before.
+    VoiceFields(voice, language, menu, voices::choose, voices::speakIn)
     Text(
         if (ready) stringResource(R.string.record_voice_body, durationText(at * 1000)) else stringResource(R.string.voice_wait_body),
         style = MaterialTheme.typography.bodyMedium,
@@ -401,7 +393,7 @@ internal fun VoicePickPanel(
     )
     Button(
         onClick = {
-            voices.keepShown()
+            voices.takeShownChoice()
             onRecord(at)
         },
         enabled = ready,
@@ -513,15 +505,6 @@ internal fun VoiceItemPanel(
     }
 }
 
-/** Keeps what a voice sheet found with the screen (cm-voice-pick-sheet). */
-private val SnapshotSaver =
-    Saver<VoiceSnapshot, String>(
-        save = { listOf(it.voice, it.language, it.preselected, it.picked).joinToString("\n") },
-        restore = { s ->
-            s.split("\n").takeIf { it.size == 4 }?.let { (v, l, pre, p) -> VoiceSnapshot(v, l, pre.toBoolean(), p.toBoolean()) }
-        },
-    )
-
 /** Keeps a voice item panel's voice with the screen by its id (cm-voice-phone-tts: a phone voice is not an enum). */
 private val VoiceSaver = Saver<VoiceChoice, String>(save = { it.id }, restore = { VoiceChoice.fromId(it) ?: VoiceChoice.NONE })
 
@@ -547,22 +530,13 @@ internal fun TypeWordsPanel(
     val at = open.atMs ?: playheadMs
     // When the typed words go on the timeline the editor closes the panel (its Inserted event); stopped, or not
     // said, the panel stays with the words (cm-voice-progress).
-    // As in the voice sheet: Make voice keeps the pick with the video, Cancel puts back what the panel found.
-    val entry = rememberSaveable(stateSaver = SnapshotSaver) { mutableStateOf(voices.snapshot()) }.value
-    PanelTitle(
-        stringResource(R.string.voice_type_words),
-        onDone = null,
-        onCancel = {
-            voices.revert(entry)
-            onDone()
-        },
-    )
+    PanelTitle(stringResource(R.string.voice_type_words), onDone = null, onCancel = onDone)
     VoiceFields(
         typedVoice,
         chosenLanguage,
         menu,
-        onVoice = { voices.choose(it, keep = false) },
-        onLanguage = { voices.speakIn(it, keep = false) },
+        onVoice = voices::choose,
+        onLanguage = voices::speakIn,
         allowNone = false,
         forRecording = false,
     )
@@ -571,16 +545,13 @@ internal fun TypeWordsPanel(
         onValueChange = { text = it.take(TYPED_MAX) },
         label = { Text(stringResource(R.string.voice_typed_hint), maxLines = 1) },
         supportingText = { Text(stringResource(R.string.voice_typed_from, durationText(at * 1000))) },
-        minLines = 3,
+        minLines = 2,
         enabled = work == null,
         modifier = Modifier.fillMaxWidth().testTag(VOICE_TYPED_TAG),
     )
     VoiceStatusLine(voices, null)
     Button(
-        onClick = {
-            voices.keepShown(typedVoice)
-            voices.makeTyped(open.trackId, at, text, typedVoice, chosenLanguage)
-        },
+        onClick = { voices.makeTyped(open.trackId, at, text, typedVoice, chosenLanguage) },
         enabled = work == null && text.isNotBlank() && menu.has(typedVoice) && typedVoice != VoiceChoice.NONE,
         modifier =
             Modifier

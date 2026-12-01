@@ -821,8 +821,8 @@ fun EditorScreen(
                                             (windowHeight * PANEL_SHARE_TWO_PANE).dp.coerceIn(160.dp, 420.dp)
                                         }
 
-                                        // A "+" sheet, the voice sheet and a voice item's panel show whole on a phone held
-                                        // upright (cm-voice-pick-sheet: a voice row's four choices, also 360 dp wide).
+                                        // A voice sheet shows whole on a phone held upright (cm-voice-pick-sheet: a voice
+                                        // row's four choices, also at a larger display size).
                                         isVoiceSheet(open, project) -> {
                                             // Never less than a voice row's four choices need (a larger display size too),
                                             // up to half the window.
@@ -1531,18 +1531,22 @@ private const val LABEL_STEP = 0.5f
 private const val PANEL_SHARE = 0.3
 
 /**
- * The most a voice row's "+" sheet, the voice sheet or a voice item's panel takes (cm-voice-pick-sheet): enough
- * for a voice row's four choices on a 1080 x 2400 phone, also at 360 dp wide, while the rows keep the rest.
+ * The share of an upright window a voice sheet may take (cm-voice-pick-sheet: a voice row's "+" sheet, the voice
+ * sheet, Type the words and a voice item's panel): a voice row's four choices on a 1080 x 2400 phone.
  */
 private const val CHOOSER_PANEL_SHARE = 0.43
 
-/** What a voice row's four choices take with their title, so they show whole also at a larger display size... */
+/**
+ * What a voice row's four choices take with their title, so they show whole also at a larger display size; a
+ * voice sheet gets at least this, but never more than [VOICE_SHEET_MOST] of the window, which also holds the
+ * bars, the preview and the rows (they may fold under "Show all rows" meanwhile).
+ */
 private val VOICE_SHEET_MIN = 380.dp
 
-/** ...as long as that leaves the rows at least half the window. */
+/** The most a voice sheet's [VOICE_SHEET_MIN] may take of the window. */
 private const val VOICE_SHEET_MOST = 0.5
 
-/** Whether [open] is one of the voice sheets [CHOOSER_PANEL_SHARE] is for. */
+/** Whether [open] is a voice sheet: a voice row's "+" sheet, the voice sheet, Type the words or a voice item's panel. */
 private fun isVoiceSheet(
     open: OpenPanel,
     project: Project?,
