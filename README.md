@@ -294,7 +294,7 @@ What has shipped, and what is still to come:
   network, or that trusts any site but those two.
 - **Your media stays put.** Photos and videos are read from your gallery where they are.
   The only files copied into the app are preset files you chose to keep a copy of, and
-  items the gallery can't share permanently.
+  photos, videos, music and sounds that can't be shared with the app permanently.
 - **The microphone only when you record.** It is asked for the first time you tap
   Record voice or Record from another app. Record voice uses it only while the recording
   panel shows. Record from another app never turns it on, but Android asks for it before any

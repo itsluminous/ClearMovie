@@ -2379,7 +2379,8 @@ private fun TimedRowContent(
                     .then(if (isSelected) Modifier.border(BorderStroke(3.dp, primary), RoundedCornerShape(6.dp)) else Modifier),
             ) {
                 // A sound's waveform, under its icon and words (cm-audio-waveform).
-                val sound = clip.sound?.takeIf { waves.enabled }
+                // An item whose file can't be opened has no waveform to show: it is the error colour and its warning.
+                val sound = clip.sound?.takeIf { waves.enabled && !gone }
                 // Over a waveform the icon and words sit on a small chip of the item's colour, as the length chip on
                 // the photos and videos row does: from the item's left edge, only as tall as the icon, so a loud
                 // stretch under it still shows above and below it. On a short item the chip holds the icon alone;

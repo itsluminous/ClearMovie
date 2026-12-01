@@ -182,10 +182,10 @@ class MediaStoreGateway(
          * A MediaStore item that is a photo or a video: one in the image or video collection
          * (`content://media/<volume>/images/...` or `.../video/...`), or one in the files or downloads collection
          * whose type, [mime], is an image or a video. Only these stay readable through photo and video access. An
-         * audio item does not: on Android 13+ reading it needs READ_MEDIA_AUDIO, which the app does not have, and
-         * on Android 10-12 the app keeps the picked document's grant for it too, so one rule holds on every
-         * version and a later storage-permission change does not break it. Such a link is kept by a persisted
-         * grant or copied instead.
+         * audio item does not: on Android 13+ reading it needs READ_MEDIA_AUDIO, which the app does not have. On
+         * Android 10-12 an audio item is treated the same way, so one rule holds on every version and a later
+         * storage-permission change does not break it: it is kept by a persisted grant on the picked link, or
+         * copied when that link has none.
          */
         fun isVisualItem(
             uri: Uri,

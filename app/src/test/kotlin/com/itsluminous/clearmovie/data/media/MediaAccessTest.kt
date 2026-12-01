@@ -276,7 +276,7 @@ class MediaAccessTest {
         }
 
     @Test
-    fun `a photo or video in MediaStore's files collection is still linked, and a sound there is not`() =
+    fun `a photo or video in MediaStore's files collection is still linked, and a sound anywhere is not`() =
         runBlocking<Unit> {
             val photo = store.add(FakeMediaProvider.Row(Uri.parse("content://media/external/file/77"), "IMG_77.jpg", 77, "image/jpeg"))
             val clip =
@@ -284,13 +284,18 @@ class MediaAccessTest {
                     FakeMediaProvider.Row(Uri.parse("content://media/external_primary/file/78"), "VID_78.mp4", 78, "video/mp4"),
                 )
             val song = store.add(FakeMediaProvider.Row(Uri.parse("content://media/external/file/79"), "song.mp3", 79, "audio/mpeg"))
+            val download = store.add(FakeMediaProvider.Row(Uri.parse("content://media/external/downloads/80"), "tune.m4a", 80, "audio/mp4"))
+            val tune =
+                store.add(
+                    FakeMediaProvider.Row(Uri.parse("content://media/external_primary/audio/media/81"), "tune.mp3", 81, "audio/mpeg"),
+                )
 
-            val plan = access.plan(listOf(photo, clip, song), MediaAccessState.Full)
+            val plan = access.plan(listOf(photo, clip, song, download, tune), MediaAccessState.Full)
 
-            assertThat(
-                plan.items.map { (it.resolution as? Resolution.Linked)?.uri },
-            ).containsExactly(photo.toString(), clip.toString(), null).inOrder()
-            assertThat(plan.items.last().resolution).isInstanceOf(Resolution.NeedsCopy::class.java)
+            assertThat(plan.items.map { (it.resolution as? Resolution.Linked)?.uri })
+                .containsExactly(photo.toString(), clip.toString(), null, null, null)
+                .inOrder()
+            plan.items.drop(2).forEach { assertThat(it.resolution).isInstanceOf(Resolution.NeedsCopy::class.java) }
         }
 
     @Test
