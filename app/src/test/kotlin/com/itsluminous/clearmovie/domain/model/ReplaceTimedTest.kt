@@ -73,7 +73,7 @@ class ReplaceTimedTest {
     }
 
     @Test
-    fun `a repeating sound keeps its length, and a changed voice is dropped for the picked file`() {
+    fun `a repeating sound keeps its length, and a changed voice timed to the old trim is dropped`() {
         val looping = project.updateSoundForTest { it.copy(repeat = true, durationMs = 7_000, trimStartMs = 0, trimEndMs = 3_000) }
         val renewed = looping.replaceSound(song.id, newSong, 2_000).assertValid().clip(song.id) as AudioClip
         assertThat(renewed.repeat).isTrue()
@@ -87,6 +87,12 @@ class ReplaceTimedTest {
         val preset = Fixtures.presetProject()
         val closing = requireNotNull(preset.closingMessage())
         assertThrows(IllegalArgumentException::class.java) { preset.replaceSound(closing.id, newSong, 5_000) }
+        val frameMusic =
+            preset.tracks
+                .single { it.presetRole == PresetRole.FRAME_MUSIC }
+                .clips
+                .single()
+        assertThrows(IllegalArgumentException::class.java) { preset.replaceSound(frameMusic.id, newSong, 5_000) }
         assertThrows(IllegalArgumentException::class.java) {
             project.replaceSound(song.id, MediaRef.Preset(PresetSlot.ENDING), 5_000)
         }
@@ -131,18 +137,32 @@ class ReplaceTimedTest {
         assertThat((placed.clip(ClipId("pip")) as VideoClip).durationMs).isEqualTo(3_000)
         val tuned =
             placed.withPipVideoForTest {
-                it.copy(trimStartMs = 1_000, trimEndMs = 2_500, speed = Speed.X1, loops = 2, volumeDb = -3.0, rotation = Rotation.R90)
+                it.copy(trimStartMs = 1_000, trimEndMs = 4_000, speed = Speed.X2, loops = 2, volumeDb = -3.0, rotation = Rotation.R90)
             }
         val again =
             tuned
                 .replacePipItem(ClipId("pip"), VideoClip(ClipId("w"), Fixtures.media("v"), sourceDurationMs = 20_000))
                 .assertValid()
                 .clip(ClipId("pip")) as VideoClip
-        assertThat(listOf(again.trimStartMs, again.trimEndMs)).containsExactly(1_000L, 2_500L).inOrder()
+        assertThat(listOf(again.trimStartMs, again.trimEndMs)).containsExactly(1_000L, 4_000L).inOrder()
+        assertThat(again.speed).isEqualTo(Speed.X2)
         assertThat(again.loops).isEqualTo(2)
         assertThat(again.volumeDb).isEqualTo(-3.0)
         assertThat(again.rotation).isEqualTo(Rotation.R90)
         assertThat(again.durationMs).isEqualTo(tuned.clip(ClipId("pip"))!!.durationMs)
+        // A file too short for that trim plays from its start, at normal speed, no longer than before; a photo in
+        // its place does not take a video's quarter turn.
+        val short =
+            tuned
+                .replacePipItem(ClipId("pip"), VideoClip(ClipId("x"), Fixtures.media("x"), sourceDurationMs = 2_000))
+                .assertValid()
+                .clip(ClipId("pip")) as VideoClip
+        assertThat(listOf(short.trimStartMs, short.trimEndMs)).containsExactly(0L, 2_000L).inOrder()
+        assertThat(short.loops).isEqualTo(1)
+        assertThat(short.speed).isEqualTo(Speed.X1)
+        val photo = tuned.replacePipItem(ClipId("pip"), Fixtures.photo("p3")).assertValid().clip(ClipId("pip")) as PhotoClip
+        assertThat(photo.rotation).isEqualTo(Rotation.R0)
+        assertThat(photo.durationMs).isEqualTo(tuned.clip(ClipId("pip"))!!.durationMs)
     }
 
     private fun Project.updateSoundForTest(change: (AudioClip) -> AudioClip): Project =

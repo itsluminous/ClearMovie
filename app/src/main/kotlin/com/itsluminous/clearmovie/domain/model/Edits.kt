@@ -1113,10 +1113,11 @@ fun Project.replacePresetPart(
 
 /**
  * Replace on music or a sound on its own row (cm-music-access): the item plays [media], [sourceDurationMs] long,
- * where it is, with its volume, fades, repeat and row kept. Its trim is kept when the new file holds all of it
- * (picking the same file again keeps everything); otherwise it plays the new file from its start. It never grows
- * past its old end, so it can't run into the next item. A changed voice (spoken or typed words) is dropped, as the
- * item now plays the picked file; Undo brings it back. The closing message has its own Replace ([replacePresetPart]).
+ * where it is, with its volume, fades, repeat and row kept. Its trim is kept when the new file holds all of it, so
+ * picking the same file again keeps everything, its changed voice too; a different, longer file plays the same
+ * stretch. Otherwise it plays the new file from its start, and a changed voice, timed to the old trim, is dropped.
+ * It never grows past its old end, so it can't run into the next item. The closing message has its own Replace
+ * ([replacePresetPart]), and a preset's own sound (its frame music) is not replaced.
  */
 fun Project.replaceSound(
     clipId: ClipId,
@@ -1126,9 +1127,11 @@ fun Project.replaceSound(
     require(media !is MediaRef.Preset) { "A replacement is the user's own file" }
     require(sourceDurationMs in Limits.MIN_CLIP_MS..Limits.MAX_MEDIA_MS) { "A replacement needs a usable length" }
     require(closingMessage()?.id != clipId) { "The closing message is replaced as a preset part" }
+    require(trackOf(clipId)?.presetRole == null) { "A preset's own sound stays the preset's" }
     val old = requireClip(clipId) as? AudioClip ?: throw IllegalArgumentException("Only music or a sound is replaced this way")
     val played = old.trimEndMs - old.trimStartMs
-    val start = old.trimStartMs.takeIf { it + played <= sourceDurationMs } ?: 0
+    val kept = old.trimStartMs + played <= sourceDurationMs
+    val start = if (kept) old.trimStartMs else 0
     val end = minOf(sourceDurationMs, start + played)
     val length = if (old.repeat) old.durationMs else minOf(old.durationMs, end - start)
     // Fades keep their lengths when they still fit, and shrink together when the item got shorter.
@@ -1143,17 +1146,18 @@ fun Project.replaceSound(
             durationMs = length,
             fadeInMs = (old.fadeInMs * scale).toLong(),
             fadeOutMs = (old.fadeOutMs * scale).toLong(),
-            voiceOver = null,
+            voiceOver = old.voiceOver.takeIf { kept },
         )
     return updateClip(clipId) { renewed }
 }
 
 /**
  * Replace on a picture-in-picture photo or video (cm-music-access): [replacement] takes its place, keeping its id,
- * start, corner and size, fill or fit and rotation, and its animations when it is the same kind. A photo keeps the
- * old item's length. A video replacing a video keeps its trim, speed, loops and volume when the new file holds the
- * old trim (picking the same file again keeps everything); otherwise it plays from its start, at normal speed, for
- * at most the old length. It never grows past the old item's end, so it can't run into the next item.
+ * start, corner and size and fill or fit, and its rotation and animations when it is the same kind (a rotation fixes
+ * one file's orientation). A photo keeps the old item's length. A video replacing a video keeps its trim, speed,
+ * loops and volume when the new file holds the old trim, so picking the same file again keeps everything and a
+ * different, longer file plays the same stretch; otherwise it plays from its start, at normal speed, for at most
+ * the old length. It never grows past the old item's end, so it can't run into the next item.
  */
 fun Project.replacePipItem(
     clipId: ClipId,
@@ -1192,8 +1196,8 @@ fun Project.replacePipItem(
                 }
             }
         }
-    var next = (placed.withId(old.id) as MediaClip).withPip(pip).withFit(old.fit).withRotation(old.rotation)
-    if (old::class == next::class) next = next.withAnimations(old.animations) as MediaClip
+    var next = (placed.withId(old.id) as MediaClip).withPip(pip).withFit(old.fit)
+    if (old::class == next::class) next = (next.withAnimations(old.animations) as MediaClip).withRotation(old.rotation)
     val renewed = next.withStartMs(old.startMs)
     return updateClip(clipId) { renewed }
 }

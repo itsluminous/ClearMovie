@@ -198,7 +198,7 @@
     <string name="export_failed_other">Something went wrong while saving. Please try again.</string>
     <string name="export_try_again">Try again</string>
     <string name="export_blocked_missing">A photo or video in this video was moved or deleted. Tap Replace on it first, then save.</string>
-    <!-- Music or a sound (not a photo or video) that can't be opened: its item's Replace picks the file again and keeps its settings. -->
+    <!-- Music or a sound (not a photo or video) that can't be opened: its item's Replace picks a file for it and keeps its settings. -->
     <string name="export_blocked_missing_sound">A music or sound file in this video can\'t be opened any more. Its item shows a warning sign. Tap it, tap Replace and choose a file, then save.</string>
     <string name="export_blocked_preset">A preset file was moved or deleted. Tap Fix it in the editor first, then save.</string>
     <string name="export_blocked_title">You can\'t save it yet</string>
