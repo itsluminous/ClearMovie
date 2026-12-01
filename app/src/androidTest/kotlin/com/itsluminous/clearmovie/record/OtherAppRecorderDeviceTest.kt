@@ -5,6 +5,7 @@ import android.media.MediaFormat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.itsluminous.clearmovie.data.files.AppFiles
 import com.itsluminous.clearmovie.data.record.CaptureSource
 import com.itsluminous.clearmovie.data.record.OtherAppClip
@@ -14,6 +15,7 @@ import com.itsluminous.clearmovie.data.record.OtherAppTarget
 import com.itsluminous.clearmovie.data.record.VoiceRecordings
 import com.itsluminous.clearmovie.domain.model.ProjectId
 import com.itsluminous.clearmovie.domain.model.TrackId
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -161,12 +164,16 @@ class OtherAppRecorderDeviceTest {
                 recorder.record()
             }
             Thread.sleep(1_000)
-            var done = false
-            withContext(Dispatchers.Main) { recorder.end { done = true } }
+            // The recorder turns Off and then runs onDone on the main thread, so this
+            // thread can see Off first: wait for onDone too, rather than read a flag.
+            val stateAtDone = CompletableDeferred<OtherAppState>()
+            withContext(Dispatchers.Main) { recorder.end { stateAtDone.complete(recorder.state.value) } }
             val clip = withTimeout(10_000) { recorder.clips.first() }
             assertThat(clip).isInstanceOf(OtherAppClip.Saved::class.java)
             withTimeout(5_000) { recorder.state.first { it == OtherAppState.Off } }
-            assertThat(done).isTrue()
+            assertWithMessage("the state when end() ran its callback")
+                .that(withTimeoutOrNull(5_000) { stateAtDone.await() })
+                .isEqualTo(OtherAppState.Off)
             assertThat(source.released).isTrue()
         }
     }
