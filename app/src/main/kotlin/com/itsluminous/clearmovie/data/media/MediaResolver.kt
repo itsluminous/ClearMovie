@@ -29,11 +29,17 @@ sealed interface Resolution {
  * Turns a link from the Photo Picker, `OPEN_DOCUMENT` or a share into what a
  * project keeps (ARCHITECTURE section 9, review F4), in this order:
  *
- * 1. A MediaStore item uri is kept as it is, given full access.
+ * 1. A MediaStore image or video item uri is kept as it is, given full access.
  * 2. A Photo Picker uri carries the MediaStore id: with full access, the
  *    MediaStore item with that id and the same size is kept.
  * 3. A media-provider document (Android 10 and 11, where the picker falls
  *    back to `OPEN_DOCUMENT`) goes through `MediaStore.getMediaUri`.
+ *
+ *    Steps 1 to 4 keep only an image or video item ([MediaStoreGateway.isVisualItem]):
+ *    full access is photo and video access, so a MediaStore link to music or a
+ *    sound (the Files app's Audio view and its search hand out such documents)
+ *    is unreadable once the picker's grant ends with the app's process, and
+ *    goes on to step 5 or 6 instead.
  * 4. Any other provider (Google Photos, chat apps, Files): with full access,
  *    a MediaStore item with the same name and size (and capture date, when
  *    several match) is kept instead.
@@ -83,6 +89,7 @@ class MediaResolver(
                 else -> byNameAndSize(info)
             }
         return found
+            ?.takeIf(MediaStoreGateway::isVisualItem)
             ?.toString()
             ?.takeIf(MediaRef::isSafeContentUri)
             ?.let { Resolution.Linked(it, persistedGrant = false, info = info) }

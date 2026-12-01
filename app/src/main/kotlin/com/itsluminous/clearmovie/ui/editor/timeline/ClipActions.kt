@@ -149,7 +149,7 @@ data class TimedFacts(
     val hasVideoSound: Boolean = false,
     /** A sound on a voice row (cm-voice-choice): it can be said in another voice. */
     val isVoice: Boolean = false,
-    /** Its file is gone (the closing message's own replacement, say): Replace comes first. */
+    /** Its file can't be opened: Replace comes first where it has one (the closing message), Delete on a sound. */
     val missing: Boolean = false,
     /**
      * Split (cm-split-all-audio-video), right after Trim on a video or a sound: null where it is not
@@ -309,11 +309,14 @@ object ClipActions {
                     listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.hasVideoSound }) + moves + delete
             }
 
+            // A sound whose file can't be opened any more has no Replace: Delete comes first, to add it again.
             SelectionKind.SOUND -> {
-                listOfNotNull(BarAction(EditAction.CHANGE_VOICE, opensPanel = true).takeIf { facts.isVoice }) +
-                    trim + listOf(EditAction.VOLUME, EditAction.FADE).map(::BarAction) +
-                    listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.isMusic }) +
-                    moves + delete
+                val all =
+                    listOfNotNull(BarAction(EditAction.CHANGE_VOICE, opensPanel = true).takeIf { facts.isVoice }) +
+                        trim + listOf(EditAction.VOLUME, EditAction.FADE).map(::BarAction) +
+                        listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.isMusic }) +
+                        moves
+                if (facts.missing) delete + all else all + delete
             }
 
             SelectionKind.FRAME -> {

@@ -178,6 +178,16 @@ class MediaStoreGateway(
         /** A MediaStore link to one item (it ends in a numeric id), not a whole collection. */
         fun isMediaStoreItem(uri: Uri): Boolean = isMediaStore(uri) && !isPickerUri(uri) && (uri.lastPathSegment?.toLongOrNull() ?: -1) >= 0
 
+        /**
+         * A MediaStore item in the image or video collection (`content://media/<volume>/images/...` or
+         * `.../video/...`), the only ones photo and video access lets the app read later. An item in the audio,
+         * files or downloads collection is not: on Android 13+ reading it needs READ_MEDIA_AUDIO, which the app
+         * does not have, so such a link must be kept by a persisted grant or copied instead.
+         */
+        fun isVisualItem(uri: Uri): Boolean = isMediaStoreItem(uri) && uri.pathSegments.getOrNull(1) in VISUAL_COLLECTIONS
+
+        private val VISUAL_COLLECTIONS = setOf("images", "video")
+
         /** The flag a persistable grant needs; kept here so tests do not need an Intent. */
         const val READ_GRANT = Intent.FLAG_GRANT_READ_URI_PERMISSION
 

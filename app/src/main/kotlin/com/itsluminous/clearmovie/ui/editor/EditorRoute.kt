@@ -56,6 +56,7 @@ import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.preset.FrameSample
 import com.itsluminous.clearmovie.data.voice.PackDownloadWatchers
 import com.itsluminous.clearmovie.domain.model.ArgbColor
+import com.itsluminous.clearmovie.domain.model.AudioClip
 import com.itsluminous.clearmovie.domain.model.CanvasShape
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.EndingClip
@@ -634,14 +635,21 @@ internal fun frameShapeOf(
     return preset.shape.takeIf { frame?.media is MediaRef.Preset }
 }
 
-/** What the editor already knows stops an export: nothing to save, a missing preset file, a missing photo or video. */
+/**
+ * What the editor already knows stops an export: nothing to save, a missing preset file, a missing photo or video,
+ * or only music or sounds that can't be opened (they have no Replace; the closing message has, so it counts as media).
+ */
 internal fun exportBlock(ui: EditorUi): ExportBlock? =
     when {
         !ui.hasContent -> ExportBlock.NOTHING
         ui.presetNeedsRepair -> ExportBlock.PRESET_BROKEN
-        ui.missing.isNotEmpty() -> ExportBlock.MISSING_MEDIA
-        else -> null
+        ui.missing.isEmpty() -> null
+        ui.missing.keys.all { ui.project?.isPlainSound(it) == true } -> ExportBlock.MISSING_SOUND
+        else -> ExportBlock.MISSING_MEDIA
     }
+
+/** Music or a sound on its own row: an [AudioClip] other than the closing message. */
+private fun Project.isPlainSound(id: ClipId): Boolean = clip(id) is AudioClip && closingMessage()?.id != id
 
 private tailrec fun Context.findActivity(): Activity? =
     when (this) {

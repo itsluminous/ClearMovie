@@ -715,6 +715,7 @@ fun TimelineView(
                                             START_PAD_DP + spanWidth + END_PAD_DP,
                                             busy,
                                             busyLabel,
+                                            missing,
                                         )
                                     }
                                     // The row's own "+" floats over its right edge (cm-plus-position), items running on under it.
@@ -2277,25 +2278,27 @@ private fun TimedRowContent(
     viewDp: Double,
     busy: ClipId?,
     busyLabel: String?,
+    /** Items whose file can't be opened: drawn in the error colours, as on the photos and videos row. */
+    missing: Set<ClipId>,
 ) {
     // Only the row being trimmed sees the preview change, so a handle drag recomposes that row alone.
     val trim by remember(row.key, trimState) { derivedStateOf { trimState.value?.takeIf { it.key == row.key } } }
     val media = LocalMediaColors.current
-    val (fill, on) =
+    val (rowFill0, rowOn) =
         when (row.type) {
             RowType.TEXT -> media.textClip to media.onTextClip
             RowType.FRAME -> media.frameClip to media.onFrameClip
             RowType.PIP -> media.visualClip to media.onVisualClip
             else -> media.audioClip to media.onAudioClip
         }
+    val missingFill = MaterialTheme.colorScheme.errorContainer
+    val missingOn = MaterialTheme.colorScheme.onErrorContainer
     val primary = MaterialTheme.colorScheme.primary
     val selectedLabel = stringResource(R.string.timeline_selected)
     val playingLabel = stringResource(R.string.editor_item_current)
     val menuLabel = stringResource(R.string.row_menu)
     val rowFill = MaterialTheme.colorScheme.surfaceContainerLow
     val waves = LocalWaveforms.current
-    // The item's colour as it is seen over the row (a row that is off draws it faint), for the patch under its words.
-    val chipFill = (if (row.enabled) fill else fill.copy(alpha = DISABLED_ALPHA)).compositeOver(rowFill)
     Box(Modifier.fillMaxSize().background(rowFill)) {
         for (clip in row.clips) {
             val dragged = drag?.id == clip.id
@@ -2313,12 +2316,17 @@ private fun TimedRowContent(
             val hiddenStart = maxOf(0.0, -left)
             val seen = minOf(x + w, viewDp) - maxOf(x, 0.0)
             val isSelected = clip.id == selected
+            val gone = clip.id in missing
+            val fill = if (gone) missingFill else rowFill0
+            val on = if (gone) missingOn else rowOn
+            // The item's colour as it is seen over the row (a row that is off draws it faint), for the patch under its words.
+            val chipFill = (if (row.enabled) fill else fill.copy(alpha = DISABLED_ALPHA)).compositeOver(rowFill)
             val words = clipWords(clip)
             val kind = stringResource(rowClipName(clip.kind, row.type))
             val name = if (words != null) stringResource(R.string.timeline_named_item, kind, words) else kind
             val description =
                 stringResource(
-                    R.string.timeline_timed_item_description,
+                    if (gone) R.string.timeline_timed_item_missing_description else R.string.timeline_timed_item_description,
                     name,
                     durationText(clip.startMs * 1000),
                     durationText(clip.endMs * 1000),

@@ -179,6 +179,7 @@
     <string name="export_failed_other">Save karte waqt kuch gadbad ho gayi. Kripya phir se koshish karein.</string>
     <string name="export_try_again">Phir se koshish karein</string>
     <string name="export_blocked_missing">Is video ki ek photo ya video delete ho gayi ya kahin aur chali gayi. Pehle us par Replace tap karein, phir save karein.</string>
+    <string name="export_blocked_missing_sound">ClearMovie is video ka koi music ya sound ab nahi khol sakta. Uski row me us par nishaan laga hai. Use Delete karein aur phir se add karein, phir save karein.</string>
     <string name="export_blocked_preset">Preset ki ek file delete ho gayi ya kahin aur chali gayi. Pehle editor me Theek karein tap karein, phir save karein.</string>
     <string name="export_blocked_title">Abhi save nahi ho sakta</string>
     <string name="export_other_running_title">Ek aur video save ho raha hai</string>
@@ -489,6 +490,7 @@
     <string name="list_separator">", "</string>
     <string name="timeline_named_item">%1$s: %2$s</string>
     <string name="timeline_timed_item_description">%1$s, %2$s se %3$s tak</string>
+    <string name="timeline_timed_item_missing_description">%1$s, %2$s se %3$s tak, khul nahi sakta</string>
     <string name="add_here_title">%1$s me add karein</string>
     <string name="insert_new_text">Naya text</string>
     <string name="insert_new_text_body">Video par likhe shabd, 3 second ke liye</string>

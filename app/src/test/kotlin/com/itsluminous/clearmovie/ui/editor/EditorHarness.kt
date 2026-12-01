@@ -104,6 +104,9 @@ class EditorHarness(
     /** The frame videos that have their own sound, as the view model finds them (cm-frame-audio). */
     var framesWithSound by mutableStateOf(emptySet<com.itsluminous.clearmovie.domain.model.MediaRef>())
 
+    /** The items whose file can't be opened, as the view model's media check finds them. */
+    var missing by mutableStateOf(emptyMap<ClipId, com.itsluminous.clearmovie.data.media.MediaStatus>())
+
     private fun ui(): EditorUi =
         EditorUi(
             project = project,
@@ -112,6 +115,7 @@ class EditorHarness(
             canUndo = session.canUndo,
             canRedo = session.canRedo,
             framesWithSound = framesWithSound,
+            missing = missing,
         )
 
     /** The voice choice the screen is given (cm-voice-toggle); none by default, as in previews. */

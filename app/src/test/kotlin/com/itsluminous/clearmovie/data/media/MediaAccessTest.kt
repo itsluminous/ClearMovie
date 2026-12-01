@@ -209,6 +209,60 @@ class MediaAccessTest {
             assertThat((plan.items.single().resolution as Resolution.Linked).persistedGrant).isFalse()
         }
 
+    /**
+     * Music picked in the Files app's Audio view or its search (cm-music-access): a media-provider document whose
+     * MediaStore twin is in the audio collection. Photo and video access never lets the app read that twin once the
+     * picker's grant ends, so the document's own grant is persisted instead, with full access too.
+     */
+    private fun audioDocument(
+        id: Long,
+        name: String,
+    ): Pair<Uri, Uri> {
+        val docs = Robolectric.setupContentProvider(FakeDocumentsProvider::class.java, MediaStoreGateway.MEDIA_DOCUMENTS_AUTHORITY)
+        val item = store.add(FakeMediaProvider.Row(Uri.parse("content://media/external/audio/media/$id"), name, 160_957, "audio/mpeg"))
+        val document = Uri.parse("content://${MediaStoreGateway.MEDIA_DOCUMENTS_AUTHORITY}/document/audio%3A$id")
+        docs.add(FakeMediaProvider.Row(document, name, 160_957, "audio/mpeg"))
+        store.documentToMedia[document.toString()] = item
+        return document to item
+    }
+
+    @Test
+    fun `with full access music from the Files app's Audio view keeps its document's grant, not an audio MediaStore link`() =
+        runBlocking<Unit> {
+            val (document, _) = audioDocument(288, "cmfix-audioview-600hz.mp3")
+            grants.persistable += document.toString()
+
+            val plan = access.plan(listOf(document), MediaAccessState.Full)
+
+            assertThat(plan.items.single().resolution).isEqualTo(Resolution.Linked(document.toString(), true, plan.items.single().info()))
+            assertThat(grants.held).containsExactly(document.toString())
+        }
+
+    @Test
+    @Config(sdk = [30])
+    fun `on Android 10 and 11 too a music document keeps its grant rather than its MediaStore twin`() =
+        runBlocking<Unit> {
+            val (document, _) = audioDocument(289, "cmfix-search-800hz.mp3")
+            grants.persistable += document.toString()
+
+            val plan = access.plan(listOf(document), MediaAccessState.Full)
+
+            assertThat((plan.items.single().resolution as Resolution.Linked).uri).isEqualTo(document.toString())
+            assertThat((plan.items.single().resolution as Resolution.Linked).persistedGrant).isTrue()
+        }
+
+    @Test
+    fun `a music document whose grant can't be kept is copied, and an audio MediaStore link is never kept as it is`() =
+        runBlocking<Unit> {
+            val (document, item) = audioDocument(290, "song.mp3")
+
+            val plan = access.plan(listOf(document, item), MediaAccessState.Full)
+
+            assertThat(plan.items.map { it.resolution }).hasSize(2)
+            plan.items.forEach { assertThat(it.resolution).isInstanceOf(Resolution.NeedsCopy::class.java) }
+            assertThat(grants.held).isEmpty()
+        }
+
     @Test
     @Config(sdk = [30])
     fun `without access an OPEN_DOCUMENT link keeps its persisted grant`() =

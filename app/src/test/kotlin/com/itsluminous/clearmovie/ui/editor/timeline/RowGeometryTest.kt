@@ -184,6 +184,11 @@ class RowGeometryTest {
         assertThat(ClipActions.forTimed(SelectionKind.SOUND, facts.copy(fixed = true, isMusic = true)).map { it.action })
             .containsExactly(EditAction.TRIM, EditAction.VOLUME, EditAction.FADE, EditAction.LOWER_MUSIC, EditAction.DELETE)
             .inOrder()
+        // cm-music-access: a sound whose file can't be opened has no Replace, so Delete comes first; the rest stay.
+        val gone = ClipActions.forTimed(SelectionKind.SOUND, facts.copy(isMusic = true, split = true, missing = true)).map { it.action }
+        assertThat(gone.first()).isEqualTo(EditAction.DELETE)
+        assertThat(gone.drop(1).take(3)).containsExactly(EditAction.TRIM, EditAction.SPLIT, EditAction.VOLUME).inOrder()
+        assertThat(gone).doesNotContain(EditAction.REPLACE)
         // cm-frame-area: a frame's Screen colour and Picture area follow Show frame, and lead an added frame's bar.
         val frame = ClipActions.forTimed(SelectionKind.FRAME, facts.copy(frameOn = false))
         assertThat(frame.map { it.action })
