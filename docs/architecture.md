@@ -1113,7 +1113,10 @@ the measured green instead.
 (`MediaResolver`): a MediaStore item stays a link; a local Photo Picker id, a
 media document (`MediaStore.getMediaUri`, Android 10-11) or another app's
 file with the same name and size (and capture date when several match) is
-replaced by its MediaStore link when the app has full access; otherwise a
+replaced by its MediaStore link when the app has full access. Either way the
+link is kept only for an image or a video: photo and video access does not let
+the app read music or a sound later (the Files app's Audio view hands out such
+documents), so those go on to the next steps. Otherwise a
 link whose read grant can be persisted is kept with that grant (Android caps
 these, so the app stops 16 short and copies instead, and gives a grant back
 when no project uses it); anything else is copied while the grant lasts. The
