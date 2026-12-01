@@ -65,6 +65,24 @@ class ReplaceTimedTest {
     }
 
     @Test
+    fun `a file too short for the old trim plays from its start rather than shrinking the item to its tail`() {
+        // 4.2 s holds less than the 8 s trimmed from 4 s: it plays from 0, for all of its 4.2 s.
+        val renewed = project.replaceSound(song.id, newSong, 4_200).assertValid().clip(song.id) as AudioClip
+        assertThat(renewed.trimStartMs to renewed.trimEndMs).isEqualTo(0L to 4_200L)
+        assertThat(renewed.durationMs).isEqualTo(4_200)
+    }
+
+    @Test
+    fun `a repeating sound keeps its length, and a changed voice is dropped for the picked file`() {
+        val looping = project.updateSoundForTest { it.copy(repeat = true, durationMs = 7_000, trimStartMs = 0, trimEndMs = 3_000) }
+        val renewed = looping.replaceSound(song.id, newSong, 2_000).assertValid().clip(song.id) as AudioClip
+        assertThat(renewed.repeat).isTrue()
+        assertThat(renewed.durationMs).isEqualTo(7_000)
+        assertThat(renewed.trimEndMs).isEqualTo(2_000)
+        assertThat(renewed.voiceOver).isNull()
+    }
+
+    @Test
     fun `the closing message and a preset file are not replaced this way`() {
         val preset = Fixtures.presetProject()
         val closing = requireNotNull(preset.closingMessage())
@@ -104,6 +122,34 @@ class ReplaceTimedTest {
                 .clip(ClipId("pip")) as VideoClip
         assertThat(short.durationMs).isEqualTo(1_500)
     }
+
+    @Test
+    fun `the same video picked again keeps its trim, speed, loops, volume and rotation`() {
+        val video = VideoClip(ClipId("v"), Fixtures.media("v"), sourceDurationMs = 20_000)
+        val placed = project.replacePipItem(ClipId("pip"), video).assertValid()
+        // From a photo: from the start for at most the photo's 3 s, at normal speed.
+        assertThat((placed.clip(ClipId("pip")) as VideoClip).durationMs).isEqualTo(3_000)
+        val tuned =
+            placed.withPipVideoForTest {
+                it.copy(trimStartMs = 1_000, trimEndMs = 2_500, speed = Speed.X1, loops = 2, volumeDb = -3.0, rotation = Rotation.R90)
+            }
+        val again =
+            tuned
+                .replacePipItem(ClipId("pip"), VideoClip(ClipId("w"), Fixtures.media("v"), sourceDurationMs = 20_000))
+                .assertValid()
+                .clip(ClipId("pip")) as VideoClip
+        assertThat(listOf(again.trimStartMs, again.trimEndMs)).containsExactly(1_000L, 2_500L).inOrder()
+        assertThat(again.loops).isEqualTo(2)
+        assertThat(again.volumeDb).isEqualTo(-3.0)
+        assertThat(again.rotation).isEqualTo(Rotation.R90)
+        assertThat(again.durationMs).isEqualTo(tuned.clip(ClipId("pip"))!!.durationMs)
+    }
+
+    private fun Project.updateSoundForTest(change: (AudioClip) -> AudioClip): Project =
+        withTrackClips(musicRow, requireTrack(musicRow).clips.map { if (it.id == song.id) change(it as AudioClip) else it })
+
+    private fun Project.withPipVideoForTest(change: (VideoClip) -> VideoClip): Project =
+        withTrackClips(pipRow, requireTrack(pipRow).clips.map { if (it.id == ClipId("pip")) change(it as VideoClip) else it })
 
     @Test
     fun `only a picture-in-picture item is replaced this way`() {

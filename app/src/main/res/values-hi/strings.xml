@@ -171,7 +171,7 @@
     <string name="export_failed_other">सेव करते समय कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।</string>
     <string name="export_try_again">फिर से कोशिश करें</string>
     <string name="export_blocked_missing">इस वीडियो की एक फ़ोटो या वीडियो हटा दी गई या कहीं और चली गई। पहले उस पर बदलें टैप करें, फिर सेव करें।</string>
-    <string name="export_blocked_missing_sound">इस वीडियो में संगीत या ध्वनि की एक फ़ाइल अब नहीं खुल सकती। उस पर चेतावनी का निशान है। उस पर टैप करें, बदलें टैप करें और फ़ाइल दोबारा चुनें, फिर सेव करें।</string>
+    <string name="export_blocked_missing_sound">इस वीडियो में संगीत या ध्वनि की एक फ़ाइल अब नहीं खुल सकती। उस पर चेतावनी का निशान है। उस पर टैप करें, बदलें टैप करें और कोई फ़ाइल चुनें, फिर सेव करें।</string>
     <string name="export_blocked_preset">प्रीसेट की एक फ़ाइल हटा दी गई या कहीं और चली गई। पहले एडिटर में ठीक करें टैप करें, फिर सेव करें।</string>
     <string name="export_blocked_title">अभी सेव नहीं हो सकता</string>
     <string name="export_other_running_title">एक और वीडियो सेव हो रहा है</string>

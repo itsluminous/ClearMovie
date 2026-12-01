@@ -318,7 +318,8 @@ object ClipActions {
                     listOfNotNull(BarAction(EditAction.CHANGE_VOICE, opensPanel = true).takeIf { facts.isVoice }) +
                         trim + listOf(EditAction.VOLUME, EditAction.FADE).map(::BarAction) +
                         listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.isMusic }) +
-                        replace + moves + delete
+                        // A preset's own sound (its frame music) stays the preset's, as it has no Split either.
+                        (if (facts.fixed) emptyList() else replace) + moves + delete
                 }
 
                 SelectionKind.FRAME -> {

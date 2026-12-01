@@ -187,7 +187,6 @@ class RowGeometryTest {
                 EditAction.VOLUME,
                 EditAction.FADE,
                 EditAction.LOWER_MUSIC,
-                EditAction.REPLACE,
                 EditAction.DELETE,
             ).inOrder()
         // cm-music-access: music, sounds and picture-in-picture items have Replace, after their own controls; when the

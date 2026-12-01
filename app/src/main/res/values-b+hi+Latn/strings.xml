@@ -179,7 +179,7 @@
     <string name="export_failed_other">Save karte waqt kuch gadbad ho gayi. Kripya phir se koshish karein.</string>
     <string name="export_try_again">Phir se koshish karein</string>
     <string name="export_blocked_missing">Is video ki ek photo ya video delete ho gayi ya kahin aur chali gayi. Pehle us par Replace tap karein, phir save karein.</string>
-    <string name="export_blocked_missing_sound">Is video me music ya sound ki ek file ab nahi khul sakti. Us par warning ka nishaan hai. Us par tap karein, Replace tap karein aur file dobara chunein, phir save karein.</string>
+    <string name="export_blocked_missing_sound">Is video me music ya sound ki ek file ab nahi khul sakti. Us par warning ka nishaan hai. Us par tap karein, Replace tap karein aur ek file chunein, phir save karein.</string>
     <string name="export_blocked_preset">Preset ki ek file delete ho gayi ya kahin aur chali gayi. Pehle editor me Theek karein tap karein, phir save karein.</string>
     <string name="export_blocked_title">Abhi save nahi ho sakta</string>
     <string name="export_other_running_title">Ek aur video save ho raha hai</string>

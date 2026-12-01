@@ -1113,10 +1113,10 @@ fun Project.replacePresetPart(
 
 /**
  * Replace on music or a sound on its own row (cm-music-access): the item plays [media], [sourceDurationMs] long,
- * where it is, with its volume, fades, repeat and row kept. Its trim is kept where the new file is long enough
- * (otherwise it plays from the start), and it never grows past its old end, so it can't run into the next item.
- * A changed voice is dropped, as its words belonged to the old recording. The closing message has its own Replace
- * ([replacePresetPart]).
+ * where it is, with its volume, fades, repeat and row kept. Its trim is kept when the new file holds all of it
+ * (picking the same file again keeps everything); otherwise it plays the new file from its start. It never grows
+ * past its old end, so it can't run into the next item. A changed voice (spoken or typed words) is dropped, as the
+ * item now plays the picked file; Undo brings it back. The closing message has its own Replace ([replacePresetPart]).
  */
 fun Project.replaceSound(
     clipId: ClipId,
@@ -1128,7 +1128,7 @@ fun Project.replaceSound(
     require(closingMessage()?.id != clipId) { "The closing message is replaced as a preset part" }
     val old = requireClip(clipId) as? AudioClip ?: throw IllegalArgumentException("Only music or a sound is replaced this way")
     val played = old.trimEndMs - old.trimStartMs
-    val start = old.trimStartMs.takeIf { it + Limits.MIN_CLIP_MS <= sourceDurationMs } ?: 0
+    val start = old.trimStartMs.takeIf { it + played <= sourceDurationMs } ?: 0
     val end = minOf(sourceDurationMs, start + played)
     val length = if (old.repeat) old.durationMs else minOf(old.durationMs, end - start)
     // Fades keep their lengths when they still fit, and shrink together when the item got shorter.
@@ -1150,9 +1150,10 @@ fun Project.replaceSound(
 
 /**
  * Replace on a picture-in-picture photo or video (cm-music-access): [replacement] takes its place, keeping its id,
- * start, corner and size, fill or fit and animations. A photo keeps the old item's length; a video plays from its
- * start for at most that length, at normal speed, keeping a video's volume. It never grows past the old item's end,
- * so it can't run into the next item.
+ * start, corner and size, fill or fit and rotation, and its animations when it is the same kind. A photo keeps the
+ * old item's length. A video replacing a video keeps its trim, speed, loops and volume when the new file holds the
+ * old trim (picking the same file again keeps everything); otherwise it plays from its start, at normal speed, for
+ * at most the old length. It never grows past the old item's end, so it can't run into the next item.
  */
 fun Project.replacePipItem(
     clipId: ClipId,
@@ -1169,17 +1170,29 @@ fun Project.replacePipItem(
             }
 
             is VideoClip -> {
-                replacement.copy(
-                    trimStartMs = 0,
-                    trimEndMs = minOf(replacement.sourceDurationMs, span),
-                    speed = Speed.X1,
-                    loops = 1,
-                    splitGroup = null,
-                    volumeDb = (old as? VideoClip)?.volumeDb ?: replacement.volumeDb,
-                )
+                val was = old as? VideoClip
+                if (was != null && was.trimEndMs <= replacement.sourceDurationMs) {
+                    replacement.copy(
+                        trimStartMs = was.trimStartMs,
+                        trimEndMs = was.trimEndMs,
+                        speed = was.speed,
+                        loops = was.loops,
+                        splitGroup = null,
+                        volumeDb = was.volumeDb,
+                    )
+                } else {
+                    replacement.copy(
+                        trimStartMs = 0,
+                        trimEndMs = minOf(replacement.sourceDurationMs, span),
+                        speed = Speed.X1,
+                        loops = 1,
+                        splitGroup = null,
+                        volumeDb = was?.volumeDb ?: replacement.volumeDb,
+                    )
+                }
             }
         }
-    var next = (placed.withId(old.id) as MediaClip).withPip(pip).withFit(old.fit)
+    var next = (placed.withId(old.id) as MediaClip).withPip(pip).withFit(old.fit).withRotation(old.rotation)
     if (old::class == next::class) next = next.withAnimations(old.animations) as MediaClip
     val renewed = next.withStartMs(old.startMs)
     return updateClip(clipId) { renewed }
