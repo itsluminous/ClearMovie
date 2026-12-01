@@ -392,20 +392,25 @@ lays it out for players:
   choices show the editor's own tiles (`AnimationChoices`,
   `TransitionChoices`) on sample pictures. New preset opens this editor right
   after Create, so they are chosen there, as the caption style is. Its
-  Default voice card (cm-preset-voice-default) sets `Preset.voice`, the voice
-  a new voice recording starts in, from the Record voice sheet's own list
-  (`VoiceChoiceField`); `preset.json` keeps it as `defaultVoice`, a
-  `VoiceChoice` id written only when it is not No change, and a file without
-  one, or with an id this version does not know, reads as No change. Its
+  Default language and voice card (cm-preset-voice-default,
+  cm-voice-pick-sheet; on New preset too) sets `Preset.voiceLanguage` and
+  `Preset.voice`, the language and voice a new voice recording starts in,
+  Language first, from the voice sheet's own fields (`VoiceFields`);
+  `preset.json` keeps the voice as `defaultVoice`, a `VoiceChoice` id written
+  only when it is not No change, and a file without one, or with an id this
+  version does not know, reads as No change; the language as
+  `defaultVoiceLanguage` (`en` or `hi`), written only once one is chosen, and
+  a file without one starts as before (English, or the only language the
+  voice speaks). Its
   Fill or fit card (cm-fit-type), on New preset too, sets `Preset.defaultFit`,
   how new photos and videos fill the frame: Fill, Fit with a blurred
   background, or Fit with black bars (`FitOptions`, the editor's own three
   fits); `preset.json` has always kept it as `defaultFit`, and a file without
   one reads as Fill. A project
   copies the preset's defaults when it is made (the voice as
-  `Project.defaultVoice`, left out of the JSON while null, so older projects
-  keep their bytes and schema), so a later change to the preset reaches only
-  videos made after it.
+  `Project.defaultVoice` and its language as `Project.defaultVoiceLanguage`,
+  left out of the JSON while null, so older projects keep their bytes and
+  schema), so a later change to the preset reaches only videos made after it.
 
 `LayeredPreviewEngine` keeps the followers within 200 ms of MAIN. In the last
 1.5 s before one of its parts (the frame after the intro, the outgoing video of
@@ -774,11 +779,25 @@ the screen; the playhead is saved by `EditorViewModel`.
   place is kept as a fraction of the room it moves in, so it comes back
   there the next session and after a turn. Without the overlay permission
   the notification's Record and Stop do the same.
-- **Voice choice** (cm-voice-choice). A voice row's sheet has "Voice in
-  the video" (an exposed dropdown: No change, then British, Indian and
-  American voices, male and female; `VoiceChoice` in `domain.model`, ids
-  a preset can store) and, with a voice chosen, "Spoken in" (English or
-  Hindi; only the Indian voices say Hindi) and "Type the words". A
+- **Voice choice** (cm-voice-choice, cm-voice-pick-sheet). A voice row's
+  sheet offers only what it adds: Music or sound, Record voice, Record from
+  another app and, with Change voice on, Type the words. With Change voice
+  on, Record voice opens the voice sheet (`Panel.VOICE_PICK`,
+  `VoicePickPanel`): "Language" (English or Hindi) and under it "Voice in
+  the video" (an exposed dropdown of the voices that say it: No change, then
+  British, Indian and American voices, male and female, and the other
+  sources'; `VoiceChoice` in `domain.model`, ids a preset can store; only
+  the Indian voices say Hindi), then Continue opens the recording panel;
+  with it off, Record voice records at once. Type the words picks its voice
+  the same way, language first, in its own panel, and so does a voice
+  item's Change voice panel. A "+" sheet and the voice sheet may take up to
+  45% of an upright window, so a voice row's four choices show whole on a
+  1080 x 2400 phone. What the user picks (`choose`, `speakIn`) is kept with
+  the video as `Project.voicePick` (`VoicePick`: the voice, No change too,
+  and the language), written without an undo step (`EditSession.settle`);
+  Undo and Redo keep the pick of the moment (`keepingPickOf`). It is left
+  out of the JSON while null, and the schema stays 10: an older app ignores
+  it and only forgets the pick. A
   recording made with a voice chosen has its words found on the phone and
   its "Change voice" panel opens to check them (speech recognition
   mishears, the panel says so); Make voice says them in the voice. Typed
@@ -793,8 +812,10 @@ the screen; the playhead is saved by `EditorViewModel`.
   starts. `VoiceChoiceController` (owned by the view model) runs one job
   at a time off the main thread and applies it as one undo step only if
   the item is unchanged. When the editor opens a video with no choice kept
-  with the screen, the sheet starts at the video's `defaultVoice`
-  (`preselect`), without asking for the pack: a recording made without it
+  with the screen, the voice sheet starts at the video's own `voicePick`
+  (`restorePick`, which a declined pack dialog leaves alone), else at its
+  `defaultVoice` in its `defaultVoiceLanguage` (`preselect`), without
+  asking for the pack: a recording made without it
   stays as recorded, and the pack dialog shows when its words are to be
   found, right after it; once the pack is added, the item's Find the words
   and Make voice use that voice. Closing that dialog without the pack sets
@@ -875,16 +896,18 @@ the screen; the playhead is saved by `EditorViewModel`.
   Off (or not read yet), the `VoiceChoiceController` keeps the choice at No
   change and nothing that needs the pack runs or is offered (`choose`,
   `askForPack`, `restorePackAsk`, `afterRecording`), so the voice row's
-  sheet has Record voice alone, a recording is kept as recorded, words are
+  sheet has no Type the words and Record voice records at once, a
+  recording is kept as recorded, words are
   never found and the pack dialog cannot show; a voice item's bar has no
-  Change voice, and Edit preset has no Default voice card (the preset and
+  Change voice, and New preset and Edit preset have no Default language and
+  voice card (the preset and
   the video keep their voice, unused). Items already made in another voice
   play and export their `generated` file as before. Turned off in Settings,
-  which opens over the editor, the sheet loses its voice at once, an open
-  voice panel closes, and a voice job stops quietly and puts nothing in; a
+  which opens over the editor, the sheet loses Type the words at once, an
+  open voice sheet or voice panel closes, and a voice job stops quietly and puts nothing in; a
   pack download goes on (its parts are kept for resuming) and the editor no
-  longer reports it. Turned on there, the sheet starts at the preset's
-  default voice (`keepPresetVoice`). With it off, Storage shows the voice
+  longer reports it. Turned on there, the voice sheet starts at the
+  video's own pick, else the preset's default (`keepPresetVoice`). With it off, Storage shows the voice
   pack only while it is on the phone, and Hindi HD and standard Hindi only
   while they are, with Remove and nothing to download (`canDownload`).
 - **Voice sources and the phone's own voices** (cm-voice-phone-tts).
@@ -903,7 +926,7 @@ the screen; the playhead is saved by `EditorViewModel`.
   `VoiceMenu` is the one list every voice dropdown reads: No change, the
   pack's voices where it runs, then the other sources' voices, under "Voice
   pack" and "On this phone" headers when both show; a long name shrinks,
-  then takes two lines. "Spoken in" shows whenever there is a voice, and
+  then takes two lines. "Language" shows whenever there is a voice, and
   moves a phone voice to the phone's voice for the other language.
   The phone's voices are listed (TextToSpeech, which the manifest's
   `<queries>` for `TTS_SERVICE` lets the app see) only while Change voice
@@ -1009,7 +1032,7 @@ the screen; the playhead is saved by `EditorViewModel`.
   that needs a connection, with a notification and Cancel), so it goes on
   while the user edits or leaves the editor. It fetches the files this phone
   needs: `voices.zip`, the engine for its processor type, and the words
-  file of the language in use ("Spoken in", English unless Hindi was
+  file of the language in use ("Language", English unless Hindi was
   chosen); the other language's file comes later, the same way, if its
   words are to be found. `PackDownloader`, one of the two classes allowed
   to use the network (with `GeminiSpeech`), opens only `https://raw.githubusercontent.com/itsluminous/ClearMovie/<commit>/voice-packs/<folder>/<file>`
