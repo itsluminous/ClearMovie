@@ -15,12 +15,18 @@ permissions:
   contents: read
 
 # The instrumented tests of each API level run in this many parallel shards,
-# with the same number in the instrumented-shard matrix. Keep it a power of
-# two of at least 2: the runner puts a test in shard abs(hash) % count, and
-# only then does a test whose hash is Integer.MIN_VALUE land in a shard (the
-# instrumented job fails on any test no shard ran).
+# with the same number in the instrumented-shard matrix; at least 2. The
+# shards split the test classes by their measured run time
+# (scripts/plan-instrumented-shards.py), and the instrumented job fails on any
+# test no shard ran or that ran twice. 7 shards per level and the release job
+# make 15 jobs at once, under the 20 a free GitHub account runs together.
+# Runs on one ref wait for each other (concurrency below), but a v* tag or a
+# pull request run beside a main run shares the 20, so some of its shards
+# wait for a free runner (about one shard's time). An 8th shard would save
+# nothing on API 29: ExportDeviceTest alone (about 12 minutes there) sets
+# the floor for the longest shard.
 env:
-  INSTRUMENTED_SHARDS: 4
+  INSTRUMENTED_SHARDS: 7
 
 concurrency:
   group: android-${{ github.ref }}
@@ -68,15 +74,16 @@ jobs:
           retention-days: 7
 
   # Each API level's tests run in INSTRUMENTED_SHARDS parallel jobs (about
-  # 56 minutes of tests on one emulator before; the longest shard of 4 was
-  # predicted at 17 from the measured test times). The runner splits them
-  # itself, so every test runs in exactly one shard and a new test needs no
-  # list (scripts/ci-instrumented-shard.sh).
+  # 80 minutes of tests on one emulator). The shards split the classes by the
+  # seconds each took on CI (scripts/instrumented-test-times.tsv), so they end
+  # about even; the last shard also runs every class that file does not name,
+  # so every test runs in exactly one shard and a new test needs no list
+  # (scripts/ci-instrumented-shard.sh).
   instrumented-shard:
     name: Instrumented tests (API ${{ matrix.api-level }}, shard ${{ matrix.shard }})
     needs: check
     runs-on: ubuntu-latest
-    # About 20 minutes for the longest shard; a hung emulator stops sooner.
+    # About 17 minutes for the longest shard; a hung emulator stops sooner.
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -85,7 +92,7 @@ jobs:
         # 36 is targetSdk (LocaleManager stores it).
         api-level: [29, 36]
         # 1..INSTRUMENTED_SHARDS; the instrumented job fails if they differ.
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,7 +131,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save
           # API 29's AVD gives an app only 16 MB of heap; this raises it to 64 MB.
           pre-emulator-launch-script: bash scripts/ci-emulator-heap.sh "$API_LEVEL"
-          script: bash scripts/ci-instrumented-shard.sh "$SHARD" "$INSTRUMENTED_SHARDS"
+          script: bash scripts/ci-instrumented-shard.sh "$SHARD" "$INSTRUMENTED_SHARDS" "$API_LEVEL"
 
       # Kept on success too: the reports and per-test logcat are the proof of
       # what each API level measured (the colour calibration logs its result),
@@ -146,8 +153,9 @@ jobs:
           overwrite: true
           retention-days: 7
 
-  # One per API level: green only when every shard of every level passed and
-  # this level's shards together ran exactly the full list of its tests.
+  # One per API level: green only when every shard of every level passed,
+  # this level's shards together ran exactly the full list of its tests, and
+  # each ran in the shard its plan gives.
   instrumented:
     name: Instrumented tests (API ${{ matrix.api-level }})
     needs: [check, instrumented-shard]

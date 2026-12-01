@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Runs one shard of the instrumented tests on the booted emulator.
 #
-#   scripts/ci-instrumented-shard.sh <shard> <shard-count>    (shard is 1-based)
+#   scripts/ci-instrumented-shard.sh <shard> <shard-count> <api-level>    (shard is 1-based)
 #
 # CI's instrumented-shard job runs it, once per API level and shard. The
-# test runner splits the tests itself (AndroidJUnitRunner's numShards and
-# shardIndex: a test runs in shard abs(hash) % count), so every test lands in
-# exactly one shard, a new test needs no list, and nothing is filtered out.
+# shards split the test classes by their run time on CI
+# (scripts/plan-instrumented-shards.py, from scripts/instrumented-test-times.tsv):
+# shards 1 to count-1 run their own classes (the runner's class argument), and
+# the last shard runs every other class (notClass), a new class among them. So
+# every test lands in exactly one shard, a new test needs no list, and nothing
+# is filtered out.
 #
 # Shard 1 first lists every test without running any (the runner's log-only
 # mode) into app/build/outputs/androidTest-list/. The instrumented job of each
@@ -16,10 +19,11 @@ set -euo pipefail
 
 shard="${1:-}"
 count="${2:-}"
-for value in "$shard" "$count"; do
+api="${3:-}"
+for value in "$shard" "$count" "$api"; do
   case "$value" in
     '' | *[!0-9]*)
-      echo "::error::Usage: $0 <shard> <shard-count>, both whole numbers, the count at least 2."
+      echo "::error::Usage: $0 <shard> <shard-count> <api-level>, all whole numbers, the count at least 2."
       exit 2
       ;;
   esac
@@ -35,6 +39,21 @@ fi
 echo "App heap: dalvik.vm.heapsize=$(adb shell getprop dalvik.vm.heapsize | tr -d '\r')" \
   "dalvik.vm.heapgrowthlimit=$(adb shell getprop dalvik.vm.heapgrowthlimit | tr -d '\r')"
 
+# This shard's classes, planned before anything is built so a bad timing file
+# fails at once: "class<TAB>a,b,c" or "notClass<TAB>a,b,c", never empty.
+plan="$(python3 scripts/plan-instrumented-shards.py "$count" "$api" "$shard")"
+kind="${plan%%$'\t'*}"
+classes="${plan#*$'\t'}"
+case "$kind" in class | notClass) ;; *)
+  echo "::error::Unexpected shard plan: $plan"
+  exit 1
+  ;;
+esac
+if [ -z "$classes" ] || [ "$classes" = "$plan" ]; then
+  echo "::error::Shard $shard of $count has an empty plan: $plan"
+  exit 1
+fi
+
 results=app/build/outputs/androidTest-results
 args=-Pandroid.testInstrumentationRunnerArguments
 
@@ -48,5 +67,5 @@ if [ "$shard" -eq 1 ]; then
   rm -rf "$results" app/build/reports/androidTests
 fi
 
-echo "Running shard $shard of $count."
-./gradlew connectedDebugAndroidTest "$args.numShards=$count" "$args.shardIndex=$((shard - 1))"
+echo "Running shard $shard of $count: $kind=${classes//,/ }"
+./gradlew connectedDebugAndroidTest "$args.$kind=$classes"

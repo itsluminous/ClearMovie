@@ -87,6 +87,26 @@ ANDROID_SERIAL=emulator-5584 ./gradlew connectedDebugAndroidTest
 adb -s emulator-5584 emu kill
 ```
 
+CI runs them on Android 10 (API 29) and 16 (API 36) emulators, each level in
+7 parallel shards (`INSTRUMENTED_SHARDS` in `.github/workflows/android.yml`).
+`scripts/plan-instrumented-shards.py` splits the test classes between the
+shards by the seconds each took on CI, from `scripts/instrumented-test-times.tsv`,
+so the shards take about as long as each other. The last shard also runs every
+class the file does not name, so a new test runs without any list, and the
+instrumented job of each level fails unless the shards together ran every test
+exactly once, each in its planned shard. When that job warns about classes the
+timing file does not name, or the shards' times drift apart (its summary shows
+planned and measured minutes per shard), refresh the file from a few green runs
+on `main`, newest first (their reports are kept for 7 days):
+
+```bash
+for run in <newest-run-id> <older-run-id> <oldest-run-id>; do
+  gh run download "$run" -p 'instrumented-reports-*' -D "/tmp/cm-runs/$run"
+done
+scripts/update-instrumented-test-times.py /tmp/cm-runs/<newest-run-id> \
+  /tmp/cm-runs/<older-run-id> /tmp/cm-runs/<oldest-run-id> > scripts/instrumented-test-times.tsv
+```
+
 Emulators encode video in software, so export tests prove correctness, not speed.
 Hardware encoding is checked on a real phone, where a dedicated test
 (`ExportDeviceTest.hardwareEncoderIsUsedOnAPhone`) runs and the emulator skips
