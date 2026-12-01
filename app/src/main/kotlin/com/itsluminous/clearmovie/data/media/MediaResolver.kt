@@ -34,12 +34,6 @@ sealed interface Resolution {
  *    MediaStore item with that id and the same size is kept.
  * 3. A media-provider document (Android 10 and 11, where the picker falls
  *    back to `OPEN_DOCUMENT`) goes through `MediaStore.getMediaUri`.
- *
- *    Steps 1 to 4 keep only an image or video item ([MediaStoreGateway.isVisualItem]):
- *    full access is photo and video access, so a MediaStore link to music or a
- *    sound (the Files app's Audio view and its search hand out such documents)
- *    is unreadable once the picker's grant ends with the app's process, and
- *    goes on to step 5 or 6 instead.
  * 4. Any other provider (Google Photos, chat apps, Files): with full access,
  *    a MediaStore item with the same name and size (and capture date, when
  *    several match) is kept instead.
@@ -47,6 +41,12 @@ sealed interface Resolution {
  *    grant (documents, and picker items under partial access).
  * 6. Otherwise the item is copied, while the grant from the picker or share
  *    is still valid.
+ *
+ * Steps 1 to 4 keep only an image or video item ([MediaStoreGateway.isVisualItem]):
+ * full access is photo and video access, so a MediaStore link to music or a
+ * sound (the Files app's Audio view and its search hand out such documents)
+ * can't be read once the picker's grant ends with the app's process. Such an
+ * item goes on to step 5 or 6 instead.
  *
  * Only `content://` links are accepted. `file://` and other schemes, and
  * links to the app's own providers (a share could otherwise make the app read
