@@ -5,14 +5,15 @@ import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.itsluminous.clearmovie.capture.FloatingRecordButton
 import com.itsluminous.clearmovie.data.record.OtherAppState
 import com.itsluminous.clearmovie.data.record.OtherAppTarget
 import com.itsluminous.clearmovie.domain.model.ProjectId
 import com.itsluminous.clearmovie.domain.model.TrackId
+import com.itsluminous.clearmovie.domain.record.FloatingPosition
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -88,6 +89,12 @@ class FloatingRecordButtonDeviceTest {
         SystemClock.sleep(500)
     }
 
+    private fun area(b: FloatingRecordButton): FloatingPosition.Area {
+        var a: FloatingPosition.Area? = null
+        instrumentation.runOnMainSync { a = b.freeArea }
+        return requireNotNull(a)
+    }
+
     /** The Record button sits at the bar's start: a point inside it. */
     private fun recordPoint(r: android.graphics.Rect) = (r.left + r.height()) to r.centerY()
 
@@ -104,16 +111,20 @@ class FloatingRecordButtonDeviceTest {
 
         // A drag that starts on the Record button moves the bar by the finger's way and presses nothing (it ends where
         // the finger lifted, even when the phone delivered few moves on the way).
-        val dx = -minOf(300, start.left)
-        assumeTrue("room to drag left", dx < -40)
-        shell("input swipe $x $y ${x + dx} ${y + 400} 600")
+        // To a place inside the free area, so the clamp never changes it (CI's emulators are 320 by 640): up to 300 px
+        // left and 400 px down, short of the edges by 8 px. It must be a real drag on every screen, never skipped.
+        val free = area(b)
+        val dx = maxOf(-300, free.left + 8 - start.left)
+        val dy = minOf(400, free.height - free.bottom - 8 - start.bottom)
+        assertWithMessage("room to drag on this screen: dx=$dx dy=$dy, bar $start, free $free").that(dx < -40 && dy > 40).isTrue()
+        shell("input swipe $x $y ${x + dx} ${y + dy} 600")
         SystemClock.sleep(800)
         val moved = bounds(b)
         assertThat(records.get()).isEqualTo(1)
         assertThat(stops.get()).isEqualTo(0)
-        assertThat(moved.left - start.left).isIn((dx - 30)..(dx + 30))
-        assertThat(moved.left).isAtLeast(0)
-        assertThat(moved.top - start.top).isIn(370..430)
+        // By the finger's way: the bar ends where the finger lifted (a pixel of rounding).
+        assertThat(moved.left - start.left).isIn((dx - 3)..(dx + 3))
+        assertThat(moved.top - start.top).isIn((dy - 3)..(dy + 3))
 
         // Still a button after the move.
         val (x2, y2) = recordPoint(moved)
@@ -127,24 +138,30 @@ class FloatingRecordButtonDeviceTest {
         val b = show()
         val r = bounds(b)
         val (x, y) = recordPoint(r)
-        val screen = android.graphics.Point()
-        @Suppress("DEPRECATION")
-        context.getSystemService(android.view.WindowManager::class.java).defaultDisplay.getRealSize(screen)
+        val free = area(b)
         // To the screen's very corner (a touch outside the screen is not delivered at all): further than the bar may go.
         shell("input swipe $x $y 1 1 600")
         SystemClock.sleep(800)
         val topLeft = bounds(b)
-        assertThat(topLeft.left).isAtLeast(0)
-        // Below the status bar.
-        assertThat(topLeft.top).isGreaterThan(0)
+        // At the corner of the free area: below the status bar, inside any cutout.
+        assertThat(topLeft.left).isEqualTo(free.left)
+        assertThat(topLeft.top).isEqualTo(free.top)
+        assertThat(free.top).isGreaterThan(0)
         assertThat(records.get()).isEqualTo(0)
         val (x2, y2) = recordPoint(topLeft)
-        shell("input swipe $x2 $y2 ${screen.x - 2} ${screen.y - 2} 600")
+        // A little further than the bar may go, but out of the navigation bar's gesture area (a touch there is taken
+        // by Android and the drag cancelled): the finger holds the bar where it went down on it.
+        val endX = free.width - free.right - (topLeft.right - x2) + 12
+        val endY = free.height - free.bottom - (topLeft.bottom - y2) + 12
+        shell("input swipe $x2 $y2 $endX $endY 600")
         SystemClock.sleep(800)
         val bottomRight = bounds(b)
-        assertThat(bottomRight.right).isAtMost(screen.x)
-        // Above the navigation bar.
-        assertThat(bottomRight.bottom).isLessThan(screen.y)
+        // At the other corner: above the navigation bar.
+        assertWithMessage("from $topLeft by a swipe from $x2,$y2; now $bottomRight; free $free")
+            .that(bottomRight.right)
+            .isEqualTo(free.width - free.right)
+        assertThat(bottomRight.bottom).isEqualTo(free.height - free.bottom)
+        assertThat(free.bottom).isGreaterThan(0)
         assertThat(bottomRight.width()).isEqualTo(r.width())
         assertThat(records.get()).isEqualTo(0)
     }

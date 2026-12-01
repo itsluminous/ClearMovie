@@ -127,6 +127,10 @@ class FloatingRecordButton(
     internal val bounds: android.graphics.Rect?
         get() = frame?.let { android.graphics.Rect(params.x, params.y, params.x + it.width, params.y + it.height) }
 
+    /** The free area the bar keeps to (the screen without its bars), as it measures it; for tests. */
+    @VisibleForTesting
+    internal val freeArea: FloatingPosition.Area get() = area()
+
     /** Shows the bar where it was last left. False when it could not be (no permission). */
     fun show(): Boolean {
         if (frame != null) return true
