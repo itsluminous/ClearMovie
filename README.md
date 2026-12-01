@@ -113,7 +113,8 @@ What ClearMovie on `main` does:
   icon, rows can be rearranged, and you choose which one shows on top. The timeline opens at
   the start, with about 10 seconds across a phone held upright, so a 3-second photo shows as
   one whole picture. Pinch to zoom, or use the zoom buttons, and Fit all shows the whole
-  video. Each row, the frame row too, has a "+" at its right end to add to it.
+  video. Each row, the frame row too, has a "+" at its right end to add to it. Every music,
+  sound and voice item shows a waveform of what it plays, with its trim, volume and fades.
   A selected photo or video has a "+" before and after it to add something right there, and
   a selected item has a handle at each end to trim it. With the video stopped, tap a photo,
   video, caption, frame or picture-in-picture item to see that moment in the preview. While
@@ -154,9 +155,10 @@ What ClearMovie on `main` does:
   sound another app plays, such as a video, music or a page read aloud in the browser. Android
   asks to share the screen each time, and ClearMovie keeps only the sound. A small Record button
   floats over the other app. Drag it anywhere on the screen and it stays there, next time too.
-  When notifications are allowed, the notification has Record and Stop as well. Each clip goes on a voice row at the playhead,
-  one after another, and coming back to ClearMovie or turning the screen off ends the session.
-  Android lets no app record the Gemini app's own read-aloud, calls or some apps' sound, and
+  When notifications are allowed, the notification has Record, Stop and End as well. Each
+  clip goes on a voice row at the playhead, one after another, and coming back to ClearMovie
+  or turning the screen off ends the session.
+  Android lets no app record the Gemini app's own speech, calls or some apps' sound, and
   ClearMovie says so when a clip hears nothing.
 - **Change voice, only if you want it** - Settings > Voice > Change voice. Off, every
   recording keeps your own voice, and no voice list shows. A new install
@@ -194,8 +196,12 @@ What ClearMovie on `main` does:
   say English and Hindi. Google makes them over the internet, so ClearMovie first tells you
   what is sent and asks you to agree. The key stays encrypted on the phone, and Settings
   shows only its last four characters. Settings turns Gemini voices off, and removes the
-  key, at any time. If Google refuses the key, a limit is reached or there is no
-  connection, ClearMovie says so and offers Try again.
+  key, at any time. ClearMovie sends the words of a voice item in as few requests as it can.
+  When the key's per-minute limit is reached or Google is busy, ClearMovie counts down to its
+  next try, up to four times and at most five minutes for one voice item, and Stop ends the
+  wait. If Google refuses the key or stays busy, if the day's
+  limit or the prepaid credit is used up, or if there is no connection, ClearMovie says so
+  and offers Try again. For the day's limit, it also says when the limit resets.
 - **Light and dark, with your colours** - follows your phone's dark mode, takes its
   colours from your wallpaper on Android 12+, and has a themed icon.
 - **Portrait and landscape** - in the editor, landscape puts the preview on the left and the
@@ -242,7 +248,8 @@ What has shipped, and what is still to come:
 - [x] Lower for talk: choose how low music, a frame's sound or your videos' sound goes under the layers above it
 - [x] Trim handles at both ends of a selected item
 - [x] Record voice: speak over the video as it plays, lined up with the picture, with Pause voice and Pause both
-- [x] Record from another app: a video's, music's or the browser's sound, with a floating Record button you can move and Record and Stop in the notification
+- [x] Record from another app: a video's, music's or the browser's sound, with a floating Record button you can move and Record, Stop and End in the notification
+- [x] A waveform on every music, sound and voice item
 - [x] Change voice in Settings: off keeps your own voice and hides the voice list
 - [x] Voice in the video: say a voice item in another voice, spoken or typed, in English or Hindi
 - [x] The phone's own offline voices
@@ -289,16 +296,22 @@ What has shipped, and what is still to come:
   The only files copied into the app are preset files you chose to keep a copy of, and
   items the gallery can't share permanently.
 - **The microphone only when you record.** It is asked for the first time you tap
-  Record voice, used only while the recording panel shows, and recordings stay
-  inside the app and never leave the phone. A voice from the voice pack is made on the phone,
-  by the pack's engine running inside ClearMovie, and its words and sound never leave the
-  phone. A phone voice is made by a speech engine that came with the phone, which is another
-  app: ClearMovie gives it the words, and offers only the voices that the engine says need no
-  internet. What that app does with the words is up to it. A Gemini voice sends its words, never your recording, to Google.
+  Record voice or Record from another app. Record voice uses it only while the recording
+  panel shows. Record from another app never turns it on, but Android asks for it before any
+  app records another app's sound. Recordings stay inside the app and never leave the phone.
+  A voice from the voice pack is made on the phone, by the pack's engine running inside
+  ClearMovie, and its words and sound never leave the phone. A phone voice is made by a
+  speech engine that came with the phone, which is another app: ClearMovie gives it the
+  words, and offers only the voices that the engine says need no internet. What that app does with the words is up to it. A Gemini voice sends its words, never your recording, to Google.
 - **Other apps' sound only when you ask.** Record from another app records only in a session
-  you start, from your Record to your Stop, and only the sound, never the picture. Android shows
-  that the screen is shared for as long as the session lasts. The clips stay inside the app and
-  never leave the phone.
+  you start, from your Record until your Stop or the end of the session, and only the sound,
+  never the picture. While it records, it hears every app that plays sound and allows it, not
+  only the one on the screen. Android shows that the screen is shared for as long as the
+  session lasts. The clips stay inside the app and never leave the phone. For this, ClearMovie
+  has two more permissions. One keeps the session running, with its notification, while
+  ClearMovie is in the background. The other, Display over other apps, shows the small Record
+  button. While ClearMovie's notifications are on, you can skip it and use the notification
+  instead.
 - **No proprietary dependencies.** It is built on AndroidX and Jetpack Media3, with no Firebase or Play Services.
   Gemini voices use Google's web API directly, with no Google library in the app.
   The voice pack uses open-source engines: Vosk finds spoken words, and Kokoro (run by
