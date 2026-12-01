@@ -784,7 +784,7 @@
     <string name="voice_language_hindi">Hindi</string>
     <string name="voice_not_on_phone">Other voices don\'t work on this phone.</string>
     <string name="voice_type_words">Type the words</string>
-    <string name="voice_type_words_body">A voice you choose says what you write, from %1$s.</string>
+    <string name="voice_type_words_body">Said in a voice you choose, from %1$s</string>
     <string name="voice_accuracy_note">Speech recognition can mishear words, so check the text.</string>
     <string name="voice_panel_title">Voice</string>
     <string name="voice_phrase_label">From %1$s</string>

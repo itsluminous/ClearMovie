@@ -739,7 +739,7 @@
     <string name="voice_language_hindi">Hindi</string>
     <string name="voice_not_on_phone">Is phone par doosri awaazein nahin chaltin.</string>
     <string name="voice_type_words">Shabd likhein</string>
-    <string name="voice_type_words_body">Aapki chuni awaaz wahi kahegi jo aap likhein, %1$s se.</string>
+    <string name="voice_type_words_body">Aapki chuni awaaz mein, %1$s se</string>
     <string name="voice_accuracy_note">Boli pehchaanne mein shabd galat sune ja sakte hain, isliye text jaanch lein.</string>
     <string name="voice_panel_title">Swar</string>
     <string name="voice_phrase_label">%1$s se</string>

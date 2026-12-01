@@ -790,9 +790,9 @@ the screen; the playhead is saved by `EditorViewModel`.
   the Indian voices say Hindi), then Continue opens the recording panel;
   with it off, Record voice records at once. Type the words picks its voice
   the same way, language first, in its own panel, and so does a voice
-  item's Change voice panel. A "+" sheet and the voice sheet may take up to
-  45% of an upright window, so a voice row's four choices show whole on a
-  1080 x 2400 phone. What the user picks (`choose`, `speakIn`) is kept with
+  item's Change voice panel. A "+" sheet, the voice sheet and a voice
+  item's panel may take up to half of an upright window, so a voice row's
+  four choices show whole on a 1080 x 2400 phone, also at 360 dp wide. What the user picks (`choose`, `speakIn`) is kept with
   the video as `Project.voicePick` (`VoicePick`: the voice, No change too,
   and the language), written without an undo step (`EditSession.settle`);
   Undo and Redo keep the pick of the moment (`keepingPickOf`). It is left
