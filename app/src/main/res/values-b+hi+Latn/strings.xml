@@ -212,7 +212,7 @@
         <item quantity="one">%1$d item add nahi ho saka</item>
         <item quantity="other">%1$d items add nahi ho sake</item>
     </plurals>
-    <string name="editor_part_unavailable">Ek photo, video ya preset file nahi chal saki, isliye preview use chhod deta hai.</string>
+    <string name="editor_part_unavailable">Is video ki ek file nahi chal saki, isliye preview use chhod deta hai.</string>
     <string name="editor_cannot_open_title">Yeh video nahi khul sakta</string>
     <string name="editor_cannot_open_body">Ho sakta hai yeh delete ho gaya ho, ya phone bhar gaya ho. Wapas jaayein aur phir se koshish karein.</string>
     <string name="review_frame_no_green">Is video me wahan hara hissa nahi hai jahan preset ke frame me hai, isliye aapki photos usme se nahi dikhengi. Aisa frame video chunein jisme hara hissa usi jagah ho.</string>

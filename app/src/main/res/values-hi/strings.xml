@@ -204,7 +204,7 @@
         <item quantity="one">%1$d चीज़ नहीं जोड़ी जा सकी</item>
         <item quantity="other">%1$d चीज़ें नहीं जोड़ी जा सकीं</item>
     </plurals>
-    <string name="editor_part_unavailable">एक फ़ोटो, वीडियो या प्रीसेट फ़ाइल नहीं चल सकी, इसलिए प्रीव्यू उसे छोड़ देता है।</string>
+    <string name="editor_part_unavailable">इस वीडियो की एक फ़ाइल नहीं चल सकी, इसलिए प्रीव्यू उसे छोड़ देता है।</string>
     <string name="editor_cannot_open_title">यह वीडियो नहीं खुल सकता</string>
     <string name="editor_cannot_open_body">हो सकता है यह हटा दिया गया हो, या फ़ोन भर गया हो। वापस जाएँ और फिर से कोशिश करें।</string>
     <string name="review_frame_no_green">इस वीडियो में वहाँ हरा हिस्सा नहीं है जहाँ प्रीसेट के फ़्रेम में है, इसलिए आपकी फ़ोटो उसमें से नहीं दिखेंगी। ऐसा फ़्रेम वीडियो चुनें जिसमें हरा हिस्सा उसी जगह हो।</string>

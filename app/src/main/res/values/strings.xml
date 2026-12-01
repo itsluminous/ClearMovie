@@ -236,7 +236,7 @@
         <item quantity="one">%1$d item could not be added</item>
         <item quantity="other">%1$d items could not be added</item>
     </plurals>
-    <string name="editor_part_unavailable">A photo, video or preset file couldn\'t be played, so the preview skips it.</string>
+    <string name="editor_part_unavailable">A file in this video couldn\'t be played, so the preview skips it.</string>
     <string name="editor_cannot_open_title">This video can\'t be opened</string>
     <string name="editor_cannot_open_body">It may have been deleted, or the phone is full. Go back and try again.</string>
     <string name="review_frame_no_green">This video has no green window where the preset\'s frame has one, so your photos would not show through it. Choose a frame video with the green window in the same place.</string>
