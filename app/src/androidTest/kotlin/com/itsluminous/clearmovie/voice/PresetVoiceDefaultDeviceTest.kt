@@ -57,6 +57,7 @@ import com.itsluminous.clearmovie.ui.editor.RECORD_OPTION
 import com.itsluminous.clearmovie.ui.editor.VOICE_CHOICE_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_MAKE_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_PACK_DIALOG_TAG
+import com.itsluminous.clearmovie.ui.editor.VOICE_PICK_CONTINUE_TAG
 import com.itsluminous.clearmovie.ui.editor.insertOptionTag
 import com.itsluminous.clearmovie.ui.editor.labelRes
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_ROWS_TOGGLE_TAG
@@ -199,12 +200,14 @@ class PresetVoiceDefaultDeviceTest {
         compose.waitUntil(30_000) { compose.onAllNodes(hasText(note)).fetchSemanticsNodes().isEmpty() }
     }
 
-    /** Opens the voice row's sheet; its Voice in the video shows [voice]. */
+    /** Opens the voice row's sheet, then Record voice's voice sheet (cm-voice-pick-sheet); its Voice in the video shows [voice]. */
     private fun openSheet(voice: VoiceChoice) {
         // An empty row has its "+" at its start (Add here); one with items has it at its end.
         val plus = hasTestTag(rowAddTag(voiceRow.value)) or hasTestTag(rowEndPlusTag(voiceRow.value))
         waitFor(plus)
         compose.onNode(plus).performClick()
+        waitFor(hasTestTag(insertOptionTag(RECORD_OPTION)))
+        compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
         waitFor(hasTestTag(VOICE_CHOICE_TAG))
         compose.onNodeWithTag(VOICE_CHOICE_TAG).assertTextContains(h.context.getString(voice.labelRes()))
     }
@@ -234,7 +237,7 @@ class PresetVoiceDefaultDeviceTest {
             showRows()
             openSheet(VoiceChoice.BRITISH_FEMALE)
             shot("$prefix-3-record-sheet-default")
-            compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo()
+            compose.onNodeWithTag(VOICE_PICK_CONTINUE_TAG).performScrollTo()
             shot("$prefix-3b-record-sheet-default-record")
         }
     }
@@ -263,7 +266,7 @@ class PresetVoiceDefaultDeviceTest {
             ActivityScenario.launch(MainActivity::class.java).use {
                 showRows()
                 openSheet(voice)
-                compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
+                compose.onNodeWithTag(VOICE_PICK_CONTINUE_TAG).performScrollTo().performClick()
                 waitFor(hasTestTag(RECORDING_STOP_TAG), 20_000)
                 // The recording ends by itself at the end of the video (20 s), after the speech; Stop if it has not.
                 val ended =

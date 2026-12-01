@@ -161,7 +161,7 @@ class RecordVoiceRealCheck {
             Thread.sleep(1_000)
             compose.onNodeWithTag(rowAddTag(voice.value)).performClick()
             waitFor(hasTestTag(insertOptionTag(RECORD_OPTION)))
-            compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performClick()
+            compose.tapRecordVoice(scroll = false)
             waitFor(hasTestTag(RECORDING_STOP_TAG), 20_000)
             compose.waitUntil(30_000) { clicked.size == marksUs.size }
             Thread.sleep(1_000)

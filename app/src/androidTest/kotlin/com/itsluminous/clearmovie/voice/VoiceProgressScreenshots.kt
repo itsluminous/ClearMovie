@@ -33,6 +33,7 @@ import com.itsluminous.clearmovie.domain.model.addRow
 import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.export.ExportHarness
 import com.itsluminous.clearmovie.record.FakeMic
+import com.itsluminous.clearmovie.record.tapRecordVoice
 import com.itsluminous.clearmovie.ui.editor.PANEL_CANCEL_TAG
 import com.itsluminous.clearmovie.ui.editor.PREVIEW_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORDING_PANEL_TAG
@@ -146,7 +147,7 @@ class VoiceProgressScreenshots {
             waitFor(hasTestTag(rowAddTag(voiceRow.value)))
             compose.onNodeWithTag(rowAddTag(voiceRow.value)).performSemanticsAction(SemanticsActions.OnClick)
             waitFor(hasTestTag(insertOptionTag(RECORD_OPTION)))
-            compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
+            compose.tapRecordVoice()
             waitFor(hasTestTag(RECORDING_STOP_TAG), 15_000)
             Thread.sleep(1_500)
             compose.onNodeWithTag(RECORDING_STOP_TAG).performSemanticsAction(SemanticsActions.OnClick)

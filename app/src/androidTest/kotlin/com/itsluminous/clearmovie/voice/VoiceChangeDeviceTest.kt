@@ -231,11 +231,15 @@ class VoiceChangeDeviceTest {
         video()
         ActivityScenario.launch(MainActivity::class.java).use {
             openSheet()
+            // The row's sheet has no voice to pick (cm-voice-pick-sheet), and offers typed words.
+            assertThat(shown(VOICE_CHOICE_TAG)).isFalse()
+            compose.onNodeWithTag(insertOptionTag(TYPE_WORDS_OPTION)).performScrollTo()
+            shot("record-sheet-on")
+            // Record voice asks the language and voice first, starting at the preset's.
+            compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
             waitFor(hasTestTag(VOICE_CHOICE_TAG))
             compose.onNodeWithTag(VOICE_CHOICE_TAG).assertTextContains(h.context.getString(R.string.voice_indian_female))
-            shot("record-sheet-on")
-            compose.onNodeWithTag(insertOptionTag(TYPE_WORDS_OPTION)).performScrollTo()
-            shot("record-sheet-on-scrolled")
+            shot("record-sheet-on-voice-sheet")
         }
     }
 

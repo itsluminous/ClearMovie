@@ -133,7 +133,7 @@ class RecordVoiceScreenshots {
             compose.onNodeWithTag(rowAddTag(voiceRow.value)).performClick()
             waitFor(hasTestTag(insertOptionTag(RECORD_OPTION)))
             shot("$prefix-1-add-menu")
-            compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performClick()
+            compose.tapRecordVoice(scroll = false)
             if (askFirst) {
                 waitFor(hasTestTag(MIC_RATIONALE_TAG))
                 shot("$prefix-2-mic-rationale")

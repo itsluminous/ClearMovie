@@ -57,6 +57,7 @@ import com.itsluminous.clearmovie.export.ExportHarness
 import com.itsluminous.clearmovie.render.RenderHarness
 import com.itsluminous.clearmovie.ui.editor.PANEL_TAG
 import com.itsluminous.clearmovie.ui.editor.PREVIEW_TAG
+import com.itsluminous.clearmovie.ui.editor.RECORD_OPTION
 import com.itsluminous.clearmovie.ui.editor.TYPE_WORDS_OPTION
 import com.itsluminous.clearmovie.ui.editor.VOICE_CHOICE_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_MAKE_TAG
@@ -326,8 +327,12 @@ class VoiceChoiceDeviceTest {
             compose.waitUntil(30_000) { compose.onAllNodes(hasText(note)).fetchSemanticsNodes().isEmpty() }
             waitFor(hasTestTag(rowEndPlusTag(voiceRow.value)))
             compose.onNodeWithTag(rowEndPlusTag(voiceRow.value)).performClick()
-            waitFor(hasTestTag(VOICE_CHOICE_TAG))
+            waitFor(hasTestTag(insertOptionTag(RECORD_OPTION)))
             shot("$prefix-1-sheet")
+            // Record voice opens the voice sheet first (cm-voice-pick-sheet): the language, then the voice.
+            compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
+            waitFor(hasTestTag(VOICE_CHOICE_TAG))
+            shot("$prefix-1b-voice-sheet")
             compose.onNodeWithTag(VOICE_CHOICE_TAG).performClick()
             waitFor(hasTestTag("${VOICE_CHOICE_TAG}_british_male"))
             shot("$prefix-2-menu")
@@ -342,7 +347,7 @@ class VoiceChoiceDeviceTest {
             shot("$prefix-4-pack-steps")
         }
         if (!File(inputs, "voicepack").isDirectory) return
-        // 2. With the pack: the sheet's Spoken in and Type the words, the typed panel, and a recording's words to check.
+        // 2. With the pack: Type the words, the typed panel, and a recording's words to check.
         addPack()
         h.cleanUp()
         h.setUp()
@@ -389,15 +394,15 @@ class VoiceChoiceDeviceTest {
             compose.waitUntil(30_000) { compose.onAllNodes(hasText(note)).fetchSemanticsNodes().isEmpty() }
             waitFor(hasTestTag(rowEndPlusTag(voiceRow.value)))
             compose.onNodeWithTag(rowEndPlusTag(voiceRow.value)).performClick()
-            waitFor(hasTestTag(VOICE_CHOICE_TAG))
+            waitFor(hasTestTag(insertOptionTag(TYPE_WORDS_OPTION)))
+            compose.onNodeWithTag(insertOptionTag(TYPE_WORDS_OPTION)).performScrollTo()
+            shot("$prefix-8-sheet")
+            compose.onNodeWithTag(insertOptionTag(TYPE_WORDS_OPTION)).performClick()
+            waitFor(hasTestTag(VOICE_TYPED_TAG))
+            // The voice for typed words is picked in their own panel, under the language (cm-voice-pick-sheet).
             compose.onNodeWithTag(VOICE_CHOICE_TAG).performClick()
             waitFor(hasTestTag("${VOICE_CHOICE_TAG}_indian_female"))
             compose.onNodeWithTag("${VOICE_CHOICE_TAG}_indian_female").performClick()
-            waitFor(hasTestTag(insertOptionTag(TYPE_WORDS_OPTION)))
-            compose.onNodeWithTag(insertOptionTag(TYPE_WORDS_OPTION)).performScrollTo()
-            shot("$prefix-8-sheet-with-voice")
-            compose.onNodeWithTag(insertOptionTag(TYPE_WORDS_OPTION)).performClick()
-            waitFor(hasTestTag(VOICE_TYPED_TAG))
             compose.onNodeWithTag(VOICE_TYPED_TAG).performTextInput("Welcome everyone to the annual day.")
             shot("$prefix-9-type-words")
             androidx.test.espresso.Espresso

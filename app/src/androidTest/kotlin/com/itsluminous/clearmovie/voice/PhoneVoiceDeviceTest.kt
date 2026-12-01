@@ -178,6 +178,9 @@ class PhoneVoiceDeviceTest {
         val hindi = h.context.getString(R.string.voice_phone_hindi)
         ActivityScenario.launch(MainActivity::class.java).use {
             openSheet()
+            // Typed words pick their voice in their own panel, under the language (cm-voice-pick-sheet).
+            compose.onNodeWithTag(insertOptionTag(TYPE_WORDS_OPTION)).performScrollTo().performClick()
+            waitFor(hasTestTag(VOICE_TYPED_TAG))
             waitFor(hasTestTag(VOICE_CHOICE_TAG))
             openMenu(VOICE_CHOICE_TAG)
             // English first: the Indian English phone voice, alone in its group, so with no number.
@@ -208,9 +211,7 @@ class PhoneVoiceDeviceTest {
             compose.onNodeWithTag(VOICE_CHOICE_TAG).assertTextContains(String.format(Locale.getDefault(), "%s %d", hindi, 2))
             assertThat(shown(VOICE_PACK_DIALOG_TAG)).isFalse()
             shot("phone-voice-chosen")
-            compose.onNodeWithTag(insertOptionTag(TYPE_WORDS_OPTION)).performScrollTo().performClick()
-            waitFor(hasTestTag(VOICE_TYPED_TAG))
-            compose.onNodeWithTag(VOICE_TYPED_TAG).performTextInput(WORDS)
+            compose.onNodeWithTag(VOICE_TYPED_TAG).performScrollTo().performTextInput(WORDS)
             shot("phone-voice-typed")
             // Its semantics action, not a touch: on a small screen the keyboard covers the button.
             compose.onNodeWithTag(VOICE_MAKE_TAG).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)

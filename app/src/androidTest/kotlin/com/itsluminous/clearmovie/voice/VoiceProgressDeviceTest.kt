@@ -43,6 +43,7 @@ import com.itsluminous.clearmovie.domain.model.addRow
 import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.export.ExportHarness
 import com.itsluminous.clearmovie.record.FakeMic
+import com.itsluminous.clearmovie.record.tapRecordVoice
 import com.itsluminous.clearmovie.ui.editor.PANEL_CANCEL_TAG
 import com.itsluminous.clearmovie.ui.editor.PANEL_TAG
 import com.itsluminous.clearmovie.ui.editor.PREVIEW_TAG
@@ -50,6 +51,7 @@ import com.itsluminous.clearmovie.ui.editor.RECORDING_PANEL_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORDING_STOP_TAG
 import com.itsluminous.clearmovie.ui.editor.RECORD_OPTION
 import com.itsluminous.clearmovie.ui.editor.VOICE_MAKE_TAG
+import com.itsluminous.clearmovie.ui.editor.VOICE_PICK_CONTINUE_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_STATUS_BAR_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_STATUS_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_STOP_TAG
@@ -173,7 +175,7 @@ class VoiceProgressDeviceTest {
     /** Records a short voice from the row's sheet and stops it. */
     private fun recordAndStop() {
         openVoiceRowSheet()
-        compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
+        compose.tapRecordVoice()
         waitFor(hasTestTag(RECORDING_PANEL_TAG))
         waitFor(hasTestTag(RECORDING_STOP_TAG), COUNTDOWN_TIMEOUT_MS)
         Thread.sleep(RECORD_MS)
@@ -215,7 +217,10 @@ class VoiceProgressDeviceTest {
             // The item is selected, so its row's sheet opens from the "+" after it.
             compose.onNodeWithTag(timedPlusTag(voiceItem()!!.id, InsertSide.AFTER)).performSemanticsAction(SemanticsActions.OnClick)
             waitFor(hasTestTag(insertOptionTag(RECORD_OPTION)))
-            compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).assertIsNotEnabled()
+            // Record voice opens the voice sheet (cm-voice-pick-sheet), whose Continue waits for it with a voice chosen.
+            compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
+            waitFor(hasTestTag(VOICE_PICK_CONTINUE_TAG))
+            compose.onNodeWithTag(VOICE_PICK_CONTINUE_TAG).assertIsNotEnabled()
             assertThat(present(bar)).isTrue()
             compose.onNodeWithTag(PANEL_CANCEL_TAG).performSemanticsAction(SemanticsActions.OnClick)
 

@@ -46,9 +46,11 @@ import com.itsluminous.clearmovie.domain.voice.VoicePackFile
 import com.itsluminous.clearmovie.domain.voice.VoicePackManifest
 import com.itsluminous.clearmovie.export.ExportHarness
 import com.itsluminous.clearmovie.ui.editor.PREVIEW_TAG
+import com.itsluminous.clearmovie.ui.editor.RECORD_OPTION
 import com.itsluminous.clearmovie.ui.editor.VOICE_CHOICE_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_LANGUAGE_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_PACK_DIALOG_TAG
+import com.itsluminous.clearmovie.ui.editor.insertOptionTag
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_ROWS_TOGGLE_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.rowEndPlusTag
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_HINDI_HD_TAG
@@ -227,6 +229,9 @@ class HindiChoiceScreenshots {
             compose.waitUntil(30_000) { !present(hasText(note)) }
             waitFor(hasTestTag(rowEndPlusTag(voiceRow.value)))
             compose.onNodeWithTag(rowEndPlusTag(voiceRow.value)).performClick()
+            // Record voice opens the voice sheet, language then voice (cm-voice-pick-sheet).
+            waitFor(hasTestTag(insertOptionTag(RECORD_OPTION)))
+            compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
             waitFor(hasTestTag(VOICE_CHOICE_TAG))
             // A voice first (the dialog for English words: Not now), then spoken in Hindi and the voice again:
             // the pack dialog asks for Hindi speech recognition too.

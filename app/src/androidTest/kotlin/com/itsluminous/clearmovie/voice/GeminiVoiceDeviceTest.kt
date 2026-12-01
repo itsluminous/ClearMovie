@@ -239,6 +239,9 @@ class GeminiVoiceDeviceTest {
         hindi: Boolean = false,
     ) {
         openSheet()
+        // Typed words pick their voice in their own panel, under the language (cm-voice-pick-sheet).
+        compose.onNodeWithTag(insertOptionTag(TYPE_WORDS_OPTION)).performScrollTo().performClick()
+        waitFor(hasTestTag(VOICE_TYPED_TAG))
         waitFor(hasTestTag(VOICE_CHOICE_TAG))
         if (hindi) {
             openMenu(VOICE_LANGUAGE_TAG)
@@ -254,9 +257,7 @@ class GeminiVoiceDeviceTest {
         assertThat(shown(VOICE_PACK_DIALOG_TAG)).isFalse()
         waitFor(hasText(h.context.getString(R.string.voice_gemini_note)))
         shot("4-voice-chosen")
-        compose.onNodeWithTag(insertOptionTag(TYPE_WORDS_OPTION)).performScrollTo().performClick()
-        waitFor(hasTestTag(VOICE_TYPED_TAG))
-        compose.onNodeWithTag(VOICE_TYPED_TAG).performTextInput(words)
+        compose.onNodeWithTag(VOICE_TYPED_TAG).performScrollTo().performTextInput(words)
     }
 
     private fun makeVoice() {

@@ -40,9 +40,11 @@ import com.itsluminous.clearmovie.domain.voice.HindiModel
 import com.itsluminous.clearmovie.domain.voice.VoicePackManifest
 import com.itsluminous.clearmovie.export.ExportHarness
 import com.itsluminous.clearmovie.ui.editor.PREVIEW_TAG
+import com.itsluminous.clearmovie.ui.editor.RECORD_OPTION
 import com.itsluminous.clearmovie.ui.editor.VOICE_CHOICE_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_LANGUAGE_TAG
 import com.itsluminous.clearmovie.ui.editor.VOICE_PACK_DIALOG_TAG
+import com.itsluminous.clearmovie.ui.editor.insertOptionTag
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_ROWS_TOGGLE_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.rowEndPlusTag
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_HINDI_HD_CONFIRM_DOWNLOAD_TAG
@@ -162,6 +164,9 @@ class HindiHdScreenshots {
             compose.waitUntil(30_000) { compose.onAllNodes(hasText(note)).fetchSemanticsNodes().isEmpty() }
             waitFor(hasTestTag(rowEndPlusTag(voiceRow.value)))
             compose.onNodeWithTag(rowEndPlusTag(voiceRow.value)).performClick()
+            // Record voice opens the voice sheet, language then voice (cm-voice-pick-sheet).
+            waitFor(hasTestTag(insertOptionTag(RECORD_OPTION)))
+            compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
             waitFor(hasTestTag(VOICE_CHOICE_TAG))
             // 1. The voice menu.
             compose.onNodeWithTag(VOICE_CHOICE_TAG).performClick()

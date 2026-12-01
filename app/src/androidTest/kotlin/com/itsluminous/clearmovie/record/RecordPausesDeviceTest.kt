@@ -288,7 +288,7 @@ class RecordPausesDeviceTest {
         waitFor(hasTestTag(rowAddTag(voiceRow.value)))
         compose.onNodeWithTag(rowAddTag(voiceRow.value)).performSemanticsAction(SemanticsActions.OnClick)
         waitFor(hasTestTag(insertOptionTag(RECORD_OPTION)))
-        compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
+        compose.tapRecordVoice()
     }
 
     private fun clips(): List<AudioClip> =

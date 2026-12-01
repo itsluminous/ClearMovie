@@ -130,7 +130,7 @@ class RecordVoiceDeviceTest {
         // Its semantics action, not a touch: the "+" may sit under the floating preview on a small screen.
         compose.onNodeWithTag(rowAddTag(voiceRow.value)).performSemanticsAction(SemanticsActions.OnClick)
         waitFor(hasTestTag(insertOptionTag(RECORD_OPTION)))
-        compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
+        compose.tapRecordVoice()
     }
 
     /** Taps the system permission dialog's refusal ("Don't allow", or on Android 10 its "don't ask again" form the second time). */

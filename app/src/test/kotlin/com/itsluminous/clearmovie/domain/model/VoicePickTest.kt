@@ -116,6 +116,7 @@ class VoicePickTest {
         assertThat(VoiceChoice.NONE.firstLanguage()).isEqualTo(SpokenLanguage.ENGLISH)
         assertThat(VoiceChoice.INDIAN_MALE.firstLanguage()).isEqualTo(SpokenLanguage.ENGLISH)
         assertThat(VoiceChoice.BRITISH_FEMALE.firstLanguage()).isEqualTo(SpokenLanguage.ENGLISH)
-        assertThat(PhoneVoice(PhoneLocale.HINDI, "com.google.android.tts", "hi-in-x-hia-local").firstLanguage()).isEqualTo(SpokenLanguage.HINDI)
+        val phoneHindi = PhoneVoice(PhoneLocale.HINDI, "com.google.android.tts", "hi-in-x-hia-local")
+        assertThat(phoneHindi.firstLanguage()).isEqualTo(SpokenLanguage.HINDI)
     }
 }
