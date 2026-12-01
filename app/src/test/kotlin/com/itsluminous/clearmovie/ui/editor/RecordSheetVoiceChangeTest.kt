@@ -29,6 +29,7 @@ import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.VoicePhrase
+import com.itsluminous.clearmovie.domain.model.VoicePick
 import com.itsluminous.clearmovie.domain.model.VoiceRecordingFiles
 import com.itsluminous.clearmovie.domain.model.addRecording
 import com.itsluminous.clearmovie.domain.model.addRow
@@ -61,6 +62,9 @@ class RecordSheetVoiceChangeTest {
     val compose = createComposeRule()
 
     private val voiceRow = TrackId("voice")
+
+    /** What the controller gave the editor to keep with the video (cm-voice-pick-sheet). */
+    private val kept = mutableListOf<VoicePick>()
     private val recording = RECORDING
 
     private val project: Project =
@@ -112,6 +116,7 @@ class RecordSheetVoiceChangeTest {
         changeVoice: Boolean?,
         tools: VoiceTools = Tools,
         others: List<VoiceSource> = emptyList(),
+        io: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Unconfined,
     ): Pair<EditorHarness, VoiceChoiceController> {
         val h = EditorHarness(project, null)
         val c =
@@ -124,9 +129,10 @@ class RecordSheetVoiceChangeTest {
                 onNote = {},
                 onCheckWords = {},
                 onInserted = {},
-                io = Dispatchers.Unconfined,
+                io = io,
                 changeVoice = changeVoice,
                 others = others,
+                onPicked = { kept += it },
             )
         h.voices = c
         compose.setContent { h.At(ScreenSize.EXPANDED, 1f) }
@@ -197,10 +203,14 @@ class RecordSheetVoiceChangeTest {
     }
 
     @Test
-    fun `the voice sheet's Cancel records nothing`() {
-        val (h, _) = show(changeVoice = true)
+    fun `the voice sheet's Cancel records nothing, keeps nothing and puts the choice back`() {
+        val (h, c) = show(changeVoice = true)
         compose.runOnIdle { h.state!!.panel = OpenPanel(Panel.VOICE_PICK, trackId = voiceRow, atMs = 2_000) }
         compose.waitForIdle()
+        compose.onNodeWithTag(VOICE_LANGUAGE_TAG).performClick()
+        compose.onNodeWithTag("${VOICE_LANGUAGE_TAG}_hindi").performClick()
+        compose.waitForIdle()
+        assertThat(c.language.value).isEqualTo(SpokenLanguage.HINDI)
         compose
             .onNodeWithText(
                 ApplicationProvider.getApplicationContext<android.content.Context>().getString(R.string.action_cancel),
@@ -208,6 +218,55 @@ class RecordSheetVoiceChangeTest {
         compose.waitForIdle()
         assertThat(h.state!!.panel).isNull()
         assertThat(h.calls.none { it.startsWith("recordVoice") }).isTrue()
+        assertThat(kept).isEmpty()
+        assertThat(c.language.value).isEqualTo(SpokenLanguage.ENGLISH)
+    }
+
+    @Test
+    fun `Continue keeps the pick with the video, and records in the voice it shows while a saved one is still listed`() {
+        val slow = java.util.concurrent.CountDownLatch(1)
+        val hindi =
+            com.itsluminous.clearmovie.domain.model.PhoneVoice(
+                com.itsluminous.clearmovie.domain.model.PhoneLocale.HINDI,
+                "com.google.android.tts",
+                "hi-in-x-hia-local",
+            )
+        val phone =
+            object : VoiceSource {
+                override val kind = VoiceChoice.Source.PHONE
+
+                override fun voices(): List<VoiceChoice> {
+                    slow.await()
+                    return listOf(hindi)
+                }
+
+                override fun speak(
+                    projectId: ProjectId,
+                    phrases: List<VoicePhrase>,
+                    voice: VoiceChoice,
+                    language: SpokenLanguage,
+                    lengthMs: Long?,
+                    progress: (Float) -> Unit,
+                ): SpokenVoice = error("not in this test")
+            }
+        val (h, c) = show(changeVoice = true, others = listOf(phone), io = Dispatchers.IO)
+        // The video's own pick is a phone voice, still being listed: the sheet shows No change meanwhile.
+        compose.runOnIdle { c.restorePick(VoicePick(hindi, SpokenLanguage.HINDI)) }
+        compose.runOnIdle { h.state!!.panel = OpenPanel(Panel.VOICE_PICK, trackId = voiceRow, atMs = 0) }
+        compose.waitForIdle()
+        assertThat(c.restoring.value).isEqualTo(hindi)
+        compose.onNodeWithTag(VOICE_PICK_CONTINUE_TAG).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertThat(h.calls).contains("recordVoice:voice:0")
+        assertThat(kept).containsExactly(VoicePick(VoiceChoice.NONE, SpokenLanguage.HINDI))
+        slow.countDown()
+        compose.waitUntil(5_000) {
+            c.menu.value.others
+                .isNotEmpty()
+        }
+        compose.waitForIdle()
+        // The listing ends: what was shown, and used, stays.
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
     }
 
     @Test

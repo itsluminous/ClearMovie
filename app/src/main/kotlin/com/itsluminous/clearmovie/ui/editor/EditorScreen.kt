@@ -824,7 +824,12 @@ fun EditorScreen(
                                         // A "+" sheet, the voice sheet and a voice item's panel show whole on a phone held
                                         // upright (cm-voice-pick-sheet: a voice row's four choices, also 360 dp wide).
                                         isVoiceSheet(open, project) -> {
-                                            (windowHeight * CHOOSER_PANEL_SHARE).dp.coerceIn(200.dp, 480.dp)
+                                            // Never less than a voice row's four choices need (a larger display size too),
+                                            // up to half the window.
+                                            maxOf(
+                                                (windowHeight * CHOOSER_PANEL_SHARE).dp,
+                                                minOf(VOICE_SHEET_MIN, (windowHeight * VOICE_SHEET_MOST).dp),
+                                            ).coerceIn(200.dp, 480.dp)
                                         }
 
                                         else -> {
@@ -1531,13 +1536,19 @@ private const val PANEL_SHARE = 0.3
  */
 private const val CHOOSER_PANEL_SHARE = 0.43
 
+/** What a voice row's four choices take with their title, so they show whole also at a larger display size... */
+private val VOICE_SHEET_MIN = 380.dp
+
+/** ...as long as that leaves the rows at least half the window. */
+private const val VOICE_SHEET_MOST = 0.5
+
 /** Whether [open] is one of the voice sheets [CHOOSER_PANEL_SHARE] is for. */
 private fun isVoiceSheet(
     open: OpenPanel,
     project: Project?,
 ): Boolean =
     when (open.panel) {
-        Panel.VOICE_PICK, Panel.VOICE -> {
+        Panel.VOICE_PICK, Panel.VOICE, Panel.VOICE_TYPE -> {
             true
         }
 

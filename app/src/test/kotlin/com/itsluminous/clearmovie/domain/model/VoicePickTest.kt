@@ -150,4 +150,15 @@ class VoicePickTest {
         assertThat(read.defaultVoiceLanguage).isEqualTo(SpokenLanguage.HINDI)
         assertThat(read.voicePick).isNull()
     }
+
+    @Test
+    fun `an older schema with a stray pick it cannot read opens, migrated, with the pick left out`() {
+        val text = fixture("rich-v9.json")
+        val stray =
+            text.trimEnd().removeSuffix("}").trimEnd() + ",\n    \"voicePick\": {\"voice\": \"future_voice\", \"language\": \"hi\"}\n}\n"
+        val plain = codec.decode(text) as ProjectDecodeResult.Ok
+        val odd = codec.decode(stray)
+        assertThat(odd).isInstanceOf(ProjectDecodeResult.Ok::class.java)
+        assertThat((odd as ProjectDecodeResult.Ok).project).isEqualTo(plain.project)
+    }
 }

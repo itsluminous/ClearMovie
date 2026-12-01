@@ -286,7 +286,7 @@ class VoiceChoiceControllerTest {
         c.restorePick(VoicePick(phone.voice, SpokenLanguage.HINDI))
         assertThat(c.restoring.value).isEqualTo(phone.voice)
         assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
-        c.takeShownChoice()
+        c.keepShown()
         phone.release.countDown()
         waitFor {
             c.menu.value.others
@@ -295,6 +295,33 @@ class VoiceChoiceControllerTest {
         Thread.sleep(100)
         assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
         assertThat(c.restoring.value).isNull()
+    }
+
+    @Test
+    fun `the voice sheet keeps its pick only on Continue, and Cancel puts back what it found`() {
+        val tools = FakeTools(words, made)
+        val c = controller(tools)
+        c.preselect(VoiceChoice.BRITISH_FEMALE)
+        val found = c.snapshot()
+        c.speakIn(SpokenLanguage.HINDI, keep = false)
+        c.choose(VoiceChoice.INDIAN_MALE, keep = false)
+        assertThat(picks).isEmpty()
+        c.revert(found)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.BRITISH_FEMALE)
+        assertThat(c.language.value).isEqualTo(SpokenLanguage.ENGLISH)
+        assertThat(picks).isEmpty()
+        // Still the preset's: declining its pack sets it back to No change, as before.
+        c.dismissPack()
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        // Continue keeps it.
+        c.speakIn(SpokenLanguage.HINDI, keep = false)
+        c.choose(VoiceChoice.INDIAN_MALE, keep = false)
+        c.keepShown()
+        assertThat(picks).containsExactly(VoicePick(VoiceChoice.INDIAN_MALE, SpokenLanguage.HINDI))
+        // Type the words keeps the voice it shows, also one it fell back to.
+        c.keepShown(VoiceChoice.INDIAN_FEMALE)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.INDIAN_FEMALE)
+        assertThat(picks.last()).isEqualTo(VoicePick(VoiceChoice.INDIAN_FEMALE, SpokenLanguage.HINDI))
     }
 
     @Test

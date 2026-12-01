@@ -790,20 +790,26 @@ the screen; the playhead is saved by `EditorViewModel`.
   the Indian voices say Hindi), then Continue opens the recording panel;
   with it off, Record voice records at once. Type the words picks its voice
   the same way, language first, in its own panel, and so does a voice
-  item's Change voice panel. A voice row's "+" sheet, the voice sheet and
-  a voice item's panel may take up to 43% of an upright window (other
-  panels 30%), so a voice row's four choices show whole on a 1080 x 2400
-  phone, also at 360 dp wide. Continue records in the voice the sheet
-  shows (`takeShownChoice`: a saved phone or Gemini voice still waiting for
-  its source's list no longer takes over). Type the words starts at the
-  voice picked, else the first one made on the phone, never a Gemini voice.
-  A `voicePick` or `defaultVoiceLanguage` this version cannot read (a later
-  app's voice or language in the same schema) is left out when the project
-  is read (`withKnownVoicePrefs`), so the video still opens. What the user picks (`choose`, `speakIn`) is kept with
-  the video as `Project.voicePick` (`VoicePick`: the voice, No change too,
-  and the language), written without an undo step (`EditSession.settle`);
-  Undo and Redo keep the pick of the moment (`keepingPickOf`). It is left
-  out of the JSON while null, and the schema stays 10: an older app ignores
+  item's Change voice panel. A voice row's "+" sheet, the voice sheet,
+  Type the words and a voice item's panel may take 43% of an upright window
+  (other panels 30%), and never less than 380 dp while that leaves the rows
+  half the window, so a voice row's four choices show whole on a
+  1080 x 2400 phone, also at a larger display size (360 dp wide).
+  What the user picks is kept with the video as `Project.voicePick`
+  (`VoicePick`: the voice, No change too, and the language): in the voice
+  sheet and Type the words on Continue or Make voice (`keepShown`, which
+  also stops a saved phone or Gemini voice still waiting for its source's
+  list from taking over), while Cancel puts back what they found
+  (`snapshot`, `revert`); a voice item's own voice is the item's, not the
+  pick. It is written without an undo step (`EditSession.settle`),
+  and Undo and Redo keep the pick of the moment (`keepingPickOf`). Type the
+  words starts at the voice picked, else the first one made on the phone,
+  never a Gemini voice: with only those, none is picked and it says to
+  choose one. A `voicePick` or `defaultVoiceLanguage` this version cannot
+  read (a later app's voice or language in the same schema) is left out
+  when the project is read (`withKnownVoicePrefs`), so the video still
+  opens. `voicePick` is left out of the JSON while null, and the schema
+  stays 10: an older app ignores
   it and only forgets the pick. A
   recording made with a voice chosen has its words found on the phone and
   its "Change voice" panel opens to check them (speech recognition
