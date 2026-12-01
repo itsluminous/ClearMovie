@@ -197,6 +197,37 @@ class PresetEditMotionViewModelTest {
     }
 
     @Test
+    fun `the default language comes first, filters the voice, survives the app being closed, and Save stores both`() {
+        // cm-voice-pick-sheet.
+        val id = made()
+        val state = SavedStateHandle(mapOf(Routes.ARG_PRESET to id.value))
+        val vm = viewModel(state)
+        // A preset from before it shows English with No change.
+        assertThat(vm.ui.value.voiceLanguage).isEqualTo(SpokenLanguage.ENGLISH)
+        runBlocking(main) { vm.setVoice(VoiceChoice.BRITISH_MALE) }
+        // Hindi: a voice that does not say it gives way to the Indian one of the same gender.
+        runBlocking(main) { vm.setVoiceLanguage(SpokenLanguage.HINDI) }
+        assertThat(vm.ui.value.voice).isEqualTo(VoiceChoice.INDIAN_MALE)
+        assertThat(vm.ui.value.voiceLanguage).isEqualTo(SpokenLanguage.HINDI)
+        val again = viewModel(state)
+        assertThat(again.ui.value.voiceLanguage).isEqualTo(SpokenLanguage.HINDI)
+        assertThat(again.ui.value.voice).isEqualTo(VoiceChoice.INDIAN_MALE)
+        runBlocking(main) { again.save("Shaadi", "") }
+        await(again) { it.draftVoice == null && !it.busy }
+        val saved = runBlocking { store.definition(id) }!!.preset
+        assertThat(saved.voice).isEqualTo(VoiceChoice.INDIAN_MALE)
+        assertThat(saved.voiceLanguage).isEqualTo(SpokenLanguage.HINDI)
+        // An Indian voice says English too: picking it in Hindi keeps Hindi.
+        runBlocking(main) { again.refresh() }
+        await(again) { it.preset?.voiceLanguage == SpokenLanguage.HINDI }
+        assertThat(again.ui.value.voiceLanguage).isEqualTo(SpokenLanguage.HINDI)
+        // With Change voice off the language cannot be changed.
+        val off = viewModel(SavedStateHandle(mapOf(Routes.ARG_PRESET to id.value)), change = OFF)
+        runBlocking(main) { off.setVoiceLanguage(SpokenLanguage.ENGLISH) }
+        assertThat(off.ui.value.draftVoiceLanguage).isNull()
+    }
+
+    @Test
     fun `choosing the voice it already has changes nothing to save`() {
         val vm = viewModel(SavedStateHandle(mapOf(Routes.ARG_PRESET to made().value)))
         runBlocking(main) { vm.setVoice(VoiceChoice.NONE) }

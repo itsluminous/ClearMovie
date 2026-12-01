@@ -12,6 +12,7 @@ import com.itsluminous.clearmovie.data.media.MediaStoreGateway
 import com.itsluminous.clearmovie.data.preset.PresetParts
 import com.itsluminous.clearmovie.data.preset.PresetStore
 import com.itsluminous.clearmovie.data.preset.PresetStoreTest
+import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.PresetId
@@ -142,7 +143,7 @@ class PresetFitDefaultViewModelTest {
     @Test
     fun `a new preset starts at Fill, keeps the chosen fit across the app being closed, and Create stores it`() {
         val state = SavedStateHandle()
-        val vm = runBlocking(main) { PresetCreateViewModel(state, store) }
+        val vm = runBlocking(main) { PresetCreateViewModel(state, store, VoiceTools.NONE) }
         assertThat(vm.ui.value.fit).isEqualTo(Fit.FILL_CROP)
         runBlocking(main) {
             vm.setName("Shaadi")
@@ -151,7 +152,7 @@ class PresetFitDefaultViewModelTest {
             vm.setFit(Fit.FIT_BLUR)
         }
         // The system closes the app: a new view model on the same saved state has the choice.
-        val again = runBlocking(main) { PresetCreateViewModel(state, store) }
+        val again = runBlocking(main) { PresetCreateViewModel(state, store, VoiceTools.NONE) }
         assertThat(again.ui.value.fit).isEqualTo(Fit.FIT_BLUR)
         runBlocking(main) { again.create() }
         val id = runBlocking { withTimeout(10_000) { again.events.first() } }
@@ -160,6 +161,61 @@ class PresetFitDefaultViewModelTest {
         val preset = runBlocking { requireNotNull(store.definition(id)).preset }
         assertThat(ProjectFactory.fromPreset(ProjectId("v"), preset, runBlocking { store.presetMedia(id) }).defaultFit)
             .isEqualTo(Fit.FIT_BLUR)
+    }
+
+    @Test
+    fun `a new preset can start with a default language and voice, kept across the app being closed, and Create stores them`() {
+        // cm-voice-pick-sheet.
+        val voices =
+            object : VoiceTools by VoiceTools.NONE {
+                override val supported = true
+                override val engineWorks: Boolean? = true
+            }
+        val state = SavedStateHandle()
+        val vm = runBlocking(main) { PresetCreateViewModel(state, store, voices) }
+        assertThat(vm.ui.value.voiceChange).isTrue()
+        assertThat(vm.ui.value.voice).isEqualTo(com.itsluminous.clearmovie.domain.model.VoiceChoice.NONE)
+        assertThat(vm.ui.value.voiceLanguage).isEqualTo(com.itsluminous.clearmovie.domain.model.SpokenLanguage.ENGLISH)
+        runBlocking(main) {
+            vm.setName("Shaadi")
+            vm.setFrame(false)
+            vm.setIntro(false)
+            vm.setVoiceLanguage(com.itsluminous.clearmovie.domain.model.SpokenLanguage.HINDI)
+            vm.setVoice(com.itsluminous.clearmovie.domain.model.VoiceChoice.INDIAN_FEMALE)
+        }
+        val again = runBlocking(main) { PresetCreateViewModel(state, store, voices) }
+        assertThat(again.ui.value.voice).isEqualTo(com.itsluminous.clearmovie.domain.model.VoiceChoice.INDIAN_FEMALE)
+        assertThat(again.ui.value.voiceLanguage).isEqualTo(com.itsluminous.clearmovie.domain.model.SpokenLanguage.HINDI)
+        runBlocking(main) { again.create() }
+        val id = runBlocking { withTimeout(10_000) { again.events.first() } }
+        val preset = runBlocking { requireNotNull(store.definition(id)).preset }
+        assertThat(preset.voice).isEqualTo(com.itsluminous.clearmovie.domain.model.VoiceChoice.INDIAN_FEMALE)
+        assertThat(preset.voiceLanguage).isEqualTo(com.itsluminous.clearmovie.domain.model.SpokenLanguage.HINDI)
+        // A video made from it starts its voice sheet there.
+        val project = ProjectFactory.fromPreset(ProjectId("v"), preset, runBlocking { store.presetMedia(id) })
+        assertThat(project.defaultVoiceLanguage).isEqualTo(com.itsluminous.clearmovie.domain.model.SpokenLanguage.HINDI)
+    }
+
+    private val voicesOff =
+        object : VoiceChangeSetting {
+            override val on = kotlinx.coroutines.flow.flowOf(false)
+
+            override fun peek() = false
+
+            override suspend fun set(on: Boolean) = Unit
+        }
+
+    @Test
+    fun `a new preset made without picking a voice keeps the template's, and with Change voice off none can be picked`() {
+        val vm = runBlocking(main) { PresetCreateViewModel(SavedStateHandle(), store, VoiceTools.NONE, voicesOff) }
+        runBlocking(main) { vm.setVoice(com.itsluminous.clearmovie.domain.model.VoiceChoice.NONE) }
+        runBlocking(main) { vm.setVoiceLanguage(com.itsluminous.clearmovie.domain.model.SpokenLanguage.HINDI) }
+        assertThat(vm.ui.value.draftVoice).isNull()
+        assertThat(vm.ui.value.draftVoiceLanguage).isNull()
+        val id = runBlocking { requireNotNull(store.create("Shaadi", PresetParts(intro = false, frame = false, ending = null))) }
+        val preset = runBlocking { requireNotNull(store.definition(id)).preset }
+        assertThat(preset.voice).isEqualTo(com.itsluminous.clearmovie.domain.model.VoiceChoice.NONE)
+        assertThat(preset.voiceLanguage).isNull()
     }
 
     @Test

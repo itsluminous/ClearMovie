@@ -297,12 +297,14 @@ class PresetEditViewModel
         fun setVoice(voice: VoiceChoice) {
             val ui = uiState.value
             if (!ui.voiceChange || !ui.voiceMenu.has(voice)) return
-            // Only a voice that says the language shown (the list offers no other).
-            val v = ui.voiceMenu.fallback(voice, ui.voiceLanguage)
-            savedState[KEY_VOICE] = v.id
-            // The language it was picked in goes with it, so a voice that says both keeps the one shown.
-            savedState[KEY_VOICE_LANGUAGE] = ui.voiceLanguage.id
-            uiState.update { it.copy(draftVoice = v, draftVoiceLanguage = ui.voiceLanguage) }
+            // The same voice again, in the language shown, changes nothing.
+            if (voice == ui.voice && ui.draftVoiceLanguage == null) return
+            // The language it was picked in goes with it, so a voice that says both keeps the one shown; a voice
+            // that does not say it (the list offers none) brings its own.
+            val language = if (voice.speaks(ui.voiceLanguage)) ui.voiceLanguage else voice.firstLanguage()
+            savedState[KEY_VOICE] = voice.id
+            savedState[KEY_VOICE_LANGUAGE] = language.id
+            uiState.update { it.copy(draftVoice = voice, draftVoiceLanguage = language) }
         }
 
         /**

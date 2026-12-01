@@ -8,6 +8,9 @@ import com.itsluminous.clearmovie.domain.model.Fixtures
 import com.itsluminous.clearmovie.domain.model.Fixtures.mainIds
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
 import com.itsluminous.clearmovie.domain.model.ProjectId
+import com.itsluminous.clearmovie.domain.model.SpokenLanguage
+import com.itsluminous.clearmovie.domain.model.VoiceChoice
+import com.itsluminous.clearmovie.domain.model.VoicePick
 import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.chooseShape
 import com.itsluminous.clearmovie.domain.model.deleteClip
@@ -132,5 +135,26 @@ class EditSessionTest {
         assertThat(session.undo()!!.shape).isEqualTo(CanvasShape.PORTRAIT)
         // Nothing to settle, or a change that makes nothing new, is refused.
         assertThat(session.settle { this }).isNull()
+    }
+
+    @Test
+    fun `the language and voice picked are kept through undo, redo and a cancelled run, and make no step`() {
+        val s = EditSession().apply { adopt(start) }
+        val hindi = VoicePick(VoiceChoice.INDIAN_FEMALE, SpokenLanguage.HINDI)
+        s.edit { moveMainClip(ClipId("a"), 2) }
+        // Picked after the edit (cm-voice-pick-sheet), with no step of its own.
+        assertThat(s.settle { copy(voicePick = hindi) }).isNotNull()
+        assertThat(s.undo()!!.voicePick).isEqualTo(hindi)
+        assertThat(s.current!!.mainIds()).containsExactly("a", "b", "c").inOrder()
+        assertThat(s.undo()).isNull()
+        val english = VoicePick(VoiceChoice.NONE, SpokenLanguage.ENGLISH)
+        s.settle { copy(voicePick = english) }
+        assertThat(s.redo()!!.voicePick).isEqualTo(english)
+        assertThat(s.current!!.mainIds()).containsExactly("b", "c", "a").inOrder()
+        // A merged run taken back keeps it too.
+        s.edit("caption") { deleteClip(ClipId("b")) }
+        s.settle { copy(voicePick = hindi) }
+        s.edit("caption") { deleteClip(ClipId("c")) }
+        assertThat(s.revertMerge("caption")?.voicePick).isEqualTo(hindi)
     }
 }

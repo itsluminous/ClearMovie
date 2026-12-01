@@ -2,8 +2,12 @@ package com.itsluminous.clearmovie.ui.editor
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.voice.PackAddResult
 import com.itsluminous.clearmovie.data.voice.SpokenVoice
 import com.itsluminous.clearmovie.data.voice.VoiceTools
@@ -40,9 +44,10 @@ import org.robolectric.annotation.Config
 import java.io.InputStream
 
 /**
- * The Record voice sheet and a voice item's bar with Settings' Change voice off and on
- * (cm-voice-toggle): off, the sheet has Record voice alone, with no voice to pick and no
- * typed words, and a voice item has no Change voice.
+ * A voice row's sheet, the voice sheet and a voice item's bar with Settings' Change voice off
+ * and on (cm-voice-toggle, cm-voice-pick-sheet): the row's sheet never has a voice to pick;
+ * off, Record voice records at once, with no typed words, and a voice item has no Change voice;
+ * on, Record voice first opens the voice sheet, language then voice.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w1300dp-h1300dp-xxhdpi")
@@ -132,51 +137,100 @@ class RecordSheetVoiceChangeTest {
             ).fetchSemanticsNodes()
             .isNotEmpty()
 
+    private fun top(tag: String) =
+        compose
+            .onNodeWithTag(tag)
+            .fetchSemanticsNode()
+            .boundsInRoot.top
+
     @Test
-    fun `off, the sheet offers Record voice alone`() {
+    fun `off, the sheet offers what it adds with no voice, and Record voice records at once`() {
         val (h, _) = show(changeVoice = false)
         openSheet(h)
         compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo()
         assertThat(exists(VOICE_CHOICE_TAG)).isFalse()
         assertThat(exists(VOICE_LANGUAGE_TAG)).isFalse()
         assertThat(exists(insertOptionTag(TYPE_WORDS_OPTION))).isFalse()
+        compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performClick()
+        compose.waitForIdle()
+        assertThat(h.calls).contains("recordVoice:voice:0")
+        assertThat(h.state!!.panel).isNull()
     }
 
     @Test
-    fun `on, the sheet has the voice, then Type the words once a voice is chosen`() {
+    fun `on, the sheet has no voice fields, and Record voice asks language then voice before recording`() {
         val (h, c) = show(changeVoice = true)
         openSheet(h)
-        compose.onNodeWithTag(VOICE_CHOICE_TAG).performScrollTo()
-        assertThat(exists(insertOptionTag(TYPE_WORDS_OPTION))).isFalse()
-        compose.runOnIdle { c.choose(VoiceChoice.BRITISH_MALE) }
-        compose.waitForIdle()
-        assertThat(exists(VOICE_LANGUAGE_TAG)).isTrue()
+        // The sheet: only its four choices (cm-voice-pick-sheet).
+        assertThat(exists(VOICE_CHOICE_TAG)).isFalse()
+        assertThat(exists(VOICE_LANGUAGE_TAG)).isFalse()
         compose.onNodeWithTag(insertOptionTag(TYPE_WORDS_OPTION)).performScrollTo()
-        compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo()
+        compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertThat(h.state!!.panel?.panel).isEqualTo(Panel.VOICE_PICK)
+        assertThat(h.calls.none { it.startsWith("recordVoice") }).isTrue()
+        // Language first, then the voice.
+        assertThat(top(VOICE_LANGUAGE_TAG)).isLessThan(top(VOICE_CHOICE_TAG))
+        compose.runOnIdle { c.speakIn(SpokenLanguage.HINDI) }
+        compose.onNodeWithTag(VOICE_CHOICE_TAG).performClick()
+        compose.waitForIdle()
+        // Only the voices that say Hindi are offered.
+        assertThat(exists("${VOICE_CHOICE_TAG}_indian_female")).isTrue()
+        assertThat(exists("${VOICE_CHOICE_TAG}_british_male")).isFalse()
+        compose.onNodeWithTag("${VOICE_CHOICE_TAG}_indian_female").performClick()
+        compose.waitForIdle()
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.INDIAN_FEMALE)
+        compose.onNodeWithTag(VOICE_PICK_CONTINUE_TAG).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertThat(h.calls).contains("recordVoice:voice:0")
+        assertThat(h.state!!.panel).isNull()
     }
 
     @Test
-    fun `not read yet, the sheet shows no voice until it is, then shows it when on`() {
+    fun `the voice sheet's Cancel records nothing`() {
+        val (h, _) = show(changeVoice = true)
+        compose.runOnIdle { h.state!!.panel = OpenPanel(Panel.VOICE_PICK, trackId = voiceRow, atMs = 2_000) }
+        compose.waitForIdle()
+        compose
+            .onNodeWithText(
+                ApplicationProvider.getApplicationContext<android.content.Context>().getString(R.string.action_cancel),
+            ).performClick()
+        compose.waitForIdle()
+        assertThat(h.state!!.panel).isNull()
+        assertThat(h.calls.none { it.startsWith("recordVoice") }).isTrue()
+    }
+
+    @Test
+    fun `not read yet, the sheet has no typed words until it is, then has them when on`() {
         val (h, c) = show(changeVoice = null)
         openSheet(h)
-        assertThat(exists(VOICE_CHOICE_TAG)).isFalse()
+        assertThat(exists(insertOptionTag(TYPE_WORDS_OPTION))).isFalse()
         compose.runOnIdle { c.setChangeVoice(true) }
         compose.waitForIdle()
-        assertThat(exists(VOICE_CHOICE_TAG)).isTrue()
+        assertThat(exists(insertOptionTag(TYPE_WORDS_OPTION))).isTrue()
+        assertThat(exists(VOICE_CHOICE_TAG)).isFalse()
     }
 
     @Test
-    fun `turned off while the sheet is open, the voice goes from it`() {
+    fun `turned off while the sheet is open, the typed words go from it`() {
         val (h, c) = show(changeVoice = true)
         openSheet(h)
-        compose.runOnIdle { c.choose(VoiceChoice.BRITISH_MALE) }
-        compose.waitForIdle()
         assertThat(exists(insertOptionTag(TYPE_WORDS_OPTION))).isTrue()
         compose.runOnIdle { c.setChangeVoice(false) }
         compose.waitForIdle()
-        assertThat(exists(VOICE_CHOICE_TAG)).isFalse()
         assertThat(exists(insertOptionTag(TYPE_WORDS_OPTION))).isFalse()
         compose.onNodeWithTag(insertOptionTag(RECORD_OPTION)).performScrollTo()
+    }
+
+    @Test
+    fun `turned off while the voice sheet is open, it closes`() {
+        val (h, c) = show(changeVoice = true)
+        compose.runOnIdle { h.state!!.panel = OpenPanel(Panel.VOICE_PICK, trackId = voiceRow, atMs = 0) }
+        compose.waitForIdle()
+        assertThat(exists(VOICE_PICK_CONTINUE_TAG)).isTrue()
+        compose.runOnIdle { c.setChangeVoice(false) }
+        compose.waitForIdle()
+        assertThat(h.state!!.panel).isNull()
     }
 
     @Test

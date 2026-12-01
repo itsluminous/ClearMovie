@@ -21,6 +21,7 @@ import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.VoiceOver
 import com.itsluminous.clearmovie.domain.model.VoicePhrase
+import com.itsluminous.clearmovie.domain.model.VoicePick
 import com.itsluminous.clearmovie.domain.model.VoiceRecordingFiles
 import com.itsluminous.clearmovie.domain.model.WordsSource
 import com.itsluminous.clearmovie.domain.model.addRecording
@@ -122,6 +123,9 @@ class VoiceChoiceControllerTest {
         override suspend fun cancelAndWait() = Unit
     }
 
+    /** What the controller gave the editor to keep with the video (cm-voice-pick-sheet). */
+    private val picks = mutableListOf<VoicePick>()
+
     private fun controller(
         tools: VoiceTools,
         changeVoice: Boolean? = true,
@@ -142,7 +146,89 @@ class VoiceChoiceControllerTest {
         worker = Dispatchers.IO,
         io = Dispatchers.Unconfined,
         changeVoice = changeVoice,
+        onPicked = { synchronized(this) { picks += it } },
     )
+
+    @Test
+    fun `each language and voice the user picks is given to the video to keep, and nothing it starts with is`() {
+        val tools = FakeTools(words, made)
+        val c = controller(tools)
+        c.preselect(VoiceChoice.BRITISH_FEMALE)
+        c.restore(VoiceChoice.AMERICAN_MALE, SpokenLanguage.ENGLISH)
+        assertThat(picks).isEmpty()
+        c.choose(VoiceChoice.BRITISH_MALE)
+        assertThat(picks.last()).isEqualTo(VoicePick(VoiceChoice.BRITISH_MALE, SpokenLanguage.ENGLISH))
+        // Hindi: a British voice gives way to the Indian one of the same gender, and the pair is kept.
+        c.speakIn(SpokenLanguage.HINDI)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.INDIAN_MALE)
+        assertThat(picks.last()).isEqualTo(VoicePick(VoiceChoice.INDIAN_MALE, SpokenLanguage.HINDI))
+        c.choose(VoiceChoice.NONE)
+        assertThat(picks.last()).isEqualTo(VoicePick(VoiceChoice.NONE, SpokenLanguage.HINDI))
+    }
+
+    @Test
+    fun `with Change voice off nothing is given to keep`() {
+        val tools = FakeTools(words, made)
+        val c = controller(tools, changeVoice = false)
+        c.choose(VoiceChoice.BRITISH_MALE)
+        c.speakIn(SpokenLanguage.HINDI)
+        assertThat(picks).isEmpty()
+    }
+
+    @Test
+    fun `the video's own pick starts the sheet, language and voice, and the pack being declined keeps it`() {
+        val tools = FakeTools(words, made)
+        tools.missing = tools.manifest.files
+        val c = controller(tools)
+        c.keepPresetVoice(VoiceChoice.BRITISH_FEMALE)
+        c.restorePick(VoicePick(VoiceChoice.INDIAN_FEMALE, SpokenLanguage.HINDI))
+        assertThat(c.language.value).isEqualTo(SpokenLanguage.HINDI)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.INDIAN_FEMALE)
+        // Started at, not picked now: no pack dialog, and nothing given back to keep.
+        assertThat(c.packAsk.value).isNull()
+        assertThat(picks).isEmpty()
+        c.askForPack(null)
+        c.dismissPack()
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.INDIAN_FEMALE)
+    }
+
+    @Test
+    fun `No change kept by the video starts the sheet in its language, over the preset's voice`() {
+        val tools = FakeTools(words, made)
+        val c = controller(tools)
+        c.keepPresetVoice(VoiceChoice.BRITISH_FEMALE)
+        c.restorePick(VoicePick(VoiceChoice.NONE, SpokenLanguage.HINDI))
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        assertThat(c.language.value).isEqualTo(SpokenLanguage.HINDI)
+        // Off and on again: still the video's own pick, not the preset's voice.
+        c.setChangeVoice(false)
+        c.setChangeVoice(true)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        assertThat(c.language.value).isEqualTo(SpokenLanguage.HINDI)
+    }
+
+    @Test
+    fun `a preset's language starts the sheet with its voice, and without one the voice starts as before`() {
+        val tools = FakeTools(words, made)
+        val c = controller(tools)
+        c.preselect(VoiceChoice.INDIAN_MALE, SpokenLanguage.HINDI)
+        assertThat(c.language.value).isEqualTo(SpokenLanguage.HINDI)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.INDIAN_MALE)
+        val old = controller(tools)
+        old.preselect(VoiceChoice.INDIAN_MALE)
+        assertThat(old.language.value).isEqualTo(SpokenLanguage.ENGLISH)
+        assertThat(old.choice.value).isEqualTo(VoiceChoice.INDIAN_MALE)
+    }
+
+    @Test
+    fun `with Change voice off the video's pick is only kept, and comes back when it is turned on`() {
+        val tools = FakeTools(words, made)
+        val c = controller(tools, changeVoice = false)
+        c.restorePick(VoicePick(VoiceChoice.AMERICAN_FEMALE, SpokenLanguage.ENGLISH))
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        c.setChangeVoice(true)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.AMERICAN_FEMALE)
+    }
 
     private fun rec() = project.clip(ClipId("rec")) as AudioClip
 
@@ -353,11 +439,11 @@ class VoiceChoiceControllerTest {
         assertThat(c.changeVoice.value).isFalse()
         assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
         assertThat(c.packAsk.value).isNull()
-        // On again: the sheet starts at No change, and a voice can be picked as before.
+        // On again: the sheet starts at the voice the user picked, which the video keeps (cm-voice-pick-sheet).
         c.setChangeVoice(true)
-        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
-        c.choose(VoiceChoice.BRITISH_MALE)
         assertThat(c.choice.value).isEqualTo(VoiceChoice.BRITISH_MALE)
+        c.choose(VoiceChoice.AMERICAN_MALE)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.AMERICAN_MALE)
     }
 
     @Test
@@ -408,11 +494,12 @@ class VoiceChoiceControllerTest {
         c.setChangeVoice(true)
         assertThat(c.choice.value).isEqualTo(VoiceChoice.BRITISH_FEMALE)
         assertThat(c.packAsk.value).isNull()
-        // A voice the user then picks stays through off and on only as far as No change: off drops it.
+        // A voice the user then picks is the video's own (cm-voice-pick-sheet): it comes back over the preset's.
         c.choose(VoiceChoice.AMERICAN_MALE)
         c.setChangeVoice(false)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
         c.setChangeVoice(true)
-        assertThat(c.choice.value).isEqualTo(VoiceChoice.BRITISH_FEMALE)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.AMERICAN_MALE)
     }
 
     @Test

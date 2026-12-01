@@ -276,6 +276,13 @@ class EditorHarness(
                 calls += "playPart:${clipId.value}"
             }
 
+            override fun recordVoice(
+                trackId: TrackId,
+                atMs: Long,
+            ) {
+                calls += "recordVoice:${trackId.value}:$atMs"
+            }
+
             override fun recordOtherApp(
                 trackId: TrackId,
                 atMs: Long,
