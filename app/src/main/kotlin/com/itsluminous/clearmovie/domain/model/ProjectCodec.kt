@@ -125,6 +125,32 @@ private val DETACHED_KEYS = mapOf("detachedStartMs" to "detachedStartOffsetMs", 
 private fun JsonObject.renamed(): JsonObject =
     if (keys.none { it in DETACHED_KEYS }) this else JsonObject(entries.associate { (k, v) -> (DETACHED_KEYS[k] ?: k) to v })
 
+/**
+ * The voice the voice sheet starts at (`voicePick`, `defaultVoiceLanguage`, cm-voice-pick-sheet), as
+ * this version can read it: a pick or language it does not know (a later app's voice or language,
+ * written in the same schema) is left out, so the video opens with the preset's default instead of
+ * being refused. They choose only where the sheet starts, never what the video plays.
+ */
+internal fun JsonObject.withKnownVoicePrefs(): JsonObject {
+    fun text(e: JsonElement?): String? = (e as? JsonPrimitive)?.takeIf { it.isString }?.content
+    val drop = mutableSetOf<String>()
+    if (containsKey(VOICE_PICK_KEY)) {
+        val pick = this[VOICE_PICK_KEY] as? JsonObject
+        val known =
+            pick != null &&
+                VoiceChoice.fromId(text(pick["voice"])) != null &&
+                SpokenLanguage.fromId(text(pick["language"])) != null
+        if (!known) drop += VOICE_PICK_KEY
+    }
+    if (containsKey(DEFAULT_VOICE_LANGUAGE_KEY) && SpokenLanguage.fromId(text(this[DEFAULT_VOICE_LANGUAGE_KEY])) == null) {
+        drop += DEFAULT_VOICE_LANGUAGE_KEY
+    }
+    return if (drop.isEmpty()) this else JsonObject(this - drop)
+}
+
+private const val VOICE_PICK_KEY = "voicePick"
+private const val DEFAULT_VOICE_LANGUAGE_KEY = "defaultVoiceLanguage"
+
 /** Schema 4 to 5: the detached-side keys of every clip and caption attachment, renamed (values unchanged). */
 private fun renameDetachedSides(old: JsonObject): JsonObject {
     val tracks = old["tracks"] as? JsonArray ?: return old
@@ -233,7 +259,7 @@ class ProjectCodec(
             }
         val decoded =
             try {
-                json.decodeFromJsonElement(Project.serializer(), upgraded)
+                json.decodeFromJsonElement(Project.serializer(), upgraded.withKnownVoicePrefs())
             } catch (e: IllegalArgumentException) {
                 // SerializationException is an IllegalArgumentException, and so are
                 // the checks in the model's constructors (ids, media references).

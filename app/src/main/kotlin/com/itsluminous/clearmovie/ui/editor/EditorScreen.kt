@@ -823,7 +823,7 @@ fun EditorScreen(
 
                                         // A "+" sheet, the voice sheet and a voice item's panel show whole on a phone held
                                         // upright (cm-voice-pick-sheet: a voice row's four choices, also 360 dp wide).
-                                        open.panel in CHOOSER_PANELS -> {
+                                        isVoiceSheet(open, project) -> {
                                             (windowHeight * CHOOSER_PANEL_SHARE).dp.coerceIn(200.dp, 480.dp)
                                         }
 
@@ -1525,11 +1525,31 @@ private const val LABEL_STEP = 0.5f
 /** The most of an upright window an open panel takes. */
 private const val PANEL_SHARE = 0.3
 
-/** The most a "+" sheet, the voice sheet or a voice item's panel takes, so their choices show without scrolling. */
-private const val CHOOSER_PANEL_SHARE = 0.5
+/**
+ * The most a voice row's "+" sheet, the voice sheet or a voice item's panel takes (cm-voice-pick-sheet): enough
+ * for a voice row's four choices on a 1080 x 2400 phone, also at 360 dp wide, while the rows keep the rest.
+ */
+private const val CHOOSER_PANEL_SHARE = 0.43
 
-/** The panels [CHOOSER_PANEL_SHARE] is for (cm-voice-pick-sheet). */
-private val CHOOSER_PANELS = setOf(Panel.INSERT, Panel.VOICE_PICK, Panel.VOICE)
+/** Whether [open] is one of the voice sheets [CHOOSER_PANEL_SHARE] is for. */
+private fun isVoiceSheet(
+    open: OpenPanel,
+    project: Project?,
+): Boolean =
+    when (open.panel) {
+        Panel.VOICE_PICK, Panel.VOICE -> {
+            true
+        }
+
+        Panel.INSERT -> {
+            val track = open.trackId?.let { project?.track(it) } ?: open.clipId?.let { project?.trackOf(it) }
+            track?.audioRole == AudioRole.VOICE
+        }
+
+        else -> {
+            false
+        }
+    }
 
 /** The same in two panes, where the panel shares the right pane with the rows only. */
 private const val PANEL_SHARE_TWO_PANE = 0.38

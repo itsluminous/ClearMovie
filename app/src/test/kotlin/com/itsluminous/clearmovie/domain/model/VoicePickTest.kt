@@ -119,4 +119,35 @@ class VoicePickTest {
         val phoneHindi = PhoneVoice(PhoneLocale.HINDI, "com.google.android.tts", "hi-in-x-hia-local")
         assertThat(phoneHindi.firstLanguage()).isEqualTo(SpokenLanguage.HINDI)
     }
+
+    @Test
+    fun `a pick or language this version does not know is left out, and the video still opens`() {
+        val text = fixture("blank-v10.json")
+        for (extra in listOf(
+            "\"voicePick\": {\"voice\": \"future_voice\", \"language\": \"hi\"}",
+            "\"voicePick\": {\"voice\": \"indian_male\", \"language\": \"ta\"}",
+            "\"voicePick\": \"indian_male\"",
+            "\"voicePick\": {\"voice\": 3}",
+            "\"defaultVoiceLanguage\": \"ta\"",
+            "\"defaultVoiceLanguage\": 1",
+        )) {
+            val odd = text.replace("    \"askShape\": false\n}", "    \"askShape\": false,\n    $extra\n}")
+            assertThat(odd).isNotEqualTo(text)
+            val r = codec.decode(odd)
+            assertThat(r).isInstanceOf(ProjectDecodeResult.Ok::class.java)
+            val read = (r as ProjectDecodeResult.Ok).project
+            assertThat(read.voicePick).isNull()
+            assertThat(read.defaultVoiceLanguage).isNull()
+            assertThat(codec.encode(read)).isEqualTo(text)
+        }
+        // What it knows it keeps, beside one it does not.
+        val half =
+            text.replace(
+                "    \"askShape\": false\n}",
+                "    \"askShape\": false,\n    \"defaultVoiceLanguage\": \"hi\",\n    \"voicePick\": {}\n}",
+            )
+        val read = (codec.decode(half) as ProjectDecodeResult.Ok).project
+        assertThat(read.defaultVoiceLanguage).isEqualTo(SpokenLanguage.HINDI)
+        assertThat(read.voicePick).isNull()
+    }
 }

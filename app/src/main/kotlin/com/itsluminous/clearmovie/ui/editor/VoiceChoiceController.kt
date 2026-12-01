@@ -711,11 +711,27 @@ class VoiceChoiceController(
      * the editor.
      */
     fun restorePick(pick: VoicePick) {
-        projectPick = pick
+        keepProjectPick(pick)
         picked = true
         languageState.value = pick.language
         if (voicesOff) return
         applyVoice(pick.voice, preset = false)
+    }
+
+    /**
+     * Keeps the project's own pick without choosing it (as [keepPresetVoice] does for the preset's): turning
+     * Change voice on over the editor starts the sheet at it, also when a choice saved with the screen won over it.
+     */
+    fun keepProjectPick(pick: VoicePick?) {
+        if (pick != null) projectPick = pick
+    }
+
+    /**
+     * Continue in the voice sheet (cm-voice-pick-sheet): the recording is made in the voice the sheet shows, so a
+     * saved voice still waiting for the phone's voices to be listed no longer takes over while it records.
+     */
+    fun takeShownChoice() {
+        waiting = null
     }
 
     /** The preset's default voice this editor was opened with ([preselect]), while it has not been dropped. */

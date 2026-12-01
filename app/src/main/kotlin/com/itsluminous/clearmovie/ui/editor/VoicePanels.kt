@@ -388,7 +388,10 @@ internal fun VoicePickPanel(
         modifier = Modifier.padding(top = 4.dp),
     )
     Button(
-        onClick = { onRecord(at) },
+        onClick = {
+            voices.takeShownChoice()
+            onRecord(at)
+        },
         enabled = ready,
         modifier =
             Modifier
@@ -512,11 +515,12 @@ internal fun TypeWordsPanel(
     val chosen by voices.choice.collectAsState()
     val chosenLanguage by voices.language.collectAsState()
     val menu by voices.menu.collectAsState()
-    // Typed words need a voice: the sheet's, else the first one offered (an Indian voice where there is none).
+    // Typed words need a voice: the one picked, else the first made on the phone. A voice made online (Gemini) is
+    // never picked for the user: with only those offered, none is, and Make voice waits for a pick.
     val typedVoice =
         chosen.takeIf { it != VoiceChoice.NONE && it.speaks(chosenLanguage) }
-            ?: menu.forLanguage(chosenLanguage, allowNone = false).firstOrNull()
-            ?: VoiceChoice.INDIAN_FEMALE
+            ?: menu.forLanguage(chosenLanguage, allowNone = false).firstOrNull { it.source != VoiceChoice.Source.GEMINI }
+            ?: VoiceChoice.NONE
     var text by rememberSaveable { mutableStateOf("") }
     val work by voices.work.collectAsState()
     val at = open.atMs ?: playheadMs

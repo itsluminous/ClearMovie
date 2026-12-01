@@ -636,6 +636,7 @@ class EditorViewModel
                 // With Change voice off it is only kept, for the switch turned on over the editor (cm-voice-toggle).
                 // The language and voice picked in this video before win over the preset's (cm-voice-pick-sheet).
                 voices.keepPresetVoice(first.defaultVoice, first.defaultVoiceLanguage)
+                voices.keepProjectPick(first.voicePick)
                 if (!voiceRestored) {
                     first.voicePick?.let(voices::restorePick) ?: voices.preselect(first.defaultVoice, first.defaultVoiceLanguage)
                 }

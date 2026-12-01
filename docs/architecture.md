@@ -790,9 +790,16 @@ the screen; the playhead is saved by `EditorViewModel`.
   the Indian voices say Hindi), then Continue opens the recording panel;
   with it off, Record voice records at once. Type the words picks its voice
   the same way, language first, in its own panel, and so does a voice
-  item's Change voice panel. A "+" sheet, the voice sheet and a voice
-  item's panel may take up to half of an upright window, so a voice row's
-  four choices show whole on a 1080 x 2400 phone, also at 360 dp wide. What the user picks (`choose`, `speakIn`) is kept with
+  item's Change voice panel. A voice row's "+" sheet, the voice sheet and
+  a voice item's panel may take up to 43% of an upright window (other
+  panels 30%), so a voice row's four choices show whole on a 1080 x 2400
+  phone, also at 360 dp wide. Continue records in the voice the sheet
+  shows (`takeShownChoice`: a saved phone or Gemini voice still waiting for
+  its source's list no longer takes over). Type the words starts at the
+  voice picked, else the first one made on the phone, never a Gemini voice.
+  A `voicePick` or `defaultVoiceLanguage` this version cannot read (a later
+  app's voice or language in the same schema) is left out when the project
+  is read (`withKnownVoicePrefs`), so the video still opens. What the user picks (`choose`, `speakIn`) is kept with
   the video as `Project.voicePick` (`VoicePick`: the voice, No change too,
   and the language), written without an undo step (`EditSession.settle`);
   Undo and Redo keep the pick of the moment (`keepingPickOf`). It is left
@@ -907,7 +914,8 @@ the screen; the playhead is saved by `EditorViewModel`.
   open voice sheet or voice panel closes, and a voice job stops quietly and puts nothing in; a
   pack download goes on (its parts are kept for resuming) and the editor no
   longer reports it. Turned on there, the voice sheet starts at the
-  video's own pick, else the preset's default (`keepPresetVoice`). With it off, Storage shows the voice
+  video's own pick, else the preset's default (`keepProjectPick`,
+  `keepPresetVoice`, both kept also when a choice saved with the screen won). With it off, Storage shows the voice
   pack only while it is on the phone, and Hindi HD and standard Hindi only
   while they are, with Remove and nothing to download (`canDownload`).
 - **Voice sources and the phone's own voices** (cm-voice-phone-tts).

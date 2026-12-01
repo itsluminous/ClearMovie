@@ -6,11 +6,14 @@ import com.itsluminous.clearmovie.data.voice.PackDownloadState
 import com.itsluminous.clearmovie.data.voice.PackDownloads
 import com.itsluminous.clearmovie.data.voice.PackProgress
 import com.itsluminous.clearmovie.data.voice.SpokenVoice
+import com.itsluminous.clearmovie.data.voice.VoiceSource
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.AudioClip
 import com.itsluminous.clearmovie.domain.model.AudioRole
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.MediaRef
+import com.itsluminous.clearmovie.domain.model.PhoneLocale
+import com.itsluminous.clearmovie.domain.model.PhoneVoice
 import com.itsluminous.clearmovie.domain.model.PhotoClip
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
@@ -123,6 +126,47 @@ class VoiceChoiceControllerTest {
         override suspend fun cancelAndWait() = Unit
     }
 
+    /** A phone voice source whose list waits for [release] (cm-voice-pick-sheet). */
+    private class SlowSource : VoiceSource {
+        val voice = PhoneVoice(PhoneLocale.HINDI, "com.google.android.tts", "hi-in-x-hia-local")
+        val release = java.util.concurrent.CountDownLatch(1)
+        override val kind = VoiceChoice.Source.PHONE
+
+        override fun voices(): List<VoiceChoice> {
+            release.await()
+            return listOf(voice)
+        }
+
+        override fun speak(
+            projectId: ProjectId,
+            phrases: List<VoicePhrase>,
+            voice: VoiceChoice,
+            language: SpokenLanguage,
+            lengthMs: Long?,
+            progress: (Float) -> Unit,
+        ): SpokenVoice = error("not in this test")
+    }
+
+    private fun controllerWith(
+        tools: VoiceTools,
+        source: VoiceSource,
+    ) = VoiceChoiceController(
+        CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+        tools,
+        ProjectId("p"),
+        project = { project },
+        edit = { change ->
+            synchronized(this) { project = project.change() }
+            true
+        },
+        onNote = {},
+        onCheckWords = {},
+        onInserted = {},
+        worker = Dispatchers.IO,
+        io = Dispatchers.IO,
+        others = listOf(source),
+    )
+
     /** What the controller gave the editor to keep with the video (cm-voice-pick-sheet). */
     private val picks = mutableListOf<VoicePick>()
 
@@ -218,6 +262,39 @@ class VoiceChoiceControllerTest {
         old.preselect(VoiceChoice.INDIAN_MALE)
         assertThat(old.language.value).isEqualTo(SpokenLanguage.ENGLISH)
         assertThat(old.choice.value).isEqualTo(VoiceChoice.INDIAN_MALE)
+    }
+
+    @Test
+    fun `the video's pick kept beside a choice saved with the screen comes back when Change voice is turned on`() {
+        val tools = FakeTools(words, made)
+        val c = controller(tools)
+        c.keepPresetVoice(VoiceChoice.BRITISH_FEMALE)
+        c.keepProjectPick(VoicePick(VoiceChoice.AMERICAN_MALE, SpokenLanguage.ENGLISH))
+        // The system closed the app: the screen kept No change, which wins now.
+        c.restore(VoiceChoice.NONE, SpokenLanguage.ENGLISH)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        c.setChangeVoice(false)
+        c.setChangeVoice(true)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.AMERICAN_MALE)
+    }
+
+    @Test
+    fun `Continue takes the voice the sheet shows, and a saved voice still being listed no longer takes over`() {
+        val tools = FakeTools(words, made)
+        val phone = SlowSource()
+        val c = controllerWith(tools, phone)
+        c.restorePick(VoicePick(phone.voice, SpokenLanguage.HINDI))
+        assertThat(c.restoring.value).isEqualTo(phone.voice)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        c.takeShownChoice()
+        phone.release.countDown()
+        waitFor {
+            c.menu.value.others
+                .isNotEmpty()
+        }
+        Thread.sleep(100)
+        assertThat(c.choice.value).isEqualTo(VoiceChoice.NONE)
+        assertThat(c.restoring.value).isNull()
     }
 
     @Test

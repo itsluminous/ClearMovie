@@ -1,19 +1,24 @@
 package com.itsluminous.clearmovie.ui.editor
 
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.voice.PackAddResult
 import com.itsluminous.clearmovie.data.voice.SpokenVoice
+import com.itsluminous.clearmovie.data.voice.VoiceSource
 import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.AudioRole
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.Fixtures
+import com.itsluminous.clearmovie.domain.model.GeminiVoice
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
@@ -103,12 +108,16 @@ class RecordSheetVoiceChangeTest {
         ) = SpokenVoice(RECORDING, phrases, lengthMs ?: 1000, emptyList())
     }
 
-    private fun show(changeVoice: Boolean?): Pair<EditorHarness, VoiceChoiceController> {
+    private fun show(
+        changeVoice: Boolean?,
+        tools: VoiceTools = Tools,
+        others: List<VoiceSource> = emptyList(),
+    ): Pair<EditorHarness, VoiceChoiceController> {
         val h = EditorHarness(project, null)
         val c =
             VoiceChoiceController(
                 CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
-                Tools,
+                tools,
                 ProjectId("p"),
                 project = { h.project },
                 edit = { true },
@@ -117,6 +126,7 @@ class RecordSheetVoiceChangeTest {
                 onInserted = {},
                 io = Dispatchers.Unconfined,
                 changeVoice = changeVoice,
+                others = others,
             )
         h.voices = c
         compose.setContent { h.At(ScreenSize.EXPANDED, 1f) }
@@ -231,6 +241,40 @@ class RecordSheetVoiceChangeTest {
         compose.runOnIdle { c.setChangeVoice(false) }
         compose.waitForIdle()
         assertThat(h.state!!.panel).isNull()
+    }
+
+    @Test
+    fun `typed words never start in a Gemini voice the user did not pick`() {
+        // Only Gemini's voices are offered (the pack cannot run, no phone voice): none is picked for the user.
+        val gemini =
+            object : VoiceSource {
+                override val kind = VoiceChoice.Source.GEMINI
+
+                override fun voices(): List<VoiceChoice> = GeminiVoice.entries
+
+                override fun speak(
+                    projectId: ProjectId,
+                    phrases: List<VoicePhrase>,
+                    voice: VoiceChoice,
+                    language: SpokenLanguage,
+                    lengthMs: Long?,
+                    progress: (Float) -> Unit,
+                ): SpokenVoice = error("not in this test")
+            }
+        val (h, c) = show(changeVoice = true, tools = VoiceTools.NONE, others = listOf(gemini))
+        compose.waitUntil(5_000) {
+            c.menu.value.others
+                .isNotEmpty()
+        }
+        compose.runOnIdle { h.state!!.panel = OpenPanel(Panel.VOICE_TYPE, trackId = voiceRow, atMs = 0) }
+        compose.waitForIdle()
+        compose.onNodeWithTag(VOICE_TYPED_TAG).performTextInput("Swagat hai")
+        compose.waitForIdle()
+        compose.onNodeWithTag(VOICE_MAKE_TAG).assertIsNotEnabled()
+        // Picked, it is used.
+        compose.runOnIdle { c.choose(GeminiVoice.FEMALE) }
+        compose.waitForIdle()
+        compose.onNodeWithTag(VOICE_MAKE_TAG).assertIsEnabled()
     }
 
     @Test
