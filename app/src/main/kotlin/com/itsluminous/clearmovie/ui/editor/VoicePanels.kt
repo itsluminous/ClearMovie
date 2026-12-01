@@ -84,8 +84,8 @@ import com.itsluminous.clearmovie.ui.components.rememberNetwork
 import com.itsluminous.clearmovie.ui.components.sizeText
 import com.itsluminous.clearmovie.work.VoicePackNotifications
 
-// The voice choice (cm-voice-choice): the dropdowns in a voice row's sheet, the voice item's panel, typed words, and
-// the voice pack dialog.
+// The voice choice (cm-voice-choice): the voice sheet Record voice opens (cm-voice-pick-sheet), the voice item's
+// panel, typed words, and the voice pack dialog.
 
 const val VOICE_CHOICE_TAG = "voice_choice"
 const val VOICE_LANGUAGE_TAG = "voice_language"
@@ -100,6 +100,7 @@ const val VOICE_PACK_CANCEL_TAG = "voice_pack_cancel"
 const val VOICE_PACK_BROWSER_TAG = "voice_pack_browser"
 const val VOICE_PACK_WARNING_TAG = "voice_pack_warning"
 const val TYPE_WORDS_OPTION = "type_words"
+const val VOICE_PICK_CONTINUE_TAG = "voice_pick_continue"
 
 /** A voice's name, as the menu shows it (a phone voice without its number, [voiceLabel]). */
 fun VoiceChoice.labelRes(): Int =
@@ -301,45 +302,9 @@ private fun fittedStyle(
 }
 
 /**
- * One voice dropdown with every voice of [menu], No change first, under [label]: the
- * Record voice sheet's own field, for a preset's default voice
- * (cm-preset-voice-default). Off, with the sheet's note, where it offers no voice.
- */
-@Composable
-internal fun VoiceChoiceField(
-    label: String,
-    voice: VoiceChoice,
-    menu: VoiceMenu,
-    tag: String,
-    onVoice: (VoiceChoice) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val options = menu.all()
-    Dropdown(
-        label = label,
-        value = voice,
-        options = options,
-        name = { voiceLabel(it, menu) },
-        tag = tag,
-        onPick = onVoice,
-        modifier = modifier,
-        enabled = menu.any,
-        supporting =
-            when {
-                !menu.any -> stringResource(R.string.voice_not_on_phone)
-
-                // Gemini's voices are made online (cm-voice-gemini): said beside them, every time.
-                voice.source == VoiceChoice.Source.GEMINI -> stringResource(R.string.voice_gemini_note)
-
-                else -> null
-            },
-        group = { voiceGroup(it, options, menu) },
-    )
-}
-
-/**
- * "Voice in the video" and, whenever there is a voice to choose, "Spoken in" (the voices listed are
- * those that say it), one above the other.
+ * "Language" and, under it, "Voice in the video" (the voices listed are those that say the language),
+ * one above the other (cm-voice-pick-sheet: the language first). The language shows whenever there is
+ * a voice to choose.
  */
 @Composable
 internal fun VoiceFields(
@@ -349,17 +314,30 @@ internal fun VoiceFields(
     onVoice: (VoiceChoice) -> Unit,
     onLanguage: (SpokenLanguage) -> Unit,
     allowNone: Boolean = true,
-    /** For a recording (the sheet, or a recorded item): where its words cannot be found, that is said. */
+    /** For a recording (the voice sheet, or a recorded item): where its words cannot be found, that is said. */
     forRecording: Boolean = true,
+    voiceTag: String = VOICE_CHOICE_TAG,
+    languageTag: String = VOICE_LANGUAGE_TAG,
 ) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Always while there is a voice to choose, so a language whose voices are all elsewhere can be left again.
+        if (menu.any) {
+            Dropdown(
+                label = stringResource(R.string.voice_language_label),
+                value = language,
+                options = SpokenLanguage.entries,
+                name = { stringResource(it.labelRes()) },
+                tag = languageTag,
+                onPick = onLanguage,
+            )
+        }
         val options = menu.forLanguage(language, allowNone)
         Dropdown(
             label = stringResource(R.string.voice_in_video),
             value = voice,
             options = options,
             name = { voiceLabel(it, menu) },
-            tag = VOICE_CHOICE_TAG,
+            tag = voiceTag,
             onPick = onVoice,
             enabled = menu.any,
             supporting =
@@ -376,32 +354,49 @@ internal fun VoiceFields(
                 },
             group = { voiceGroup(it, options, menu) },
         )
-        // Always while there is a voice to choose, so a language whose voices are all elsewhere can be left again.
-        if (menu.any) {
-            Dropdown(
-                label = stringResource(R.string.voice_spoken_in),
-                value = language,
-                options = SpokenLanguage.entries,
-                name = { stringResource(it.labelRes()) },
-                tag = VOICE_LANGUAGE_TAG,
-                onPick = onLanguage,
-            )
-        }
     }
 }
 
 /**
- * A voice row's sheet, above Record voice: the voice the next recording or
- * typed words are said in. With a voice other than "No change" the sheet
- * also offers Type the words.
+ * The voice sheet (cm-voice-pick-sheet): Record voice on a voice row, with Change voice on, first
+ * asks the language and then the voice the recording is said in (No change keeps it as recorded),
+ * then Continue opens the recording panel. What is picked is kept with the video, so the next
+ * recording starts there. A voice job running holds Continue back, as the row's sheet did, unless
+ * No change is picked: a recording kept as recorded needs no engine.
  */
 @Composable
-internal fun VoiceSheetFields(voices: VoiceChoiceController) {
+internal fun VoicePickPanel(
+    open: OpenPanel,
+    playheadMs: Long,
+    voices: VoiceChoiceController,
+    onRecord: (Long) -> Unit,
+    onCancel: () -> Unit,
+) {
     val voice by voices.choice.collectAsState()
     val language by voices.language.collectAsState()
     val menu by voices.menu.collectAsState()
+    val work by voices.work.collectAsState()
     LaunchedEffect(Unit) { voices.refreshVoices() }
+    val at = open.atMs ?: playheadMs
+    val ready = work == null || voice == VoiceChoice.NONE
+    PanelTitle(stringResource(R.string.record_voice), onDone = null, onCancel = onCancel)
     VoiceFields(voice, language, menu, voices::choose, voices::speakIn)
+    Text(
+        if (ready) stringResource(R.string.record_voice_body, durationText(at * 1000)) else stringResource(R.string.voice_wait_body),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+    Button(
+        onClick = { onRecord(at) },
+        enabled = ready,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp)
+                .heightIn(min = 48.dp)
+                .testTag(VOICE_PICK_CONTINUE_TAG),
+    ) { Text(stringResource(R.string.action_continue), maxLines = 1) }
 }
 
 /** The panel of a voice item: its voice, the words it says (to check or type), and Make voice. */

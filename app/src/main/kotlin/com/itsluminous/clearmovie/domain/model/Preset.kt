@@ -18,7 +18,9 @@ import kotlinx.serialization.Serializable
  *
  * [voice] is the voice a new voice recording starts in (cm-preset-voice-default):
  * [VoiceChoice.NONE], "No change", for a `preset.json` without one or with a
- * voice this version does not know.
+ * voice this version does not know. [voiceLanguage] is the language it starts
+ * in (cm-voice-pick-sheet); null for a `preset.json` without one, which starts
+ * as before: in English, or the one language the voice speaks.
  */
 data class Preset(
     val id: PresetId,
@@ -36,6 +38,7 @@ data class Preset(
     val export: ExportSpec = ExportSpec(),
     val shape: CanvasShape = CanvasShape.LANDSCAPE,
     val voice: VoiceChoice = VoiceChoice.NONE,
+    val voiceLanguage: SpokenLanguage? = null,
 ) {
     companion object {
         const val SCHEMA_VERSION = 1

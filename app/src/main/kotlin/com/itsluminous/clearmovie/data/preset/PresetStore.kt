@@ -35,6 +35,8 @@ import com.itsluminous.clearmovie.domain.model.PresetParseResult
 import com.itsluminous.clearmovie.domain.model.PresetParser
 import com.itsluminous.clearmovie.domain.model.PresetSlot
 import com.itsluminous.clearmovie.domain.model.PresetWriter
+import com.itsluminous.clearmovie.domain.model.SpokenLanguage
+import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.refitBox
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -82,6 +84,10 @@ data class PresetParts(
     val copyFiles: Boolean = false,
     /** How new photos and videos fill the frame (cm-fit-type); Fill, as before it. */
     val fit: Fit = Fit.FILL_CROP,
+    /** The default voice for new voice recordings (cm-voice-pick-sheet); null: the template's. */
+    val voice: VoiceChoice? = null,
+    /** The language it starts in; null: none chosen. */
+    val voiceLanguage: SpokenLanguage? = null,
 )
 
 sealed interface PresetSaveResult {
@@ -403,6 +409,8 @@ class PresetStore(
                     ending = parts.ending?.let(::EndingSpec),
                     shape = parts.shape,
                     defaultFit = parts.fit,
+                    voice = parts.voice ?: template.voice,
+                    voiceLanguage = parts.voiceLanguage ?: template.voiceLanguage,
                     // The template's caption place, on the new shape (its frame's window is measured when the frame is chosen).
                     caption = template.caption.copy(box = refitBox(template.caption.box, template.shape, parts.shape)),
                 )

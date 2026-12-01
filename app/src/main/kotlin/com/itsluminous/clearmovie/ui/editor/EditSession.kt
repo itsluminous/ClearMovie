@@ -106,7 +106,7 @@ class EditSession(
         if (this.mergeKey != mergeKey) return null
         this.mergeKey = null
         val now = current ?: return null
-        val before = history.undo(now) ?: return null
+        val before = history.undo(now)?.keepingPickOf(now) ?: return null
         history.dropLastRedo()
         current = before
         return before
@@ -116,12 +116,18 @@ class EditSession(
     fun undo(): Project? {
         mergeKey = null
         val now = current ?: return null
-        return history.undo(now)?.also { current = it }
+        return history.undo(now)?.keepingPickOf(now)?.also { current = it }
     }
 
     fun redo(): Project? {
         mergeKey = null
         val now = current ?: return null
-        return history.redo(now)?.also { current = it }
+        return history.redo(now)?.keepingPickOf(now)?.also { current = it }
     }
+
+    /**
+     * This step with the voice picked now (cm-voice-pick-sheet): the language and voice for the next
+     * recording are a choice of the editor, which Undo and Redo leave as they are.
+     */
+    private fun Project.keepingPickOf(now: Project): Project = if (voicePick == now.voicePick) this else copy(voicePick = now.voicePick)
 }

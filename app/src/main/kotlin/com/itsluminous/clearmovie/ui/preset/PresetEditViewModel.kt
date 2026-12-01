@@ -26,10 +26,12 @@ import com.itsluminous.clearmovie.domain.model.PresetId
 import com.itsluminous.clearmovie.domain.model.PresetParser
 import com.itsluminous.clearmovie.domain.model.PresetSlot
 import com.itsluminous.clearmovie.domain.model.ProjectCodec
+import com.itsluminous.clearmovie.domain.model.SpokenLanguage
 import com.itsluminous.clearmovie.domain.model.TextRules
 import com.itsluminous.clearmovie.domain.model.Transition
 import com.itsluminous.clearmovie.domain.model.TransitionKind
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
+import com.itsluminous.clearmovie.domain.model.firstLanguage
 import com.itsluminous.clearmovie.domain.model.refitBox
 import com.itsluminous.clearmovie.ui.editor.VoiceMenu
 import com.itsluminous.clearmovie.ui.frame.keyedPicture
@@ -68,6 +70,8 @@ data class PresetEditUi(
     val draftShape: CanvasShape? = null,
     /** A new default voice for new voice recordings (cm-preset-voice-default), null while unchanged. */
     val draftVoice: VoiceChoice? = null,
+    /** A new default language for them (cm-voice-pick-sheet), null while unchanged. */
+    val draftVoiceLanguage: SpokenLanguage? = null,
     /** A new default fit for new photos and videos (cm-fit-type), null while unchanged. */
     val draftFit: Fit? = null,
     /** False where the voice pack cannot run on this phone: its voices are not offered, and ignored here. */
@@ -108,6 +112,12 @@ data class PresetEditUi(
 
     /** The default voice: the draft's, else the preset's. */
     val voice: VoiceChoice get() = draftVoice ?: preset?.voice ?: VoiceChoice.NONE
+
+    /**
+     * The default language: the draft's, else the preset's, else (a preset from before it) the one the
+     * voice starts in as before: English, or the only language it speaks.
+     */
+    val voiceLanguage: SpokenLanguage get() = draftVoiceLanguage ?: preset?.voiceLanguage ?: voice.firstLanguage()
 
     /** The shape shown: the draft's, else the preset's. */
     val shape: CanvasShape get() = draftShape ?: preset?.shape ?: CanvasShape.LANDSCAPE
@@ -172,6 +182,7 @@ class PresetEditViewModel
                     draftEffects = savedState.get<String>(KEY_EFFECTS)?.let(::decodeEffects),
                     draftShape = savedState.get<String>(KEY_SHAPE)?.let { n -> CanvasShape.entries.firstOrNull { it.name == n } },
                     draftVoice = VoiceChoice.fromId(savedState.get<String>(KEY_VOICE)),
+                    draftVoiceLanguage = SpokenLanguage.fromId(savedState.get<String>(KEY_VOICE_LANGUAGE)),
                     draftFit = savedState.get<String>(KEY_FIT)?.let { n -> Fit.entries.firstOrNull { it.name == n } },
                     // As in the editor's voice sheet: off where the processor has no engine, or it did not load.
                     voiceAvailable = voiceTools.supported && voiceTools.engineWorks != false,
@@ -284,9 +295,27 @@ class PresetEditViewModel
 
         /** The voice a new voice recording starts in ([VoiceChoice.NONE] for No change); kept as it is where voices are off. */
         fun setVoice(voice: VoiceChoice) {
-            if (!uiState.value.voiceChange || !uiState.value.voiceMenu.has(voice)) return
-            savedState[KEY_VOICE] = voice.id
-            uiState.update { it.copy(draftVoice = voice) }
+            val ui = uiState.value
+            if (!ui.voiceChange || !ui.voiceMenu.has(voice)) return
+            // Only a voice that says the language shown (the list offers no other).
+            val v = ui.voiceMenu.fallback(voice, ui.voiceLanguage)
+            savedState[KEY_VOICE] = v.id
+            // The language it was picked in goes with it, so a voice that says both keeps the one shown.
+            savedState[KEY_VOICE_LANGUAGE] = ui.voiceLanguage.id
+            uiState.update { it.copy(draftVoice = v, draftVoiceLanguage = ui.voiceLanguage) }
+        }
+
+        /**
+         * The language new voice recordings start in (cm-voice-pick-sheet). A voice that does not say it gives way
+         * to one that does, as in the voice sheet; No change stays.
+         */
+        fun setVoiceLanguage(language: SpokenLanguage) {
+            val ui = uiState.value
+            if (!ui.voiceChange) return
+            val v = ui.voiceMenu.fallback(ui.voice, language)
+            savedState[KEY_VOICE] = v.id
+            savedState[KEY_VOICE_LANGUAGE] = language.id
+            uiState.update { it.copy(draftVoice = v, draftVoiceLanguage = language) }
         }
 
         /** How new photos and videos fill the frame (cm-fit-type). */
@@ -381,6 +410,7 @@ class PresetEditViewModel
             savedState[KEY_SHAPE] = null
             savedState[KEY_EFFECTS] = null
             savedState[KEY_VOICE] = null
+            savedState[KEY_VOICE_LANGUAGE] = null
             savedState[KEY_FIT] = null
             uiState.update {
                 it.copy(
@@ -424,6 +454,7 @@ class PresetEditViewModel
             private const val KEY_SHAPE = "draftShape"
             private const val KEY_EFFECTS = "draftEffects"
             private const val KEY_VOICE = "draftVoice"
+            private const val KEY_VOICE_LANGUAGE = "draftVoiceLanguage"
             private const val KEY_FIT = "draftFit"
             private const val STILL_AT_US = 1_000_000L
             private const val STILL_WIDTH = 640
@@ -483,8 +514,10 @@ class PresetEditViewModel
                 val shape = ui.draftShape?.takeIf { it != preset.shape }
                 val effects = ui.draftEffects?.takeIf { it != preset.effects }
                 val voice = ui.draftVoice?.takeIf { it != preset.voice }
+                // The language is kept once the voice or the language was set (cm-voice-pick-sheet).
+                val language = ui.draftVoiceLanguage?.takeIf { it != preset.voiceLanguage }
                 val fit = ui.draftFit?.takeIf { it != preset.defaultFit }
-                if (listOf(name, words, style, shape, effects, voice, fit).all { it == null }) return null
+                if (listOf(name, words, style, shape, effects, voice, language, fit).all { it == null }) return null
                 return preset.copy(
                     displayName = name?.let(LocalizedText::same) ?: preset.displayName,
                     defaultText =
@@ -497,6 +530,7 @@ class PresetEditViewModel
                     shape = shape ?: preset.shape,
                     effects = effects ?: preset.effects,
                     voice = voice ?: preset.voice,
+                    voiceLanguage = language ?: preset.voiceLanguage,
                     defaultFit = fit ?: preset.defaultFit,
                 )
             }

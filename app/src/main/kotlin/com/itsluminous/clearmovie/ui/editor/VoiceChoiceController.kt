@@ -20,6 +20,7 @@ import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.VoiceOver
 import com.itsluminous.clearmovie.domain.model.VoicePhrase
+import com.itsluminous.clearmovie.domain.model.VoicePick
 import com.itsluminous.clearmovie.domain.model.WordsSource
 import com.itsluminous.clearmovie.domain.model.addRecording
 import com.itsluminous.clearmovie.domain.model.mainLayout
@@ -204,6 +205,11 @@ class VoiceChoiceController(
     private val others: List<VoiceSource> = emptyList(),
     /** The time now, in ms since 1970: when a used-up Gemini day resets is told from it (tests set it). */
     private val clock: () -> Long = System::currentTimeMillis,
+    /**
+     * The user picked a language or voice (cm-voice-pick-sheet): what the choice is now, for the editor to keep with
+     * the project. Not called for a choice the editor starts with (saved, the project's, or the preset's).
+     */
+    private val onPicked: (VoicePick) -> Unit = {},
 ) {
     private val changeVoiceState = MutableStateFlow(changeVoice)
 
@@ -375,7 +381,10 @@ class VoiceChoiceController(
                     return
                 }
                 if (voice !in menuState.value.others) return
-                SpokenLanguage.entries.firstOrNull(voice::speaks)?.let { languageState.value = it }
+                // The language it was picked in (cm-voice-pick-sheet), else the first it speaks.
+                if (!voice.speaks(languageState.value)) {
+                    SpokenLanguage.entries.firstOrNull(voice::speaks)?.let { languageState.value = it }
+                }
                 choiceState.value = voice
             }
         }
@@ -648,16 +657,31 @@ class VoiceChoiceController(
         waiting = null
         val v = menuState.value.fallback(voice, languageState.value)
         choiceState.value = v
+        notePick()
         // The voices and engine; the speech file for the language is asked for when a recording's words are found.
         // A phone voice needs nothing from the pack for typed words.
         if (v != VoiceChoice.NONE) askForPack(null, v)
     }
 
+    /** The language and voice the project keeps (cm-voice-pick-sheet): its own pick, while it has one. */
+    private var projectPick: VoicePick? = null
+
+    /** The user's pick, kept with the project. */
+    private fun notePick() {
+        val pick = VoicePick(choiceState.value, languageState.value)
+        projectPick = pick
+        onPicked(pick)
+    }
+
     fun speakIn(language: SpokenLanguage) {
         // The user's own pick: a voice still waiting for the listing no longer overrides it.
         waiting = null
+        preselected = false
+        picked = true
         languageState.value = language
         choiceState.value = menuState.value.fallback(choiceState.value, language)
+        // Kept with the project only while there is a voice to pick (cm-voice-pick-sheet).
+        if (voicesOn) notePick()
     }
 
     /**
@@ -668,22 +692,48 @@ class VoiceChoiceController(
      * No change, so later recordings are not asked about a voice the user never picked. Ignored where
      * the voice pack cannot run (only No change is offered there), and for No change.
      */
-    fun preselect(voice: VoiceChoice?) {
-        keepPresetVoice(voice)
+    fun preselect(
+        voice: VoiceChoice?,
+        /** The preset's language for it (cm-voice-pick-sheet); null: the voice's own, as before. */
+        language: SpokenLanguage? = null,
+    ) {
+        keepPresetVoice(voice, language)
+        language?.let { languageState.value = it }
         if (voice == null || voice == VoiceChoice.NONE) return
         if (voicesOff) return
         applyVoice(voice, preset = true)
     }
 
+    /**
+     * Starts the choice at the language and voice the project keeps (cm-voice-pick-sheet), when the editor opens a
+     * video with no choice saved with the screen: the user's own pick, so it wins over the preset's default and is
+     * not set back when the pack is declined. With Change voice off it is only kept, for the switch turned on over
+     * the editor.
+     */
+    fun restorePick(pick: VoicePick) {
+        projectPick = pick
+        picked = true
+        languageState.value = pick.language
+        if (voicesOff) return
+        applyVoice(pick.voice, preset = false)
+    }
+
     /** The preset's default voice this editor was opened with ([preselect]), while it has not been dropped. */
     private var presetVoice: VoiceChoice? = null
+
+    /** The preset's language for [presetVoice] (cm-voice-pick-sheet), or null. */
+    private var presetLanguage: SpokenLanguage? = null
 
     /**
      * Keeps the preset's default voice without choosing it: turning Change voice on over the editor starts
      * the sheet at it (as a new visit would), also when a choice saved with the screen won over it.
      */
-    fun keepPresetVoice(voice: VoiceChoice?) {
+    fun keepPresetVoice(
+        voice: VoiceChoice?,
+        language: SpokenLanguage? = null,
+    ) {
         if (voice != null && voice != VoiceChoice.NONE) presetVoice = voice
+        if (language != null) presetLanguage = language
     }
 
     /** A voice sheet or panel opened: lists the other sources' voices if that has not worked yet. */
@@ -710,7 +760,10 @@ class VoiceChoiceController(
         changeVoiceState.value = on
         if (on) {
             listOthers()
-            if (was == false && choiceState.value == VoiceChoice.NONE) preselect(presetVoice)
+            // The project's own pick first (cm-voice-pick-sheet), else the preset's default.
+            if (was == false && choiceState.value == VoiceChoice.NONE) {
+                projectPick?.let(::restorePick) ?: preselect(presetVoice, presetLanguage)
+            }
             return
         }
         waiting = null

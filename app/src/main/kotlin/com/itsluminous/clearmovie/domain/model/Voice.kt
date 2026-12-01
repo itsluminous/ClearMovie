@@ -274,6 +274,20 @@ enum class SpokenLanguage(
     }
 }
 
+/**
+ * The language and voice picked for this video's next voice recordings and typed words
+ * (cm-voice-pick-sheet), kept with the project so the voice sheet opens on them next time. [voice]
+ * may be No change. A preset's default language and voice start it; once the user picks, this wins.
+ */
+@Serializable
+data class VoicePick(
+    val voice: VoiceChoice,
+    val language: SpokenLanguage,
+)
+
+/** The language a voice is first offered in when none is stored (a preset or project from before it): English where it speaks it. */
+fun VoiceChoice.firstLanguage(): SpokenLanguage = SpokenLanguage.entries.firstOrNull(::speaks) ?: SpokenLanguage.ENGLISH
+
 /** Where a voice item's words came from. */
 @Serializable
 enum class WordsSource {

@@ -5,12 +5,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.itsluminous.clearmovie.data.preset.PresetParts
 import com.itsluminous.clearmovie.data.preset.PresetStore
+import com.itsluminous.clearmovie.data.settings.VoiceChangeSetting
+import com.itsluminous.clearmovie.data.voice.VoiceSources
+import com.itsluminous.clearmovie.data.voice.VoiceTools
 import com.itsluminous.clearmovie.domain.model.CanvasShape
 import com.itsluminous.clearmovie.domain.model.EndingKind
 import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.PresetId
 import com.itsluminous.clearmovie.domain.model.PresetParser
+import com.itsluminous.clearmovie.domain.model.SpokenLanguage
+import com.itsluminous.clearmovie.domain.model.VoiceChoice
+import com.itsluminous.clearmovie.domain.model.firstLanguage
+import com.itsluminous.clearmovie.ui.editor.VoiceMenu
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +27,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /** The ending a new preset has, as the create screen offers it. */
@@ -40,10 +49,29 @@ data class PresetCreateUi(
     val copyFiles: Boolean = false,
     /** How new photos and videos fill the frame (cm-fit-type). */
     val fit: Fit = Fit.FILL_CROP,
+    /** The default voice for new voice recordings (cm-voice-pick-sheet), null while not picked. */
+    val draftVoice: VoiceChoice? = null,
+    /** Its language, null while not picked. */
+    val draftVoiceLanguage: SpokenLanguage? = null,
+    /** False where the voice pack cannot run on this phone: its voices are not offered. */
+    val voiceAvailable: Boolean = false,
+    /** The phone's own offline voices (cm-voice-phone-tts), once listed. */
+    val phoneVoices: List<VoiceChoice> = emptyList(),
+    /** Settings' Change voice (cm-voice-toggle): off, the Default language and voice card is hidden. */
+    val voiceChange: Boolean = false,
     val busy: Boolean = false,
     val failed: Boolean = false,
 ) {
     val canCreate: Boolean get() = !busy && PresetEditViewModel.isUsableName(name)
+
+    /** The voices the Default language and voice card offers, as in the preset editor. */
+    val voiceMenu: VoiceMenu get() = VoiceMenu(pack = if (voiceAvailable) VoiceChoice.PACK else emptyList(), others = phoneVoices)
+
+    /** The default voice shown: No change until one is picked. */
+    val voice: VoiceChoice get() = draftVoice ?: VoiceChoice.NONE
+
+    /** The default language shown: English until one is picked. */
+    val voiceLanguage: SpokenLanguage get() = draftVoiceLanguage ?: voice.firstLanguage()
 }
 
 /**
@@ -58,6 +86,10 @@ class PresetCreateViewModel
     constructor(
         private val savedState: SavedStateHandle,
         private val presetStore: PresetStore,
+        voiceTools: VoiceTools,
+        voiceChange: VoiceChangeSetting = VoiceChangeSetting.ON,
+        /** The voice sources besides the pack (cm-voice-phone-tts). */
+        private val voiceSources: VoiceSources = VoiceSources.NONE,
     ) : ViewModel() {
         private val uiState =
             MutableStateFlow(
@@ -73,9 +105,60 @@ class PresetCreateViewModel
                             ?: CanvasShape.LANDSCAPE,
                     copyFiles = savedState[KEY_COPY] ?: false,
                     fit = savedState.get<String>(KEY_FIT)?.let { n -> Fit.entries.firstOrNull { it.name == n } } ?: Fit.FILL_CROP,
+                    draftVoice = VoiceChoice.fromId(savedState.get<String>(KEY_VOICE)),
+                    draftVoiceLanguage = SpokenLanguage.fromId(savedState.get<String>(KEY_VOICE_LANGUAGE)),
+                    // As in the preset editor: off where the processor has no engine, or it did not load.
+                    voiceAvailable = voiceTools.supported && voiceTools.engineWorks != false,
+                    // Read at launch; hidden while it is not known yet.
+                    voiceChange = voiceChange.peek() == true,
                 ),
             )
         val ui: StateFlow<PresetCreateUi> = uiState.asStateFlow()
+
+        /** Whether the other sources' voices are listed, or being listed. */
+        private var listing = false
+
+        init {
+            viewModelScope.launch {
+                voiceChange.on.collect { on ->
+                    uiState.update { it.copy(voiceChange = on) }
+                    // The phone's engines are started only while Change voice is on, once.
+                    if (on) listVoices()
+                }
+            }
+        }
+
+        /** Lists the other sources' voices (the phone's own), once, off the main thread. */
+        private fun listVoices() {
+            if (listing || voiceSources.list.isEmpty()) return
+            listing = true
+            viewModelScope.launch {
+                val lists = withContext(Dispatchers.IO) { voiceSources.list.map { s -> runCatching { s.voices() }.getOrNull() } }
+                uiState.update { it.copy(phoneVoices = lists.flatMap { l -> l.orEmpty() }) }
+                // A source that could not list its voices now is asked again the next time Change voice is read.
+                if (lists.any { it == null }) listing = false
+            }
+        }
+
+        /** The voice new voice recordings start in (cm-voice-pick-sheet): one that says the language shown. */
+        fun setVoice(voice: VoiceChoice) {
+            val ui = uiState.value
+            if (!ui.voiceChange || !ui.voiceMenu.has(voice)) return
+            val v = ui.voiceMenu.fallback(voice, ui.voiceLanguage)
+            savedState[KEY_VOICE] = v.id
+            savedState[KEY_VOICE_LANGUAGE] = ui.voiceLanguage.id
+            uiState.update { it.copy(draftVoice = v, draftVoiceLanguage = ui.voiceLanguage) }
+        }
+
+        /** The language they start in; a voice that does not say it gives way to one that does. */
+        fun setVoiceLanguage(language: SpokenLanguage) {
+            val ui = uiState.value
+            if (!ui.voiceChange) return
+            val v = ui.voiceMenu.fallback(ui.voice, language)
+            savedState[KEY_VOICE] = v.id
+            savedState[KEY_VOICE_LANGUAGE] = language.id
+            uiState.update { it.copy(draftVoice = v, draftVoiceLanguage = language) }
+        }
 
         private val created = Channel<PresetId>(Channel.BUFFERED)
 
@@ -133,6 +216,8 @@ class PresetCreateViewModel
                             shape = ui.shape,
                             copyFiles = ui.copyFiles,
                             fit = ui.fit,
+                            voice = ui.draftVoice,
+                            voiceLanguage = ui.draftVoiceLanguage,
                         ),
                     )
                 if (id != null) created.send(id)
@@ -148,5 +233,7 @@ class PresetCreateViewModel
             const val KEY_SHAPE = "shape"
             const val KEY_COPY = "copyFiles"
             const val KEY_FIT = "fit"
+            const val KEY_VOICE = "voice"
+            const val KEY_VOICE_LANGUAGE = "voiceLanguage"
         }
     }

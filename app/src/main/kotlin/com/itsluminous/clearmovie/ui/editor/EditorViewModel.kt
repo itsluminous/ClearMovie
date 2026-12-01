@@ -65,6 +65,7 @@ import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
+import com.itsluminous.clearmovie.domain.model.VoicePick
 import com.itsluminous.clearmovie.domain.model.addFrameFrom
 import com.itsluminous.clearmovie.domain.model.addRecordings
 import com.itsluminous.clearmovie.domain.model.addToMain
@@ -488,6 +489,8 @@ class EditorViewModel
                 // Read at launch, so known by now; until it is, the sheet shows no voice.
                 changeVoice = voiceChange.peek(),
                 others = voiceSources.list,
+                // The language and voice the user picks stay with the video (cm-voice-pick-sheet): not an undo step.
+                onPicked = { pick -> keepVoicePick(pick) },
             ).also { c ->
                 c.restore(
                     VoiceChoice.fromId(savedState.get<String>(KEY_VOICE)),
@@ -631,8 +634,11 @@ class EditorViewModel
                 val first = opened.project
                 // A new recording starts in the preset's default voice, unless the screen kept the user's choice.
                 // With Change voice off it is only kept, for the switch turned on over the editor (cm-voice-toggle).
-                voices.keepPresetVoice(first.defaultVoice)
-                if (!voiceRestored) voices.preselect(first.defaultVoice)
+                // The language and voice picked in this video before win over the preset's (cm-voice-pick-sheet).
+                voices.keepPresetVoice(first.defaultVoice, first.defaultVoiceLanguage)
+                if (!voiceRestored) {
+                    first.voicePick?.let(voices::restorePick) ?: voices.preselect(first.defaultVoice, first.defaultVoiceLanguage)
+                }
                 launch(Dispatchers.IO) { runCatching { recordings.sweepUnused(first) } }
                 repository.open
                     .filterNotNull()
@@ -727,6 +733,12 @@ class EditorViewModel
             if (result is EditResult.Refused) viewModelScope.launch { eventChannel.send(EditorEvent.CantDoThat) }
             publishHistory()
             return applied
+        }
+
+        /** Keeps the language and voice the user picked with the video, without an undo step (cm-voice-pick-sheet). */
+        private fun keepVoicePick(pick: VoicePick) {
+            if (deleting || session.current?.voicePick == pick) return
+            session.settle { copy(voicePick = pick) }?.let(::write)
         }
 
         fun undo() {

@@ -157,6 +157,7 @@ object ProjectFactory {
             ducking = preset.ducking,
             shape = preset.shape,
             defaultVoice = preset.voice.takeUnless { it == VoiceChoice.NONE },
+            defaultVoiceLanguage = preset.voiceLanguage,
         ).normalized()
     }
 }

@@ -83,6 +83,9 @@ enum class Panel {
 
     /** Type the words, from a voice row's sheet: a new item said in the chosen voice. */
     VOICE_TYPE,
+
+    /** Record voice with Change voice on (cm-voice-pick-sheet): the language and voice, then the recording. */
+    VOICE_PICK,
 }
 
 /**

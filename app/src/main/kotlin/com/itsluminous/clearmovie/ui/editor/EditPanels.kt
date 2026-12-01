@@ -415,6 +415,20 @@ fun EditPanel(
                         if (voices != null && !off) TypeWordsPanel(open, playheadMs, voices, close) else LaunchedEffect(open) { close() }
                     }
 
+                    Panel.VOICE_PICK -> {
+                        val voices = callbacks.voices
+                        // Change voice turned off over the editor: Record voice then needs no voice, so this closes.
+                        val off = voices?.changeVoice?.collectAsState()?.value == false
+                        if (voices != null && !off && open.trackId != null) {
+                            VoicePickPanel(open, playheadMs, voices, onRecord = { at ->
+                                close()
+                                callbacks.recordVoice(open.trackId, at)
+                            }, onCancel = close)
+                        } else {
+                            LaunchedEffect(open) { close() }
+                        }
+                    }
+
                     Panel.FADE -> {
                         (clip as? AudioClip)?.let { FadePanel(it, callbacks, close) }
                     }

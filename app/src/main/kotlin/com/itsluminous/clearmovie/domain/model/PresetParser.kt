@@ -41,6 +41,7 @@ object PresetParser {
     const val MAX_DISPLAY_NAME = 60
     private val RESOURCE_NAME = Regex("^[a-z][a-z0-9_]{0,63}$")
     internal const val DEFAULT_VOICE = "defaultVoice"
+    internal const val DEFAULT_VOICE_LANGUAGE = "defaultVoiceLanguage"
 
     fun parse(text: String): PresetParseResult {
         if (text.length > MAX_CHARS) return PresetParseResult.Invalid(listOf("the file is too large to be a preset"))
@@ -88,6 +89,7 @@ object PresetParser {
         val export = obj("export")?.readExport() ?: ExportSpec()
         val shape = enum("shape", CanvasShape.serializer()) ?: CanvasShape.LANDSCAPE
         val voice = readVoice()
+        val voiceLanguage = readVoiceLanguage()
         finish()
         if (id == null || report.errors.isNotEmpty()) return null
         return Preset(
@@ -106,7 +108,26 @@ object PresetParser {
             export = export,
             shape = shape,
             voice = voice,
+            voiceLanguage = voiceLanguage,
         )
+    }
+
+    /**
+     * `defaultVoiceLanguage`, the language a new voice recording starts in (cm-voice-pick-sheet): a
+     * [SpokenLanguage] id. Absent or null is none (the voice's own, as before), and so is an id this
+     * version does not know, with a warning. Anything but text is an error.
+     */
+    private fun Fields.readVoiceLanguage(): SpokenLanguage? {
+        if (isNull(DEFAULT_VOICE_LANGUAGE)) {
+            take(DEFAULT_VOICE_LANGUAGE)
+            return null
+        }
+        val v = take(DEFAULT_VOICE_LANGUAGE) ?: return null
+        if (v !is JsonPrimitive || !v.isString) {
+            error(DEFAULT_VOICE_LANGUAGE, "must be text")
+            return null
+        }
+        return SpokenLanguage.fromId(v.content) ?: null.also { warn(DEFAULT_VOICE_LANGUAGE, "unknown language, left out") }
     }
 
     /**

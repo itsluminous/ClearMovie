@@ -49,6 +49,8 @@ import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.domain.model.CanvasShape
 import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.PresetId
+import com.itsluminous.clearmovie.domain.model.SpokenLanguage
+import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
 
 const val PRESET_CREATE_NAME_TAG = "preset_create_name"
@@ -76,6 +78,8 @@ fun PresetCreateRoute(
         onShape = viewModel::setShape,
         onCopyFiles = viewModel::setCopyFiles,
         onFit = viewModel::setFit,
+        onVoice = viewModel::setVoice,
+        onVoiceLanguage = viewModel::setVoiceLanguage,
         onCreate = viewModel::create,
         onBack = onBack,
     )
@@ -84,7 +88,8 @@ fun PresetCreateRoute(
 /**
  * A new preset (cm-preset-manager): its name, and which parts it has (an
  * intro, a frame, and a spoken, video or no ending), its shape, how new
- * photos and videos fill the frame (cm-fit-type), then Create. The parts
+ * photos and videos fill the frame (cm-fit-type), with Change voice on the
+ * language and voice new voice recordings start in (cm-voice-pick-sheet), then Create. The parts
  * cannot change later, which the screen says. Stateless.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,6 +105,8 @@ fun PresetCreateScreen(
     onShape: (CanvasShape) -> Unit = {},
     onCopyFiles: (Boolean) -> Unit = {},
     onFit: (Fit) -> Unit = {},
+    onVoice: (VoiceChoice) -> Unit = {},
+    onVoiceLanguage: (SpokenLanguage) -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -162,6 +169,8 @@ fun PresetCreateScreen(
                 }
                 PresetShapeCard(ui.shape, enabled = true, onShape = onShape)
                 FitDefaultCard(ui.fit, onFit)
+                // Only while Settings' Change voice is on (cm-voice-toggle): the language, then the voice (cm-voice-pick-sheet).
+                if (ui.voiceChange) VoiceDefaultCard(ui.voice, ui.voiceLanguage, ui.voiceMenu, onVoice, onVoiceLanguage)
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                     Column(Modifier.padding(vertical = 8.dp).fillMaxWidth()) {
                         PartSwitch(stringResource(R.string.preset_copy_title), ui.copyFiles, "copy", onCopyFiles)

@@ -50,6 +50,16 @@ data class EffectDefaults(
  * copied in like its other defaults: the voice a new voice recording's sheet
  * starts with. Null is No change, and is left out of the stored JSON, so
  * every project from before it reads and writes the same bytes.
+ * [defaultVoiceLanguage] is the preset's default language for it
+ * (cm-voice-pick-sheet), null for a preset without one.
+ *
+ * [voicePick] is the language and voice the user last picked for this
+ * video's voice recordings (cm-voice-pick-sheet): the voice sheet opens on
+ * it, over the preset's defaults. It is a choice of the editor, not an
+ * edit: Undo and Redo leave it as it is. Null until the user picks; left
+ * out of the JSON while null, so older projects read and write the same
+ * bytes, and the schema stays at 10 (an older app ignores the field, and
+ * only forgets the pick).
  *
  * The schema version is not a field: `ProjectCodec` writes it.
  */
@@ -70,6 +80,8 @@ data class Project(
     val shape: CanvasShape = CanvasShape.LANDSCAPE,
     val askShape: Boolean = false,
     val defaultVoice: VoiceChoice? = null,
+    val defaultVoiceLanguage: SpokenLanguage? = null,
+    val voicePick: VoicePick? = null,
 ) {
     /** The MAIN row. Every valid project has exactly one. */
     val main: Track get() = tracks.first { it.type == TrackType.MAIN }

@@ -102,6 +102,7 @@ import com.itsluminous.clearmovie.domain.model.Preset
 import com.itsluminous.clearmovie.domain.model.PresetId
 import com.itsluminous.clearmovie.domain.model.PresetSlot
 import com.itsluminous.clearmovie.domain.model.ProjectCodec
+import com.itsluminous.clearmovie.domain.model.SpokenLanguage
 import com.itsluminous.clearmovie.domain.model.TextClip
 import com.itsluminous.clearmovie.domain.model.TransitionKind
 import com.itsluminous.clearmovie.domain.model.VoiceChoice
@@ -179,6 +180,7 @@ fun PresetEditRoute(
         onPhotoAnimation = viewModel::setPhotoAnimation,
         onTransition = viewModel::setTransition,
         onVoice = viewModel::setVoice,
+        onVoiceLanguage = viewModel::setVoiceLanguage,
         onFit = viewModel::setFit,
         onFiles = { onFiles(viewModel.presetId) },
         onSave = viewModel::save,
@@ -203,8 +205,8 @@ private fun shownWords(preset: Preset): String {
  * of the frame with a new caption on it, and Change caption style), how new
  * photos and videos fill the frame (cm-fit-type), the
  * animation new photos get and the transition between new items, each
- * opening its choices (cm-preset-motion-defaults), the voice a new voice
- * recording starts in (cm-preset-voice-default), the files (opening
+ * opening its choices (cm-preset-motion-defaults), the language and voice a
+ * new voice recording starts in (cm-preset-voice-default, cm-voice-pick-sheet), the files (opening
  * setup), and Save. Every preset has Delete in the top bar
  * (its videos keep working). Change caption
  * style turns the screen into the caption editor's tabs over the same
@@ -232,6 +234,7 @@ fun PresetEditScreen(
     onRevertEffects: (EffectDefaults?) -> Unit = {},
     onVoice: (VoiceChoice) -> Unit = {},
     onFit: (Fit) -> Unit = {},
+    onVoiceLanguage: (SpokenLanguage) -> Unit = {},
 ) {
     // Captions are drawn for the preset's own shape (cm-aspect-ratio).
     CompositionLocalProvider(LocalCanvasShape provides ui.shape) {
@@ -253,6 +256,7 @@ fun PresetEditScreen(
             onRevertEffects,
             onVoice,
             onFit,
+            onVoiceLanguage,
         )
     }
 }
@@ -277,6 +281,7 @@ private fun PresetEditContent(
     onRevertEffects: (EffectDefaults?) -> Unit,
     onVoice: (VoiceChoice) -> Unit,
     onFit: (Fit) -> Unit,
+    onVoiceLanguage: (SpokenLanguage) -> Unit,
 ) {
     val definition = ui.definition
     val preset = ui.preset
@@ -513,8 +518,10 @@ private fun PresetEditContent(
             }
             val fitCard: @Composable () -> Unit = { FitDefaultCard(ui.fit, onFit) }
             val motionCard: @Composable () -> Unit = { MotionCard(ui.photoAnimation, ui.transition, ::openMotion) }
-            // Only while Settings' Change voice is on (cm-voice-toggle).
-            val voiceCard: @Composable () -> Unit = { if (ui.voiceChange) VoiceDefaultCard(ui.voice, ui.voiceMenu, onVoice) }
+            // Only while Settings' Change voice is on (cm-voice-toggle): the language, then the voice (cm-voice-pick-sheet).
+            val voiceCard: @Composable () -> Unit = {
+                if (ui.voiceChange) VoiceDefaultCard(ui.voice, ui.voiceLanguage, ui.voiceMenu, onVoice, onVoiceLanguage)
+            }
             val files: @Composable () -> Unit = { FilesCard(ui.status, onFiles) }
             val save: @Composable () -> Unit = {
                 Button(

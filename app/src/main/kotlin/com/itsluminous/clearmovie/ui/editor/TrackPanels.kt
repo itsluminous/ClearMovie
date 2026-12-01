@@ -47,7 +47,6 @@ import com.itsluminous.clearmovie.domain.model.TextClip
 import com.itsluminous.clearmovie.domain.model.Track
 import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.TrackType
-import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.addRow
 import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.domain.model.deleteClip
@@ -228,32 +227,27 @@ internal fun TimedInsertPanel(
             // On the preset's closing-message row too: the recording then goes on another voice row (addRecording).
             if (track.audioRole == AudioRole.VOICE) {
                 val from = if (anchor != null && side == InsertSide.AFTER) anchor.endMs else hereMs
-                // cm-voice-choice: the voice the recording, or typed words, are said in.
                 val voices = callbacks.voices
-                val voice = voices?.choice?.collectAsState()?.value ?: VoiceChoice.NONE
-                // While words are found or a voice is made, a new recording or typed words wait for it
-                // (cm-voice-progress): the bar above says what runs.
+                // Settings' Change voice (cm-voice-toggle): off, or not read yet, every recording is kept in the
+                // user's own voice, with no voice to pick and no typed words.
+                val changeVoice = voices != null && voices.changeVoice.collectAsState().value == true
+                // The sheet offers only what can be added (cm-voice-pick-sheet). With Change voice on, Record voice
+                // opens the voice sheet first, language then voice, and it opens the recording from there; while
+                // words are found or a voice is made (cm-voice-progress), that sheet says what waits.
                 val idle = voices?.work?.collectAsState()?.value == null
-                // A recording kept as recorded (No change) needs no engine, so it never waits.
-                val canRecord = idle || voice == VoiceChoice.NONE
-                // Settings' Change voice (cm-voice-toggle): off, or not read yet, the sheet has no voice to pick and no
-                // typed words, and every recording is kept in the user's own voice.
-                val changeVoice = voices?.changeVoice?.collectAsState()?.value == true
-                if (voices != null && changeVoice) VoiceSheetFields(voices)
                 Choice(
                     stringResource(R.string.record_voice),
-                    if (canRecord) {
-                        stringResource(R.string.record_voice_body, durationText(from * 1000))
-                    } else {
-                        stringResource(R.string.voice_wait_body)
-                    },
+                    stringResource(R.string.record_voice_body, durationText(from * 1000)),
                     null,
                     R.drawable.ic_record_voice,
                     insertOptionTag(RECORD_OPTION),
-                    enabled = canRecord,
                 ) {
-                    onPanel(null)
-                    callbacks.recordVoice(track.id, from)
+                    if (changeVoice) {
+                        onPanel(OpenPanel(Panel.VOICE_PICK, trackId = track.id, atMs = from))
+                    } else {
+                        onPanel(null)
+                        callbacks.recordVoice(track.id, from)
+                    }
                 }
                 // cm-record-other-app: the sound another app plays, from the same place. Kept as it is (no voice is
                 // made from it), so it never waits for a voice job.
@@ -267,7 +261,8 @@ internal fun TimedInsertPanel(
                     onPanel(null)
                     callbacks.recordOtherApp(track.id, from)
                 }
-                if (voices != null && changeVoice && voice != VoiceChoice.NONE) {
+                // Typed words are said in a voice picked in their own panel, language first, as in the voice sheet.
+                if (changeVoice) {
                     Choice(
                         stringResource(R.string.voice_type_words),
                         if (idle) {
