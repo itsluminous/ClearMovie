@@ -74,7 +74,9 @@ import com.itsluminous.clearmovie.domain.model.closingMessage
 import com.itsluminous.clearmovie.domain.model.insertAt
 import com.itsluminous.clearmovie.domain.model.mainLayout
 import com.itsluminous.clearmovie.domain.model.replaceMainItem
+import com.itsluminous.clearmovie.domain.model.replacePipItem
 import com.itsluminous.clearmovie.domain.model.replacePresetPart
+import com.itsluminous.clearmovie.domain.model.replaceSound
 import com.itsluminous.clearmovie.domain.model.setShape
 import com.itsluminous.clearmovie.domain.model.withEffectDefaultsFor
 import com.itsluminous.clearmovie.domain.model.withFrameLoudness
@@ -247,6 +249,11 @@ sealed interface IntakePurpose {
         val clipId: ClipId,
     ) : IntakePurpose
 
+    /** "Replace" on music, a sound or a picture-in-picture photo or video, on a row other than MAIN (cm-music-access). */
+    data class ReplaceTimed(
+        val clipId: ClipId,
+    ) : IntakePurpose
+
     /** "Add here" on a picture-in-picture, music, voice or frame row: at [atMs] on row [trackId]. */
     data class AddToRow(
         val trackId: TrackId,
@@ -266,6 +273,7 @@ sealed interface IntakePurpose {
             is Insert -> "insert:${side.name}:${anchor.value}"
             is Replace -> "replace:${clipId.value}"
             is ReplacePart -> "part:${clipId.value}"
+            is ReplaceTimed -> "timed:${clipId.value}"
             is AddToRow -> "row:$atMs:${trackId.value}"
             is FrameFrom -> "frame:$atMs:${takeOver?.value.orEmpty()}:${trackId.value}"
         }
@@ -287,6 +295,7 @@ sealed interface IntakePurpose {
                     "insert" -> Insert(ClipId(parts[2]), Side.valueOf(parts[1]))
                     "replace" -> Replace(ClipId(parts[1]))
                     "part" -> ReplacePart(ClipId(parts[1]))
+                    "timed" -> ReplaceTimed(ClipId(parts[1]))
                     "row" -> AddToRow(TrackId(parts[2]), parts[1].toLong().coerceAtLeast(0))
                     else -> null
                 }
@@ -842,6 +851,10 @@ class EditorViewModel
                     replacePart(purpose.clipId, items.firstOrNull(), project)
                 }
 
+                purpose is IntakePurpose.ReplaceTimed -> {
+                    replaceTimed(purpose.clipId, items.firstOrNull(), project)
+                }
+
                 timedRow != null -> {
                     placeOnRow(purpose, timedRow, items, project)
                 }
@@ -1021,6 +1034,37 @@ class EditorViewModel
                 return
             }
             edit { replacePresetPart(clipId, ref, ms) }
+        }
+
+        /**
+         * Replace on music, a sound or a picture-in-picture photo or video (cm-music-access): the picked file takes
+         * the item's place and keeps its settings ([replaceSound], [replacePipItem]). A file of the wrong kind is said.
+         */
+        private suspend fun replaceTimed(
+            clipId: ClipId,
+            item: IntakeItem?,
+            project: Project,
+        ) {
+            val clip = project.clip(clipId) ?: return
+            val ref = item?.ref
+            if (clip is AudioClip) {
+                val facts = ref?.let { probe.probe(projectId, it, item.info?.mime) }
+                val ms = facts?.durationMs?.takeIf { facts.hasAudio && it in Limits.MIN_CLIP_MS..Limits.MAX_MEDIA_MS }
+                if (ref == null || ms == null) {
+                    eventChannel.send(EditorEvent.WrongFile(WantedFile.MUSIC))
+                    return
+                }
+                if (edit { replaceSound(clipId, ref, ms) }) eventChannel.send(EditorEvent.Inserted(clipId))
+                return
+            }
+            if (clip !is MediaClip) return
+            val made = newMainItems(projectId, listOfNotNull(item), project.photoDurationMs, project.defaultFit, probe)
+            val replacement = made.clips.firstOrNull() as? MediaClip
+            if (replacement == null) {
+                eventChannel.send(EditorEvent.WrongFile(WantedFile.PHOTO_OR_VIDEO))
+                return
+            }
+            if (edit { replacePipItem(clipId, replacement) }) eventChannel.send(EditorEvent.Inserted(clipId))
         }
 
         /** What Play plays for the intro or the ending (a spoken one is the closing message): its file, or null when it can't be opened. */

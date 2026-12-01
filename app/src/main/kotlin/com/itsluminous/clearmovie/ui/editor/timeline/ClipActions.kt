@@ -149,7 +149,7 @@ data class TimedFacts(
     val hasVideoSound: Boolean = false,
     /** A sound on a voice row (cm-voice-choice): it can be said in another voice. */
     val isVoice: Boolean = false,
-    /** Its file can't be opened: Replace comes first where it has one (the closing message), Delete on a sound. */
+    /** Its file can't be opened: Replace comes first, then Delete where the item has one. */
     val missing: Boolean = false,
     /**
      * Split (cm-split-all-audio-video), right after Trim on a video or a sound: null where it is not
@@ -277,72 +277,81 @@ object ClipActions {
         val delete = listOf(BarAction(EditAction.DELETE))
         val frameLook = listOf(BarAction(EditAction.KEY_COLOUR), BarAction(EditAction.PICTURE_AREA))
         val trim = listOf(BarAction(EditAction.TRIM)) + listOfNotNull(facts.split?.let { BarAction(EditAction.SPLIT, it) })
-        return when (kind) {
-            SelectionKind.TEXT -> {
-                listOf(BarAction(EditAction.EDIT_TEXT)) +
-                    listOfNotNull(BarAction(EditAction.FOLLOW_ITEM).takeIf { facts.canFollow }) +
-                    BarAction(EditAction.ANIMATION) + moves + delete
-            }
+        val replace = listOf(BarAction(EditAction.REPLACE))
+        val list =
+            when (kind) {
+                SelectionKind.TEXT -> {
+                    listOf(BarAction(EditAction.EDIT_TEXT)) +
+                        listOfNotNull(BarAction(EditAction.FOLLOW_ITEM).takeIf { facts.canFollow }) +
+                        BarAction(EditAction.ANIMATION) + moves + delete
+                }
 
-            SelectionKind.PIP_PHOTO -> {
-                listOf(
-                    EditAction.DURATION,
-                    EditAction.FIT,
-                    EditAction.ADD_CAPTION,
-                    EditAction.ROTATE,
-                    EditAction.POSITION,
-                ).map(::BarAction) +
-                    moves +
-                    delete
-            }
-
-            // A picture-in-picture video always has its Split (greyed where it can't be cut), so Rotate stays fourth.
-            SelectionKind.PIP_VIDEO -> {
-                listOf(BarAction(EditAction.TRIM), BarAction(EditAction.SPLIT, facts.split == true)) +
+                SelectionKind.PIP_PHOTO -> {
                     listOf(
+                        EditAction.DURATION,
+                        EditAction.FIT,
                         EditAction.ADD_CAPTION,
                         EditAction.ROTATE,
-                        EditAction.FIT,
-                        EditAction.VOLUME,
                         EditAction.POSITION,
                     ).map(::BarAction) +
-                    listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.hasVideoSound }) + moves + delete
-            }
+                        replace +
+                        moves +
+                        delete
+                }
 
-            // A sound whose file can't be opened any more has no Replace: Delete comes first, to add it again.
-            SelectionKind.SOUND -> {
-                val all =
+                // A picture-in-picture video always has its Split (greyed where it can't be cut), so Rotate stays fourth.
+                SelectionKind.PIP_VIDEO -> {
+                    listOf(BarAction(EditAction.TRIM), BarAction(EditAction.SPLIT, facts.split == true)) +
+                        listOf(
+                            EditAction.ADD_CAPTION,
+                            EditAction.ROTATE,
+                            EditAction.FIT,
+                            EditAction.VOLUME,
+                            EditAction.POSITION,
+                        ).map(::BarAction) +
+                        listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.hasVideoSound }) + replace + moves +
+                        delete
+                }
+
+                // Replace (cm-music-access) picks another sound file for the item and keeps its settings.
+                SelectionKind.SOUND -> {
                     listOfNotNull(BarAction(EditAction.CHANGE_VOICE, opensPanel = true).takeIf { facts.isVoice }) +
                         trim + listOf(EditAction.VOLUME, EditAction.FADE).map(::BarAction) +
                         listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.isMusic }) +
-                        moves
-                if (facts.missing) delete + all else all + delete
-            }
+                        replace + moves + delete
+                }
 
-            SelectionKind.FRAME -> {
-                listOf(BarAction(EditAction.FRAME_ON, checked = facts.frameOn)) + frameLook
-            }
+                SelectionKind.FRAME -> {
+                    listOf(BarAction(EditAction.FRAME_ON, checked = facts.frameOn)) + frameLook
+                }
 
-            // A spoken ending, the closing message (cm-ending-audio): the ending's Play, Replace and Skip with the
-            // sound's own controls. It stays at the end of the video, so it has no moves (nor Split).
-            SelectionKind.ENDING -> {
-                val all = listOf(EditAction.PLAY, EditAction.VOLUME, EditAction.TRIM, EditAction.FADE, EditAction.REPLACE, EditAction.SKIP)
-                // A file that is gone: Replace first, as on MAIN.
-                (if (facts.missing) listOf(EditAction.REPLACE) + (all - EditAction.REPLACE) else all).map(::BarAction)
-            }
+                // A spoken ending, the closing message (cm-ending-audio): the ending's Play, Replace and Skip with the
+                // sound's own controls. It stays at the end of the video, so it has no moves (nor Split).
+                SelectionKind.ENDING -> {
+                    val all =
+                        listOf(EditAction.PLAY, EditAction.VOLUME, EditAction.TRIM, EditAction.FADE, EditAction.REPLACE, EditAction.SKIP)
+                    // A file that is gone: Replace first, as on MAIN.
+                    (if (facts.missing) listOf(EditAction.REPLACE) + (all - EditAction.REPLACE) else all).map(::BarAction)
+                }
 
-            // A frame with sound has the sound's controls of a music item, after its look (cm-frame-audio).
-            SelectionKind.OVERLAY -> {
-                val sound =
-                    if (facts.hasSound) listOf(BarAction(EditAction.VOLUME), lowerMusic(facts.lowerWhenTalking)) else emptyList()
-                frameLook + sound + moves + delete
-            }
+                // A frame with sound has the sound's controls of a music item, after its look (cm-frame-audio).
+                SelectionKind.OVERLAY -> {
+                    val sound =
+                        if (facts.hasSound) listOf(BarAction(EditAction.VOLUME), lowerMusic(facts.lowerWhenTalking)) else emptyList()
+                    frameLook + sound + moves + delete
+                }
 
-            else -> {
-                forSelection(kind)
+                else -> {
+                    forSelection(kind)
+                }
             }
-        }
+        // A sound or picture-in-picture item whose file can't be opened: Replace and Delete come first, as on MAIN.
+        if (!facts.missing || kind !in REPLACED_FIRST) return list
+        val first = list.filter { it.action == EditAction.REPLACE || it.action == EditAction.DELETE }
+        return first.sortedBy { it.action != EditAction.REPLACE } + (list - first.toSet())
     }
+
+    private val REPLACED_FIRST = setOf(SelectionKind.SOUND, SelectionKind.PIP_PHOTO, SelectionKind.PIP_VIDEO)
 
     /** Lower for talk: shows whether it is on, and opens its popup. */
     private fun lowerMusic(on: Boolean) = BarAction(EditAction.LOWER_MUSIC, checked = on, opensPanel = true)

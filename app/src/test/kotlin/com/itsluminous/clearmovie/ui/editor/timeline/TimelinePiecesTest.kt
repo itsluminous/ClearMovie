@@ -247,6 +247,7 @@ class TimelinePiecesTest {
                 IntakePurpose.Insert(ClipId("abc"), com.itsluminous.clearmovie.domain.model.Side.BEFORE),
                 IntakePurpose.Replace(ClipId("x1")),
                 IntakePurpose.ReplacePart(ClipId("intro")),
+                IntakePurpose.ReplaceTimed(ClipId("song")),
                 IntakePurpose.AddToRow(
                     com.itsluminous.clearmovie.domain.model
                         .TrackId("row1"),

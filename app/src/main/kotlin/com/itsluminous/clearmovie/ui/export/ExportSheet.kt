@@ -76,7 +76,7 @@ fun exportQualityTag(quality: ExportQuality) = "export_quality_${quality.name}"
 
 /**
  * Something the editor knows stops an export before it starts. [MISSING_SOUND]: only music or sounds (not the
- * closing message) can't be opened; they have no Replace.
+ * closing message) can't be opened, so the message names music or a sound rather than a photo or video.
  */
 enum class ExportBlock { NOTHING, MISSING_MEDIA, MISSING_SOUND, PRESET_BROKEN }
 

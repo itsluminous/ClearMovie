@@ -1111,6 +1111,80 @@ fun Project.replacePresetPart(
     return project.normalized()
 }
 
+/**
+ * Replace on music or a sound on its own row (cm-music-access): the item plays [media], [sourceDurationMs] long,
+ * where it is, with its volume, fades, repeat and row kept. Its trim is kept where the new file is long enough
+ * (otherwise it plays from the start), and it never grows past its old end, so it can't run into the next item.
+ * A changed voice is dropped, as its words belonged to the old recording. The closing message has its own Replace
+ * ([replacePresetPart]).
+ */
+fun Project.replaceSound(
+    clipId: ClipId,
+    media: MediaRef,
+    sourceDurationMs: Long,
+): Project {
+    require(media !is MediaRef.Preset) { "A replacement is the user's own file" }
+    require(sourceDurationMs in Limits.MIN_CLIP_MS..Limits.MAX_MEDIA_MS) { "A replacement needs a usable length" }
+    require(closingMessage()?.id != clipId) { "The closing message is replaced as a preset part" }
+    val old = requireClip(clipId) as? AudioClip ?: throw IllegalArgumentException("Only music or a sound is replaced this way")
+    val played = old.trimEndMs - old.trimStartMs
+    val start = old.trimStartMs.takeIf { it + Limits.MIN_CLIP_MS <= sourceDurationMs } ?: 0
+    val end = minOf(sourceDurationMs, start + played)
+    val length = if (old.repeat) old.durationMs else minOf(old.durationMs, end - start)
+    // Fades keep their lengths when they still fit, and shrink together when the item got shorter.
+    val fades = old.fadeInMs + old.fadeOutMs
+    val scale = if (fades > length && fades > 0) length.toDouble() / fades else 1.0
+    val renewed =
+        old.copy(
+            media = media,
+            sourceDurationMs = sourceDurationMs,
+            trimStartMs = start,
+            trimEndMs = end,
+            durationMs = length,
+            fadeInMs = (old.fadeInMs * scale).toLong(),
+            fadeOutMs = (old.fadeOutMs * scale).toLong(),
+            voiceOver = null,
+        )
+    return updateClip(clipId) { renewed }
+}
+
+/**
+ * Replace on a picture-in-picture photo or video (cm-music-access): [replacement] takes its place, keeping its id,
+ * start, corner and size, fill or fit and animations. A photo keeps the old item's length; a video plays from its
+ * start for at most that length, at normal speed, keeping a video's volume. It never grows past the old item's end,
+ * so it can't run into the next item.
+ */
+fun Project.replacePipItem(
+    clipId: ClipId,
+    replacement: MediaClip,
+): Project {
+    val old = requireClip(clipId) as? MediaClip ?: throw IllegalArgumentException("Only a photo or video is replaced this way")
+    val pip = requireNotNull(old.pip) { "Only a picture-in-picture item is replaced this way" }
+    require(replacement.media !is MediaRef.Preset) { "A replacement is the user's own file" }
+    val span = old.durationMs
+    val placed: MediaClip =
+        when (replacement) {
+            is PhotoClip -> {
+                replacement.copy(durationMs = span.coerceIn(Limits.MIN_CLIP_MS, Limits.MAX_MEDIA_MS))
+            }
+
+            is VideoClip -> {
+                replacement.copy(
+                    trimStartMs = 0,
+                    trimEndMs = minOf(replacement.sourceDurationMs, span),
+                    speed = Speed.X1,
+                    loops = 1,
+                    splitGroup = null,
+                    volumeDb = (old as? VideoClip)?.volumeDb ?: replacement.volumeDb,
+                )
+            }
+        }
+    var next = (placed.withId(old.id) as MediaClip).withPip(pip).withFit(old.fit)
+    if (old::class == next::class) next = next.withAnimations(old.animations) as MediaClip
+    val renewed = next.withStartMs(old.startMs)
+    return updateClip(clipId) { renewed }
+}
+
 /** The background colour of a text or colour card; it must be opaque, as a card fills the window. */
 fun Project.setCardColor(
     clipId: ClipId,

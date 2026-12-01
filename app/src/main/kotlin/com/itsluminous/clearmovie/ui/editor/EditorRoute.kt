@@ -62,6 +62,7 @@ import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.EndingClip
 import com.itsluminous.clearmovie.domain.model.EndingKind
 import com.itsluminous.clearmovie.domain.model.IntroClip
+import com.itsluminous.clearmovie.domain.model.MediaClip
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.NormRect
 import com.itsluminous.clearmovie.domain.model.OverlayClip
@@ -441,6 +442,24 @@ fun EditorRoute(
                         pick(IntakePurpose.ReplacePart(clipId)) { pickSound.launch(arrayOf("audio/*")) }
                         return
                     }
+                    val timed = project.clip(clipId).takeIf { project.mainClips.none { it.id == clipId } }
+                    when (timed) {
+                        // Music or a sound (cm-music-access): another sound file, keeping the item's settings.
+                        is AudioClip -> {
+                            return pick(IntakePurpose.ReplaceTimed(clipId)) { pickSound.launch(arrayOf("audio/*")) }
+                        }
+
+                        // A picture-in-picture photo or video: another photo or video, in the same place.
+                        is MediaClip -> {
+                            return pick(IntakePurpose.ReplaceTimed(clipId)) {
+                                pickOne.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+                            }
+                        }
+
+                        else -> {
+                            Unit
+                        }
+                    }
                     val clip = project.mainClips.firstOrNull { it.id == clipId } ?: return
                     when {
                         clip is IntroClip || clip is EndingClip -> {
@@ -637,7 +656,7 @@ internal fun frameShapeOf(
 
 /**
  * What the editor already knows stops an export: nothing to save, a missing preset file, a missing photo or video,
- * or only music or sounds that can't be opened (they have no Replace; the closing message has, so it counts as media).
+ * or only music or sounds that can't be opened (their message names them; the closing message counts as media).
  */
 internal fun exportBlock(ui: EditorUi): ExportBlock? =
     when {

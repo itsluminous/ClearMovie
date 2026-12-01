@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.R
@@ -33,7 +34,7 @@ import org.robolectric.annotation.Config
 
 /**
  * Music that can't be opened any more (cm-music-access), such as an item an earlier version linked to the
- * Files app's Audio view: its row marks it, a screen reader says so, and selected, Delete comes first.
+ * Files app's Audio view: its row marks it, a screen reader says so, and selected, Replace and Delete come first.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w1300dp-h1300dp-xxhdpi")
@@ -79,11 +80,17 @@ class MissingSoundScreenTest {
             h.state!!.selected = song
         }
         compose.waitForIdle()
-        // Delete is the bar's first action, before Trim; a sound has no Replace.
-        val delete = compose.onNodeWithTag(barActionTag(EditAction.DELETE), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        val trim = compose.onNodeWithTag(barActionTag(EditAction.TRIM), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        assertThat(delete.left).isLessThan(trim.left)
-        assertThat(compose.onAllNodesWithTag(barActionTag(EditAction.REPLACE), useUnmergedTree = true).fetchSemanticsNodes()).isEmpty()
+
+        // Replace is the bar's first action, then Delete, then Trim; Replace asks for another sound file.
+        fun left(action: EditAction) =
+            compose
+                .onNodeWithTag(barActionTag(action), useUnmergedTree = true)
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+        assertThat(left(EditAction.REPLACE)).isLessThan(left(EditAction.DELETE))
+        assertThat(left(EditAction.DELETE)).isLessThan(left(EditAction.TRIM))
+        compose.onNodeWithTag(barActionTag(EditAction.REPLACE)).performClick()
+        assertThat(h.calls).contains("replace:${song.value}")
     }
 
     @Test
