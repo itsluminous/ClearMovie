@@ -786,6 +786,7 @@
     <string name="voice_type_words">Type the words</string>
     <string name="voice_type_words_body">Said in a voice you choose, from %1$s</string>
     <string name="voice_choose_one">Choose a voice to say the words.</string>
+    <string name="voice_none_for_language">No voice here says this language. Choose another language.</string>
     <string name="voice_accuracy_note">Speech recognition can mishear words, so check the text.</string>
     <string name="voice_panel_title">Voice</string>
     <string name="voice_phrase_label">From %1$s</string>

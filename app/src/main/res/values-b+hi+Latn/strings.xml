@@ -741,6 +741,7 @@
     <string name="voice_type_words">Shabd likhein</string>
     <string name="voice_type_words_body">Jo awaaz aap chunein, usme %1$s se</string>
     <string name="voice_choose_one">Shabd kehne ke liye ek awaaz chunein.</string>
+    <string name="voice_none_for_language">Yahan koi awaaz yeh bhasha nahin bolti. Doosri bhasha chunein.</string>
     <string name="voice_accuracy_note">Boli pehchaanne mein shabd galat sune ja sakte hain, isliye text jaanch lein.</string>
     <string name="voice_panel_title">Swar</string>
     <string name="voice_phrase_label">%1$s se</string>

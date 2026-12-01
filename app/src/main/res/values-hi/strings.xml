@@ -733,6 +733,7 @@
     <string name="voice_type_words">शब्द लिखें</string>
     <string name="voice_type_words_body">जो आवाज़ आप चुनें, उसमें %1$s से</string>
     <string name="voice_choose_one">शब्द कहने के लिए एक आवाज़ चुनें।</string>
+    <string name="voice_none_for_language">यहाँ कोई आवाज़ यह भाषा नहीं बोलती। दूसरी भाषा चुनें।</string>
     <string name="voice_accuracy_note">बोली पहचानने में शब्द ग़लत सुने जा सकते हैं, इसलिए लिखावट जाँच लें।</string>
     <string name="voice_panel_title">स्वर</string>
     <string name="voice_phrase_label">%1$s से</string>

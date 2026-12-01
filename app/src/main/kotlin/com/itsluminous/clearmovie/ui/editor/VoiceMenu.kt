@@ -35,8 +35,8 @@ data class VoiceMenu(
     /**
      * [voice], or for [language] it cannot say: for a pack voice the pack's Indian voice of the same
      * gender (as before); for another source's voice that source's first voice in [language], else
-     * the pack's Indian female voice where the pack runs, else the first voice that says it, else
-     * No change.
+     * the pack's Indian female voice where the pack runs, else the first voice made on the phone
+     * that says it (never a Gemini voice the user did not pick), else No change.
      */
     fun fallback(
         voice: VoiceChoice,
@@ -54,7 +54,8 @@ data class VoiceMenu(
             else -> {
                 others.firstOrNull { it.source == voice.source && it.speaks(language) }
                     ?: voice.forLanguage(language).takeIf { pack.isNotEmpty() }
-                    ?: voices.firstOrNull { it.speaks(language) }
+                    // Never a voice made online (Gemini) the user did not pick (cm-voice-pick-sheet).
+                    ?: voices.firstOrNull { it.speaks(language) && it.source != VoiceChoice.Source.GEMINI }
                     ?: VoiceChoice.NONE
             }
         }

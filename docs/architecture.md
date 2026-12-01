@@ -793,16 +793,19 @@ the screen; the playhead is saved by `EditorViewModel`.
   item's Change voice panel. A voice row's "+" sheet, the voice sheet,
   Type the words and a voice item's panel may take 43% of an upright window
   (other panels 30%), and at least 380 dp as long as that is at most half
-  the window, so a voice row's four choices show whole on a 1080 x 2400
-  phone, also at a larger display size (360 dp wide), where the rows above
-  may fold under "Show all rows" while it shows. Each language or voice the
+  the window, so a voice row's four choices, the voice sheet and Type the
+  words show whole on a 1080 x 2400 phone, also at a larger display size
+  (360 dp wide), where the timeline rows fold under "Show all rows" while
+  one shows. Each language or voice the
   user picks in the voice sheet or Type the words (`choose`, `speakIn`) is
   kept with the video at once as `Project.voicePick` (`VoicePick`: the
   voice, No change too, and the language); a voice item's own voice is the
   item's, not the pick. Continue records in the voice the sheet shows
   (`takeShownChoice`: a saved phone or Gemini voice still waiting for its
   source's list, or one coming back to the menu, does not take over while
-  it records) and leaves the kept pick as it is. The pick is written
+  it records) and leaves the kept pick as it is (the rest of that visit
+  starts at what was shown; the next visit, or Change voice turned on
+  again, at the kept pick). The pick is written
   without an undo step (`EditSession.settle`), and Undo and Redo keep the
   pick of the moment (`keepingPickOf`). Type the words starts at the voice
   picked, else the first one made on the phone, never a Gemini voice: with

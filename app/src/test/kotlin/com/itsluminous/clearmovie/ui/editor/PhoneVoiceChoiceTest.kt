@@ -433,5 +433,11 @@ class PhoneVoiceChoiceTest {
         val phoneOnly = VoiceMenu(others = listOf(indianEnglish))
         assertThat(phoneOnly.fallback(indianEnglish, SpokenLanguage.HINDI)).isEqualTo(VoiceChoice.NONE)
         assertThat(phoneOnly.fallback(hindi1, SpokenLanguage.ENGLISH)).isEqualTo(indianEnglish)
+        // cm-voice-pick-sheet: a phone voice in a language the phone has none for never falls back to a Gemini voice,
+        // which is made online; a Gemini voice the user picked stays one.
+        val phoneAndGemini = VoiceMenu(others = listOf(indianEnglish) + com.itsluminous.clearmovie.domain.model.GeminiVoice.entries)
+        assertThat(phoneAndGemini.fallback(indianEnglish, SpokenLanguage.HINDI)).isEqualTo(VoiceChoice.NONE)
+        assertThat(phoneAndGemini.fallback(com.itsluminous.clearmovie.domain.model.GeminiVoice.MALE, SpokenLanguage.HINDI))
+            .isEqualTo(com.itsluminous.clearmovie.domain.model.GeminiVoice.MALE)
     }
 }

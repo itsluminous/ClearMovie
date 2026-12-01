@@ -344,8 +344,11 @@ internal fun VoiceFields(
                 when {
                     !menu.any -> stringResource(R.string.voice_not_on_phone)
 
-                    // Typed words with no voice picked yet (only voices made online are offered): say what is missing.
+                    // Typed words with no voice picked yet (only voices made online are offered): say what is missing,
+                    // or that no voice here says the language.
                     !allowNone && voice == VoiceChoice.NONE && options.isNotEmpty() -> stringResource(R.string.voice_choose_one)
+
+                    !allowNone && options.isEmpty() -> stringResource(R.string.voice_none_for_language)
 
                     // A phone voice where the pack cannot run: typed words only, said before a recording is made.
                     forRecording && !voice.usesPack && menu.pack.isEmpty() -> stringResource(R.string.voice_words_not_on_phone)
@@ -556,7 +559,8 @@ internal fun TypeWordsPanel(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp)
+                // The panel's own 8dp is under it: no more, so Make voice shows whole at a larger display size too.
+                .padding(top = 8.dp)
                 .heightIn(min = 48.dp)
                 .testTag(VOICE_MAKE_TAG),
     ) { Text(stringResource(R.string.voice_make)) }
