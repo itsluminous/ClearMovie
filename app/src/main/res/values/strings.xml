@@ -199,7 +199,7 @@
     <string name="export_try_again">Try again</string>
     <string name="export_blocked_missing">A photo or video in this video was moved or deleted. Tap Replace on it first, then save.</string>
     <!-- Music or a sound (not a photo or video) that can't be opened: a sound item has no Replace, so it is deleted and added again. -->
-    <string name="export_blocked_missing_sound">ClearMovie can\'t open some music or a sound in this video any more. It is marked on its row. Delete it and add it again, then save.</string>
+    <string name="export_blocked_missing_sound">A music or sound item in this video can\'t be opened any more. It has a warning sign on its row. Tap Delete on it, add it again, then save.</string>
     <string name="export_blocked_preset">A preset file was moved or deleted. Tap Fix it in the editor first, then save.</string>
     <string name="export_blocked_title">You can\'t save it yet</string>
     <string name="export_other_running_title">Another video is being saved</string>
@@ -534,7 +534,7 @@
     <string name="timeline_named_item">%1$s: %2$s</string>
     <string name="timeline_timed_item_description">%1$s, from %2$s to %3$s</string>
     <!-- %1$s is the item's name, %2$s and %3$s its start and end, as in timeline_timed_item_description. -->
-    <string name="timeline_timed_item_missing_description">%1$s, from %2$s to %3$s, can\'t be opened</string>
+    <string name="timeline_timed_item_missing_description">%1$s, from %2$s to %3$s, its file can\'t be opened</string>
     <string name="add_here_title">Add to %1$s</string>
     <string name="insert_new_text">New text</string>
     <string name="insert_new_text_body">Words over the video, for 3 seconds</string>

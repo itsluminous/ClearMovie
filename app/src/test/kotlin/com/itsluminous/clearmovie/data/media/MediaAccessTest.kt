@@ -264,6 +264,36 @@ class MediaAccessTest {
         }
 
     @Test
+    fun `near the grant limit a music document is copied rather than linked through MediaStore`() =
+        runBlocking<Unit> {
+            val (document, _) = audioDocument(291, "near-limit.mp3")
+            grants.persistable += document.toString()
+            grants.room = false
+
+            val plan = access.plan(listOf(document), MediaAccessState.Full)
+
+            assertThat(plan.items.single().resolution).isInstanceOf(Resolution.NeedsCopy::class.java)
+        }
+
+    @Test
+    fun `a photo or video in MediaStore's files collection is still linked, and a sound there is not`() =
+        runBlocking<Unit> {
+            val photo = store.add(FakeMediaProvider.Row(Uri.parse("content://media/external/file/77"), "IMG_77.jpg", 77, "image/jpeg"))
+            val clip =
+                store.add(
+                    FakeMediaProvider.Row(Uri.parse("content://media/external_primary/file/78"), "VID_78.mp4", 78, "video/mp4"),
+                )
+            val song = store.add(FakeMediaProvider.Row(Uri.parse("content://media/external/file/79"), "song.mp3", 79, "audio/mpeg"))
+
+            val plan = access.plan(listOf(photo, clip, song), MediaAccessState.Full)
+
+            assertThat(
+                plan.items.map { (it.resolution as? Resolution.Linked)?.uri },
+            ).containsExactly(photo.toString(), clip.toString(), null).inOrder()
+            assertThat(plan.items.last().resolution).isInstanceOf(Resolution.NeedsCopy::class.java)
+        }
+
+    @Test
     @Config(sdk = [30])
     fun `without access an OPEN_DOCUMENT link keeps its persisted grant`() =
         runBlocking<Unit> {

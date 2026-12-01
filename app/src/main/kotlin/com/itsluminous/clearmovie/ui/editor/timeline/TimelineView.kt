@@ -128,6 +128,9 @@ const val TIMELINE_ROWS_TOGGLE_TAG = "timeline_rows_toggle"
 /** The round indicator on a voice item being worked on (cm-voice-progress). */
 const val TIMELINE_BUSY_TAG = "timeline_busy"
 
+/** The warning icon on an item, off the photos and videos row, whose file can't be opened (cm-music-access). */
+const val TIMELINE_MISSING_TAG = "timeline_missing"
+
 /** The rows under the ruler, which scroll up and down. */
 const val TIMELINE_ROWS_TAG = "timeline_rows"
 
@@ -2420,11 +2423,12 @@ private fun TimedRowContent(
                     if (working) {
                         CircularProgressIndicator(Modifier.size(16.dp).testTag(TIMELINE_BUSY_TAG), color = on, strokeWidth = 2.dp)
                     } else {
+                        // A file that can't be opened shows a warning in place of its kind, so colour is not the only mark.
                         Icon(
-                            painterResource(rowClipIcon(clip.kind, row.type)),
+                            painterResource(if (gone) R.drawable.ic_warning else rowClipIcon(clip.kind, row.type)),
                             contentDescription = null,
                             tint = on,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(16.dp).then(if (gone) Modifier.testTag(TIMELINE_MISSING_TAG) else Modifier),
                         )
                     }
                     if (words != null && wordsShown && seen >= 48 + if (inset > 6.dp) 2 * TimelineGeometry.HANDLE_DP else 0.0) {

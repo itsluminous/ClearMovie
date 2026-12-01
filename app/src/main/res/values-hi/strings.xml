@@ -171,7 +171,7 @@
     <string name="export_failed_other">सेव करते समय कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।</string>
     <string name="export_try_again">फिर से कोशिश करें</string>
     <string name="export_blocked_missing">इस वीडियो की एक फ़ोटो या वीडियो हटा दी गई या कहीं और चली गई। पहले उस पर बदलें टैप करें, फिर सेव करें।</string>
-    <string name="export_blocked_missing_sound">ClearMovie इस वीडियो का कोई संगीत या ध्वनि अब नहीं खोल सकता। उसकी पंक्ति में उस पर निशान लगा है। उसे हटाएँ और फिर से जोड़ें, फिर सेव करें।</string>
+    <string name="export_blocked_missing_sound">इस वीडियो में संगीत या ध्वनि की एक चीज़ अब नहीं खुल सकती। उसकी पंक्ति में उस पर चेतावनी का निशान है। उस पर हटाएँ टैप करें, उसे दोबारा जोड़ें, फिर सेव करें।</string>
     <string name="export_blocked_preset">प्रीसेट की एक फ़ाइल हटा दी गई या कहीं और चली गई। पहले एडिटर में ठीक करें टैप करें, फिर सेव करें।</string>
     <string name="export_blocked_title">अभी सेव नहीं हो सकता</string>
     <string name="export_other_running_title">एक और वीडियो सेव हो रहा है</string>
@@ -482,7 +482,7 @@
     <string name="list_separator">", "</string>
     <string name="timeline_named_item">%1$s: %2$s</string>
     <string name="timeline_timed_item_description">%1$s, %2$s से %3$s तक</string>
-    <string name="timeline_timed_item_missing_description">%1$s, %2$s से %3$s तक, खुल नहीं सकता</string>
+    <string name="timeline_timed_item_missing_description">%1$s, %2$s से %3$s तक, फ़ाइल नहीं खुल सकती</string>
     <string name="add_here_title">%1$s में जोड़ें</string>
     <string name="insert_new_text">नई लिखावट</string>
     <string name="insert_new_text_body">वीडियो पर लिखे शब्द, 3 सेकंड के लिए</string>

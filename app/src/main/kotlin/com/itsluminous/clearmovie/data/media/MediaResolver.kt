@@ -42,11 +42,11 @@ sealed interface Resolution {
  * 6. Otherwise the item is copied, while the grant from the picker or share
  *    is still valid.
  *
- * Steps 1 to 4 keep only an image or video item ([MediaStoreGateway.isVisualItem]):
- * full access is photo and video access, so a MediaStore link to music or a
- * sound (the Files app's Audio view and its search hand out such documents)
- * can't be read once the picker's grant ends with the app's process. Such an
- * item goes on to step 5 or 6 instead.
+ * Steps 1 to 4 keep only a photo or video ([MediaStoreGateway.isVisualItem]):
+ * full access is photo and video access, so on Android 13+ a MediaStore link
+ * to music or a sound (the Files app's Audio view and its search hand out such
+ * documents) can't be read once the picker's grant ends with the app's
+ * process. Such an item goes on to step 5 or 6 instead, on every version.
  *
  * Only `content://` links are accepted. `file://` and other schemes, and
  * links to the app's own providers (a share could otherwise make the app read
@@ -89,7 +89,7 @@ class MediaResolver(
                 else -> byNameAndSize(info)
             }
         return found
-            ?.takeIf(MediaStoreGateway::isVisualItem)
+            ?.takeIf { MediaStoreGateway.isVisualItem(it, info?.mime) }
             ?.toString()
             ?.takeIf(MediaRef::isSafeContentUri)
             ?.let { Resolution.Linked(it, persistedGrant = false, info = info) }

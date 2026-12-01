@@ -23,6 +23,7 @@ import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.testing.ScreenSize
 import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
+import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_MISSING_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.clipTag
 import org.junit.Rule
 import org.junit.Test
@@ -69,6 +70,8 @@ class MissingSoundScreenTest {
         compose.setContent { h.At(ScreenSize.EXPANDED, 1f) }
         compose.waitForIdle()
         val said = description(song)
+        // Not colour alone: a warning sign in place of its music icon.
+        assertThat(compose.onAllNodesWithTag(TIMELINE_MISSING_TAG, useUnmergedTree = true).fetchSemanticsNodes()).hasSize(1)
         assertThat(said).endsWith(context.getString(R.string.timeline_timed_item_missing_description, "", "", "").substringAfterLast(","))
 
         compose.runOnIdle {
@@ -88,6 +91,7 @@ class MissingSoundScreenTest {
         val h = EditorHarness(project, null)
         compose.setContent { h.At(ScreenSize.EXPANDED, 1f) }
         compose.waitForIdle()
+        assertThat(compose.onAllNodesWithTag(TIMELINE_MISSING_TAG, useUnmergedTree = true).fetchSemanticsNodes()).isEmpty()
         assertThat(description(song)).doesNotContain(
             context.getString(R.string.timeline_timed_item_missing_description, "", "", "").substringAfterLast(",").trim(),
         )
