@@ -129,10 +129,11 @@ What ClearMovie on `main` does:
   Fill or fit, Add caption and Rotate.
 - **Replace** - on music, a sound or a picture-in-picture photo or video, Replace picks
   another file and keeps the item's start, row and most of its settings, such as its volume,
-  fades or fill or fit. It keeps the trim too when the new file is long enough, and the item
-  never runs past its old end. Photos and videos on the photos and videos row have their own
-  Replace. Music or a sound whose file can't be opened shows a warning sign, and an item like
-  that has Replace and Delete first in its buttons.
+  fades or fill or fit. A sound or a video keeps its trim too when the new file is long
+  enough, and the item never runs past its old end. Photos and videos on the photos and
+  videos row have their own Replace. Music or a sound whose file can't be opened shows a
+  warning sign, and any of these items whose file can't be opened has Replace and Delete
+  first in its buttons.
 - **Split and rotate** - Split cuts a video (on the photos and videos row or in picture in
   picture), music, a sound or a voice item in two, and the two parts play what the one did.
   Rotate turns a photo or video a quarter turn clockwise with each tap, picture-in-picture
@@ -260,7 +261,7 @@ What has shipped, and what is still to come:
 - [x] Replace on music, sounds and picture-in-picture photos and videos, keeping most of their settings
 - [x] Record voice: speak over the video as it plays, lined up with the picture, with Pause voice and Pause both
 - [x] Record from another app: a video's, music's or the browser's sound, with a floating Record button you can move and Record, Stop and End in the notification
-- [x] A waveform on every music, sound and voice item
+- [x] A waveform on every music, sound and voice item, or a warning sign when its file can't be opened
 - [x] Change voice in Settings: off keeps your own voice and hides the voice list
 - [x] Voice in the video: say a voice item in another voice, spoken or typed, in English or Hindi
 - [x] The phone's own offline voices
