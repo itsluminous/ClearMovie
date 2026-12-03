@@ -2,20 +2,11 @@
   "source": "arrange-fit",
   "display": "detail",
   "alt": {
-    "en": "The box [[fit_title]] with three choices. [[fit_fill]] has a coloured border because it is in use. [[action_done]] is ringed.",
-    "hi": "डिब्बा [[fit_title]], तीन विकल्पों के साथ। [[fit_fill]] के चारों ओर रंगीन किनारा है क्योंकि वही लगा है। [[action_done]] पर घेरा है।",
-    "hi-Latn": "Dabba [[fit_title]], teen options ke saath. [[fit_fill]] ke chaaron taraf rangeen kinaara hai kyunki wahi laga hai. [[action_done]] par ghera hai."
+    "en": "The box [[fit_title]] with three choices. [[fit_fill]] has a coloured border because it is in use.",
+    "hi": "डिब्बा [[fit_title]], तीन विकल्पों के साथ। [[fit_fill]] के चारों ओर रंगीन किनारा है क्योंकि वही लगा है।",
+    "hi-Latn": "Dabba [[fit_title]], teen options ke saath. [[fit_fill]] ke chaaron taraf rangeen kinaara hai kyunki wahi laga hai."
   },
-  "marks": [
-    {
-      "n": 4,
-      "target": {
-        "string": "action_done"
-      },
-      "box": true,
-      "side": "none"
-    }
-  ],
+  "marks": [],
   "crop": {
     "top": 0.66,
     "bottom": 1.0
@@ -24,6 +15,6 @@
     "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
     "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
     "taken": "2026-12-03T09:24Z",
-    "inputs": "a62d7c75d3edc64f"
+    "inputs": "793a535b9b9e93bb"
   }
 }

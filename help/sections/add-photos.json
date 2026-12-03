@@ -59,9 +59,16 @@
         },
         {
           "text": {
-            "en": "Tap each photo and video you want. Then tap the button at the bottom of the gallery that adds them.",
-            "hi": "जो-जो फ़ोटो और वीडियो चाहिए, उन्हें दबाइए। फिर गैलरी में नीचे वाला जोड़ने का बटन दबाइए।",
-            "hi-Latn": "Jo-jo photos aur videos chahiye, unhe dabaiye. Phir gallery me neeche wala add karne ka button dabaiye."
+            "en": "Tap each photo and video you want.",
+            "hi": "जो-जो फ़ोटो और वीडियो चाहिए, उन्हें दबाइए।",
+            "hi-Latn": "Jo-jo photos aur videos chahiye, unhe dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Add\"]] at the bottom of the gallery.",
+            "hi": "गैलरी में नीचे [[\"Add\"]] (जोड़ें) बटन दबाइए।",
+            "hi-Latn": "Gallery me neeche [[\"Add\"]] button dabaiye."
           },
           "result": {
             "en": "The new photos and videos come into the row, right after the one you tapped first.",
@@ -77,6 +84,14 @@
         "en": "To put them before it instead, tap the plus [[icon:add]] on its left.",
         "hi": "उसके पहले डालने के लिए, उसकी बाईं तरफ़ वाला प्लस [[icon:add]] दबाइए।",
         "hi-Latn": "Uske pehle daalne ke liye, uski left side wala plus [[icon:add]] dabaiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "In the same box you can also add a text card or a colour card: see “Add a text card or a colour card”.",
+        "hi": "इसी डिब्बे से आप लिखावट वाला या रंग वाला कार्ड भी जोड़ सकते हैं: “लिखावट वाला कार्ड या रंग वाला कार्ड जोड़िए” देखिए।",
+        "hi-Latn": "Isi dabbe se aap text card ya colour card bhi jod sakte hain: “Text card ya colour card jodiye” dekhiye."
       }
     },
     {
@@ -113,9 +128,16 @@
         },
         {
           "text": {
-            "en": "Tap each photo and video you want, then the button at the bottom that adds them.",
-            "hi": "जो-जो फ़ोटो और वीडियो चाहिए, उन्हें दबाइए, फिर नीचे वाला जोड़ने का बटन।",
-            "hi-Latn": "Jo-jo photos aur videos chahiye, unhe dabaiye, phir neeche wala add karne ka button."
+            "en": "Tap each photo and video you want.",
+            "hi": "जो-जो फ़ोटो और वीडियो चाहिए, उन्हें दबाइए।",
+            "hi-Latn": "Jo-jo photos aur videos chahiye, unhe dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Add\"]] at the bottom of the gallery.",
+            "hi": "गैलरी में नीचे [[\"Add\"]] (जोड़ें) बटन दबाइए।",
+            "hi-Latn": "Gallery me neeche [[\"Add\"]] button dabaiye."
           },
           "result": {
             "en": "They come at the end of your video.",
@@ -124,14 +146,6 @@
           }
         }
       ]
-    },
-    {
-      "type": "note",
-      "text": {
-        "en": "In the same box you can also add a text card or a colour card: see “Add a text card or a colour card”.",
-        "hi": "इसी डिब्बे से आप लिखावट वाला या रंग वाला कार्ड भी जोड़ सकते हैं: “लिखावट वाला कार्ड या रंग वाला कार्ड जोड़िए” देखिए।",
-        "hi-Latn": "Isi dabbe se aap text card ya colour card bhi jod sakte hain: “Text card ya colour card jodiye” dekhiye."
-      }
     }
   ]
 }

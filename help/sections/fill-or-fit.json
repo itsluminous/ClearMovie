@@ -33,9 +33,9 @@
         },
         {
           "text": {
-            "en": "At the bottom, tap [[action_fit]]. On a photo it is the second button, on a video the fifth.",
-            "hi": "नीचे [[action_fit]] दबाइए। फ़ोटो पर यह दूसरा बटन है, वीडियो पर पाँचवाँ।",
-            "hi-Latn": "Neeche [[action_fit]] dabaiye. Photo par yeh doosra button hai, video par paanchwa."
+            "en": "At the bottom, tap [[action_fit]]. On a photo it is the second button, on a video the fifth. If you can't see it whole, slide the buttons a little to the left.",
+            "hi": "नीचे [[action_fit]] दबाइए। फ़ोटो पर यह दूसरा बटन है, वीडियो पर पाँचवाँ। अगर वह पूरा न दिखे, तो बटनों को थोड़ा बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[action_fit]] dabaiye. Photo par yeh doosra button hai, video par paanchwa. Agar woh poora na dikhe, toh buttons ko thoda left side ko khiskaiye."
           },
           "result": {
             "en": "A box opens with three choices. The one in use has a coloured border.",

@@ -33,9 +33,21 @@
         },
         {
           "text": {
-            "en": "To see more at once, first tap the empty space below the rows, so that no photo or video is chosen. Then, at the bottom, tap [[zoom_out]].",
-            "hi": "एक साथ ज़्यादा देखने के लिए, पहले पंक्तियों के नीचे की ख़ाली जगह दबाइए, ताकि कोई फ़ोटो या वीडियो चुना न रहे। फिर नीचे [[zoom_out]] दबाइए।",
-            "hi-Latn": "Ek saath zyada dekhne ke liye, pehle rows ke neeche ki khaali jagah dabaiye, taaki koi photo ya video chuna na rahe. Phir neeche [[zoom_out]] dabaiye."
+            "en": "To see more at once, first tap the empty space below the rows, so that no photo or video has a border.",
+            "hi": "एक साथ ज़्यादा देखने के लिए, पहले पंक्तियों के नीचे की ख़ाली जगह दबाइए, ताकि किसी फ़ोटो या वीडियो पर किनारा न रहे।",
+            "hi-Latn": "Ek saath zyada dekhne ke liye, pehle rows ke neeche ki khaali jagah dabaiye, taaki kisi photo ya video par kinaara na rahe."
+          },
+          "result": {
+            "en": "The buttons at the bottom now include [[zoom_out]], [[zoom_in]] and [[zoom_fit_all]].",
+            "hi": "नीचे के बटनों में अब [[zoom_out]], [[zoom_in]] और [[zoom_fit_all]] हैं।",
+            "hi-Latn": "Neeche ke buttons me ab [[zoom_out]], [[zoom_in]] aur [[zoom_fit_all]] hain."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[zoom_out]].",
+            "hi": "नीचे [[zoom_out]] दबाइए।",
+            "hi-Latn": "Neeche [[zoom_out]] dabaiye."
           },
           "result": {
             "en": "The photos and videos get narrower, so more of them fit.",

@@ -60,9 +60,9 @@
             "hi-Latn": "[[action_speed]] dabaiye."
           },
           "result": {
-            "en": "A box opens with six speeds. 1× is the speed it was filmed at, and it has a coloured background.",
-            "hi": "छह रफ़्तार वाला एक डिब्बा खुलेगा। 1× वह रफ़्तार है जिस पर वीडियो बना था, उसके पीछे रंग भरा है।",
-            "hi-Latn": "Chhe speed wala ek dabba khulega. 1× woh speed hai jis par video bana tha, uske peeche rang bhara hai."
+            "en": "A box opens with six speeds. The speed in use has a coloured background. 1× is the speed it was filmed at.",
+            "hi": "छह रफ़्तार वाला एक डिब्बा खुलेगा। जो रफ़्तार अभी लगी है, उसके पीछे रंग भरा है। 1× वह रफ़्तार है जिस पर वीडियो बना था।",
+            "hi-Latn": "Chhe speed wala ek dabba khulega. Jo speed abhi lagi hai, uske peeche rang bhara hai. 1× woh speed hai jis par video bana tha."
           }
         },
         {

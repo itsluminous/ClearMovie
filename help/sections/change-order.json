@@ -50,9 +50,9 @@
     {
       "type": "note",
       "text": {
-        "en": "If you lift your finger without sliding, a box opens instead, with [[menu_add_before]], [[menu_add_after]], [[action_duplicate]] and [[action_delete]]. Tap [[action_cancel]] at its top right to close it.",
-        "hi": "अगर आप बिना खिसकाए उँगली उठा लें, तो इसकी जगह एक डिब्बा खुलेगा, जिसमें [[menu_add_before]], [[menu_add_after]], [[action_duplicate]] और [[action_delete]] होंगे। उसे बंद करने के लिए ऊपर दाईं तरफ़ [[action_cancel]] दबाइए।",
-        "hi-Latn": "Agar aap bina khiskaye ungli utha lein, toh iski jagah ek dabba khulega, jisme [[menu_add_before]], [[menu_add_after]], [[action_duplicate]] aur [[action_delete]] honge. Use band karne ke liye upar right side me [[action_cancel]] dabaiye."
+        "en": "If you lift your finger without sliding, a box opens instead, with [[menu_add_before]], [[menu_add_after]] and [[action_duplicate]]. Slide the box up to see more, such as [[action_delete]]. Tap [[action_cancel]] at its top right to close it.",
+        "hi": "अगर आप बिना खिसकाए उँगली उठा लें, तो इसकी जगह एक डिब्बा खुलेगा, जिसमें [[menu_add_before]], [[menu_add_after]] और [[action_duplicate]] होंगे। और देखने के लिए, जैसे [[action_delete]], डिब्बे को ऊपर खिसकाइए। उसे बंद करने के लिए ऊपर दाईं तरफ़ [[action_cancel]] दबाइए।",
+        "hi-Latn": "Agar aap bina khiskaye ungli utha lein, toh iski jagah ek dabba khulega, jisme [[menu_add_before]], [[menu_add_after]] aur [[action_duplicate]] honge. Aur dekhne ke liye, jaise [[action_delete]], dabbe ko upar khiskaiye. Use band karne ke liye upar right side me [[action_cancel]] dabaiye."
       }
     },
     {

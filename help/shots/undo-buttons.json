@@ -2,7 +2,7 @@
   "source": "arrange-undone",
   "display": "detail",
   "alt": {
-    "en": "The top of the editor. The undo arrow is ringed, with the number 1. The redo arrow is just right of it.",
+    "en": "The top of the editor. The undo arrow is ringed, with the number 1. The redo arrow is right beside it.",
     "hi": "एडिटर का ऊपरी हिस्सा। वापस लेने वाले तीर पर घेरा है, साथ में नंबर 1। फिर से करने वाला तीर उसके ठीक दाईं तरफ़ है।",
     "hi-Latn": "Editor ka upar ka hissa. Undo wale teer par ghera hai, saath me number 1. Redo wala teer uske theek right side me hai."
   },

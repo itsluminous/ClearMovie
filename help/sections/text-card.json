@@ -58,9 +58,21 @@
         },
         {
           "text": {
-            "en": "Tap the long box under the title, and type the words for the card.",
-            "hi": "शीर्षक के नीचे वाले लंबे खाने को दबाइए, और कार्ड के लिए शब्द लिखिए।",
-            "hi-Latn": "Title ke neeche wale lambe khaane ko dabaiye, aur card ke liye shabd likhiye."
+            "en": "Tap the long box under the title.",
+            "hi": "शीर्षक के नीचे वाले लंबे खाने को दबाइए।",
+            "hi-Latn": "Title ke neeche wale lambe khaane ko dabaiye."
+          },
+          "result": {
+            "en": "The keyboard opens.",
+            "hi": "कीबोर्ड खुलेगा।",
+            "hi-Latn": "Keyboard khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "Type the words for the card.",
+            "hi": "कार्ड के लिए शब्द लिखिए।",
+            "hi-Latn": "Card ke liye shabd likhiye."
           }
         },
         {
@@ -104,9 +116,9 @@
         },
         {
           "text": {
-            "en": "At the bottom, tap [[action_colour]].",
-            "hi": "नीचे [[action_colour]] दबाइए।",
-            "hi-Latn": "Neeche [[action_colour]] dabaiye."
+            "en": "At the bottom, tap [[action_colour]]. If you can't see it whole, slide the buttons a little to the left.",
+            "hi": "नीचे [[action_colour]] दबाइए। अगर वह पूरा न दिखे, तो बटनों को थोड़ा बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[action_colour]] dabaiye. Agar woh poora na dikhe, toh buttons ko thoda left side ko khiskaiye."
           },
           "result": {
             "en": "A box opens: [[card_colour_title]]. The colour in use has a thick ring.",
@@ -141,7 +153,7 @@
     {
       "type": "note",
       "text": {
-        "en": "For a colour card, tap [[insert_colour_card]] instead of [[insert_text_card]] in step 3, then tap a colour. It goes in at once.",
+        "en": "For a colour card, tap [[insert_colour_card]] instead of [[insert_text_card]] in step 3 of the first steps, then tap a colour. It goes in at once.",
         "hi": "रंग वाले कार्ड के लिए, तीसरे क़दम में [[insert_text_card]] की जगह [[insert_colour_card]] दबाइए, फिर कोई रंग। वह तुरंत जुड़ जाएगा।",
         "hi-Latn": "Colour card ke liye, teesre step me [[insert_text_card]] ki jagah [[insert_colour_card]] dabaiye, phir koi colour. Woh turant jud jaayega."
       }

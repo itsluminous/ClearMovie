@@ -45,9 +45,9 @@
             "hi-Latn": "Aakhri button [[bar_delete]] [[icon:delete]] dabaiye."
           },
           "result": {
-            "en": "It is gone from the row. At the bottom, [[editor_deleted]] shows for a few seconds, with [[action_undo]].",
-            "hi": "वह पंक्ति से हट जाएगा। नीचे कुछ सेकंड के लिए [[editor_deleted]] दिखेगा, साथ में [[action_undo]]।",
-            "hi-Latn": "Woh row se hat jaayega. Neeche kuch second ke liye [[editor_deleted]] dikhega, saath me [[action_undo]]."
+            "en": "It is gone from the row. At the bottom, [[editor_deleted]] shows for about ten seconds, with [[action_undo]].",
+            "hi": "वह पंक्ति से हट जाएगा। नीचे करीब दस सेकंड के लिए [[editor_deleted]] दिखेगा, साथ में [[action_undo]]।",
+            "hi-Latn": "Woh row se hat jaayega. Neeche kareeb das second ke liye [[editor_deleted]] dikhega, saath me [[action_undo]]."
           },
           "image": "remove-item-delete"
         }
@@ -83,7 +83,7 @@
     {
       "type": "note",
       "text": {
-        "en": "Missed it? The undo arrow [[icon:undo]] at the top right brings it back too: see “Undo a mistake”.",
+        "en": "Has the message gone? The undo arrow [[icon:undo]] at the top right brings it back too: see “Undo a mistake”.",
         "hi": "संदेश चला गया? ऊपर दाईं तरफ़ का वापस लेने वाला तीर [[icon:undo]] भी उसे वापस लाता है: “ग़लती वापस लीजिए” देखिए।",
         "hi-Latn": "Message chala gaya? Upar right side me undo wala teer [[icon:undo]] bhi use wapas laata hai: “Galti wapas lijiye” dekhiye."
       }

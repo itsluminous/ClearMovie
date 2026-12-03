@@ -51,9 +51,9 @@
             "hi-Latn": "Koi aur hissa dekhne ke liye, badi tasveer ke neeche wali row me woh photo ya video dabaiye."
           },
           "result": {
-            "en": "The big picture shows the moment you tapped. If the video was playing, it plays on from there.",
-            "hi": "बड़ी तस्वीर में वही पल दिखेगा जहाँ आपने दबाया। अगर वीडियो चल रहा था, तो वहीं से आगे चलेगा।",
-            "hi-Latn": "Badi tasveer me wahi pal dikhega jahan aapne dabaya. Agar video chal raha tha, toh wahin se aage chalega."
+            "en": "The big picture shows the moment you tapped. If the video was playing, it plays on from there. It also gets a coloured border: tap the empty space below the rows to take it off.",
+            "hi": "बड़ी तस्वीर में वही पल दिखेगा जहाँ आपने दबाया। अगर वीडियो चल रहा था, तो वहीं से आगे चलेगा। उस पर रंगीन किनारा भी आ जाएगा: उसे हटाने के लिए पंक्तियों के नीचे की ख़ाली जगह दबाइए।",
+            "hi-Latn": "Badi tasveer me wahi pal dikhega jahan aapne dabaya. Agar video chal raha tha, toh wahin se aage chalega. Us par rangeen kinaara bhi aa jaayega: use hatane ke liye rows ke neeche ki khaali jagah dabaiye."
           }
         }
       ]

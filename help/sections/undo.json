@@ -21,9 +21,9 @@
       "steps": [
         {
           "text": {
-            "en": "At the top right, tap the arrow that bends to the left [[icon:undo]], [[action_undo]].",
-            "hi": "ऊपर दाईं तरफ़, बाईं ओर मुड़ा तीर [[icon:undo]], [[action_undo]], दबाइए।",
-            "hi-Latn": "Upar right side me, left ki taraf muda teer [[icon:undo]], [[action_undo]], dabaiye."
+            "en": "At the top, near the right, tap the arrow that bends to the left [[icon:undo]], [[action_undo]].",
+            "hi": "ऊपर, दाईं तरफ़ के पास, बाईं ओर मुड़ा तीर [[icon:undo]], [[action_undo]], दबाइए।",
+            "hi-Latn": "Upar, right side ke paas, left ki taraf muda teer [[icon:undo]], [[action_undo]], dabaiye."
           },
           "result": {
             "en": "Your last change is taken back. Tap it again to take back the change before that.",
