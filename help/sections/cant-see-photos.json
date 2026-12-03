@@ -6,9 +6,9 @@
     "hi-Latn": "ClearMovie aapki photos nahi dekh pa raha"
   },
   "summary": {
-    "en": "If Android was told not to let ClearMovie see your photos and videos, you can still make videos, but ClearMovie has to copy each photo and video you add, which uses more space. Here is how to allow it again.",
-    "hi": "अगर Android को कहा गया कि ClearMovie आपकी फ़ोटो और वीडियो न देखे, तो भी आप वीडियो बना सकते हैं, पर ClearMovie को हर जोड़ी गई फ़ोटो और वीडियो की कॉपी बनानी पड़ती है, जिससे ज़्यादा जगह लगती है। फिर से अनुमति ऐसे दीजिए।",
-    "hi-Latn": "Agar Android ko kaha gaya ki ClearMovie aapki photos aur videos na dekhe, toh bhi aap video bana sakte hain, par ClearMovie ko har add ki gayi photo aur video ki copy banani padti hai, jisse zyada jagah lagti hai. Phir se permission aise dijiye."
+    "en": "If Android was told not to let ClearMovie see your photos and videos, you can still make videos: you choose each photo and video in the list Android shows. But some photos and videos you added before can't be opened until you allow it again. Here is how.",
+    "hi": "अगर Android को कहा गया कि ClearMovie आपकी फ़ोटो और वीडियो न देखे, तो भी आप वीडियो बना सकते हैं: हर फ़ोटो और वीडियो आप Android की दिखाई सूची में से चुनते हैं। पर पहले जोड़ी गई कुछ फ़ोटो और वीडियो तब तक नहीं खुलतीं, जब तक आप फिर से अनुमति न दें। फिर से अनुमति ऐसे दीजिए।",
+    "hi-Latn": "Agar Android ko kaha gaya ki ClearMovie aapki photos aur videos na dekhe, toh bhi aap video bana sakte hain: har photo aur video aap Android ki dikhayi list me se chunte hain. Par pehle add ki gayi kuch photos aur videos tab tak nahi khultin, jab tak aap phir se permission na dein. Phir se permission aise dijiye."
   },
   "keywords": {
     "en": "photos permission access denied allow gallery can't see don't allow settings",
@@ -49,9 +49,9 @@
     {
       "type": "note",
       "text": {
-        "en": "[[media_access_not_now]] opens your photos all the same. The ones you choose are then copied into ClearMovie, which uses more space.",
-        "hi": "[[media_access_not_now]] दबाने पर भी आपकी फ़ोटो खुलती हैं। तब आपकी चुनी फ़ोटो और वीडियो की कॉपी ClearMovie में बनती है, जिससे ज़्यादा जगह लगती है।",
-        "hi-Latn": "[[media_access_not_now]] dabane par bhi aapki photos khulti hain. Tab aapki chuni photos aur videos ki copy ClearMovie me banti hai, jisse zyada jagah lagti hai."
+        "en": "[[media_access_not_now]] opens your photos all the same, and the ones you choose stay in your video.",
+        "hi": "[[media_access_not_now]] दबाने पर भी आपकी फ़ोटो खुलती हैं, और जो आप चुनते हैं, वे आपके वीडियो में रहती हैं।",
+        "hi-Latn": "[[media_access_not_now]] dabane par bhi aapki photos khulti hain, aur jo aap chunte hain, woh aapke video me rehti hain."
       }
     },
     {
@@ -125,9 +125,9 @@
     {
       "type": "note",
       "text": {
-        "en": "On Android 14 and newer, Android can also let ClearMovie see only the photos you pick ([[\"Select photos and videos\"]]). Then the others you add are copied. If ClearMovie asks [[copy_budget_title]] before a big copy, [[media_access_allow_all]] in that box lets you allow all photos instead.",
-        "hi": "Android 14 और नए वर्शन पर Android ClearMovie को सिर्फ़ आपकी चुनी फ़ोटो देखने दे सकता है ([[\"Select photos and videos\"]])। तब बाकी जो आप जोड़ेंगे, उनकी कॉपी बनेगी। अगर बड़ी कॉपी से पहले ClearMovie पूछे: [[copy_budget_title]], तो उसी डिब्बे में [[media_access_allow_all]] दबाकर आप सभी फ़ोटो की अनुमति दे सकते हैं।",
-        "hi-Latn": "Android 14 aur naye version par Android ClearMovie ko sirf aapki chuni photos dekhne de sakta hai ([[\"Select photos and videos\"]]). Tab baaki jo aap add karenge, unki copy banegi. Agar badi copy se pehle ClearMovie pooche: [[copy_budget_title]], toh usi dabbe me [[media_access_allow_all]] dabakar aap sabhi photos ki permission de sakte hain."
+        "en": "On Android 14 and newer, Android can also let ClearMovie see only the photos you pick ([[\"Select photos and videos\"]]). You can still add any photo or video. If your video then shows the note [[editor_no_access_title]], tap [[media_access_allow_all]] in it to allow all photos. ClearMovie also offers [[media_access_allow_all]] when it asks [[copy_budget_title]] before a big copy.",
+        "hi": "Android 14 और नए वर्शन पर Android ClearMovie को सिर्फ़ आपकी चुनी फ़ोटो देखने दे सकता है ([[\"Select photos and videos\"]])। तब भी आप कोई भी फ़ोटो या वीडियो जोड़ सकते हैं। अगर उसके बाद आपके वीडियो में संदेश दिखे: [[editor_no_access_title]], तो उसमें [[media_access_allow_all]] दबाकर सभी फ़ोटो की अनुमति दीजिए। बड़ी कॉपी से पहले ClearMovie पूछे: [[copy_budget_title]], तो वहाँ भी [[media_access_allow_all]] मिलता है।",
+        "hi-Latn": "Android 14 aur naye version par Android ClearMovie ko sirf aapki chuni photos dekhne de sakta hai ([[\"Select photos and videos\"]]). Tab bhi aap koi bhi photo ya video add kar sakte hain. Agar uske baad aapke video me message dikhe: [[editor_no_access_title]], toh usme [[media_access_allow_all]] dabakar sabhi photos ki permission dijiye. Badi copy se pehle ClearMovie pooche: [[copy_budget_title]], toh wahan bhi [[media_access_allow_all]] milta hai."
       }
     }
   ]

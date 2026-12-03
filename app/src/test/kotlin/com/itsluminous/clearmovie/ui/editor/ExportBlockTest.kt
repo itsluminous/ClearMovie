@@ -32,6 +32,20 @@ class ExportBlockTest {
     }
 
     @Test
+    fun `items that open again with full photo access say so instead of moved or deleted`() {
+        val ui =
+            EditorUi(
+                project = project,
+                missing = mapOf(ClipId("photo1") to MediaStatus.NO_ACCESS, ClipId("hello") to MediaStatus.MISSING),
+                noAccess = NoAccessNote(1, openSettings = false),
+            )
+        assertThat(exportBlock(ui)).isEqualTo(ExportBlock.NO_ACCESS)
+        // A broken preset file is still said first; nothing missing at all blocks nothing.
+        assertThat(exportBlock(ui.copy(presetNeedsRepair = true))).isEqualTo(ExportBlock.PRESET_BROKEN)
+        assertThat(exportBlock(ui.copy(missing = emptyMap(), noAccess = null))).isNull()
+    }
+
+    @Test
     fun `the closing message has Replace, so it keeps the Replace message`() {
         val closing = requireNotNull(project.closingMessage()).id
         assertThat(block(closing.value)).isEqualTo(ExportBlock.MISSING_MEDIA)

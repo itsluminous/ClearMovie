@@ -60,7 +60,8 @@ enum class MediaStatus {
     /**
      * It may exist, but access was withdrawn (for example photo access turned
      * off, or lowered to selected photos, after a MediaStore link was kept):
-     * the editor shows it like [MISSING].
+     * the editor shows it like [MISSING], and when full access would open it
+     * again ([opensWithFullAccess]) says so, with Allow all photos.
      */
     NO_ACCESS,
 }
@@ -351,6 +352,14 @@ class MediaAccess(
 
     companion object {
         const val TOKEN_LENGTH = 8
+
+        /**
+         * Whether [ref] opens again once the app may see every photo and video:
+         * a MediaStore link to one item, kept under full access, with no grant
+         * of its own. Such a clip reads [MediaStatus.NO_ACCESS] while access is
+         * lowered, and Allow all photos brings it back.
+         */
+        fun opensWithFullAccess(ref: MediaRef): Boolean = ref is MediaRef.Store && MediaStoreGateway.isMediaStoreItem(ref.uri.toUri())
 
         /** The media a clip plays, if any (an intro or ending plays its preset slot unless it was replaced). */
         fun Clip.mediaRef(): MediaRef? =

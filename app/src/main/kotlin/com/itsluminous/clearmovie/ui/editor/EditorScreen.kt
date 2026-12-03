@@ -78,6 +78,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -214,6 +215,12 @@ interface EditorActions : EditorCallbacks {
     fun pause() = Unit
 
     fun fixPreset()
+
+    /**
+     * "Allow all photos" on the editor's note about items it can't open while it may not see every photo:
+     * Android's own question, or the app's page in Android Settings when Android won't ask again.
+     */
+    fun allowAllPhotos() = Unit
 
     /** "Video shape" from More options (cm-aspect-ratio). */
     fun openShape() = Unit
@@ -751,7 +758,7 @@ fun EditorScreen(
 
             val timeline: @Composable (Modifier) -> Unit = { m ->
                 Column(m.testTag(EDITOR_TIMELINE_TAG).then(lockTimeline)) {
-                    Banners(ui, actions::fixPreset)
+                    Banners(ui, actions::fixPreset, actions::allowAllPhotos)
                     if (!ui.hasContent) EmptyHint(actions::pickToAdd)
                     TimelineView(
                         slots = slots,
@@ -1590,7 +1597,9 @@ private const val CAPTION_PANEL_SHARE_TWO_PANE = 0.72
 private fun Banners(
     ui: EditorUi,
     onFixPreset: () -> Unit,
+    onAllowAll: () -> Unit,
 ) {
+    ui.noAccess?.let { NoAccessBanner(it, onAllowAll) }
     if (!ui.presetNeedsRepair) return
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
@@ -1611,6 +1620,52 @@ private fun Banners(
         }
     }
 }
+
+/**
+ * Items that can't be opened only because ClearMovie may not see every photo and video now (access lowered to
+ * selected photos, or turned off, after they were added): says why, and offers Allow all photos, or Open Settings
+ * when Android won't ask again. The button sits under the words, with room for a long label.
+ */
+@Composable
+internal fun NoAccessBanner(
+    note: NoAccessNote,
+    onAllowAll: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).testTag(EDITOR_NO_ACCESS_TAG),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            ),
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Icon(painterResource(R.drawable.ic_warning), contentDescription = null, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.editor_no_access_title), style = MaterialTheme.typography.titleSmall)
+                    // When Android won't ask again, the words say where to allow it in Settings instead.
+                    val body = if (note.openSettings) R.plurals.editor_no_access_settings_body else R.plurals.editor_no_access_body
+                    Text(pluralStringResource(body, note.count, note.count), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = onAllowAll,
+                modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp).testTag(EDITOR_NO_ACCESS_BUTTON_TAG),
+            ) {
+                AutoSizeLabel(
+                    stringResource(if (note.openSettings) R.string.media_access_open_settings else R.string.media_access_allow_all),
+                )
+            }
+        }
+    }
+}
+
+/** The editor's note about items it can't open without full photo access ([NoAccessBanner]), and its button. */
+const val EDITOR_NO_ACCESS_TAG = "editor_no_access"
+const val EDITOR_NO_ACCESS_BUTTON_TAG = "editor_no_access_button"
 
 @Composable
 private fun EmptyHint(onAdd: () -> Unit) {

@@ -41,7 +41,8 @@ import com.itsluminous.clearmovie.ui.components.MoreBelow
  * refusal, Try again; when Android will not ask again, Open Settings.
  * [MediaAccessState.Full] and [MediaAccessState.Partial] show nothing here:
  * under partial access the Photo Picker still offers every photo and video,
- * and the copy question ([CopyBudgetDialog]) offers Allow all photos.
+ * and Allow all photos is offered by the copy question ([CopyBudgetDialog])
+ * and by the editor's note about items it can no longer open.
  */
 @Composable
 fun MediaAccessExplainer(

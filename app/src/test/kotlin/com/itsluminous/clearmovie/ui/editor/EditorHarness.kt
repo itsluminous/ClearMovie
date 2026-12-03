@@ -107,6 +107,9 @@ class EditorHarness(
     /** The items whose file can't be opened, as the view model's media check finds them. */
     var missing by mutableStateOf(emptyMap<ClipId, com.itsluminous.clearmovie.data.media.MediaStatus>())
 
+    /** The note about items that open again only with full photo access, as the view model works it out. */
+    var noAccess by mutableStateOf<NoAccessNote?>(null)
+
     private fun ui(): EditorUi =
         EditorUi(
             project = project,
@@ -116,6 +119,7 @@ class EditorHarness(
             canRedo = session.canRedo,
             framesWithSound = framesWithSound,
             missing = missing,
+            noAccess = noAccess,
         )
 
     /** The voice choice the screen is given (cm-voice-toggle); none by default, as in previews. */
@@ -143,6 +147,10 @@ class EditorHarness(
 
             override fun fixPreset() {
                 calls += "fix"
+            }
+
+            override fun allowAllPhotos() {
+                calls += "allowAll"
             }
 
             override fun openShape() {

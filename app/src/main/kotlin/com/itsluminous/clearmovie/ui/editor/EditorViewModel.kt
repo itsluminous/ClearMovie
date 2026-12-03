@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.util.UnstableApi
 import com.itsluminous.clearmovie.data.media.IntakeItem
 import com.itsluminous.clearmovie.data.media.MediaAccess
+import com.itsluminous.clearmovie.data.media.MediaAccess.Companion.mediaRef
 import com.itsluminous.clearmovie.data.media.MediaAccessState
 import com.itsluminous.clearmovie.data.media.MediaFactsProbe
 import com.itsluminous.clearmovie.data.media.MediaStatus
@@ -139,6 +140,12 @@ data class EditorUi(
     val presetNeedsRepair: Boolean = false,
     /** Clips whose photo or video can't be opened now. */
     val missing: Map<ClipId, MediaStatus> = emptyMap(),
+    /**
+     * Some of [missing] can't be opened only because the app may not see
+     * every photo and video now: the editor says so and offers Allow all
+     * photos (or Open Settings when Android won't ask again).
+     */
+    val noAccess: NoAccessNote? = null,
     /** The project could not be opened (gone, or unreadable). */
     val failed: Boolean = false,
     val schedule: PreviewSchedule? = null,
@@ -156,6 +163,29 @@ data class EditorUi(
     val slots: List<MainSlot> get() = project?.mainLayout().orEmpty()
 
     val hasContent: Boolean get() = slots.any { it.clip is PhotoClip || it.clip is VideoClip || it.clip is CardClip }
+}
+
+/** How many items need full photo access to open again, and whether only Android Settings can give it. */
+data class NoAccessNote(
+    val count: Int,
+    val openSettings: Boolean,
+)
+
+/**
+ * The note for the items of [project] that [missing] marks [MediaStatus.NO_ACCESS] and that full access would
+ * open again (MediaStore links kept under full access), or null when there are none or access is full already.
+ */
+internal fun noAccessNote(
+    project: Project,
+    missing: Map<ClipId, MediaStatus>,
+    access: MediaAccessState?,
+): NoAccessNote? {
+    if (access == null || access.isFull) return null
+    val count =
+        missing.count { (id, status) ->
+            status == MediaStatus.NO_ACCESS && project.clip(id)?.mediaRef()?.let(MediaAccess::opensWithFullAccess) == true
+        }
+    return if (count == 0) null else NoAccessNote(count, openSettings = access == MediaAccessState.DeniedForGood)
 }
 
 sealed interface EditorEvent {
@@ -1333,6 +1363,7 @@ class EditorViewModel
                     preset = set.preset,
                     presetNeedsRepair = set.presetStatus?.needsRepair?.isNotEmpty() == true,
                     missing = missing,
+                    noAccess = noAccessNote(project, missing, access),
                     schedule = schedule,
                 )
             }

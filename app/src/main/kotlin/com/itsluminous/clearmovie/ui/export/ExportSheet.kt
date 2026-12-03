@@ -78,7 +78,7 @@ fun exportQualityTag(quality: ExportQuality) = "export_quality_${quality.name}"
  * Something the editor knows stops an export before it starts. [MISSING_SOUND]: only music or sounds (not the
  * closing message) can't be opened, so the message names music or a sound rather than a photo or video.
  */
-enum class ExportBlock { NOTHING, MISSING_MEDIA, MISSING_SOUND, PRESET_BROKEN }
+enum class ExportBlock { NOTHING, MISSING_MEDIA, NO_ACCESS, MISSING_SOUND, PRESET_BROKEN }
 
 /** What the sheet's buttons do. */
 interface ExportSheetActions {
@@ -457,6 +457,7 @@ private fun ColumnScope.Blocked(
                 when (block) {
                     ExportBlock.NOTHING -> stringResource(R.string.export_failed_nothing)
                     ExportBlock.MISSING_MEDIA -> stringResource(R.string.export_blocked_missing)
+                    ExportBlock.NO_ACCESS -> stringResource(R.string.export_blocked_no_access)
                     ExportBlock.MISSING_SOUND -> stringResource(R.string.export_blocked_missing_sound)
                     ExportBlock.PRESET_BROKEN -> stringResource(R.string.export_blocked_preset)
                 },

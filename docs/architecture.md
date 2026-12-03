@@ -1248,7 +1248,11 @@ waits until it is replaced or taken out. Under partial access (Android 14+) the
 Photo Picker still offers every photo and video, and what is picked is kept by
 a persisted grant (copied only past the grant cap above, or when a provider
 refuses the grant); the copy question offers Allow all photos when a big copy
-is needed.
+is needed. A MediaStore link kept under full access stops opening when access
+is lowered or turned off: the editor then shows a note above the rows, "ClearMovie
+can't see all your photos", with the number of such items and Allow all photos
+(Open Settings once Android won't ask again), and the export says the same
+instead of "moved or deleted" (`noAccessNote`, `ExportBlock.NO_ACCESS`).
 
 **Files.** `filesDir/projects/<id>/media/` (copies), `filesDir/presets/<id>/`
 (preset files), `cacheDir/thumbs/`. Deleting a project removes its row, its own

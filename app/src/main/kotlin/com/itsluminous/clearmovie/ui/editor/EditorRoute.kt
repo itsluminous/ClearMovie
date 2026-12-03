@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import com.itsluminous.clearmovie.R
+import com.itsluminous.clearmovie.data.media.MediaAccessState
 import com.itsluminous.clearmovie.data.preset.FrameSample
 import com.itsluminous.clearmovie.data.voice.PackDownloadWatchers
 import com.itsluminous.clearmovie.domain.model.ArgbColor
@@ -320,6 +321,8 @@ fun EditorRoute(
     }
     // Back from the repair screen or Android Settings: look at the files and access again.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh(access.state) }
+    // Android's answer to Allow all photos can arrive after the resume, with the old access: look again then.
+    LaunchedEffect(access.answers) { if (access.answers > 0) viewModel.refresh(access.state) }
     // Going to the background pauses; a rotation (the activity is recreated) does not.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (context.findActivity()?.isChangingConfigurations != true) viewModel.pause()
@@ -390,6 +393,10 @@ fun EditorRoute(
                 }
 
                 override fun deleteVideo() = viewModel.askDelete()
+
+                override fun allowAllPhotos() {
+                    if (access.state == MediaAccessState.DeniedForGood) access.openSettings() else access.request()
+                }
 
                 override fun fixPreset() {
                     viewModel.ui.value.project
@@ -676,6 +683,7 @@ internal fun exportBlock(ui: EditorUi): ExportBlock? =
         !ui.hasContent -> ExportBlock.NOTHING
         ui.presetNeedsRepair -> ExportBlock.PRESET_BROKEN
         ui.missing.isEmpty() -> null
+        ui.noAccess != null -> ExportBlock.NO_ACCESS
         ui.missing.keys.all { ui.project?.isPlainSound(it) == true } -> ExportBlock.MISSING_SOUND
         else -> ExportBlock.MISSING_MEDIA
     }

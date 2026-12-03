@@ -170,6 +170,7 @@
     <string name="export_failed_other">सेव करते समय कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।</string>
     <string name="export_try_again">फिर से कोशिश करें</string>
     <string name="export_blocked_missing">इस वीडियो की एक फ़ोटो या वीडियो हटा दी गई या कहीं और चली गई। पहले उस पर बदलें टैप करें, फिर सेव करें।</string>
+    <string name="export_blocked_no_access">ClearMovie इस वीडियो की एक फ़ोटो या वीडियो नहीं खोल सकता, क्योंकि वह आपकी सभी फ़ोटो नहीं देख सकता। एडिटर में दिख रहे संदेश से सभी फ़ोटो की अनुमति दें, या उस पर बदलें टैप करें, फिर सेव करें।</string>
     <string name="export_blocked_missing_sound">इस वीडियो में संगीत या ध्वनि की एक फ़ाइल अब नहीं खुल सकती। उस पर चेतावनी का निशान है। उस पर टैप करें, बदलें टैप करें और कोई फ़ाइल चुनें, फिर सेव करें।</string>
     <string name="export_blocked_preset">प्रीसेट की एक फ़ाइल हटा दी गई या कहीं और चली गई। पहले एडिटर में ठीक करें टैप करें, फिर सेव करें।</string>
     <string name="export_blocked_title">अभी सेव नहीं हो सकता</string>
@@ -190,6 +191,15 @@
     <string name="editor_brought_back">हमने आपका पिछला वीडियो वापस खोल दिया</string>
     <string name="editor_preset_repair_body">प्रीसेट की एक फ़ाइल हटा दी गई या कहीं और चली गई, इसलिए वह हिस्सा प्रीव्यू में नहीं है।</string>
     <string name="editor_fix_preset">ठीक करें</string>
+    <string name="editor_no_access_title">ClearMovie आपकी सभी फ़ोटो नहीं देख सकता</string>
+    <plurals name="editor_no_access_body">
+        <item quantity="one">इस वीडियो की %1$d फ़ोटो या वीडियो तब तक नहीं खुल सकती, जब तक आप सभी फ़ोटो की अनुमति न दें।</item>
+        <item quantity="other">इस वीडियो की %1$d फ़ोटो और वीडियो तब तक नहीं खुल सकतीं, जब तक आप सभी फ़ोटो की अनुमति न दें।</item>
+    </plurals>
+    <plurals name="editor_no_access_settings_body">
+        <item quantity="one">इस वीडियो की %1$d फ़ोटो या वीडियो नहीं खुल सकती। सेटिंग्स में अनुमतियाँ पर टैप करें, फिर फ़ोटो और वीडियो में सभी की अनुमति दें।</item>
+        <item quantity="other">इस वीडियो की %1$d फ़ोटो और वीडियो नहीं खुल सकतीं। सेटिंग्स में अनुमतियाँ पर टैप करें, फिर फ़ोटो और वीडियो में सभी की अनुमति दें।</item>
+    </plurals>
     <string name="editor_not_saved">फ़ोन भर जाने की वजह से आपके नए बदलाव सेव नहीं हो सके। थोड़ी जगह खाली करें; ClearMovie खुला रहने तक कुछ नहीं खोएगा।</string>
     <string name="settings_section_storage">स्टोरेज</string>
     <string name="settings_storage_presets">प्रीसेट की फ़ाइलें</string>

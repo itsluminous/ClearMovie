@@ -178,6 +178,7 @@
     <string name="export_failed_other">Save karte waqt kuch gadbad ho gayi. Kripya phir se koshish karein.</string>
     <string name="export_try_again">Phir se koshish karein</string>
     <string name="export_blocked_missing">Is video ki ek photo ya video delete ho gayi ya kahin aur chali gayi. Pehle us par Replace tap karein, phir save karein.</string>
+    <string name="export_blocked_no_access">ClearMovie is video ki ek photo ya video nahi khol sakta, kyunki woh aapki sabhi photos nahi dekh sakta. Editor me dikh rahe message se sabhi photos ki permission dein, ya us par Replace tap karein, phir save karein.</string>
     <string name="export_blocked_missing_sound">Is video me music ya sound ki ek file ab nahi khul sakti. Us par warning ka nishaan hai. Us par tap karein, Replace tap karein aur ek file chunein, phir save karein.</string>
     <string name="export_blocked_preset">Preset ki ek file delete ho gayi ya kahin aur chali gayi. Pehle editor me Theek karein tap karein, phir save karein.</string>
     <string name="export_blocked_title">Abhi save nahi ho sakta</string>
@@ -198,6 +199,15 @@
     <string name="editor_brought_back">Humne aapka pichhla video wapas khol diya</string>
     <string name="editor_preset_repair_body">Preset ki ek file delete ho gayi ya kahin aur chali gayi, isliye woh hissa preview me nahi hai.</string>
     <string name="editor_fix_preset">Theek karein</string>
+    <string name="editor_no_access_title">ClearMovie aapki sabhi photos nahi dekh sakta</string>
+    <plurals name="editor_no_access_body">
+        <item quantity="one">Is video ki %1$d photo ya video tab tak nahi khul sakti, jab tak aap sabhi photos ki permission na dein.</item>
+        <item quantity="other">Is video ki %1$d photos aur videos tab tak nahi khul saktin, jab tak aap sabhi photos ki permission na dein.</item>
+    </plurals>
+    <plurals name="editor_no_access_settings_body">
+        <item quantity="one">Is video ki %1$d photo ya video nahi khul sakti. Settings me Permissions par tap karein, phir Photos and videos me sabhi ki permission dein.</item>
+        <item quantity="other">Is video ki %1$d photos aur videos nahi khul saktin. Settings me Permissions par tap karein, phir Photos and videos me sabhi ki permission dein.</item>
+    </plurals>
     <string name="editor_not_saved">Phone bhar jaane ki wajah se aapke naye badlaav save nahi ho sake. Thodi jagah khaali karein; ClearMovie khula rehne tak kuch nahi khoyega.</string>
     <string name="settings_section_storage">Storage</string>
     <string name="settings_storage_presets">Preset ki files</string>
