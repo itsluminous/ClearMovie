@@ -66,8 +66,18 @@ The language shown (`site/lang.js`):
    then `?hl=` (the hint a copied link or the help's own links carry), then Hindi
    if the browser asks for Hindi, else English. A hint never clears a pick.
 
-The in-app screen opens `index.html?lang=<the app's language>`. Its WebView must
-turn DOM storage on so a pick is remembered. Without it the language still holds:
+The in-app screen opens `index.html?lang=<the app's language>&app=1`. Its WebView must
+turn DOM storage on so a pick is remembered. The `?lang=` a pick was made under is
+this visit's, or, when the visit lost it, the last `?lang=` given in this browser:
+the app's WebView starts a new visit when the phone turns, keeping the address
+but not the visit's storage, and a pick made then still counts as made under the
+app's language.
+
+`app=1` says the page is inside the app (the help's own links and the address keep
+it; a copied link never has it). The page then leaves out what the app's top bar
+already shows: the contents page's title (still there for screen readers) and the
+link button beside each heading. The language menu, search and topics stay. In a
+browser, without `app=1`, the pages look as they always do. Without it the language still holds:
 the address keeps `?hl=` of the language shown (`?lang=` is replaced by it), and
 the help's own links carry it too, so links and reload keep the language; Back
 returns to a page in the language it had then.

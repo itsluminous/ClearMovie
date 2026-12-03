@@ -64,13 +64,16 @@ object HelpPages {
     /** The help's language for the app's [locale] (the language its screens show): one of [LANGUAGES]. */
     fun language(locale: Locale?): String = matchSupportedTag(locale, LANGUAGES) ?: DEFAULT_LANGUAGE
 
-    /** The address the help screen opens: [page] in [language], which the help then shows (help/site/lang.js). */
+    /**
+     * The address the help screen opens: [page] in [language], which the help then shows, with app=1 so the page
+     * leaves out what the screen's own top bar already shows (help/site/lang.js).
+     */
     fun startUrl(
         page: HelpPage,
         language: String,
     ): String {
         val lang = language.takeIf { it in LANGUAGES } ?: DEFAULT_LANGUAGE
-        return "$ROOT${page.file}?lang=$lang"
+        return "$ROOT${page.file}?lang=$lang&app=1"
     }
 
     /**

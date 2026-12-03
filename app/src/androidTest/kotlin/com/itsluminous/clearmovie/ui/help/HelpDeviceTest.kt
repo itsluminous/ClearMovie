@@ -120,7 +120,7 @@ class HelpDeviceTest {
                 val strings = stringsFor(tag)
                 openHelpFromHome(strings)
                 compose.onNodeWithText(strings.getString(R.string.help_title)).assertIsDisplayed()
-                assertWithMessage(tag).that(openedAddress()).isEqualTo("https://itsluminous.github.io/ClearMovie/help/index.html?lang=$tag")
+                assertWithMessage(tag).that(openedAddress()).isEqualTo("https://itsluminous.github.io/ClearMovie/help/index.html?lang=$tag&app=1")
                 // Back leaves the help (it has opened no other page), and Home is still in that language: on
                 // Android 10 to 12 the first web view must not put the app back in the phone's language.
                 Espresso.pressBack()

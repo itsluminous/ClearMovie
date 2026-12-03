@@ -32,10 +32,10 @@ class HelpPagesTest {
         for (page in HelpPage.entries) {
             for (lang in HelpPages.LANGUAGES) {
                 val url = HelpPages.startUrl(page, lang)
-                assertThat(url).isEqualTo("$root${page.file}?lang=$lang")
+                assertThat(url).isEqualTo("$root${page.file}?lang=$lang&app=1")
                 assertThat(HelpPages.isHelp(url)).isTrue()
                 assertThat(HelpPages.link(url)).isEqualTo(HelpLink.INSIDE)
-                assertThat(URI(url).rawQuery).isEqualTo("lang=$lang")
+                assertThat(URI(url).rawQuery).isEqualTo("lang=$lang&app=1")
             }
         }
         assertThat(HelpPage.CONTENTS.file).isEqualTo("index.html")
@@ -45,7 +45,7 @@ class HelpPagesTest {
     @Test
     fun `an unknown language or anything put in its place becomes English`() {
         for (other in listOf("fr", "", "HI", "hi-IN", "en&x=1", "hi#top", "en?lang=hi", "../index", "hi-Latn-IN")) {
-            assertWithMessage(other).that(HelpPages.startUrl(HelpPage.CONTENTS, other)).isEqualTo("${root}index.html?lang=en")
+            assertWithMessage(other).that(HelpPages.startUrl(HelpPage.CONTENTS, other)).isEqualTo("${root}index.html?lang=en&app=1")
         }
     }
 
@@ -77,6 +77,7 @@ class HelpPagesTest {
             "${root}index.html",
             "${root}save.html#share-on-whatsapp",
             "${root}index.html?hl=hi-Latn",
+            "${root}arrange.html?app=1&hl=hi#trim-video",
             "${root}assets/help.css",
             "${root}assets/help.js",
             "${root}img/hi-Latn/save-video-done.webp",

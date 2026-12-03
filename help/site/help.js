@@ -215,7 +215,7 @@
     }
   });
 
-  /** The help's own links carry the language shown, for a WebView that keeps no storage. */
+  /** The help's own links carry the language shown, for a WebView that keeps no storage, and ?app=1 inside the app. */
   function carryLanguage(e) {
     var a = e.target.closest ? e.target.closest("a[href]") : null;
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -223,11 +223,11 @@
     if (!m) return;
     e.preventDefault();
     if (m[1] === data.page && m[2]) location.hash = m[2];
-    else location.href = m[1] + "?hl=" + encodeURIComponent(L.current()) + (m[2] || "");
+    else location.href = m[1] + L.query() + (m[2] || "");
   }
 
   function go(page, id) {
-    location.replace(page + "?hl=" + encodeURIComponent(L.current()) + (id ? "#" + id : ""));
+    location.replace(page + L.query() + (id ? "#" + id : ""));
   }
 
   // ---- an address with a part of the help in it ---------------------------------------------

@@ -393,13 +393,14 @@ class Site:
     def ui_tri(self, key, tag="span"):
         return tri({lang: self.ui[lang][key] for lang in LANGS}, lambda _l, v: esc(v), tag)
 
-    def heading(self, level, ident, title, where, target=None, inner=None):
-        """A heading with its link button; [target] is the page it links to when not this part of this page."""
+    def heading(self, level, ident, title, where, target=None, inner=None, row=""):
+        """A heading with its link button; [target] is the page it links to when not this part of this page,
+        and [row] another class for its row."""
         href = target or f"#{ident}"
         text = inner or tri(title, self.t(where))
         attr = f' id="{ident}" class="anchor-target"' if ident else ""
         return (
-            f'<div class="hrow h{level}row"><h{level}{attr}>{text}</h{level}>'
+            f'<div class="hrow h{level}row{" " + row if row else ""}"><h{level}{attr}>{text}</h{level}>'
             f'<a class="hlink" href="{href}" data-aria="linkTo" aria-label="{esc(self.ui["en"]["linkTo"])}">'
             f'{icon("link")}</a></div>'
         )
@@ -543,7 +544,8 @@ class Site:
             )
         soon = "" if self.complete else f'<p class="soon">{icon("info")}{self.ui_tri("moreSoon")}</p>'
         body = (
-            f'{self.heading(1, None, None, "index", "index.html", self.ui_tri("siteTitle"))}'
+            # site-h1: inside the app, whose top bar already says Help, this heading is for screen readers only.
+            f'{self.heading(1, None, None, "index", "index.html", self.ui_tri("siteTitle"), row="site-h1")}'
             f'<p class="lead">{self.ui_tri("intro")}</p>{soon}'
             f'<div class="cards">{"".join(cards)}</div>'
         )

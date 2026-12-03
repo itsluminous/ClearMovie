@@ -4,7 +4,10 @@
  * unless the reader chose another language here while that same ?lang= was
  * given: then the reader's choice wins. So the help follows the app's
  * language, and a choice made in the help is kept until the app's language
- * changes.
+ * changes. Which ?lang= a choice was made under is this visit's ?lang=, or,
+ * when this visit has lost it, the last ?lang= given here: the app's web view
+ * starts a new visit when the phone turns, with the address but not the
+ * visit's storage.
  *
  * ?hl= is a softer hint: a copied link carries the language it was copied in,
  * and the help's own links carry the language shown (for a WebView without
@@ -14,7 +17,11 @@
  * Otherwise: the language of this visit, then the reader's last choice, then
  * the browser's language. Only the three known codes are ever used; anything
  * else in the address is ignored. The address then keeps only ?hl= of the
- * language shown, so Back and reload keep it even without storage. */
+ * language shown, so Back and reload keep it even without storage.
+ *
+ * ?app=1 says the page is inside the app (the app adds it, never a copied
+ * link): the page then leaves out what the app's own top bar already shows
+ * (help.css, html[data-app]). The address and the help's own links keep it. */
 (function () {
   "use strict";
   var LANGS = ["en", "hi", "hi-Latn"];
@@ -38,11 +45,13 @@
     return "en";
   }
 
-  var param = null, hint = null, url = null;
+  var param = null, hint = null, url = null, inApp = false;
   try {
     url = new URL(window.location.href);
     param = known(url.searchParams.get("lang"));
     hint = known(url.searchParams.get("hl"));
+    inApp = url.searchParams.get("app") === "1";
+    if (url.searchParams.has("app") && !inApp) url.searchParams.delete("app");
   } catch (e) { url = null; }
   var manual = readManual();
   var lang;
@@ -54,6 +63,7 @@
       if (manual) write("localStorage", MANUAL, null);
     }
     write("sessionStorage", BASE, param);
+    write("localStorage", BASE, param);
   } else {
     lang = known(read("sessionStorage", VISIT)) || (manual && manual.lang) || hint || browserLang();
   }
@@ -69,10 +79,13 @@
   var root = document.documentElement;
   root.setAttribute("data-lang", lang);
   root.setAttribute("lang", lang);
+  if (inApp) root.setAttribute("data-app", "");
 
   window.CMHelpLang = {
     langs: LANGS.slice(),
     current: function () { return root.getAttribute("data-lang"); },
+    /** The query a link to another help page carries: the language shown, and ?app=1 inside the app. */
+    query: function () { return "?hl=" + encodeURIComponent(root.getAttribute("data-lang")) + (inApp ? "&app=1" : ""); },
     /** A page brought back from the browser's back-forward cache shows this visit's language. */
     refresh: function () {
       var l = known(read("sessionStorage", VISIT));
@@ -81,7 +94,8 @@
     /** The reader picked a language in the help: show it, and keep it until the app's language changes. */
     choose: function (l) {
       if (!known(l)) return;
-      write("localStorage", MANUAL, JSON.stringify({ lang: l, base: known(read("sessionStorage", BASE)) }));
+      var base = known(read("sessionStorage", BASE)) || known(read("localStorage", BASE));
+      write("localStorage", MANUAL, JSON.stringify({ lang: l, base: base }));
       write("sessionStorage", VISIT, l);
       try { url = new URL(window.location.href); } catch (e) { url = null; }
       keepInAddress(l);

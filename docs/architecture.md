@@ -1131,8 +1131,10 @@ the screen; the playhead is saved by `EditorViewModel`.
 - **In-app help.** Home's "?" (left of Settings) and the editor's More
   options > Help open `HelpRoute`, a web view of the help the website
   publishes from `help/` (help/README.md), at
-  `https://itsluminous.github.io/ClearMovie/help/index.html?lang=<language>`
-  (the editor's opens its chapter, `arrange.html`). The language is the one
+  `https://itsluminous.github.io/ClearMovie/help/index.html?lang=<language>&app=1`
+  (the editor's opens its chapter, `arrange.html`); `app=1` makes the page
+  leave out its own title and heading link buttons, which repeat the
+  screen's top bar. The language is the one
   the app's screens show, mapped to `en`, `hi` or `hi-Latn`
   (`HelpPages.language`); a language picked in the help's own menu lasts until
   the app's language changes. A web view does not obey the network security

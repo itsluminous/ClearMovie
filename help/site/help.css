@@ -68,6 +68,14 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .search .clear { position: absolute; right: 4px; top: 4px; }
 .clear[hidden] { display: none; }
 
+/* ---- inside the app (?app=1, help/site/lang.js) ---- */
+/* The app's top bar already says Help and goes back, so the page leaves out its own title, and the
+ * heading link buttons, which copy a public address for a message. Language, search and topics stay. */
+html[data-app] .brand, html[data-app] .hlink { display: none; }
+html[data-app] .lang { margin-left: auto; }
+html[data-app] .site-h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html[data-app] .site-h1 + .lead { margin-top: 16px; }
+
 /* ---- search results ---- */
 .results { max-width: 760px; margin: 0 auto; padding: 16px; border-bottom: 1px solid var(--line); }
 .results[hidden], .missing[hidden], .toast[hidden] { display: none; }
