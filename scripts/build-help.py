@@ -39,7 +39,7 @@ DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 TOKEN = re.compile(r"\[\[(.+?)\]\]")
 PLACEHOLDER = re.compile(r"%(\d+\$)?[-#+ 0,(]*\d*(\.\d+)?[a-zA-Z%]")
 # Ids the pages use themselves: a section may not take one.
-RESERVED = {"top", "main", "results", "results-list", "results-none", "missing", "toast", "toast-text",
+RESERVED = {"top", "main", "results", "results-list", "results-none", "results-failed", "results-head", "missing", "toast", "toast-text",
             "toast-link", "toast-close", "q", "q-clear", "lang-select", "search-form", "cm-data", "index"}
 MARKER = ".built-by-build-help"
 
@@ -231,7 +231,8 @@ def picture_inputs(spec, strings):
     language, the app strings its marks look for. help-annotate.py stores it; the build compares."""
     import hashlib
 
-    body = {k: v for k, v in spec.items() if k != "takenFrom"}
+    # The alt text never reaches the pixels, so it may change without drawing again.
+    body = {k: v for k, v in spec.items() if k not in ("takenFrom", "alt")}
     keys = sorted(
         {m["target"][k] for m in spec.get("marks", []) for k in ("string", "contains") if k in m.get("target", {})}
     )
@@ -482,7 +483,7 @@ class Site:
   </form>
 </div>
 <div class="results" id="results" hidden>
-  <p class="rhead">{self.ui_tri("results")}</p>
+  <p class="rhead" id="results-head">{self.ui_tri("results")}</p>
   <ol id="results-list"></ol>
   <p id="results-none" class="none" hidden>{self.ui_tri("noResults")}</p>
   <p id="results-failed" class="none" hidden>{self.ui_tri("searchFailed")}</p>
@@ -542,7 +543,7 @@ class Site:
             )
         soon = "" if self.complete else f'<p class="soon">{icon("info")}{self.ui_tri("moreSoon")}</p>'
         body = (
-            f'<h1>{self.ui_tri("siteTitle")}</h1>'
+            f'{self.heading(1, None, None, "index", "index.html", self.ui_tri("siteTitle"))}'
             f'<p class="lead">{self.ui_tri("intro")}</p>{soon}'
             f'<div class="cards">{"".join(cards)}</div>'
         )

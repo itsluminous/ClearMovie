@@ -9,7 +9,7 @@
   var ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
   var $ = function (id) { return document.getElementById(id); };
   var select = $("lang-select"), q = $("q"), clear = $("q-clear");
-  var results = $("results"), list = $("results-list"), none = $("results-none"), failed = $("results-failed");
+  var results = $("results"), list = $("results-list"), none = $("results-none"), failed = $("results-failed"), rhead = $("results-head");
   var toast = $("toast"), toastText = $("toast-text"), toastLink = $("toast-link");
   var loading = {}, toastTimer = null, searchTimer = null;
 
@@ -126,6 +126,7 @@
     while (list.firstChild) list.removeChild(list.firstChild);
     if (norm(text).trim().length < 2) { results.hidden = true; return; }
     failed.hidden = index !== null;
+    rhead.hidden = index === null;
     if (index === null) { none.hidden = true; results.hidden = false; return; }
     var terms = norm(text).trim().split(" ");
     var found = [];
@@ -239,7 +240,7 @@
     if (document.getElementById(id)) return;
     // A link to the contents page with a part's id: go to the page that has it.
     withIndex(function (index) {
-      index = index || [];
+      if (index === null) return; // no index (no connection): not a reason to say the part is missing
       for (var i = 0; i < index.length; i++) {
         if (index[i].id === id && /^[a-z0-9-]+\.html$/.test(index[i].page)) {
           go(index[i].page, id);
@@ -256,5 +257,6 @@
 
   applyLang();
   followHash();
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { L.refresh(); applyLang(); } });
   window.addEventListener("hashchange", function () { $("missing").hidden = true; followHash(); });
 })();

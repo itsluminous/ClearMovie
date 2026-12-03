@@ -67,4 +67,16 @@ if [ "${HELP_SKIP_SHOTS:-}" != 1 ]; then
       >"$shots/$folder/build.txt"
   done
 fi
+if [ "${HELP_SKIP_SHOTS:-}" = 1 ]; then
+  # Drawing again from earlier screenshots: only while main's app is still what they show.
+  cd "$root"
+  git fetch -q origin
+  for folder in help-en help-hi help-hl; do
+    taken_main="$(sed -n 's/^origin\/main //p' "$shots/$folder/build.txt" 2>/dev/null)"
+    if [ -z "$taken_main" ] || ! git diff --quiet "$taken_main" origin/main -- app; then
+      echo "Refusing: origin/main changed the app since the screenshots in $shots/$folder were taken. Take them again."
+      exit 2
+    fi
+  done
+fi
 python3 "$root/scripts/help-annotate.py" --shots "$shots" "$@"

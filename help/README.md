@@ -69,7 +69,8 @@ The language shown (`site/lang.js`):
 The in-app screen opens `index.html?lang=<the app's language>`. Its WebView must
 turn DOM storage on so a pick is remembered. Without it the language still holds:
 the address keeps `?hl=` of the language shown (`?lang=` is replaced by it), and
-the help's own links carry it too, so links, Back and reload keep the language.
+the help's own links carry it too, so links and reload keep the language; Back
+returns to a page in the language it had then.
 
 The pick is kept in the browser's own storage on the phone. Nothing is sent
 anywhere: the pages load no fonts, scripts or pictures from other sites, and
@@ -89,10 +90,12 @@ the checkout itself. It then takes screenshots with UxTour (an instrumented test
 `scripts/ux-screens.sh`) in each language, on a phone-sized screen in the light
 theme, and `help-annotate.py` draws every spec in `shots/`, writing the commit the
 screenshots came from into the spec as `takenFrom`, with the `origin/main` they
-contain and a fingerprint of the spec and the app strings it marks. The build
-fails when that fingerprint no longer matches (the spec was edited, or a marked
-string changed), or when a picture has no spec, so a picture never goes out of date
-unnoticed. `commit` may be a branch commit (a part's own test class on top of
+contain and a fingerprint of the spec (all but its `alt`) and the app strings it
+marks. The build fails when that fingerprint no longer matches (the spec was edited,
+or a marked string changed), or when a picture has no spec. A change to how a screen
+looks is not caught this way: whoever changes a screen takes its pictures again.
+`HELP_SKIP_SHOTS=1` draws again from screenshots already taken, and refuses when
+`origin/main` has changed anything under `app/` since they were taken. `commit` may be a branch commit (a part's own test class on top of
 main); `main` is the main it was based on. Beside each
 screenshot UxTour saves what the screen showed as text (`<name>.nodes.json`),
 and a spec finds where to draw by the app's own string, so one spec fits all

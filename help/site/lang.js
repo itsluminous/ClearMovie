@@ -73,6 +73,11 @@
   window.CMHelpLang = {
     langs: LANGS.slice(),
     current: function () { return root.getAttribute("data-lang"); },
+    /** A page brought back from the browser's back-forward cache shows this visit's language. */
+    refresh: function () {
+      var l = known(read("sessionStorage", VISIT));
+      if (l) { root.setAttribute("data-lang", l); root.setAttribute("lang", l); }
+    },
     /** The reader picked a language in the help: show it, and keep it until the app's language changes. */
     choose: function (l) {
       if (!known(l)) return;

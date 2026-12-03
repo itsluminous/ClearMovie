@@ -47,7 +47,7 @@ import re
 import sys
 
 try:
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
 except ImportError:
     sys.exit("help-annotate: needs Pillow (python3 -c 'import PIL')")
 
@@ -61,6 +61,7 @@ MAX_WIDTH = 540
 RADIUS = 26
 RING = 5
 GAP = 10
+CALM = 6  # the most a spot may vary (grey levels, standard deviation) and still be "empty"
 
 
 class SpecError(Exception):
@@ -134,25 +135,28 @@ def find(nodes, target, lang, strings, size, where):
     return (max(l, 0), max(t, 0), min(r, w), min(b, h))
 
 
-def place(box, side, area, others):
-    """Where the number goes: beside the target, inside [area] (the part of the picture kept), and
-    on nothing else the screen shows ([others]: the boxes of other words and buttons), so a number
-    never hides a control the reader is not meant to tap."""
+def place(box, side, area, others, gray):
+    """Where the number goes: beside the target, inside [area], and on nothing else: not on another
+    word or button the screen lists ([others], placed numbers included), and on the calmest pixels
+    of [gray] (the picture in grey), which also keeps it off icons and radio circles the screen dump
+    cannot see. So a number never hides a control the reader is not meant to tap."""
     l, t, r, b = box
     x0, y0, x1, y1 = area
     cy = (t + b) / 2
     cx = (l + r) / 2
     d = RADIUS + GAP
+    m = RADIUS + RING
     options = {
         "left": (l - d, cy),
         "right": (r + d, cy),
         "above": (cx, t - d),
         "below": (cx, b + d),
-        # Inside a wide target (a card), in its empty end.
-        "inside-right": (r - d, cy),
-        "inside-left": (l + d, cy),
+        # Beside the ring, at its ends: for a wide card with no room to its sides.
+        "above-left": (l + m, t - d),
+        "below-left": (l + m, b + d),
+        "above-right": (r - m, t - d),
+        "below-right": (r - m, b + d),
     }
-    m = RADIUS + RING
 
     def fits(p):
         return x0 + m <= p[0] <= x1 - m and y0 + m <= p[1] <= y1 - m
@@ -163,15 +167,19 @@ def place(box, side, area, others):
             max(0, min(cr, o[2]) - max(cl, o[0])) * max(0, min(cb, o[3]) - max(ct, o[1])) for o in others
         )
 
-    order = ([side] if side not in ("auto", None) else []) + [n for n in options if n != side]
+    def busy(p):
+        # How much the picture changes under the number: 0 on a plain background.
+        region = gray.crop((round(p[0] - m), round(p[1] - m), round(p[0] + m), round(p[1] + m)))
+        return ImageStat.Stat(region).stddev[0]
+
+    order = ([side] if side in options else []) + [n for n in options if n != side]
     room = [n for n in order if fits(options[n])]
     if not room:
-        x, y = cx, cy
-    else:
-        # The first side, in order, that covers nothing; else the one that covers least.
-        name = next((n for n in room if covers(options[n]) == 0), min(room, key=lambda n: covers(options[n])))
-        x, y = options[name]
-    return min(max(x, x0 + m), x1 - m), min(max(y, y0 + m), y1 - m)
+        raise SpecError("no room for the number beside its target")
+    # The first side, in order, on nothing listed and on calm pixels; else the least bad one.
+    calm = [n for n in room if covers(options[n]) == 0 and busy(options[n]) < CALM]
+    name = calm[0] if calm else min(room, key=lambda n: (covers(options[n]) > 0, busy(options[n])))
+    return options[name]
 
 
 def draw_marks(image, marks, font):
@@ -210,17 +218,21 @@ def others_than(nodes, target, scale, full):
     return out
 
 
-def content_span(nodes, full, pad):
-    """The part of the screen's height the app's words and buttons take, as fractions, with [pad]."""
-    spans = [
-        n["bounds"] for n in nodes
-        if n.get("app", True) and n.get("visible", True) and (n.get("text") or n.get("desc") or n.get("click"))
-        and (n["bounds"][2] - n["bounds"][0]) * (n["bounds"][3] - n["bounds"][1]) < full[0] * full[1] * 0.9
-    ]
-    if not spans:
+def content_span(image, nodes, scale, pad):
+    """The rows of the picture that differ from the plain background around a box (sampled at the
+    left edge, halfway down), between the status bar and the navigation bar, as fractions, with
+    [pad]. From the pixels, so a box's icon or edge is never cut off."""
+    h = image.height
+    status = max([n["bounds"][3] * scale for n in nodes if not n.get("app", True) and n["bounds"][1] < h * 0.1] or [0])
+    top_limit, bottom_limit = round(status) + 1, round(h * 0.95)
+    background = image.getpixel((2, h // 2))
+    plain = Image.new("RGB", image.size, background)
+    diff = ImageChops.difference(image, plain).convert("L").point(lambda v: 255 if v > 16 else 0)
+    box = diff.crop((0, top_limit, image.width, bottom_limit)).getbbox()
+    if not box:
         return 0.0, 1.0
-    top = min(b[1] for b in spans) / full[1] - pad
-    bottom = max(b[3] for b in spans) / full[1] + pad
+    top = (box[1] + top_limit) / h - pad
+    bottom = (box[3] + top_limit) / h + pad
     return max(0.0, top), min(1.0, bottom)
 
 
@@ -255,22 +267,34 @@ def render(spec_path, shots, strings, font):
         scale = screen.get("scale", image.width / screen["width"])
         full = (screen["width"], screen["height"])
         crop = spec.get("crop") or {}
-        if crop.get("fit") == "content":
-            # From the top of what the screen shows to its bottom, with a margin: for a sheet or a box.
-            top, bottom = content_span(screen["nodes"], full, crop.get("pad", 0.03))
+        fit = crop.get("fit") == "content"
+        if fit:
+            top, bottom = content_span(image, screen["nodes"], scale, crop.get("pad", 0.02))
         else:
             top, bottom = crop.get("top", 0.0), crop.get("bottom", 1.0)
         if not 0 <= top < bottom <= 1:
             raise SpecError(f"{where}: crop needs 0 <= top < bottom <= 1")
         area = (0, round(top * image.height), image.width, round(bottom * image.height))
-        marks = []
+        # A crop to the content grows to take in its numbers; a fixed crop keeps them inside.
+        room = (0, 0, image.width, image.height) if fit else area
+        gray = image.convert("L")
+        marks, placed = [], []
         for i, mark in enumerate(spec.get("marks", [])):
             raw = find(screen["nodes"], mark["target"], lang, strings, full, f"{where} mark {i + 1}")
             box = tuple(v * scale for v in raw)
             if box[3] <= area[1] or box[1] >= area[3]:
                 raise SpecError(f"{where} mark {i + 1}: the target is outside the crop")
-            x, y = place(box, mark.get("side", "auto"), area, others_than(screen["nodes"], raw, scale, full))
+            others = others_than(screen["nodes"], raw, scale, full) + placed
+            try:
+                x, y = place(box, mark.get("side", "auto"), room, others, gray)
+            except SpecError as e:
+                raise SpecError(f"{where} mark {i + 1}: {e}") from e
+            m = RADIUS + RING
+            placed.append((x - m, y - m, x + m, y + m))
             marks.append((box + (x, y), mark.get("n"), mark.get("box", False)))
+            if fit:
+                edge = m + 8
+                area = (0, round(min(area[1], y - edge, box[1] - 12)), image.width, round(max(area[3], y + edge, box[3] + 12)))
         draw_marks(image, marks, font)
         image = image.crop(area)
         if image.width > MAX_WIDTH:
