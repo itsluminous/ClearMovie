@@ -31,8 +31,7 @@
             "en": "Tap [[pack_hindi_hd]] or [[pack_hindi_standard]]. [[pack_hindi_recommended]] is next to the one ClearMovie suggests for your phone, and each says how much it adds to the download.",
             "hi": "[[pack_hindi_hd]] या [[pack_hindi_standard]] दबाइए। ClearMovie आपके फ़ोन के लिए जो सुझाता है, उसके पास [[pack_hindi_recommended]] लिखा है, और हर एक में लिखा है कि वह डाउनलोड में कितना जोड़ता है।",
             "hi-Latn": "[[pack_hindi_hd]] ya [[pack_hindi_standard]] dabaiye. ClearMovie aapke phone ke liye jo suggest karta hai, uske paas [[pack_hindi_recommended]] likha hai, aur har ek me likha hai ki woh download me kitna jodta hai."
-          },
-          "image": "hindi-hd-choice"
+          }
         },
         {
           "wait": true,
@@ -42,9 +41,22 @@
             "hi-Latn": "[[pack_download]] dabaiye, aur intezaar kariye, jaise awaaz pack download karte time."
           },
           "result": {
-            "en": "Once it is added, Hindi recordings have their words found with the one you chose.",
-            "hi": "जुड़ जाने के बाद, हिंदी रिकॉर्डिंग के शब्द आपके चुने हुए से ढूँढे जाएँगे।",
-            "hi-Latn": "Jud jaane ke baad, Hindi recordings ke shabd aapke chune hue se dhoondhe jaayenge."
+            "en": "[[pack_added]] shows at the bottom of the screen when it is added.",
+            "hi": "जुड़ जाने पर स्क्रीन के नीचे [[pack_added]] दिखेगा।",
+            "hi-Latn": "Jud jaane par screen ke neeche [[pack_added]] dikhega."
+          },
+          "image": "hindi-hd-choice"
+        },
+        {
+          "text": {
+            "en": "Tap [[voice_find_words]] again.",
+            "hi": "[[voice_find_words]] फिर से दबाइए।",
+            "hi-Latn": "[[voice_find_words]] phir se dabaiye."
+          },
+          "result": {
+            "en": "Now ClearMovie finds the Hindi words with the one you chose.",
+            "hi": "अब ClearMovie आपके चुने हुए से हिंदी शब्द ढूँढेगा।",
+            "hi-Latn": "Ab ClearMovie aapke chune hue se Hindi shabd dhoondhega."
           }
         }
       ]
@@ -83,9 +95,9 @@
         },
         {
           "text": {
-            "en": "Slide the list up to [[settings_section_storage]]. It has a row [[settings_hindi_hd_title]] and a row [[settings_standard_hindi_title]].",
-            "hi": "सूची को [[settings_section_storage]] तक ऊपर खिसकाइए। उसमें [[settings_hindi_hd_title]] और [[settings_standard_hindi_title]] की पंक्तियाँ हैं।",
-            "hi-Latn": "List ko [[settings_section_storage]] tak upar khiskaiye. Usme [[settings_hindi_hd_title]] aur [[settings_standard_hindi_title]] ki rows hain."
+            "en": "Slide the list up to [[settings_section_storage]]. While [[settings_voice_change]] is on, it has a row [[settings_hindi_hd_title]] and a row [[settings_standard_hindi_title]]. On a phone with less than 4 GB of memory, the [[settings_hindi_hd_title]] row says the phone keeps standard Hindi, and there is nothing to choose.",
+            "hi": "सूची को [[settings_section_storage]] तक ऊपर खिसकाइए। जब [[settings_voice_change]] चालू हो, उसमें [[settings_hindi_hd_title]] और [[settings_standard_hindi_title]] की पंक्तियाँ होती हैं। 4 GB से कम मेमोरी वाले फ़ोन पर [[settings_hindi_hd_title]] की पंक्ति बताती है कि फ़ोन सामान्य हिंदी ही रखेगा, और चुनने को कुछ नहीं होता।",
+            "hi-Latn": "List ko [[settings_section_storage]] tak upar khiskaiye. Jab [[settings_voice_change]] chalu ho, usme [[settings_hindi_hd_title]] aur [[settings_standard_hindi_title]] ki rows hoti hain. 4 GB se kam memory wale phone par [[settings_hindi_hd_title]] ki row batati hai ki phone Normal Hindi hi rakhega, aur chunne ko kuch nahi hota."
           }
         },
         {
@@ -108,9 +120,9 @@
             "hi-Latn": "Dabbe me [[pack_download]] dabaiye."
           },
           "result": {
-            "en": "The row says [[settings_value_downloading]], with a bar. When it is added, Hindi speech recognition uses it.",
-            "hi": "पंक्ति में [[settings_value_downloading]] लिखा आएगा, साथ में एक पट्टी। जुड़ जाने पर हिंदी बोली पहचान उसी से होगी।",
-            "hi-Latn": "Row me [[settings_value_downloading]] likha aayega, saath me ek patti. Jud jaane par Hindi speech recognition usi se hogi."
+            "en": "The row says [[settings_value_downloading]], with a bar. When it is added, the row says whether Hindi speech recognition uses it.",
+            "hi": "पंक्ति में [[settings_value_downloading]] लिखा आएगा, साथ में एक पट्टी। जुड़ जाने पर पंक्ति बताएगी कि हिंदी बोली पहचान उससे होती है या नहीं।",
+            "hi-Latn": "Row me [[settings_value_downloading]] likha aayega, saath me ek patti. Jud jaane par row batayegi ki Hindi speech recognition us se hoti hai ya nahi."
           },
           "image": "hindi-hd-confirm"
         }

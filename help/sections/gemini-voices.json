@@ -21,9 +21,9 @@
       "steps": [
         {
           "text": {
-            "en": "In Settings, turn on [[settings_voice_change]] first, as in Turn on Change voice.",
-            "hi": "सेटिंग्स में पहले [[settings_voice_change]] चालू कीजिए, जैसे आवाज़ बदलना चालू करते समय।",
-            "hi-Latn": "Settings me pehle [[settings_voice_change]] chalu kariye, jaise awaaz badalna chalu karte time."
+            "en": "Open Settings and turn on [[settings_voice_change]], as in Turn on Change voice.",
+            "hi": "सेटिंग्स खोलिए और [[settings_voice_change]] चालू कीजिए, जैसे आवाज़ बदलना चालू करते समय।",
+            "hi-Latn": "Settings kholiye aur [[settings_voice_change]] chalu kariye, jaise awaaz badalna chalu karte time."
           }
         },
         {
@@ -92,6 +92,14 @@
           }
         }
       ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Typed words in a Gemini voice need no voice pack. To say a recording in a Gemini voice, ClearMovie first finds its words on the phone, and that needs the voice pack.",
+        "hi": "Gemini आवाज़ में लिखे शब्दों के लिए आवाज़ पैक नहीं चाहिए। किसी रिकॉर्डिंग को Gemini आवाज़ में बुलवाने के लिए ClearMovie पहले फ़ोन पर उसके शब्द ढूँढता है, और उसके लिए आवाज़ पैक चाहिए।",
+        "hi-Latn": "Gemini awaaz me likhe shabdon ke liye awaaz pack nahi chahiye. Kisi recording ko Gemini awaaz me bulwane ke liye ClearMovie pehle phone par uske shabd dhoondhta hai, aur uske liye awaaz pack chahiye."
+      }
     },
     {
       "type": "note",
