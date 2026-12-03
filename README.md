@@ -77,7 +77,7 @@ clips with a preset called Spasht Dhaara and its caption.
 
 | Record voice | Choose a shape | More options | Settings |
 | :---: | :---: | :---: | :---: |
-| ![Add to a voice row: Music or sound, Record voice while the video plays, or Record from another app](site/screenshots/record-voice.webp) | ![What shape should your video be? Landscape, Portrait or Square](site/screenshots/shape-first.webp) | ![The editor's More options menu as it was before Help came: Rename video, Video shape, Settings and Delete video. Help now comes right after Video shape](site/screenshots/editor-menu.webp) | ![Settings, scrolled to Voice: Change voice on and Gemini voices off, then Storage with a row each for Hindi HD and Standard Hindi, both with Download](site/screenshots/settings.webp) |
+| ![Add to a voice row: Music or sound, Record voice while the video plays, or Record from another app](site/screenshots/record-voice.webp) | ![What shape should your video be? Landscape, Portrait or Square](site/screenshots/shape-first.webp) | ![The editor's More options menu, taken before Help was added: Rename video, Video shape, Settings and Delete video. Help now sits after Video shape](site/screenshots/editor-menu.webp) | ![Settings, scrolled to Voice: Change voice on and Gemini voices off, then Storage with a row each for Hindi HD and Standard Hindi, both with Download](site/screenshots/settings.webp) |
 
 <table>
   <tr><th>Dark theme</th><th>In Hindi</th><th colspan="2">Sideways too</th></tr>
