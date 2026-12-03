@@ -1,0 +1,28 @@
+{
+  "source": "start-home",
+  "display": "detail",
+  "crop": {
+    "top": 0.15,
+    "bottom": 0.265
+  },
+  "alt": {
+    "en": "A preset's card. The pencil button on its right is ringed.",
+    "hi": "एक प्रीसेट का कार्ड। उसकी दाईं तरफ़ पेंसिल वाले बटन पर घेरा है।",
+    "hi-Latn": "Ek preset ka card. Uski right side me pencil wale button par ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "contains": "preset_event_frame_name",
+        "nth": 1
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "3057a350178905646a3e078ad68760e46749f997",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:49Z",
+    "inputs": "9b51aaadcf440570"
+  }
+}

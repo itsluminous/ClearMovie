@@ -1,0 +1,25 @@
+{
+  "source": "start-home",
+  "display": "screen",
+  "alt": {
+    "en": "Home. The gear for [[action_settings]] at the top right is ringed, with the number 1.",
+    "hi": "होम। ऊपर दाईं तरफ़ [[action_settings]] के निशान पर घेरा है, साथ में नंबर 1।",
+    "hi-Latn": "Home. Upar right side me [[action_settings]] ke nishaan par ghera hai, saath me number 1."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "action_settings",
+        "area": "text"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "3057a350178905646a3e078ad68760e46749f997",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:49Z",
+    "inputs": "6061527b48ac4b0d"
+  }
+}

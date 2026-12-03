@@ -1,0 +1,20 @@
+{
+  "source": "start-settings-about",
+  "display": "detail",
+  "crop": {
+    "top": 0.6,
+    "bottom": 0.84
+  },
+  "alt": {
+    "en": "[[settings_section_storage]] in [[settings_title]]: [[settings_storage_presets]], [[settings_storage_copied]] and [[settings_storage_cache]], each with its size on the right.",
+    "hi": "[[settings_title]] में [[settings_section_storage]]: [[settings_storage_presets]], [[settings_storage_copied]] और [[settings_storage_cache]], हर एक के साथ दाईं तरफ़ उसका साइज़।",
+    "hi-Latn": "[[settings_title]] me [[settings_section_storage]]: [[settings_storage_presets]], [[settings_storage_copied]] aur [[settings_storage_cache]], har ek ke saath right side me uska size."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "3057a350178905646a3e078ad68760e46749f997",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:49Z",
+    "inputs": "c7d8d120c79b015e"
+  }
+}

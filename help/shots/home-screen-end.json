@@ -1,0 +1,20 @@
+{
+  "source": "start-home",
+  "display": "detail",
+  "crop": {
+    "top": 0.26,
+    "bottom": 0.48
+  },
+  "alt": {
+    "en": "The two cards below the presets: [[home_start_blank]] and [[preset_new]].",
+    "hi": "प्रीसेट के नीचे के दो कार्ड: [[home_start_blank]] और [[preset_new]]।",
+    "hi-Latn": "Presets ke neeche ke do cards: [[home_start_blank]] aur [[preset_new]]."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "3057a350178905646a3e078ad68760e46749f997",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:49Z",
+    "inputs": "4080cbfc49d18eeb"
+  }
+}

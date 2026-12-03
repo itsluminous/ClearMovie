@@ -1,0 +1,20 @@
+{
+  "source": "start-settings-about",
+  "display": "detail",
+  "crop": {
+    "top": 0.85,
+    "bottom": 0.98
+  },
+  "alt": {
+    "en": "[[settings_section_about]] at the end of [[settings_title]]: the version line, with [[settings_version_link]] under it.",
+    "hi": "[[settings_title]] के आख़िर में [[settings_section_about]]: वर्शन वाली लाइन, उसके नीचे [[settings_version_link]]।",
+    "hi-Latn": "[[settings_title]] ke aakhir me [[settings_section_about]]: version wali line, uske neeche [[settings_version_link]]."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "3057a350178905646a3e078ad68760e46749f997",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:49Z",
+    "inputs": "d65f29a751de9fce"
+  }
+}

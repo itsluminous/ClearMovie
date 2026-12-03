@@ -1,0 +1,16 @@
+{
+  "source": "start-home-new",
+  "display": "screen",
+  "alt": {
+    "en": "Home when ClearMovie is new: [[home_new_video]] with [[preset_new]] and [[home_start_blank]], then [[home_my_videos]] with [[home_empty_title]].",
+    "hi": "ClearMovie नया होने पर होम: [[home_new_video]] के नीचे [[preset_new]] और [[home_start_blank]], फिर [[home_my_videos]] के नीचे [[home_empty_title]]।",
+    "hi-Latn": "ClearMovie naya hone par Home: [[home_new_video]] ke neeche [[preset_new]] aur [[home_start_blank]], phir [[home_my_videos]] ke neeche [[home_empty_title]]."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "3057a350178905646a3e078ad68760e46749f997",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:49Z",
+    "inputs": "0655ed53a6e45758"
+  }
+}

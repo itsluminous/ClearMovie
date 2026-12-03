@@ -1,0 +1,20 @@
+{
+  "source": "settings",
+  "display": "detail",
+  "crop": {
+    "top": 0.1,
+    "bottom": 0.325
+  },
+  "alt": {
+    "en": "[[settings_section_theme]] in [[settings_title]]: [[theme_system]], [[theme_light]] and [[theme_dark]], each with a round button on the left.",
+    "hi": "[[settings_title]] में [[settings_section_theme]]: [[theme_system]], [[theme_light]] और [[theme_dark]], हर एक के बाईं तरफ़ एक गोल बटन।",
+    "hi-Latn": "[[settings_title]] me [[settings_section_theme]]: [[theme_system]], [[theme_light]] aur [[theme_dark]], har ek ke left side me ek gol button."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "3057a350178905646a3e078ad68760e46749f997",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:49Z",
+    "inputs": "4594a4b8bd315532"
+  }
+}
