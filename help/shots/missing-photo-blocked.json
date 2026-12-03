@@ -8,8 +8,8 @@
   },
   "marks": [],
   "crop": {
-    "top": 0.36,
-    "bottom": 0.66
+    "top": 0.3,
+    "bottom": 0.68
   },
   "takenFrom": {
     "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
