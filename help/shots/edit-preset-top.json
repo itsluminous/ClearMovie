@@ -1,0 +1,24 @@
+{
+  "source": "mp-preset-edit",
+  "display": "screen",
+  "alt": {
+    "en": "[[preset_edit]]: the name, then [[preset_caption_title]] with a picture of the frame and a caption on it. [[preset_caption_change]] is ringed, with the number 3.",
+    "hi": "[[preset_edit]]: नाम, फिर [[preset_caption_title]], फ़्रेम की तस्वीर और उस पर एक कैप्शन के साथ। [[preset_caption_change]] पर घेरा है, साथ में नंबर 3।",
+    "hi-Latn": "[[preset_edit]]: naam, phir [[preset_caption_title]], frame ki tasveer aur us par ek caption ke saath. [[preset_caption_change]] par ghera hai, saath me number 3."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "preset_caption_change"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "77fd44f3fd613351"
+  }
+}

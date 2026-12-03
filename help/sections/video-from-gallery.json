@@ -1,0 +1,132 @@
+{
+  "id": "video-from-gallery",
+  "title": {
+    "en": "Make a video from your gallery",
+    "hi": "गैलरी से वीडियो बनाइए",
+    "hi-Latn": "Gallery se video banaiye"
+  },
+  "summary": {
+    "en": "Choose photos and videos in the phone's gallery and send them to ClearMovie. They go into the video in the order they were taken.",
+    "hi": "फ़ोन की गैलरी में फ़ोटो और वीडियो चुनिए और उन्हें ClearMovie में भेजिए। वे उसी क्रम में वीडियो में आते हैं जिसमें खींचे गए थे।",
+    "hi-Latn": "Phone ki gallery me photos aur videos chuniye aur unhe ClearMovie me bhejiye. Woh usi order me video me aate hain jisme kheenche gaye the."
+  },
+  "keywords": {
+    "en": "gallery photos share send to clearmovie open video add",
+    "hi": "गैलरी फ़ोटो शेयर भेजना जोड़ना",
+    "hi-Latn": "gallery photos share bhejna add"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Open the phone's gallery (Photos or Gallery).",
+            "hi": "फ़ोन की गैलरी खोलिए (Photos या Gallery)।",
+            "hi-Latn": "Phone ki gallery kholiye (Photos ya Gallery)."
+          }
+        },
+        {
+          "text": {
+            "en": "Hold your finger on the first photo or video until a tick shows. Then tap each of the others you want.",
+            "hi": "पहली फ़ोटो या वीडियो पर उँगली रखे रहिए, जब तक सही का निशान न दिखे। फिर बाकी जो चाहिए, हर एक को दबाइए।",
+            "hi-Latn": "Pehli photo ya video par ungli rakhe rahiye, jab tak tick na dikhe. Phir baaki jo chahiye, har ek ko dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Share\"]] [[icon:share]].",
+            "hi": "[[\"शेयर\"]] [[icon:share]] दबाइए।",
+            "hi-Latn": "[[\"Share\"]] [[icon:share]] dabaiye."
+          },
+          "result": {
+            "en": "A list of apps opens.",
+            "hi": "ऐप्स की एक सूची खुलेगी।",
+            "hi-Latn": "Apps ki ek list khulegi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"ClearMovie\"]] in the list. If you can't see it, slide the list up.",
+            "hi": "सूची में [[\"ClearMovie\"]] दबाइए। न दिखे, तो सूची को ऊपर खिसकाइए।",
+            "hi-Latn": "List me [[\"ClearMovie\"]] dabaiye. Na dikhe, toh list ko upar khiskaiye."
+          },
+          "result": {
+            "en": "ClearMovie opens: [[share_choose_preset]].",
+            "hi": "ClearMovie खुलेगा: [[share_choose_preset]]।",
+            "hi-Latn": "ClearMovie khulega: [[share_choose_preset]]."
+          }
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Wait while [[share_getting_ready]] shows. It takes a few seconds, longer for many videos.",
+            "hi": "जब तक [[share_getting_ready]] दिखे, इंतज़ार कीजिए। इसमें कुछ सेकंड लगते हैं, बहुत सारे वीडियो हों तो ज़्यादा।",
+            "hi-Latn": "Jab tak [[share_getting_ready]] dikhe, intezaar kariye. Isme kuch second lagte hain, bahut saare videos hon toh zyada."
+          },
+          "result": {
+            "en": "The presets show, with how many photos and videos are ready.",
+            "hi": "प्रीसेट दिखेंगे, साथ में कितनी फ़ोटो और वीडियो तैयार हैं।",
+            "hi-Latn": "Presets dikhenge, saath me kitni photos aur videos taiyaar hain."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap your preset, or [[home_start_blank]].",
+            "hi": "अपना प्रीसेट दबाइए, या [[home_start_blank]]।",
+            "hi-Latn": "Apna preset dabaiye, ya [[home_start_blank]]."
+          },
+          "result": {
+            "en": "The editor opens with your photos and videos. Without a preset, it first asks what shape the video should be.",
+            "hi": "एडिटर आपकी फ़ोटो और वीडियो के साथ खुलेगा। बिना प्रीसेट के, पहले पूछेगा कि वीडियो किस आकृति का हो।",
+            "hi-Latn": "Editor aapki photos aur videos ke saath khulega. Bina preset ke, pehle poochhega ki video kis shape ka ho."
+          },
+          "image": "video-from-gallery-pick"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The first time, ClearMovie may ask to see your photos and videos before it shows the presets: see the chapter \"Getting started\".",
+        "hi": "पहली बार, प्रीसेट दिखाने से पहले ClearMovie आपकी फ़ोटो और वीडियो देखने की इजाज़त माँग सकता है: देखिए अध्याय \"शुरुआत\"।",
+        "hi-Latn": "Pehli baar, presets dikhane se pehle ClearMovie aapki photos aur videos dekhne ki ijaazat maang sakta hai: dekhiye chapter \"Shuruaat\"."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "add-to-open-video",
+      "title": {
+        "en": "When a video is already open",
+        "hi": "जब कोई वीडियो पहले से खुला हो",
+        "hi-Latn": "Jab koi video pehle se khula ho"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "If a video is open in ClearMovie when you share, it asks [[share_add_title]] To add them to that video, tap [[share_add_here]].",
+            "hi": "शेयर करते समय ClearMovie में कोई वीडियो खुला हो, तो वह पूछेगा: [[share_add_title]] उसी वीडियो में जोड़ने के लिए [[share_add_here]] दबाइए।",
+            "hi-Latn": "Share karte waqt ClearMovie me koi video khula ho, toh woh poochhega: [[share_add_title]] Usi video me add karne ke liye [[share_add_here]] dabaiye."
+          },
+          "result": {
+            "en": "[[share_added_title]] shows. They are after the video's last photo or video.",
+            "hi": "[[share_added_title]] दिखेगा। वे वीडियो की आख़िरी फ़ोटो या वीडियो के बाद हैं।",
+            "hi-Latn": "[[share_added_title]] dikhega. Woh video ki aakhri photo ya video ke baad hain."
+          },
+          "image": "video-from-gallery-open"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To make a new video with them instead, tap [[share_start_new]] and choose a preset as above. The open video stays under [[home_my_videos]], as it was.",
+        "hi": "इनसे नया वीडियो बनाना हो, तो [[share_start_new]] दबाइए और ऊपर की तरह प्रीसेट चुनिए। खुला हुआ वीडियो जैसा था, वैसा ही [[home_my_videos]] में रहेगा।",
+        "hi-Latn": "Inse naya video banana ho, toh [[share_start_new]] dabaiye aur upar ki tarah preset chuniye. Khula hua video jaisa tha, waisa hi [[home_my_videos]] me rahega."
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "source": "mp-preset-caption",
+  "display": "screen",
+  "alt": {
+    "en": "[[preset_caption_change]]: the picture with its caption, and the tabs [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] and [[action_animation]]. [[action_done]] is ringed.",
+    "hi": "[[preset_caption_change]]: कैप्शन वाली तस्वीर, और टैब [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] और [[action_animation]]। [[action_done]] पर घेरा है।",
+    "hi-Latn": "[[preset_caption_change]]: caption wali tasveer, aur tabs [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] aur [[action_animation]]. [[action_done]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 6,
+      "target": {
+        "string": "action_done"
+      },
+      "box": true,
+      "side": {
+        "all": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "404f914597d5181e"
+  }
+}

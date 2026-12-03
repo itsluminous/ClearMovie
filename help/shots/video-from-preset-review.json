@@ -1,0 +1,27 @@
+{
+  "source": "mp-review",
+  "display": "screen",
+  "alt": {
+    "en": "[[review_title]], with the intro and the frame, each with [[action_play]], [[action_replace]] and [[review_skip]]. [[action_next]] at the bottom is ringed.",
+    "hi": "[[review_title]], इंट्रो और फ़्रेम के साथ, हर एक पर [[action_play]], [[action_replace]] और [[review_skip]]। नीचे [[action_next]] पर घेरा है।",
+    "hi-Latn": "[[review_title]], intro aur frame ke saath, har ek par [[action_play]], [[action_replace]] aur [[review_skip]]. Neeche [[action_next]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "action_next"
+      },
+      "box": true,
+      "side": {
+        "all": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "3956e5d6a8701dc4"
+  }
+}

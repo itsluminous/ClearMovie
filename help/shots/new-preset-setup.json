@@ -1,0 +1,25 @@
+{
+  "source": "mp-preset-setup",
+  "display": "screen",
+  "alt": {
+    "en": "[[preset_guide_title]], then [[preset_setup_title]] with a card for each part. [[preset_choose_file]] on the [[preset_slot_intro]] card is ringed, with the number 2.",
+    "hi": "[[preset_guide_title]], फिर [[preset_setup_title]], हर हिस्से के कार्ड के साथ। [[preset_slot_intro]] वाले कार्ड का [[preset_choose_file]] पर घेरा है, साथ में नंबर 2।",
+    "hi-Latn": "[[preset_guide_title]], phir [[preset_setup_title]], har hisse ke card ke saath. [[preset_slot_intro]] wale card ka [[preset_choose_file]] par ghera hai, saath me number 2."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "preset_choose_file",
+        "nth": 0
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "2622e6d1b38cb5bd"
+  }
+}

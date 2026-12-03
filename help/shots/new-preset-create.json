@@ -1,0 +1,27 @@
+{
+  "source": "mp-preset-create-end",
+  "display": "screen",
+  "alt": {
+    "en": "[[preset_new]], at its end: [[preset_fit_title]] and [[preset_copy_title]], switched off. [[preset_create]] at the bottom is ringed.",
+    "hi": "[[preset_new]], आख़िर में: [[preset_fit_title]] और [[preset_copy_title]], बंद। नीचे [[preset_create]] पर घेरा है।",
+    "hi-Latn": "[[preset_new]], aakhir me: [[preset_fit_title]] aur [[preset_copy_title]], band. Neeche [[preset_create]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 8,
+      "target": {
+        "string": "preset_create"
+      },
+      "box": true,
+      "side": {
+        "all": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "8780cb43cb516d27"
+  }
+}

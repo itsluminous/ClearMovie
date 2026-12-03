@@ -1,0 +1,16 @@
+{
+  "source": "mp-frame-colour",
+  "display": "screen",
+  "alt": {
+    "en": "[[frame_look_title]], [[action_key_colour]]: the frame with its green window shown as grey squares, then [[frame_look_picked]] and [[frame_look_amount]].",
+    "hi": "[[frame_look_title]], [[action_key_colour]]: फ़्रेम, उसकी हरी खिड़की स्लेटी खानों के रूप में, फिर [[frame_look_picked]] और [[frame_look_amount]]।",
+    "hi-Latn": "[[frame_look_title]], [[action_key_colour]]: frame, uski hari khidki grey khaanon ki tarah, phir [[frame_look_picked]] aur [[frame_look_amount]]."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "1fdc0bb3f3d1143b"
+  }
+}

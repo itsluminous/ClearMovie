@@ -1,0 +1,27 @@
+{
+  "source": "mp-home",
+  "display": "screen",
+  "alt": {
+    "en": "Home: the preset [[preset_event_frame_name]], [[home_start_blank]] and [[preset_new]]. The [[preset_event_frame_name]] card is ringed.",
+    "hi": "होम: प्रीसेट [[preset_event_frame_name]], [[home_start_blank]] और [[preset_new]]। [[preset_event_frame_name]] वाले कार्ड पर घेरा है।",
+    "hi-Latn": "Home: preset [[preset_event_frame_name]], [[home_start_blank]] aur [[preset_new]]. [[preset_event_frame_name]] wale card par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "preset_event_frame_name"
+      },
+      "box": true,
+      "side": {
+        "all": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "22f69e5017eacc22"
+  }
+}

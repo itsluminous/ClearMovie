@@ -1,0 +1,103 @@
+{
+  "id": "video-from-preset",
+  "title": {
+    "en": "Make a video with a preset",
+    "hi": "प्रीसेट से वीडियो बनाइए",
+    "hi-Latn": "Preset se video banaiye"
+  },
+  "summary": {
+    "en": "A preset puts your intro, frame and ending into the video for you. You only choose the photos and videos.",
+    "hi": "प्रीसेट आपके लिए इंट्रो, फ़्रेम और अंत वीडियो में डाल देता है। आपको सिर्फ़ फ़ोटो और वीडियो चुनने हैं।",
+    "hi-Latn": "Preset aapke liye intro, frame aur ending video me daal deta hai. Aapko sirf photos aur videos chunne hain."
+  },
+  "keywords": {
+    "en": "new video start preset photos videos choose pick event",
+    "hi": "नया वीडियो शुरू प्रीसेट फ़ोटो चुनना",
+    "hi-Latn": "naya video shuru preset photos chunna"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, under [[home_new_video]], tap the card with your preset's name. In the picture it is [[preset_event_frame_name]].",
+            "hi": "होम पर, [[home_new_video]] के नीचे, अपने प्रीसेट के नाम वाला कार्ड दबाइए। तस्वीर में यह [[preset_event_frame_name]] है।",
+            "hi-Latn": "Home par, [[home_new_video]] ke neeche, apne preset ke naam wala card dabaiye. Tasveer me yeh [[preset_event_frame_name]] hai."
+          },
+          "result": {
+            "en": "[[review_title]] opens, with a card for each part the preset adds.",
+            "hi": "[[review_title]] खुलेगा, प्रीसेट के हर हिस्से का एक कार्ड।",
+            "hi-Latn": "[[review_title]] khulega, preset ke har hisse ka ek card."
+          },
+          "image": "video-from-preset-home"
+        },
+        {
+          "text": {
+            "en": "Look at the parts: the intro, the frame and the ending. Then tap [[action_next]] at the bottom.",
+            "hi": "हिस्से देखिए: इंट्रो, फ़्रेम और अंत। फिर नीचे [[action_next]] दबाइए।",
+            "hi-Latn": "Hisse dekhiye: intro, frame aur ending. Phir neeche [[action_next]] dabaiye."
+          },
+          "result": {
+            "en": "The phone's list of photos and videos opens.",
+            "hi": "फ़ोन की फ़ोटो और वीडियो की सूची खुलेगी।",
+            "hi-Latn": "Phone ki photos aur videos ki list khulegi."
+          },
+          "image": "video-from-preset-review"
+        },
+        {
+          "text": {
+            "en": "Tap each photo and video you want in your video. A tick shows on each one you choose.",
+            "hi": "वीडियो में जो-जो फ़ोटो और वीडियो चाहिए, हर एक को दबाइए। चुनी हुई हर चीज़ पर सही का निशान दिखेगा।",
+            "hi-Latn": "Video me jo photos aur videos chahiye, har ek ko dabaiye. Chuni hui har cheez par tick dikhega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the button at the bottom of the list that adds them.",
+            "hi": "सूची के नीचे जोड़ने वाला बटन दबाइए।",
+            "hi-Latn": "List ke neeche add karne wala button dabaiye."
+          }
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Wait while [[pick_adding]] shows. It takes a few seconds, a little longer for many videos.",
+            "hi": "जब तक [[pick_adding]] दिखे, इंतज़ार कीजिए। इसमें कुछ सेकंड लगते हैं, बहुत सारे वीडियो हों तो थोड़ा ज़्यादा।",
+            "hi-Latn": "Jab tak [[pick_adding]] dikhe, intezaar kariye. Isme kuch second lagte hain, bahut saare videos hon toh thoda zyada."
+          },
+          "result": {
+            "en": "The editor opens. Your photos and videos are in a row after the intro, and the frame runs over them.",
+            "hi": "एडिटर खुलेगा। आपकी फ़ोटो और वीडियो इंट्रो के बाद एक लाइन में हैं, और फ़्रेम उनके ऊपर चलता है।",
+            "hi-Latn": "Editor khulega. Aapki photos aur videos intro ke baad ek line me hain, aur frame unke upar chalta hai."
+          },
+          "image": "video-from-preset-editor"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To change the intro, frame or ending for this video only, use the buttons on its card before you tap [[action_next]]. See \"Change the intro, frame or ending for one video\".",
+        "hi": "सिर्फ़ इस वीडियो के लिए इंट्रो, फ़्रेम या अंत बदलना हो, तो [[action_next]] दबाने से पहले उसके कार्ड के बटन इस्तेमाल कीजिए। देखिए \"एक वीडियो के लिए इंट्रो, फ़्रेम या अंत बदलिए\"।",
+        "hi-Latn": "Sirf is video ke liye intro, frame ya ending badalni ho, toh [[action_next]] dabane se pehle uske card ke buttons use kariye. Dekhiye \"Ek video ke liye intro, frame ya ending badaliye\"."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If the card says [[home_preset_needs_setup]], the preset's files are not chosen yet. Tap the card: [[preset_setup_title]] opens. Choose each file as \"Make your own preset\" shows, then tap [[action_next]] at the bottom.",
+        "hi": "अगर कार्ड पर [[home_preset_needs_setup]] लिखा है, तो प्रीसेट की फ़ाइलें अभी नहीं चुनी गईं। कार्ड दबाइए: [[preset_setup_title]] खुलेगा। हर फ़ाइल वैसे चुनिए जैसे \"अपना प्रीसेट बनाइए\" में बताया है, फिर नीचे [[action_next]] दबाइए।",
+        "hi-Latn": "Agar card par [[home_preset_needs_setup]] likha hai, toh preset ki files abhi nahi chuni gayi. Card dabaiye: [[preset_setup_title]] khulega. Har file waise chuniye jaise \"Apna preset banaiye\" me bataya hai, phir neeche [[action_next]] dabaiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The order of the photos and videos can be changed later in the editor. The first time, ClearMovie asks to see your photos and videos before the list opens: see the chapter \"Getting started\".",
+        "hi": "फ़ोटो और वीडियो का क्रम बाद में एडिटर में बदल सकते हैं। पहली बार, सूची खुलने से पहले ClearMovie आपकी फ़ोटो और वीडियो देखने की इजाज़त माँगता है: देखिए अध्याय \"शुरुआत\"।",
+        "hi-Latn": "Photos aur videos ka order baad me editor me badal sakte hain. Pehli baar, list khulne se pehle ClearMovie aapki photos aur videos dekhne ki ijaazat maangta hai: dekhiye chapter \"Shuruaat\"."
+      }
+    }
+  ]
+}

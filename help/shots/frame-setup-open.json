@@ -1,0 +1,24 @@
+{
+  "source": "mp-setup-ready",
+  "display": "screen",
+  "alt": {
+    "en": "[[preset_setup_title]] with every part [[preset_slot_ready]]. [[preset_slot_frame_look]] on the [[preset_slot_frame]] card is ringed, with the number 3.",
+    "hi": "[[preset_setup_title]], हर हिस्सा [[preset_slot_ready]]। [[preset_slot_frame]] वाले कार्ड का [[preset_slot_frame_look]] पर घेरा है, साथ में नंबर 3।",
+    "hi-Latn": "[[preset_setup_title]], har hissa [[preset_slot_ready]]. [[preset_slot_frame]] wale card ka [[preset_slot_frame_look]] par ghera hai, saath me number 3."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "preset_slot_frame_look"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "87fbecc2899cf330"
+  }
+}

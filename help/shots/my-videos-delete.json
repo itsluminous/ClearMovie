@@ -1,0 +1,27 @@
+{
+  "source": "mp-delete-video",
+  "display": "screen",
+  "alt": {
+    "en": "The question [[editor_delete_title]] with [[action_cancel]] and [[action_delete]]. [[action_delete]] is ringed.",
+    "hi": "सवाल [[editor_delete_title]] साथ में [[action_cancel]] और [[action_delete]]। [[action_delete]] पर घेरा है।",
+    "hi-Latn": "Sawaal [[editor_delete_title]] Saath me [[action_cancel]] aur [[action_delete]]. [[action_delete]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "action_delete"
+      },
+      "box": true,
+      "side": {
+        "all": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "fed5fea081f3a988"
+  }
+}

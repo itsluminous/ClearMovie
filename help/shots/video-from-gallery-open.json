@@ -1,0 +1,24 @@
+{
+  "source": "mp-share-open",
+  "display": "screen",
+  "alt": {
+    "en": "[[share_add_title]] with [[share_add_here]], [[share_start_new]] and [[action_cancel]]. [[share_add_here]] is ringed, with the number 1.",
+    "hi": "[[share_add_title]] साथ में [[share_add_here]], [[share_start_new]] और [[action_cancel]]। [[share_add_here]] पर घेरा है, साथ में नंबर 1।",
+    "hi-Latn": "[[share_add_title]] Saath me [[share_add_here]], [[share_start_new]] aur [[action_cancel]]. [[share_add_here]] par ghera hai, saath me number 1."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "share_add_here"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "1609770723d89ac2"
+  }
+}

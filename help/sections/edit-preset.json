@@ -1,0 +1,121 @@
+{
+  "id": "edit-preset",
+  "title": {
+    "en": "Change a preset",
+    "hi": "प्रीसेट बदलिए",
+    "hi-Latn": "Preset badaliye"
+  },
+  "summary": {
+    "en": "Change a preset's name, the style its new captions start with, and how new photos and videos start in its videos.",
+    "hi": "प्रीसेट का नाम बदलिए, नए कैप्शन किस स्टाइल से शुरू हों, और उसके वीडियो में नई फ़ोटो और वीडियो कैसे शुरू हों।",
+    "hi-Latn": "Preset ka naam badaliye, naye captions kis style se shuru hon, aur uske videos me nayi photos aur videos kaise shuru hon."
+  },
+  "keywords": {
+    "en": "edit preset change name caption style font colour fill fit animation transition files",
+    "hi": "प्रीसेट बदलना नाम कैप्शन स्टाइल फ़ॉन्ट रंग एनिमेशन ट्रांज़िशन फ़ाइलें",
+    "hi-Latn": "preset badalna edit naam caption style font rang animation transition files"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, on your preset's card, tap the pencil at its right end.",
+            "hi": "होम पर, अपने प्रीसेट के कार्ड के दाएँ सिरे पर पेंसिल दबाइए।",
+            "hi-Latn": "Home par, apne preset ke card ke right end par pencil dabaiye."
+          },
+          "result": {
+            "en": "[[preset_edit]] opens.",
+            "hi": "[[preset_edit]] खुलेगा।",
+            "hi-Latn": "[[preset_edit]] khulega."
+          },
+          "image": "edit-preset-home"
+        },
+        {
+          "text": {
+            "en": "To give it another name, tap [[preset_name_label]] and type it.",
+            "hi": "दूसरा नाम देना हो, तो [[preset_name_label]] दबाइए और नाम लिखिए।",
+            "hi-Latn": "Doosra naam dena ho, toh [[preset_name_label]] dabaiye aur naam likhiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Under [[preset_caption_title]], tap [[preset_caption_change]].",
+            "hi": "[[preset_caption_title]] के नीचे [[preset_caption_change]] दबाइए।",
+            "hi-Latn": "[[preset_caption_title]] ke neeche [[preset_caption_change]] dabaiye."
+          },
+          "result": {
+            "en": "A picture of the frame with a caption on it, and the tabs [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] and [[action_animation]].",
+            "hi": "फ़्रेम की तस्वीर, उस पर एक कैप्शन, और टैब [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] और [[action_animation]]।",
+            "hi-Latn": "Frame ki tasveer, us par ek caption, aur tabs [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] aur [[action_animation]]."
+          },
+          "image": "edit-preset-top"
+        },
+        {
+          "text": {
+            "en": "Tap the tab of what to change, for example [[caption_tab_font]].",
+            "hi": "जो बदलना है, उसका टैब दबाइए, जैसे [[caption_tab_font]]।",
+            "hi-Latn": "Jo badalna hai, uska tab dabaiye, jaise [[caption_tab_font]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap your choice. The picture shows how a new caption will look.",
+            "hi": "अपनी पसंद दबाइए। तस्वीर दिखाती है कि नया कैप्शन कैसा दिखेगा।",
+            "hi-Latn": "Apni pasand dabaiye. Tasveer dikhati hai ki naya caption kaisa dikhega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]].",
+            "hi": "[[action_done]] दबाइए।",
+            "hi-Latn": "[[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "[[preset_edit]] shows again.",
+            "hi": "[[preset_edit]] फिर दिखेगा।",
+            "hi-Latn": "[[preset_edit]] phir dikhega."
+          },
+          "image": "edit-preset-caption"
+        },
+        {
+          "text": {
+            "en": "Slide up for the rest: [[preset_fit_title]] for new photos and videos, and [[preset_motion_title]] with [[preset_default_animation]] and [[preset_default_transition]]. Tap any of them to change it. When [[settings_voice_change]] is on in Settings, [[preset_voice_title]] is there too.",
+            "hi": "बाकी के लिए ऊपर खिसकाइए: नई फ़ोटो और वीडियो के लिए [[preset_fit_title]], और [[preset_motion_title]], जिसमें [[preset_default_animation]] और [[preset_default_transition]] हैं। बदलने के लिए इनमें से किसी को भी दबाइए। सेटिंग्स में [[settings_voice_change]] चालू हो, तो [[preset_voice_title]] भी है।",
+            "hi-Latn": "Baaki ke liye upar khiskaiye: nayi photos aur videos ke liye [[preset_fit_title]], aur [[preset_motion_title]], jisme [[preset_default_animation]] aur [[preset_default_transition]] hain. Badalne ke liye inme se kisi ko bhi dabaiye. Settings me [[settings_voice_change]] chalu ho, toh [[preset_voice_title]] bhi hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[preset_save]] at the bottom.",
+            "hi": "नीचे [[preset_save]] दबाइए।",
+            "hi-Latn": "Neeche [[preset_save]] dabaiye."
+          },
+          "result": {
+            "en": "Home opens. New videos made with the preset start this way, and each caption, photo and video can still be changed in the editor.",
+            "hi": "होम खुलेगा। इस प्रीसेट से बने नए वीडियो इसी तरह शुरू होंगे, और हर कैप्शन, फ़ोटो और वीडियो को एडिटर में फिर भी बदल सकते हैं।",
+            "hi-Latn": "Home khulega. Is preset se bane naye videos isi tarah shuru honge, aur har caption, photo aur video ko editor me phir bhi badal sakte hain."
+          },
+          "image": "edit-preset-end"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If you go back without saving, ClearMovie asks: [[preset_discard_title]] Tap [[preset_keep_editing]] to stay, or [[preset_discard]] to leave without your changes.",
+        "hi": "बिना सेव किए वापस जाएँ, तो ClearMovie पूछेगा: [[preset_discard_title]] रुकने के लिए [[preset_keep_editing]] दबाइए, या बदलाव छोड़कर जाने के लिए [[preset_discard]]।",
+        "hi-Latn": "Bina save kiye wapas jaayein, toh ClearMovie poochhega: [[preset_discard_title]] Rukne ke liye [[preset_keep_editing]] dabaiye, ya badlav chhod kar jaane ke liye [[preset_discard]]."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "On a preset you made yourself, [[preset_shape_title]] can be changed until a video uses it. [[preset_files_change]] under [[preset_files_title]] chooses its files again.",
+        "hi": "आपके अपने बनाए प्रीसेट में [[preset_shape_title]] तब तक बदल सकते हैं, जब तक कोई वीडियो उसे इस्तेमाल न करे। [[preset_files_title]] के नीचे [[preset_files_change]] से उसकी फ़ाइलें फिर चुन सकते हैं।",
+        "hi-Latn": "Aapke apne banaye preset me [[preset_shape_title]] tab tak badal sakte hain, jab tak koi video use use na kare. [[preset_files_title]] ke neeche [[preset_files_change]] se uski files phir chun sakte hain."
+      }
+    }
+  ]
+}

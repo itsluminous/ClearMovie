@@ -1,0 +1,25 @@
+{
+  "source": "mp-preset-edit",
+  "display": "screen",
+  "alt": {
+    "en": "[[preset_edit]], with the bin at the top right. The bin, [[preset_delete]] is ringed, with the number 2.",
+    "hi": "[[preset_edit]], ऊपर दाईं तरफ़ कूड़ेदान के साथ। कूड़ेदान, [[preset_delete]] पर घेरा है, साथ में नंबर 2।",
+    "hi-Latn": "[[preset_edit]], upar right side me dustbin ke saath. Dustbin, [[preset_delete]] par ghera hai, saath me number 2."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "preset_delete",
+        "area": "text"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "f5c046e31faae657"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "video-without-preset",
+  "title": {
+    "en": "Make a video without a preset",
+    "hi": "बिना प्रीसेट के वीडियो बनाइए",
+    "hi-Latn": "Bina preset ke video banaiye"
+  },
+  "summary": {
+    "en": "A video of only your own photos and videos, with no intro, frame or ending.",
+    "hi": "सिर्फ़ आपकी अपनी फ़ोटो और वीडियो का वीडियो, बिना इंट्रो, फ़्रेम या अंत के।",
+    "hi-Latn": "Sirf aapki apni photos aur videos ka video, bina intro, frame ya ending ke."
+  },
+  "keywords": {
+    "en": "blank empty plain new video shape landscape portrait square",
+    "hi": "खाली सादा नया वीडियो आकृति लैंडस्केप पोर्ट्रेट चौकोर",
+    "hi-Latn": "khaali saada naya video shape landscape portrait square"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, tap [[home_start_blank]].",
+            "hi": "होम पर [[home_start_blank]] दबाइए।",
+            "hi-Latn": "Home par [[home_start_blank]] dabaiye."
+          },
+          "result": {
+            "en": "The phone's list of photos and videos opens.",
+            "hi": "फ़ोन की फ़ोटो और वीडियो की सूची खुलेगी।",
+            "hi-Latn": "Phone ki photos aur videos ki list khulegi."
+          },
+          "image": "video-without-preset-home"
+        },
+        {
+          "text": {
+            "en": "Tap each photo and video you want in your video. A tick shows on each one you choose.",
+            "hi": "वीडियो में जो-जो फ़ोटो और वीडियो चाहिए, हर एक को दबाइए। चुनी हुई हर चीज़ पर सही का निशान दिखेगा।",
+            "hi-Latn": "Video me jo photos aur videos chahiye, har ek ko dabaiye. Chuni hui har cheez par tick dikhega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the button at the bottom of the list that adds them.",
+            "hi": "सूची के नीचे जोड़ने वाला बटन दबाइए।",
+            "hi-Latn": "List ke neeche add karne wala button dabaiye."
+          }
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Wait while [[pick_adding]] shows. It takes a few seconds, a little longer for many videos.",
+            "hi": "जब तक [[pick_adding]] दिखे, इंतज़ार कीजिए। इसमें कुछ सेकंड लगते हैं, बहुत सारे वीडियो हों तो थोड़ा ज़्यादा।",
+            "hi-Latn": "Jab tak [[pick_adding]] dikhe, intezaar kariye. Isme kuch second lagte hain, bahut saare videos hon toh thoda zyada."
+          },
+          "result": {
+            "en": "The editor opens and asks [[shape_first_title]]",
+            "hi": "एडिटर खुलेगा और पूछेगा: [[shape_first_title]]",
+            "hi-Latn": "Editor khulega aur poochhega: [[shape_first_title]]"
+          }
+        },
+        {
+          "text": {
+            "en": "Choose the shape. ClearMovie has already chosen the one that suits your first photo or video. [[shape_landscape]] is wide, for a TV. [[shape_portrait]] is tall, for a phone held upright. [[shape_square]] is as wide as it is tall.",
+            "hi": "आकृति चुनिए। आपकी पहली फ़ोटो या वीडियो के हिसाब से ClearMovie ने एक पहले से चुन रखी है। [[shape_landscape]] चौड़ा है, टीवी के लिए। [[shape_portrait]] लंबा है, सीधे पकड़े फ़ोन के लिए। [[shape_square]] जितना चौड़ा, उतना ही लंबा।",
+            "hi-Latn": "Shape chuniye. Aapki pehli photo ya video ke hisaab se ClearMovie ne ek pehle se chun rakhi hai. [[shape_landscape]] chauda hai, TV ke liye. [[shape_portrait]] lamba hai, seedhe pakde phone ke liye. [[shape_square]] jitna chauda, utna hi lamba."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_continue]].",
+            "hi": "[[action_continue]] दबाइए।",
+            "hi-Latn": "[[action_continue]] dabaiye."
+          },
+          "result": {
+            "en": "The editor shows your photos and videos in a row, ready to arrange.",
+            "hi": "एडिटर आपकी फ़ोटो और वीडियो एक लाइन में दिखाएगा, सजाने के लिए तैयार।",
+            "hi-Latn": "Editor aapki photos aur videos ek line me dikhayega, sajane ke liye taiyaar."
+          },
+          "image": "video-without-preset-shape"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "You can change the shape later: tap the three dots [[icon:more]] at the top right, then [[editor_menu_shape]].",
+        "hi": "आकृति बाद में भी बदल सकते हैं: ऊपर दाईं तरफ़ तीन बिंदु [[icon:more]] दबाइए, फिर [[editor_menu_shape]]।",
+        "hi-Latn": "Shape baad me bhi badal sakte hain: upar right side me teen dots [[icon:more]] dabaiye, phir [[editor_menu_shape]]."
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "source": "mp-shape-first",
+  "display": "screen",
+  "alt": {
+    "en": "[[shape_first_title]] [[shape_landscape]], [[shape_portrait]] and [[shape_square]], one of them chosen. [[action_continue]] is ringed, with the number 6.",
+    "hi": "[[shape_first_title]] [[shape_landscape]], [[shape_portrait]] और [[shape_square]], इनमें से एक चुना हुआ। [[action_continue]] पर घेरा है, साथ में नंबर 6।",
+    "hi-Latn": "[[shape_first_title]] [[shape_landscape]], [[shape_portrait]] aur [[shape_square]], inme se ek chuna hua. [[action_continue]] par ghera hai, saath me number 6."
+  },
+  "marks": [
+    {
+      "n": 6,
+      "target": {
+        "string": "action_continue"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "f80a18a3ce7fce1d"
+  }
+}

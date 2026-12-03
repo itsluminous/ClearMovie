@@ -1,0 +1,71 @@
+{
+  "id": "delete-preset",
+  "title": {
+    "en": "Delete a preset",
+    "hi": "प्रीसेट हटाइए",
+    "hi-Latn": "Preset hataiye"
+  },
+  "summary": {
+    "en": "Take a preset off Home when you no longer need it. Videos you already made with it keep working.",
+    "hi": "जब प्रीसेट की ज़रूरत न रहे, उसे होम से हटा दीजिए। इससे पहले बने वीडियो चलते रहेंगे।",
+    "hi-Latn": "Jab preset ki zaroorat na rahe, use Home se hata dijiye. Isse pehle bane videos chalte rahenge."
+  },
+  "keywords": {
+    "en": "delete remove preset bin",
+    "hi": "प्रीसेट हटाना डिलीट",
+    "hi-Latn": "preset hatana delete"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, on your preset's card, tap the pencil at its right end.",
+            "hi": "होम पर, अपने प्रीसेट के कार्ड के दाएँ सिरे पर पेंसिल दबाइए।",
+            "hi-Latn": "Home par, apne preset ke card ke right end par pencil dabaiye."
+          },
+          "result": {
+            "en": "[[preset_edit]] opens.",
+            "hi": "[[preset_edit]] खुलेगा।",
+            "hi-Latn": "[[preset_edit]] khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the bin [[icon:delete]] at the top right.",
+            "hi": "ऊपर दाईं तरफ़ कूड़ेदान [[icon:delete]] दबाइए।",
+            "hi-Latn": "Upar right side me dustbin [[icon:delete]] dabaiye."
+          },
+          "result": {
+            "en": "ClearMovie asks: [[preset_delete_title]]",
+            "hi": "ClearMovie पूछेगा: [[preset_delete_title]]",
+            "hi-Latn": "ClearMovie poochhega: [[preset_delete_title]]"
+          },
+          "image": "delete-preset-button"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_delete]]. To keep the preset, tap [[action_cancel]] instead.",
+            "hi": "[[action_delete]] दबाइए। प्रीसेट रखना हो, तो [[action_cancel]] दबाइए।",
+            "hi-Latn": "[[action_delete]] dabaiye. Preset rakhna ho, toh [[action_cancel]] dabaiye."
+          },
+          "result": {
+            "en": "Home opens, without the preset.",
+            "hi": "होम खुलेगा, बिना उस प्रीसेट के।",
+            "hi-Latn": "Home khulega, bina us preset ke."
+          },
+          "image": "delete-preset-question"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A deleted preset can't be brought back. To have it again, make it again with [[preset_new]].",
+        "hi": "हटाया हुआ प्रीसेट वापस नहीं आता। फिर चाहिए, तो [[preset_new]] से दोबारा बनाइए।",
+        "hi-Latn": "Hataya hua preset wapas nahi aata. Phir chahiye, toh [[preset_new]] se dobara banaiye."
+      }
+    }
+  ]
+}

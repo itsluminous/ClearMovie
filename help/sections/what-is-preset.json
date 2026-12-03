@@ -1,0 +1,64 @@
+{
+  "id": "what-is-preset",
+  "title": {
+    "en": "What a preset is",
+    "hi": "प्रीसेट क्या है",
+    "hi-Latn": "Preset kya hai"
+  },
+  "summary": {
+    "en": "A preset is a ready start for your videos: an intro, a frame and an ending, chosen once. Every video you make with it gets them, and you add only your photos and videos.",
+    "hi": "प्रीसेट आपके वीडियो की तैयार शुरुआत है: एक इंट्रो, एक फ़्रेम और एक अंत, जो एक बार चुने जाते हैं। इससे बना हर वीडियो इन्हें पाता है, और आप सिर्फ़ अपनी फ़ोटो और वीडियो जोड़ते हैं।",
+    "hi-Latn": "Preset aapke videos ki taiyaar shuruaat hai: ek intro, ek frame aur ek ending, jo ek baar chune jaate hain. Isse bana har video inhe paata hai, aur aap sirf apni photos aur videos add karte hain."
+  },
+  "keywords": {
+    "en": "preset intro frame ending green screen template",
+    "hi": "प्रीसेट इंट्रो फ़्रेम अंत हरी स्क्रीन",
+    "hi-Latn": "preset intro frame ending green screen template"
+  },
+  "blocks": [
+    {
+      "type": "image",
+      "image": "what-is-preset-review"
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[preset_slot_intro]]: a short video that plays first, over the whole screen, like the title of a film.",
+        "hi": "[[preset_slot_intro]]: एक छोटा वीडियो जो सबसे पहले, पूरी स्क्रीन पर चलता है, जैसे फ़िल्म का नाम।",
+        "hi-Latn": "[[preset_slot_intro]]: ek chhota video jo sabse pehle, poori screen par chalta hai, jaise film ka naam."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[preset_slot_frame]]: a video with a coloured window in it, usually green, like a border around a TV screen. It runs over all your photos and videos, and they show through the window. If the frame video has music, it plays under the whole video.",
+        "hi": "[[preset_slot_frame]]: एक वीडियो जिसमें रंगीन खिड़की होती है, ज़्यादातर हरी, जैसे टीवी स्क्रीन के चारों ओर किनारा। यह आपकी सारी फ़ोटो और वीडियो के ऊपर चलता है, और वे उस खिड़की में से दिखती हैं। अगर फ़्रेम वीडियो में संगीत है, तो वह पूरे वीडियो के नीचे बजता है।",
+        "hi-Latn": "[[preset_slot_frame]]: ek video jisme rangeen khidki hoti hai, zyadatar hari, jaise TV screen ke chaaron taraf border. Yeh aapki saari photos aur videos ke upar chalta hai, aur woh us khidki me se dikhti hain. Agar frame video me music hai, toh woh poore video ke neeche bajta hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[preset_slot_ending]]: a [[preset_ending_voice]] that plays over your last photos and videos, or a video that plays last, over the whole screen.",
+        "hi": "[[preset_slot_ending]]: एक [[preset_ending_voice]] जो आपकी आख़िरी फ़ोटो और वीडियो पर चलता है, या एक वीडियो जो सबसे आख़िर में, पूरी स्क्रीन पर चलता है।",
+        "hi-Latn": "[[preset_slot_ending]]: ek [[preset_ending_voice]] jo aapki aakhri photos aur videos par chalta hai, ya ek video jo sabse aakhir me, poori screen par chalta hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A preset also keeps a caption style and what new photos and videos start with. You see what a preset adds each time you tap it on Home, and [[action_play]] on a card plays that part.",
+        "hi": "प्रीसेट कैप्शन का स्टाइल भी रखता है, और यह भी कि नई फ़ोटो और वीडियो किस तरह शुरू हों। होम पर प्रीसेट दबाने पर हर बार दिखता है कि वह क्या जोड़ता है, और कार्ड पर [[action_play]] उस हिस्से को चलाता है।",
+        "hi-Latn": "Preset caption ka style bhi rakhta hai, aur yeh bhi ki nayi photos aur videos kis tarah shuru hon. Home par preset dabane par har baar dikhta hai ki woh kya add karta hai, aur card par [[action_play]] us hisse ko chalata hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A new install of ClearMovie has no presets. Make one with [[preset_new]] on Home: see \"Make your own preset\".",
+        "hi": "ClearMovie नया इंस्टॉल हो, तो उसमें कोई प्रीसेट नहीं होता। होम पर [[preset_new]] से एक बनाइए: देखिए \"अपना प्रीसेट बनाइए\"।",
+        "hi-Latn": "ClearMovie naya install ho, toh usme koi preset nahi hota. Home par [[preset_new]] se ek banaiye: dekhiye \"Apna preset banaiye\"."
+      }
+    }
+  ]
+}

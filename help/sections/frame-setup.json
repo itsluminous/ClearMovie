@@ -1,0 +1,158 @@
+{
+  "id": "frame-setup",
+  "title": {
+    "en": "Set up the frame's green screen",
+    "hi": "फ़्रेम की हरी स्क्रीन सेट कीजिए",
+    "hi-Latn": "Frame ki hari screen set kariye"
+  },
+  "summary": {
+    "en": "A frame video has a coloured window, usually green, where your photos and videos show. [[frame_look_title]] opens by itself when you choose a preset's frame file. In it, check which colour is removed and where your photos and videos go.",
+    "hi": "फ़्रेम वीडियो में एक रंगीन खिड़की होती है, ज़्यादातर हरी, जहाँ आपकी फ़ोटो और वीडियो दिखते हैं। प्रीसेट की फ़्रेम फ़ाइल चुनते ही [[frame_look_title]] अपने आप खुलता है। इसमें देखिए कि कौन सा रंग हटाया गया है, और आपकी फ़ोटो और वीडियो कहाँ आएँगे।",
+    "hi-Latn": "Frame video me ek rangeen khidki hoti hai, zyadatar hari, jahan aapki photos aur videos dikhte hain. Preset ki frame file chunte hi [[frame_look_title]] apne aap khulta hai. Isme dekhiye ki kaun sa rang hataya gaya hai, aur aapki photos aur videos kahan aayenge."
+  },
+  "keywords": {
+    "en": "green screen chroma key colour remove picture area window frame",
+    "hi": "हरी स्क्रीन रंग हटाना फ़ोटो की जगह खिड़की फ़्रेम",
+    "hi-Latn": "hari screen green screen rang hatana photo ki jagah khidki frame"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Look at the picture of the frame at the top. ClearMovie has already removed the green it found: grey squares show where it was, and your photos and videos will show there.",
+            "hi": "ऊपर फ़्रेम की तस्वीर देखिए। ClearMovie ने जो हरा रंग पाया, उसे पहले ही हटा दिया है: जहाँ वह था, वहाँ स्लेटी खाने दिखते हैं, और वहीं आपकी फ़ोटो और वीडियो दिखेंगे।",
+            "hi-Latn": "Upar frame ki tasveer dekhiye. ClearMovie ne jo hara rang paaya, use pehle hi hata diya hai: jahan woh tha, wahan grey khaane dikhte hain, aur wahin aapki photos aur videos dikhenge."
+          },
+          "image": "frame-setup-colour"
+        },
+        {
+          "text": {
+            "en": "If the window still shows green, or another colour, tap that colour in the picture.",
+            "hi": "अगर खिड़की में अब भी हरा या कोई और रंग दिखे, तो तस्वीर में उसी रंग पर दबाइए।",
+            "hi-Latn": "Agar khidki me ab bhi hara ya koi aur rang dikhe, toh tasveer me usi rang par dabaiye."
+          },
+          "result": {
+            "en": "That colour turns into grey squares. The colour you tapped shows beside [[frame_look_picked]].",
+            "hi": "वह रंग स्लेटी खानों में बदल जाएगा। आपका दबाया रंग [[frame_look_picked]] के पास दिखेगा।",
+            "hi-Latn": "Woh rang grey khaanon me badal jayega. Aapka dabaya rang [[frame_look_picked]] ke paas dikhega."
+          }
+        },
+        {
+          "text": {
+            "en": "If some green is left at the edges, slide [[frame_look_amount]] towards [[frame_look_more]]. If parts of the frame itself vanish, slide it towards [[frame_look_less]].",
+            "hi": "अगर किनारों पर थोड़ा हरा बचा रहे, तो [[frame_look_amount]] को [[frame_look_more]] की तरफ़ खिसकाइए। अगर फ़्रेम के हिस्से ही ग़ायब हो जाएँ, तो [[frame_look_less]] की तरफ़ खिसकाइए।",
+            "hi-Latn": "Agar kinaaron par thoda hara bacha rahe, toh [[frame_look_amount]] ko [[frame_look_more]] ki taraf khiskaiye. Agar frame ke hisse hi gaayab ho jaayein, toh [[frame_look_less]] ki taraf khiskaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_picture_area]] under the picture.",
+            "hi": "तस्वीर के नीचे [[action_picture_area]] दबाइए।",
+            "hi-Latn": "Tasveer ke neeche [[action_picture_area]] dabaiye."
+          },
+          "result": {
+            "en": "A box with handles shows where your photos and videos will go. Outside it the picture is darker.",
+            "hi": "हैंडल वाला एक डिब्बा दिखेगा कि आपकी फ़ोटो और वीडियो कहाँ जाएँगे। उसके बाहर तस्वीर गहरी दिखेगी।",
+            "hi-Latn": "Handles wala ek dabba dikhega ki aapki photos aur videos kahan jayenge. Uske bahar tasveer gehri dikhegi."
+          },
+          "image": "frame-setup-area"
+        },
+        {
+          "text": {
+            "en": "If the box is in the wrong place, put your finger inside it and drag it.",
+            "hi": "अगर डिब्बा ग़लत जगह है, तो उँगली उसके अंदर रखकर उसे खींचिए।",
+            "hi-Latn": "Agar dabba galat jagah hai, toh ungli uske andar rakh kar use kheenchiye."
+          }
+        },
+        {
+          "text": {
+            "en": "If the box is the wrong size, drag one of its corners or edges.",
+            "hi": "अगर डिब्बे का आकार ग़लत है, तो उसका कोई कोना या किनारा खींचिए।",
+            "hi-Latn": "Agar dabbe ka size galat hai, toh uska koi kona ya kinara kheenchiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right.",
+            "hi": "ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Upar right side me [[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "[[preset_setup_title]] shows again. Every new video made with the preset starts with this colour and area.",
+            "hi": "[[preset_setup_title]] फिर दिखेगा। इस प्रीसेट से बना हर नया वीडियो इसी रंग और जगह से शुरू होगा।",
+            "hi-Latn": "[[preset_setup_title]] phir dikhega. Is preset se bana har naya video isi rang aur jagah se shuru hoga."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[frame_look_fit_area]] puts the box back over the colour that was removed. If the window moves in the frame video, slide [[frame_look_moment]] to see the frame at another moment.",
+        "hi": "[[frame_look_fit_area]] डिब्बे को फिर हटाए गए रंग के ऊपर ले आता है। अगर फ़्रेम वीडियो में खिड़की हिलती है, तो फ़्रेम को किसी और पल पर देखने के लिए [[frame_look_moment]] खिसकाइए।",
+        "hi-Latn": "[[frame_look_fit_area]] dabbe ko phir hataye gaye rang ke upar le aata hai. Agar frame video me khidki hilti hai, toh frame ko kisi aur pal par dekhne ke liye [[frame_look_moment]] khiskaiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If ClearMovie says [[frame_look_no_colour]], you tapped a white, grey or black spot: tap the green itself. To leave without changing anything, tap [[icon:close]] at the top left.",
+        "hi": "अगर ClearMovie कहे [[frame_look_no_colour]], तो आपने सफ़ेद, स्लेटी या काली जगह दबाई है: हरे रंग पर ही दबाइए। कुछ बदले बिना निकलने के लिए ऊपर बाईं तरफ़ [[icon:close]] दबाइए।",
+        "hi-Latn": "Agar ClearMovie kahe [[frame_look_no_colour]], toh aapne safed, grey ya kaali jagah dabayi hai: hare rang par hi dabaiye. Kuch badle bina nikalne ke liye upar left side me [[icon:close]] dabaiye."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "set-up-frame-again",
+      "title": {
+        "en": "Set up the frame again later",
+        "hi": "फ़्रेम बाद में फिर सेट कीजिए",
+        "hi-Latn": "Frame baad me phir set kariye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, on your preset's card, tap the pencil at its right end.",
+            "hi": "होम पर, अपने प्रीसेट के कार्ड के दाएँ सिरे पर पेंसिल दबाइए।",
+            "hi-Latn": "Home par, apne preset ke card ke right end par pencil dabaiye."
+          },
+          "result": {
+            "en": "[[preset_edit]] opens.",
+            "hi": "[[preset_edit]] खुलेगा।",
+            "hi-Latn": "[[preset_edit]] khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "Slide up to [[preset_files_title]] and tap [[preset_files_change]].",
+            "hi": "[[preset_files_title]] तक ऊपर खिसकाइए और [[preset_files_change]] दबाइए।",
+            "hi-Latn": "[[preset_files_title]] tak upar khiskaiye aur [[preset_files_change]] dabaiye."
+          },
+          "result": {
+            "en": "[[preset_setup_title]] opens.",
+            "hi": "[[preset_setup_title]] खुलेगा।",
+            "hi-Latn": "[[preset_setup_title]] khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "On the [[preset_slot_frame]] card, tap [[preset_slot_frame_look]].",
+            "hi": "[[preset_slot_frame]] वाले कार्ड पर [[preset_slot_frame_look]] दबाइए।",
+            "hi-Latn": "[[preset_slot_frame]] wale card par [[preset_slot_frame_look]] dabaiye."
+          },
+          "result": {
+            "en": "[[frame_look_title]] opens, as you left it.",
+            "hi": "[[frame_look_title]] खुलेगा, जैसा आपने छोड़ा था।",
+            "hi-Latn": "[[frame_look_title]] khulega, jaisa aapne chhoda tha."
+          },
+          "image": "frame-setup-open"
+        }
+      ]
+    }
+  ]
+}

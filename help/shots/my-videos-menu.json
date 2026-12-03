@@ -1,0 +1,16 @@
+{
+  "source": "mp-editor-menu",
+  "display": "screen",
+  "alt": {
+    "en": "The editor's More options list: [[editor_menu_rename]], [[editor_menu_shape]], [[action_settings]] and [[editor_menu_delete]].",
+    "hi": "एडिटर के और विकल्प की सूची: [[editor_menu_rename]], [[editor_menu_shape]], [[action_settings]] और [[editor_menu_delete]]।",
+    "hi-Latn": "Editor ke More options ki list: [[editor_menu_rename]], [[editor_menu_shape]], [[action_settings]] aur [[editor_menu_delete]]."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "f36fa48eae8eed06"
+  }
+}

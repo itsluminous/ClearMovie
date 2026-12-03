@@ -1,0 +1,124 @@
+{
+  "id": "replace-or-skip",
+  "title": {
+    "en": "Change the intro, frame or ending for one video",
+    "hi": "एक वीडियो के लिए इंट्रो, फ़्रेम या अंत बदलिए",
+    "hi-Latn": "Ek video ke liye intro, frame ya ending badaliye"
+  },
+  "summary": {
+    "en": "For one video, leave out a part of the preset, or use another file in its place. The preset itself stays as it is for your next video.",
+    "hi": "किसी एक वीडियो में प्रीसेट का कोई हिस्सा छोड़ दीजिए, या उसकी जगह दूसरी फ़ाइल लगाइए। प्रीसेट ख़ुद अगले वीडियो के लिए वैसा ही रहता है।",
+    "hi-Latn": "Kisi ek video me preset ka koi hissa chhod dijiye, ya uski jagah doosri file lagaiye. Preset khud agle video ke liye waisa hi rehta hai."
+  },
+  "keywords": {
+    "en": "skip replace leave out intro frame ending other file this video only",
+    "hi": "छोड़ना बदलना इंट्रो फ़्रेम अंत दूसरी फ़ाइल",
+    "hi-Latn": "chhodna badalna replace skip intro frame ending doosri file"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, tap your preset's card.",
+            "hi": "होम पर अपने प्रीसेट का कार्ड दबाइए।",
+            "hi-Latn": "Home par apne preset ka card dabaiye."
+          },
+          "result": {
+            "en": "[[review_title]] opens.",
+            "hi": "[[review_title]] खुलेगा।",
+            "hi-Latn": "[[review_title]] khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "Find the card of the part to leave out: [[preset_slot_intro]], [[preset_slot_frame]] or [[preset_slot_ending]]. For the ending, slide up.",
+            "hi": "जो हिस्सा छोड़ना है, उसका कार्ड ढूँढिए: [[preset_slot_intro]], [[preset_slot_frame]] या [[preset_slot_ending]]। अंत के लिए ऊपर खिसकाइए।",
+            "hi-Latn": "Jo hissa chhodna hai, uska card dhoondhiye: [[preset_slot_intro]], [[preset_slot_frame]] ya [[preset_slot_ending]]. Ending ke liye upar khiskaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "On that card, tap [[review_skip]].",
+            "hi": "उस कार्ड पर [[review_skip]] दबाइए।",
+            "hi-Latn": "Us card par [[review_skip]] dabaiye."
+          },
+          "result": {
+            "en": "The card says [[review_skipped]].",
+            "hi": "कार्ड पर लिखा आएगा: [[review_skipped]]।",
+            "hi-Latn": "Card par likha aayega: [[review_skipped]]."
+          },
+          "image": "replace-or-skip-skip"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_next]] at the bottom.",
+            "hi": "नीचे [[action_next]] दबाइए।",
+            "hi-Latn": "Neeche [[action_next]] dabaiye."
+          },
+          "result": {
+            "en": "The phone's list of photos and videos opens. Choose them as for any video.",
+            "hi": "फ़ोन की फ़ोटो और वीडियो की सूची खुलेगी। हमेशा की तरह उन्हें चुनिए।",
+            "hi-Latn": "Phone ki photos aur videos ki list khulegi. Hamesha ki tarah unhe chuniye."
+          },
+          "image": "replace-or-skip-skipped"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Changed your mind? Before you tap [[action_next]], tap [[review_use_preset]] on the card to put the preset's part back.",
+        "hi": "मन बदल गया? [[action_next]] दबाने से पहले कार्ड पर [[review_use_preset]] दबाइए, प्रीसेट वाला हिस्सा वापस आ जाएगा।",
+        "hi-Latn": "Mann badal gaya? [[action_next]] dabane se pehle card par [[review_use_preset]] dabaiye, preset wala hissa wapas aa jayega."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "use-another-file",
+      "title": {
+        "en": "Use another file for a part",
+        "hi": "किसी हिस्से के लिए दूसरी फ़ाइल लगाइए",
+        "hi-Latn": "Kisi hisse ke liye doosri file lagaiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On the part's card, tap [[action_replace]].",
+            "hi": "उस हिस्से के कार्ड पर [[action_replace]] दबाइए।",
+            "hi-Latn": "Us hisse ke card par [[action_replace]] dabaiye."
+          },
+          "result": {
+            "en": "The phone's list of videos opens. For a [[preset_ending_voice]], a list of sound files opens.",
+            "hi": "फ़ोन के वीडियो की सूची खुलेगी। [[preset_ending_voice]] के लिए आवाज़ वाली फ़ाइलों की सूची खुलेगी।",
+            "hi-Latn": "Phone ke videos ki list khulegi. [[preset_ending_voice]] ke liye awaaz wali files ki list khulegi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the file to use.",
+            "hi": "जो फ़ाइल लगानी है, उसे दबाइए।",
+            "hi-Latn": "Jo file lagani hai, use dabaiye."
+          },
+          "result": {
+            "en": "The card shows your file's name and how long it is.",
+            "hi": "कार्ड पर आपकी फ़ाइल का नाम और उसकी लंबाई दिखेगी।",
+            "hi-Latn": "Card par aapki file ka naam aur uski lambai dikhegi."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A new frame needs a green window in the same place as the preset's frame, or your photos won't show through it. ClearMovie says so if it doesn't have one: then choose another video.",
+        "hi": "नए फ़्रेम में हरी खिड़की उसी जगह होनी चाहिए जहाँ प्रीसेट के फ़्रेम में है, वरना आपकी फ़ोटो उसमें से नहीं दिखेंगी। ऐसा न हो, तो ClearMovie बता देगा: तब दूसरा वीडियो चुनिए।",
+        "hi-Latn": "Naye frame me hari khidki usi jagah honi chahiye jahan preset ke frame me hai, warna aapki photos usme se nahi dikhengi. Aisa na ho, toh ClearMovie bata dega: tab doosra video chuniye."
+      }
+    }
+  ]
+}

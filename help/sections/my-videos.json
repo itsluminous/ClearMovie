@@ -1,0 +1,150 @@
+{
+  "id": "my-videos",
+  "title": {
+    "en": "Open, rename or delete a video you made",
+    "hi": "बनाया हुआ वीडियो खोलिए, उसका नाम बदलिए या उसे हटाइए",
+    "hi-Latn": "Banaya hua video kholiye, uska naam badaliye ya use hataiye"
+  },
+  "summary": {
+    "en": "ClearMovie keeps every change as you make it, so you never need to save your work. Each video waits for you on Home, under [[home_my_videos]].",
+    "hi": "ClearMovie हर बदलाव उसी समय रख लेता है, इसलिए काम सेव करने की ज़रूरत नहीं। हर वीडियो होम पर [[home_my_videos]] में आपका इंतज़ार करता है।",
+    "hi-Latn": "ClearMovie har badlav usi waqt rakh leta hai, isliye kaam save karne ki zaroorat nahi. Har video Home par [[home_my_videos]] me aapka intezaar karta hai."
+  },
+  "keywords": {
+    "en": "my videos open again continue edit rename name title delete remove draft",
+    "hi": "मेरे वीडियो दोबारा खोलना नाम बदलना हटाना डिलीट",
+    "hi-Latn": "mere videos dobara kholna naam badalna hatana delete"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, slide up to [[home_my_videos]].",
+            "hi": "होम पर [[home_my_videos]] तक ऊपर खिसकाइए।",
+            "hi-Latn": "Home par [[home_my_videos]] tak upar khiskaiye."
+          },
+          "image": "my-videos-home"
+        },
+        {
+          "text": {
+            "en": "Tap the video. One you have not named is called [[\"Video\"]], with the day it was last changed.",
+            "hi": "वीडियो दबाइए। जिस वीडियो का नाम नहीं रखा, उसका नाम [[\"वीडियो\"]] होता है, साथ में वह दिन जब उसे आख़िरी बार बदला गया।",
+            "hi-Latn": "Video dabaiye. Jis video ka naam nahi rakha, uska naam [[\"Video\"]] hota hai, saath me woh din jab use aakhri baar badla gaya."
+          },
+          "result": {
+            "en": "The editor opens the video as you left it.",
+            "hi": "एडिटर वीडियो को वैसा ही खोलेगा जैसा आपने छोड़ा था।",
+            "hi-Latn": "Editor video ko waisa hi kholega jaisa aapne chhoda tha."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "rename-a-video",
+      "title": {
+        "en": "Give a video a name",
+        "hi": "वीडियो को नाम दीजिए",
+        "hi-Latn": "Video ko naam dijiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the editor, tap the video's title at the top.",
+            "hi": "एडिटर में ऊपर वीडियो का शीर्षक दबाइए।",
+            "hi-Latn": "Editor me upar video ka title dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[editor_menu_rename]].",
+            "hi": "एक डिब्बा खुलेगा: [[editor_menu_rename]]।",
+            "hi-Latn": "Ek dabba khulega: [[editor_menu_rename]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Type the name, for example the event and the year.",
+            "hi": "नाम लिखिए, जैसे मौक़ा और साल।",
+            "hi-Latn": "Naam likhiye, jaise mauka aur saal."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[editor_rename_confirm]].",
+            "hi": "[[editor_rename_confirm]] दबाइए।",
+            "hi-Latn": "[[editor_rename_confirm]] dabaiye."
+          },
+          "result": {
+            "en": "The new name shows at the top, and under [[home_my_videos]].",
+            "hi": "नया नाम ऊपर दिखेगा, और [[home_my_videos]] में भी।",
+            "hi-Latn": "Naya naam upar dikhega, aur [[home_my_videos]] me bhi."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "delete-a-video",
+      "title": {
+        "en": "Delete a video",
+        "hi": "वीडियो हटाइए",
+        "hi-Latn": "Video hataiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the editor, tap the three dots [[icon:more]] at the top right.",
+            "hi": "एडिटर में ऊपर दाईं तरफ़ तीन बिंदु [[icon:more]] दबाइए।",
+            "hi-Latn": "Editor me upar right side me teen dots [[icon:more]] dabaiye."
+          },
+          "result": {
+            "en": "A list opens: [[editor_menu_rename]], [[editor_menu_shape]], [[action_settings]] and [[editor_menu_delete]].",
+            "hi": "एक सूची खुलेगी: [[editor_menu_rename]], [[editor_menu_shape]], [[action_settings]] और [[editor_menu_delete]]।",
+            "hi-Latn": "Ek list khulegi: [[editor_menu_rename]], [[editor_menu_shape]], [[action_settings]] aur [[editor_menu_delete]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[editor_menu_delete]].",
+            "hi": "[[editor_menu_delete]] दबाइए।",
+            "hi-Latn": "[[editor_menu_delete]] dabaiye."
+          },
+          "result": {
+            "en": "ClearMovie asks: [[editor_delete_title]]",
+            "hi": "ClearMovie पूछेगा: [[editor_delete_title]]",
+            "hi-Latn": "ClearMovie poochhega: [[editor_delete_title]]"
+          },
+          "image": "my-videos-menu"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_delete]]. To keep the video, tap [[action_cancel]] instead.",
+            "hi": "[[action_delete]] दबाइए। वीडियो रखना हो, तो [[action_cancel]] दबाइए।",
+            "hi-Latn": "[[action_delete]] dabaiye. Video rakhna ho, toh [[action_cancel]] dabaiye."
+          },
+          "result": {
+            "en": "Home opens, and the video is no longer under [[home_my_videos]].",
+            "hi": "होम खुलेगा, और वीडियो [[home_my_videos]] में नहीं रहेगा।",
+            "hi-Latn": "Home khulega, aur video [[home_my_videos]] me nahi rahega."
+          },
+          "image": "my-videos-delete"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A deleted video can't be brought back. Videos you already saved to the gallery from it stay there, and so do your own photos and videos.",
+        "hi": "हटाया हुआ वीडियो वापस नहीं आ सकता। इससे गैलरी में जो वीडियो आप सेव कर चुके हैं, वे वहीं रहेंगे, और आपकी अपनी फ़ोटो और वीडियो भी।",
+        "hi-Latn": "Hataya hua video wapas nahi aa sakta. Isse gallery me jo videos aap save kar chuke hain, woh wahin rahenge, aur aapki apni photos aur videos bhi."
+      }
+    }
+  ]
+}

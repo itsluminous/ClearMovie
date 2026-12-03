@@ -1,0 +1,24 @@
+{
+  "source": "mp-preset-create",
+  "display": "screen",
+  "alt": {
+    "en": "[[preset_new]]: the name, then [[preset_parts_title]] with [[preset_slot_intro]], [[preset_slot_frame]] and the kinds of [[preset_slot_ending]]. The [[preset_name_label]] box is ringed, with the number 2.",
+    "hi": "[[preset_new]]: नाम, फिर [[preset_parts_title]], जिसमें [[preset_slot_intro]], [[preset_slot_frame]] और [[preset_slot_ending]] के विकल्प हैं। [[preset_name_label]] वाले डिब्बे पर घेरा है, साथ में नंबर 2।",
+    "hi-Latn": "[[preset_new]]: naam, phir [[preset_parts_title]], jisme [[preset_slot_intro]], [[preset_slot_frame]] aur [[preset_slot_ending]] ke options hain. [[preset_name_label]] wale dabbe par ghera hai, saath me number 2."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "preset_name_label"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "57a0be7e11b879eb"
+  }
+}

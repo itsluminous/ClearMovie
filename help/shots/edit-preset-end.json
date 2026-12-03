@@ -1,0 +1,27 @@
+{
+  "source": "mp-preset-edit-end",
+  "display": "screen",
+  "alt": {
+    "en": "[[preset_edit]], at its end: [[preset_motion_title]] and [[preset_files_title]]. [[preset_save]] at the bottom is ringed.",
+    "hi": "[[preset_edit]], आख़िर में: [[preset_motion_title]] और [[preset_files_title]]। नीचे [[preset_save]] पर घेरा है।",
+    "hi-Latn": "[[preset_edit]], aakhir me: [[preset_motion_title]] aur [[preset_files_title]]. Neeche [[preset_save]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 8,
+      "target": {
+        "string": "preset_save"
+      },
+      "box": true,
+      "side": {
+        "all": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "bf0dca6f8c7485e2"
+  }
+}

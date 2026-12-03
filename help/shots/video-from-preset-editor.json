@@ -1,0 +1,16 @@
+{
+  "source": "mp-editor-new",
+  "display": "screen",
+  "alt": {
+    "en": "The editor with the new video: the picture at the top, and below it the rows: the frame, then the photos and videos, starting with the intro, and the ending on the voice row.",
+    "hi": "नए वीडियो के साथ एडिटर: ऊपर तस्वीर, और उसके नीचे लाइनें: फ़्रेम, फिर फ़ोटो और वीडियो, जो इंट्रो से शुरू होते हैं, और आवाज़ की लाइन पर अंत।",
+    "hi-Latn": "Naye video ke saath editor: upar tasveer, aur uske neeche lines: frame, phir photos aur videos, jo intro se shuru hote hain, aur awaaz ki line par ending."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "c2d3e2cf84bf1ab7"
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "id": "new-preset",
+  "title": {
+    "en": "Make your own preset",
+    "hi": "अपना प्रीसेट बनाइए",
+    "hi-Latn": "Apna preset banaiye"
+  },
+  "summary": {
+    "en": "Make a preset with your own intro, frame and ending, for example for a wedding or a festival. First you give it a name and its parts, then you choose its files.",
+    "hi": "अपने इंट्रो, फ़्रेम और अंत के साथ एक प्रीसेट बनाइए, जैसे शादी या त्योहार के लिए। पहले उसे नाम और हिस्से दीजिए, फिर उसकी फ़ाइलें चुनिए।",
+    "hi-Latn": "Apne intro, frame aur ending ke saath ek preset banaiye, jaise shaadi ya tyohaar ke liye. Pehle use naam aur hisse dijiye, phir uski files chuniye."
+  },
+  "keywords": {
+    "en": "new preset create make own intro frame ending files choose copy",
+    "hi": "नया प्रीसेट बनाना अपना इंट्रो फ़्रेम अंत फ़ाइलें चुनना कॉपी",
+    "hi-Latn": "naya preset banana apna intro frame ending files chunna copy"
+  },
+  "blocks": [
+    {
+      "type": "note",
+      "text": {
+        "en": "Before you start, copy the intro, frame and ending files onto this phone, for example into the Download folder.",
+        "hi": "शुरू करने से पहले इंट्रो, फ़्रेम और अंत की फ़ाइलें इस फ़ोन पर कॉपी कर लीजिए, जैसे Download फ़ोल्डर में।",
+        "hi-Latn": "Shuru karne se pehle intro, frame aur ending ki files is phone par copy kar lijiye, jaise Download folder me."
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, tap [[preset_new]].",
+            "hi": "होम पर [[preset_new]] दबाइए।",
+            "hi-Latn": "Home par [[preset_new]] dabaiye."
+          },
+          "result": {
+            "en": "The [[preset_new]] screen opens.",
+            "hi": "[[preset_new]] वाली स्क्रीन खुलेगी।",
+            "hi-Latn": "[[preset_new]] wali screen khulegi."
+          },
+          "image": "new-preset-home"
+        },
+        {
+          "text": {
+            "en": "Tap [[preset_name_label]] at the top and type a name for the preset. [[preset_create]] works only once it has a name.",
+            "hi": "ऊपर [[preset_name_label]] दबाइए और प्रीसेट का नाम लिखिए। नाम लिखने के बाद ही [[preset_create]] काम करेगा।",
+            "hi-Latn": "Upar [[preset_name_label]] dabaiye aur preset ka naam likhiye. Naam likhne ke baad hi [[preset_create]] kaam karega."
+          },
+          "image": "new-preset-name"
+        },
+        {
+          "text": {
+            "en": "Under [[preset_parts_title]], if the preset should have no intro or no frame, tap [[preset_slot_intro]] or [[preset_slot_frame]] to switch it off.",
+            "hi": "[[preset_parts_title]] के नीचे, अगर प्रीसेट में इंट्रो या फ़्रेम नहीं चाहिए, तो उसे बंद करने के लिए [[preset_slot_intro]] या [[preset_slot_frame]] दबाइए।",
+            "hi-Latn": "[[preset_parts_title]] ke neeche, agar preset me intro ya frame nahi chahiye, toh use band karne ke liye [[preset_slot_intro]] ya [[preset_slot_frame]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Under [[preset_slot_ending]], tap the kind of ending: [[preset_ending_voice]], [[preset_ending_video]] or [[preset_ending_none]].",
+            "hi": "[[preset_slot_ending]] के नीचे, अंत जैसा चाहिए वह दबाइए: [[preset_ending_voice]], [[preset_ending_video]] या [[preset_ending_none]]।",
+            "hi-Latn": "[[preset_slot_ending]] ke neeche ending ka type dabaiye: [[preset_ending_voice]], [[preset_ending_video]] ya [[preset_ending_none]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Slide up to [[preset_shape_title]].",
+            "hi": "[[preset_shape_title]] तक ऊपर खिसकाइए।",
+            "hi-Latn": "[[preset_shape_title]] tak upar khiskaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the shape your intro and frame are made for: [[shape_landscape]] for a TV, [[shape_portrait]] for a phone held upright, or [[shape_square]].",
+            "hi": "वह आकृति दबाइए जिसके लिए आपका इंट्रो और फ़्रेम बने हैं: टीवी के लिए [[shape_landscape]], सीधे पकड़े फ़ोन के लिए [[shape_portrait]], या [[shape_square]]।",
+            "hi-Latn": "Woh shape dabaiye jiske liye aapka intro aur frame bane hain: TV ke liye [[shape_landscape]], seedhe pakde phone ke liye [[shape_portrait]], ya [[shape_square]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Slide up to [[preset_copy_title]]. Leave it off, and the preset uses your files where they are and takes no extra space, but if you move or delete one, ClearMovie asks for it again. Tap it to switch it on, and ClearMovie keeps its own copies.",
+            "hi": "[[preset_copy_title]] तक ऊपर खिसकाइए। बंद रहने दें, तो प्रीसेट आपकी फ़ाइलें वहीं से इस्तेमाल करता है जहाँ वे हैं और ज़्यादा जगह नहीं लेता, पर कोई फ़ाइल हटाई या खिसकाई तो ClearMovie उसे फिर माँगेगा। चालू करने के लिए उसे दबाइए, तब ClearMovie अपनी कॉपी रखता है।",
+            "hi-Latn": "[[preset_copy_title]] tak upar khiskaiye. Band rehne dein, toh preset aapki files wahin se use karta hai jahan woh hain aur zyada jagah nahi leta, par koi file hatayi ya khiskayi toh ClearMovie use phir maangega. Chalu karne ke liye use dabaiye, tab ClearMovie apni copy rakhta hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[preset_create]] at the bottom.",
+            "hi": "नीचे [[preset_create]] दबाइए।",
+            "hi-Latn": "Neeche [[preset_create]] dabaiye."
+          },
+          "result": {
+            "en": "[[preset_edit]] opens for your new preset.",
+            "hi": "आपके नए प्रीसेट के लिए [[preset_edit]] खुलेगा।",
+            "hi-Latn": "Aapke naye preset ke liye [[preset_edit]] khulega."
+          },
+          "image": "new-preset-create"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The parts can't be changed once the preset is made, because videos made from it use them. [[preset_fit_title]], further down, can stay as it is: it can be changed later in [[preset_edit]]. When [[settings_voice_change]] is on in Settings, [[preset_voice_title]] shows there too.",
+        "hi": "प्रीसेट बनने के बाद हिस्से नहीं बदलते, क्योंकि उससे बने वीडियो उन्हें इस्तेमाल करते हैं। नीचे वाला [[preset_fit_title]] जैसा है वैसा रहने दीजिए: उसे बाद में [[preset_edit]] में बदल सकते हैं। सेटिंग्स में [[settings_voice_change]] चालू हो, तो वहाँ [[preset_voice_title]] भी दिखता है।",
+        "hi-Latn": "Preset banne ke baad hisse nahi badalte, kyunki usse bane videos unhe use karte hain. Neeche wala [[preset_fit_title]] jaisa hai waisa rehne dijiye: use baad me [[preset_edit]] me badal sakte hain. Settings me [[settings_voice_change]] chalu ho, toh wahan [[preset_voice_title]] bhi dikhta hai."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "choose-preset-files",
+      "title": {
+        "en": "Choose its files",
+        "hi": "इसकी फ़ाइलें चुनिए",
+        "hi-Latn": "Iski files chuniye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In [[preset_edit]], slide up to [[preset_files_title]] and tap [[preset_files_choose]].",
+            "hi": "[[preset_edit]] में [[preset_files_title]] तक ऊपर खिसकाइए और [[preset_files_choose]] दबाइए।",
+            "hi-Latn": "[[preset_edit]] me [[preset_files_title]] tak upar khiskaiye aur [[preset_files_choose]] dabaiye."
+          },
+          "result": {
+            "en": "[[preset_setup_title]] opens, with a card for each part. Each says [[preset_slot_not_set]].",
+            "hi": "[[preset_setup_title]] खुलेगा, हर हिस्से का एक कार्ड। हर कार्ड पर लिखा है: [[preset_slot_not_set]]।",
+            "hi-Latn": "[[preset_setup_title]] khulega, har hisse ka ek card. Har card par likha hai: [[preset_slot_not_set]]."
+          },
+          "image": "new-preset-files"
+        },
+        {
+          "text": {
+            "en": "On the [[preset_slot_intro]] card, tap [[preset_choose_file]].",
+            "hi": "[[preset_slot_intro]] वाले कार्ड पर [[preset_choose_file]] दबाइए।",
+            "hi-Latn": "[[preset_slot_intro]] wale card par [[preset_choose_file]] dabaiye."
+          },
+          "result": {
+            "en": "The phone's list of files opens.",
+            "hi": "फ़ोन की फ़ाइलों की सूची खुलेगी।",
+            "hi-Latn": "Phone ki files ki list khulegi."
+          },
+          "image": "new-preset-setup"
+        },
+        {
+          "text": {
+            "en": "Open the folder you copied the files into, and tap the intro's file.",
+            "hi": "जिस फ़ोल्डर में फ़ाइलें कॉपी की थीं, उसे खोलिए, और इंट्रो की फ़ाइल दबाइए।",
+            "hi-Latn": "Jis folder me files copy ki thi, use kholiye, aur intro ki file dabaiye."
+          }
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Wait while ClearMovie checks the file, or copies it. A big file can take a minute or more.",
+            "hi": "जब तक ClearMovie फ़ाइल जाँचे या उसकी कॉपी बनाए, इंतज़ार कीजिए। बड़ी फ़ाइल में एक मिनट या ज़्यादा लग सकता है।",
+            "hi-Latn": "Jab tak ClearMovie file jaanche ya uski copy banaye, intezaar kariye. Badi file me ek minute ya zyada lag sakta hai."
+          },
+          "result": {
+            "en": "The card says [[preset_slot_ready]].",
+            "hi": "कार्ड पर लिखा आएगा: [[preset_slot_ready]]।",
+            "hi-Latn": "Card par likha aayega: [[preset_slot_ready]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Do steps 2 to 4 again on the [[preset_slot_frame]] card, with the frame's file.",
+            "hi": "[[preset_slot_frame]] वाले कार्ड पर, फ़्रेम की फ़ाइल के साथ, चरण 2 से 4 फिर कीजिए।",
+            "hi-Latn": "[[preset_slot_frame]] wale card par, frame ki file ke saath, step 2 se 4 phir kariye."
+          },
+          "result": {
+            "en": "[[frame_look_title]] opens by itself. Set it up as \"Set up the frame's green screen\" shows.",
+            "hi": "[[frame_look_title]] अपने आप खुलेगा। इसे वैसे सेट कीजिए जैसे \"फ़्रेम की हरी स्क्रीन सेट कीजिए\" में बताया है।",
+            "hi-Latn": "[[frame_look_title]] apne aap khulega. Ise waise set kariye jaise \"Frame ki hari screen set kariye\" me bataya hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Do steps 2 to 4 again on the [[preset_slot_ending]] card, with the ending's file.",
+            "hi": "[[preset_slot_ending]] वाले कार्ड पर, अंत की फ़ाइल के साथ, चरण 2 से 4 फिर कीजिए।",
+            "hi-Latn": "[[preset_slot_ending]] wale card par, ending ki file ke saath, step 2 se 4 phir kariye."
+          }
+        },
+        {
+          "text": {
+            "en": "When every card says [[preset_slot_ready]], tap [[preset_setup_done]] at the bottom.",
+            "hi": "जब हर कार्ड पर [[preset_slot_ready]] लिखा हो, नीचे [[preset_setup_done]] दबाइए।",
+            "hi-Latn": "Jab har card par [[preset_slot_ready]] likha ho, neeche [[preset_setup_done]] dabaiye."
+          },
+          "result": {
+            "en": "[[preset_edit]] shows again.",
+            "hi": "[[preset_edit]] फिर दिखेगा।",
+            "hi-Latn": "[[preset_edit]] phir dikhega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[preset_save]] at the bottom.",
+            "hi": "नीचे [[preset_save]] दबाइए।",
+            "hi-Latn": "Neeche [[preset_save]] dabaiye."
+          },
+          "result": {
+            "en": "Home shows your preset, ready for a new video.",
+            "hi": "होम पर आपका प्रीसेट दिखेगा, नए वीडियो के लिए तैयार।",
+            "hi-Latn": "Home par aapka preset dikhega, naye video ke liye taiyaar."
+          }
+        }
+      ]
+    }
+  ]
+}

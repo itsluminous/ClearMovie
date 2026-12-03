@@ -1,0 +1,24 @@
+{
+  "source": "mp-preset-files",
+  "display": "screen",
+  "alt": {
+    "en": "[[preset_edit]] for the new preset, at [[preset_files_title]]: each part says [[preset_slot_not_set]]. [[preset_files_choose]] is ringed, with the number 1.",
+    "hi": "नए प्रीसेट का [[preset_edit]], [[preset_files_title]] पर: हर हिस्से पर लिखा है [[preset_slot_not_set]]। [[preset_files_choose]] पर घेरा है, साथ में नंबर 1।",
+    "hi-Latn": "Naye preset ka [[preset_edit]], [[preset_files_title]] par: har hisse par likha hai [[preset_slot_not_set]]. [[preset_files_choose]] par ghera hai, saath me number 1."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "preset_files_choose"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "803c03dc7a0a8973"
+  }
+}

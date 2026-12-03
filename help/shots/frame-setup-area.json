@@ -1,0 +1,16 @@
+{
+  "source": "mp-frame-area",
+  "display": "screen",
+  "alt": {
+    "en": "[[frame_look_title]], [[action_picture_area]]: a box with handles over the frame's window, darker outside it, and [[frame_look_fit_area]].",
+    "hi": "[[frame_look_title]], [[action_picture_area]]: फ़्रेम की खिड़की पर हैंडल वाला डिब्बा, बाहर गहरा, और [[frame_look_fit_area]]।",
+    "hi-Latn": "[[frame_look_title]], [[action_picture_area]]: frame ki khidki par handles wala dabba, bahar gehra, aur [[frame_look_fit_area]]."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "88f1198e7408397aa46f75442e7ea4dfe2d0ca61",
+    "main": "441bfb32fd37e145907075c24e76fd599cf09f9e",
+    "taken": "2026-12-03T11:09Z",
+    "inputs": "940765c180c3765b"
+  }
+}
