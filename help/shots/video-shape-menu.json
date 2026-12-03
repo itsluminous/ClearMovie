@@ -2,9 +2,9 @@
   "source": "looks-menu",
   "display": "screen",
   "alt": {
-    "en": "The list that the three dots at the top right open: [[editor_menu_rename]], [[editor_menu_shape]] (ringed, number 2), [[action_settings]] and [[editor_menu_delete]].",
-    "hi": "ऊपर दाईं तरफ़ के तीन बिंदुओं से खुली सूची: [[editor_menu_rename]], [[editor_menu_shape]] (घेरा, नंबर 2), [[action_settings]] और [[editor_menu_delete]]।",
-    "hi-Latn": "Upar right side ke teen bindu se khuli list: [[editor_menu_rename]], [[editor_menu_shape]] (ghera, number 2), [[action_settings]] aur [[editor_menu_delete]]."
+    "en": "The list that the three dots at the top right open: [[editor_menu_rename]], [[editor_menu_shape]] (ringed, number 2), [[action_help]], [[action_settings]] and [[editor_menu_delete]].",
+    "hi": "ऊपर दाईं तरफ़ के तीन बिंदुओं से खुली सूची: [[editor_menu_rename]], [[editor_menu_shape]] (घेरा, नंबर 2), [[action_help]], [[action_settings]] और [[editor_menu_delete]]।",
+    "hi-Latn": "Upar right side ke teen bindu se khuli list: [[editor_menu_rename]], [[editor_menu_shape]] (ghera, number 2), [[action_help]], [[action_settings]] aur [[editor_menu_delete]]."
   },
   "marks": [
     {
@@ -16,9 +16,9 @@
     }
   ],
   "takenFrom": {
-    "commit": "b573c633f9bfd6e1376161c04856a6f651f75c3c",
-    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
-    "taken": "2026-12-03T14:00Z",
+    "commit": "c47f81839564b38641fac738a0ea9f3f71afd254",
+    "main": "c47f81839564b38641fac738a0ea9f3f71afd254",
+    "taken": "2026-12-03T14:58Z",
     "inputs": "11783e4059170a3d"
   }
 }
