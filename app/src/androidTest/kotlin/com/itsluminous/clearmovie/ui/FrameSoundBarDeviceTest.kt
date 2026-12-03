@@ -4,10 +4,13 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.domain.model.ClipId
@@ -61,12 +64,18 @@ class FrameSoundBarDeviceTest {
 
     private fun shown(action: EditAction) = compose.onAllNodes(hasTestTag(barActionTag(action))).fetchSemanticsNodes().isNotEmpty()
 
+    /** [action]'s button, scrolled into view: a frame's bar is longer than the screen (cm-frame-item-controls). */
+    private fun button(action: EditAction): SemanticsNodeInteraction {
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag(barActionTag(action)))
+        return compose.onNodeWithTag(barActionTag(action))
+    }
+
     @Test
     fun aFrameWithSoundShowsVolumeAndLowerForTalkAndOneWithoutShowsNeither() {
         val withSound = setOf(loud)
         compose.runOnIdle { actions = timedBar(project, project.requireClip(ClipId("loud")), withSound) }
-        compose.onNodeWithTag(barActionTag(EditAction.VOLUME)).assertIsDisplayed()
-        compose.onNodeWithTag(barActionTag(EditAction.LOWER_MUSIC)).assertIsDisplayed()
+        button(EditAction.VOLUME).assertIsDisplayed()
+        button(EditAction.LOWER_MUSIC).assertIsDisplayed()
         compose.runOnIdle { actions = timedBar(project, project.requireClip(ClipId("quiet")), withSound) }
         compose.waitForIdle()
         assertThat(shown(EditAction.VOLUME)).isFalse()
