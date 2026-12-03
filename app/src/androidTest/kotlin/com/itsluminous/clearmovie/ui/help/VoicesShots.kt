@@ -94,8 +94,10 @@ import com.itsluminous.clearmovie.ui.settings.SETTINGS_HINDI_HD_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_LIST_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_STANDARD_HINDI_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_VOICE_CHANGE_TAG
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -135,6 +137,7 @@ class VoicesShots {
     private val only: Set<String>? = args.getString("uxonly")?.split(',')?.toSet()
     private val manifest = mutableListOf<String>()
     private var voiceChangeBefore: Boolean? = null
+    private var geminiOnBefore: Boolean? = null
     private lateinit var out: File
     private val voiceRow = TrackId("voices-row")
     private val voiceItem = ClipId("voices-rec")
@@ -164,7 +167,8 @@ class VoicesShots {
         // Each step on its own, so one that fails never leaves the fixtures in the gallery.
         try {
             runCatching { File(out, "manifest.txt").appendText(manifest.joinToString("\n", postfix = "\n")) }
-            runCatching { runBlocking { h.app.gemini.turnOff() } }
+            // Gemini voices as they were (a key is never saved here: the tour refuses to run with one).
+            runCatching { runBlocking { if (geminiOnBefore == true) h.app.gemini.agree() else h.app.gemini.turnOff() } }
             runCatching { runBlocking { voiceChangeBefore?.let { h.app.voiceChange.set(it) } } }
         } finally {
             // The voice pack stays until scripts/ux-screens.sh clears the app's data.
@@ -281,9 +285,13 @@ class VoicesShots {
      * The voice engine at work: its status line in sight, once it says [working] (after "Getting the
      * voice engine ready", which a short job may skip past; then the picture shows that).
      */
-    private fun atWork(working: Int) {
+    private fun atWork(
+        name: String,
+        working: Int,
+    ) {
         compose.waitUntil(TIMEOUT_MS) { exists(hasText(s(working))) || exists(hasText(s(R.string.voice_engine_loading))) }
         runCatching { compose.waitUntil(TIMEOUT_MS) { exists(hasText(s(working))) } }
+            .onFailure { manifest += "$name\tNOTE: still getting the engine ready, not yet ${s(working)}" }
         runCatching { panelToEnd() }
     }
 
@@ -323,7 +331,7 @@ class VoicesShots {
     /** Never a picture of a Gemini key: none is saved, and the key's field holds nothing. */
     private fun checkNoKey() {
         val saved = h.app.gemini.state.value
-        check(saved?.keyEnd == null) { "a Gemini key is saved" }
+        check(saved != null && saved.keyEnd == null) { "a Gemini key is saved" }
         val field = compose.onNodeWithTag(SETTINGS_GEMINI_KEY_FIELD_TAG).fetchSemanticsNode()
         val text =
             field.config
@@ -372,7 +380,12 @@ class VoicesShots {
             h.app.settingsRepository.setDynamicColor(false)
             // A new install's default: Change voice off, and no Gemini voices or key.
             h.app.voiceChange.set(false)
-            h.app.gemini.removeKey()
+            // Never a real key: on a device that has one saved, the tour stops rather than remove it.
+            val access = h.app.gemini
+            val read = access.state.filterNotNull()
+            val gemini = withTimeout(LONG_MS) { read.first() }
+            check(gemini.keyEnd == null) { KEY_SAVED }
+            geminiOnBefore = gemini.on
             h.app.gemini.turnOff()
             h.app.projectRepository.close()
             h.app.projectRepository
@@ -489,34 +502,12 @@ class VoicesShots {
             // Opened again, the editor says it brought the video back: that note is the test's, not the reader's.
             runCatching { compose.waitUntil(LONG_MS) { !exists(hasText(s(R.string.editor_brought_back))) } }
 
-            // ---- the words, then the voice --------------------------------------------------------------
-            state("voices-finding", "Find the words: Finding the words, with Stop") {
+            // ---- Hindi words for the first time: the Hindi choice (a phone with 4 GB or more) -----------------
+            state("voices-hindi-choice", "Hindi words: which Hindi speech recognition to download") {
+                check(spoken.isSuccess) { "no spoken recording" }
                 tap(clipTag(voiceItem))
                 bar(EditAction.CHANGE_VOICE)
                 if (!exists(hasText(s(R.string.voice_indian_female)))) pick(VOICE_CHOICE_TAG, "indian_female")
-                clickText(s(R.string.voice_find_words))
-                atWork(R.string.voice_working_words)
-            }
-            state("voices-words", "The words found, to check, and Make voice") {
-                waitFor(hasTestTag("voice_phrase_0"), WORK_MS)
-                compose.waitUntil(WORK_MS) { !exists(hasText(s(R.string.voice_working_words))) }
-                runCatching { panelToEnd() }
-            }
-            state("voices-making", "Make voice: Making the voice, with Stop") {
-                tap(VOICE_MAKE_TAG)
-                atWork(R.string.voice_working_voice)
-            }
-            state("voices-made", "The voice made: the panel closed, the item selected") {
-                compose.waitUntil(WORK_MS) { !exists(hasTestTag(VOICE_MAKE_TAG)) }
-                Thread.sleep(1_500)
-            }
-
-            // ---- Hindi words for the first time: the Hindi choice (a phone with 4 GB or more) -----------------
-            state("voices-hindi-choice", "Hindi words: which Hindi speech recognition to download") {
-                if (!exists(hasTestTag(VOICE_CHOICE_TAG))) {
-                    if (!exists(hasTestTag(barActionTag(EditAction.CHANGE_VOICE)))) tap(clipTag(voiceItem))
-                    bar(EditAction.CHANGE_VOICE)
-                }
                 pick(VOICE_LANGUAGE_TAG, "hindi")
                 clickText(s(R.string.voice_find_words))
                 waitFor(hasTestTag(VOICE_PACK_DIALOG_TAG))
@@ -524,7 +515,35 @@ class VoicesShots {
             }
             runCatching {
                 if (exists(hasTestTag(VOICE_PACK_DIALOG_TAG))) clickText(s(R.string.media_access_not_now))
-                closePanel()
+                pick(VOICE_LANGUAGE_TAG, "english")
+            }
+
+            // ---- the words, then the voice --------------------------------------------------------------
+            state("voices-finding", "Find the words: Finding the words, with Stop") {
+                // Without the voice pack's spoken line, the fixture's sound has no words: no picture of the wrong words.
+                check(spoken.isSuccess) { "no spoken recording" }
+                if (!exists(hasTestTag(VOICE_CHOICE_TAG))) {
+                    tap(clipTag(voiceItem))
+                    bar(EditAction.CHANGE_VOICE)
+                }
+                if (!exists(hasText(s(R.string.voice_language_english)))) pick(VOICE_LANGUAGE_TAG, "english")
+                if (!exists(hasText(s(R.string.voice_indian_female)))) pick(VOICE_CHOICE_TAG, "indian_female")
+                clickText(s(R.string.voice_find_words))
+                atWork("voices-finding", R.string.voice_working_words)
+            }
+            state("voices-words", "The words found, to check, and Make voice") {
+                check(spoken.isSuccess) { "no spoken recording" }
+                waitFor(hasTestTag("voice_phrase_0"), WORK_MS)
+                compose.waitUntil(WORK_MS) { !exists(hasText(s(R.string.voice_working_words))) }
+                runCatching { panelToEnd() }
+            }
+            state("voices-making", "Make voice: Making the voice, with Stop") {
+                tap(VOICE_MAKE_TAG)
+                atWork("voices-making", R.string.voice_working_voice)
+            }
+            state("voices-made", "The voice made: the panel closed, the item selected") {
+                compose.waitUntil(WORK_MS) { !exists(hasTestTag(VOICE_MAKE_TAG)) }
+                Thread.sleep(1_500)
             }
 
             // ---- the voice row's sheet, the voice sheet, Type the words ------------------------------------
@@ -582,6 +601,7 @@ class VoicesShots {
 
         /** Where a Settings row goes: a little below the top of the list, so its section's name shows above it. */
         const val SETTINGS_TOP_PX = 160f
+        const val KEY_SAVED = "A Gemini key is saved on this device. VoicesShots never removes one: use an emulator of your own."
         const val SPOKEN = "Happy birthday, dear Maa. We all love you very much."
         const val TYPED_EN = "Happy birthday, Maa! We all love you."
         const val TYPED_HI = "जन्मदिन मुबारक हो, माँ! हम सब आपसे बहुत प्यार करते हैं।"
