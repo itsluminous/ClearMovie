@@ -50,6 +50,7 @@ import kotlinx.coroutines.cancel
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.abs
 
 /**
  * Fit, blurred background on a video (cm-fit-type): the background is the
@@ -75,16 +76,30 @@ class FitBlurVideoRenderTest {
     private fun secondOf(
         c: IntArray,
         darkened: Boolean = true,
-    ): Int {
+    ): Int = secondColours.indices.minBy { distanceTo(c, it, darkened) }
+
+    /** How far [c] is from the colour of [second] (squared, in RGB), darkened as the background is or not. */
+    private fun distanceTo(
+        c: IntArray,
+        second: Int,
+        darkened: Boolean,
+    ): Double {
         val k = if (darkened) 0.8 else 1.0
-        return secondColours.indices.minBy { i ->
-            val s = secondColours[i]
-            val dr = c[0] - (s shr 16 and 0xFF) * k
-            val dg = c[1] - (s shr 8 and 0xFF) * k
-            val db = c[2] - (s and 0xFF) * k
-            dr * dr + dg * dg + db * db
-        }
+        val s = secondColours[second]
+        val dr = c[0] - (s shr 16 and 0xFF) * k
+        val dg = c[1] - (s shr 8 and 0xFF) * k
+        val db = c[2] - (s and 0xFF) * k
+        return dr * dr + dg * dg + db * db
     }
+
+    /** Whether [c] is some second's background colour at all, not merely nearest to one (grey is nearest to second 2). */
+    private fun isASecondsBackground(c: IntArray): Boolean = distanceTo(c, secondOf(c), darkened = true) <= MATCH_LIMIT * MATCH_LIMIT
+
+    /**
+     * Whether [c] is the background's darkening over no picture at all: the tint ([EMPTY_TINT]) alone, as an empty
+     * surface read for the background shows (cm-flaky-render-test).
+     */
+    private fun isEmptyTint(c: IntArray): Boolean = c.all { abs(it - EMPTY_TINT) <= EMPTY_TINT_SLACK }
 
     /** A wide video on an upright canvas, all of it shown: blurred bands above and below it. */
     private fun upright(): Project {
@@ -194,8 +209,13 @@ class FitBlurVideoRenderTest {
         picture: Pair<Double, Double>,
         band: Pair<Double, Double>,
         name: String,
-        /** Wait for the band to match the picture shown rather than the model's second (see the PiP test). */
+        /**
+         * Wait for the band to match the picture shown rather than the model's second (see the PiP test): a
+         * picture of the second wanted or the one after it, never the moment before the seek still on the surface.
+         */
         asShown: Boolean = false,
+        /** Gets each grab, at any moment, whose picture or background is the darkening over no picture. */
+        empties: MutableList<String>? = null,
     ): List<String> =
         moments.map { (us, wanted) ->
             instrumentation.runOnMainSync { engine.seekTo(us) }
@@ -208,8 +228,12 @@ class FitBlurVideoRenderTest {
                 shot = grab()
                 b = rgb(shot, band.first, band.second, r = 3)
                 p = rgb(shot, picture.first, picture.second, r = 3)
-                val second = if (asShown) secondOf(p, darkened = false) else wanted
-            } while ((secondOf(b) != second || secondOf(p, darkened = false) != second) && System.currentTimeMillis() < until)
+                if (isEmptyTint(b) || isEmptyTint(p)) empties?.add("${us / 1000} ms: picture ${p.toList()} band ${b.toList()}")
+                val second = if (asShown) secondOf(p, darkened = false).takeIf { it == wanted || it == wanted + 1 } else wanted
+            } while (
+                (!isASecondsBackground(b) || second == null || secondOf(b) != second || secondOf(p, darkened = false) != second) &&
+                System.currentTimeMillis() < until
+            )
             savePng(checkNotNull(shot), "$name-at${us / 1000}ms")
             report(
                 "$name at ${us / 1000} ms: picture ${p.toList()} (second ${secondOf(
@@ -241,6 +265,7 @@ class FitBlurVideoRenderTest {
                 ).trimVideo(ClipId("a"), 0, 3000)
                 .trimVideo(ClipId("b"), 5000, 8000)
         inPreview(project, 270, 480) { grab, engine ->
+            val empties = mutableListOf<String>()
             val seen =
                 stoppedAt(
                     grab,
@@ -250,7 +275,9 @@ class FitBlurVideoRenderTest {
                     picture = 0.5 to 0.5,
                     band = 0.5 to 0.12,
                     name = "fit-blur-video-preview",
+                    empties = empties,
                 )
+            assertWithMessage("never the background of an empty surface").that(empties).isEmpty()
             // Each moment: the picture's second and the background's.
             assertThat(seen).containsExactly("500:0/0", "2500:2/2", "4500:6/6", "5500:7/7").inOrder()
 
@@ -297,21 +324,30 @@ class FitBlurVideoRenderTest {
                     ids = ids,
                 )
         val rect = RenderPlanBuilder.pipRect(pip, com.itsluminous.clearmovie.domain.model.NormRect.FULL, 16.0 / 9)
+        val moments = listOf(500_000L to 0, 2_500_000L to 2)
         inPreview(project, 640, 360) { grab, engine ->
+            val empties = mutableListOf<String>()
             val seen =
                 stoppedAt(
                     grab,
                     engine,
-                    listOf(500_000L to 0, 2_500_000L to 2),
+                    moments,
                     picture = rect.x + rect.w / 2 to rect.y + rect.h / 2,
                     band = rect.x + rect.w * 0.1 to rect.y + rect.h / 2,
                     name = "fit-blur-pip-preview",
                     asShown = true,
+                    empties = empties,
                 )
-            // A stopped picture-in-picture video with an effect (its turn) plays on a little past a seek until its
-            // first frame is on screen (LayeredPreviewEngine.showStill), so its picture may be the next second's:
-            // the background is checked against the picture shown, at each moment, and must move with it.
+            // Its surface empty, before its first picture, the box shows the item's first frame blurred, never the
+            // darkening over nothing: a flat grey, which is nearest to second 2's yellow and passed for it.
+            assertWithMessage("never the background of an empty surface").that(empties).isEmpty()
+            // A stopped picture-in-picture video plays on a little past a seek until its first frame is on screen
+            // (LayeredPreviewEngine.showStill), so its picture may be the next second's: the background is checked
+            // against the picture shown, at each moment, and must move with it.
             val pairs = seen.map { it.substringAfter(':').split('/').map(String::toInt) }
+            assertWithMessage("the picture is the moment stopped at, or just after it: $seen")
+                .that(pairs.map { it[0] }.zip(moments.map { it.second }).all { (p, wanted) -> p == wanted || p == wanted + 1 })
+                .isTrue()
             assertWithMessage("the background is the picture's own: $seen").that(pairs.all { (p, b) -> p == b }).isTrue()
             assertWithMessage("it moved with the picture: $seen").that(pairs.map { it[0] }.distinct()).hasSize(2)
         }
@@ -323,5 +359,15 @@ class FitBlurVideoRenderTest {
 
         /** Samples taken while playing, 350 ms apart (about 2.5 s of the first item). */
         const val PLAY_SAMPLES = 7
+
+        /**
+         * How far (in RGB) a background may be from its second's darkened colour: the preview's were within about
+         * 25 in CI's and local runs' reports, and the empty surface's grey (204, 204, 204) is over 150 from every second's.
+         */
+        const val MATCH_LIMIT = 80.0
+
+        /** Each channel of the background's darkening (LayeredPreview's 0xCCCCCC multiply) drawn over no picture. */
+        const val EMPTY_TINT = 0xCC
+        const val EMPTY_TINT_SLACK = 6
     }
 }

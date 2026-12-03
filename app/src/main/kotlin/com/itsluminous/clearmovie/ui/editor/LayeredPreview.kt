@@ -529,8 +529,10 @@ private fun Still(
  * changes. After the item changes, or the playhead jumps while stopped, a
  * read counts only once a new picture has reached the surface (its
  * timestamp moved), so the surface's last picture of an earlier item or
- * moment is never taken for this one. Until then, and for a photo, it is
- * the item's own picture ([source]: the photo, or the video's first frame).
+ * moment is never taken for this one, and what a surface no picture has
+ * reached yet reads as is never taken at all. Until then, and for a photo,
+ * it is the item's own picture ([source]: the photo, or the video's first
+ * frame).
  */
 @Composable
 private fun SoftBackdrop(
@@ -583,7 +585,9 @@ private fun SoftBackdrop(
                     // Read after the capture, which brings the surface's newest picture in first.
                     val stamp = view.surfaceTexture?.timestamp ?: NO_STAMP
                     if (stale != null && stamp != stale) stale = null
-                    if (stale == null) {
+                    // A surface no picture has reached yet reads as empty: taken, it showed as a flat grey box
+                    // (the tint over nothing) in place of the blur, until a later read.
+                    if (stale == null && stamp != EMPTY_STAMP) {
                         val picture = withContext(Dispatchers.Default) { shrunk(read, rotation).takeUnless { shown?.sameAs(it) == true } }
                         if (picture != null) shown = picture
                         liveFor = source
@@ -844,6 +848,9 @@ private const val SETTLE_READS = 24
 
 /** A surface timestamp no picture has. */
 private const val NO_STAMP = Long.MIN_VALUE
+
+/** The timestamp of a surface that no picture has reached yet (SurfaceTexture.getTimestamp before the first). */
+private const val EMPTY_STAMP = 0L
 
 /**
  * A hidden player surface is drawn almost transparent rather than not at all: a TextureView
