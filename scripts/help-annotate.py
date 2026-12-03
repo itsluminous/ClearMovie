@@ -92,6 +92,9 @@ def find(nodes, target, lang, strings, size, where):
         raise SpecError(f"{where}: {key} is not a string in {RES_DIRS[lang]}")
     hits = []
     for node in nodes:
+        # Only the app's own windows (never the status or navigation bar), and what is on screen.
+        if not node.get("app", True) or not node.get("visible", True):
+            continue
         texts = [node.get("text", "").strip(), node.get("desc", "").strip()]
         if any((t == value) if exact else (value in t) for t in texts if t):
             l, t, r, b = node["bounds"]
@@ -108,19 +111,23 @@ def find(nodes, target, lang, strings, size, where):
     if target.get("area", "button") == "button":
         # The words sit in a button or a card: mark the whole thing that is tapped.
         l, t, r, b = hit["bounds"]
+        # Not a whole-screen scrim or sheet: at most a quarter of the screen.
+        limit = w * h / 4
         around = [
             n for n in nodes
-            if n.get("click") and n.get("layer", 0) == hit.get("layer", 0)
+            if n.get("click") and n.get("layer", 0) == hit.get("layer", 0) and n.get("app", True)
             and n["bounds"][0] <= l and n["bounds"][1] <= t and n["bounds"][2] >= r and n["bounds"][3] >= b
+            and (n["bounds"][2] - n["bounds"][0]) * (n["bounds"][3] - n["bounds"][1]) <= limit
         ]
         if around:
             hit = min(around, key=lambda n: (n["bounds"][2] - n["bounds"][0]) * (n["bounds"][3] - n["bounds"][1]))
     return tuple(hit["bounds"])
 
 
-def place(box, side, size):
+def place(box, side, area):
+    """Where the number goes: beside the target, inside [area] (the part of the picture kept)."""
     l, t, r, b = box
-    w, h = size
+    x0, y0, x1, y1 = area
     cy = (t + b) / 2
     cx = (l + r) / 2
     d = RADIUS + GAP
@@ -131,18 +138,15 @@ def place(box, side, size):
         "below": (cx, b + d),
         "on": (cx, cy),
     }
-    if side != "auto":
-        x, y = options[side]
-    else:
-        for name in ("left", "right", "above", "below"):
-            x, y = options[name]
-            if RADIUS + RING <= x <= w - RADIUS - RING and RADIUS + RING <= y <= h - RADIUS - RING:
-                break
-        else:
-            x, y = options["on"]
-    x = min(max(x, RADIUS + RING), w - RADIUS - RING)
-    y = min(max(y, RADIUS + RING), h - RADIUS - RING)
-    return x, y
+    m = RADIUS + RING
+
+    def fits(p):
+        return x0 + m <= p[0] <= x1 - m and y0 + m <= p[1] <= y1 - m
+
+    # The side asked for, else the first side with room, else on the target.
+    order = ([side] if side != "auto" else []) + ["left", "right", "above", "below"]
+    x, y = next((options[n] for n in order if fits(options[n])), options["on"])
+    return min(max(x, x0 + m), x1 - m), min(max(y, y0 + m), y1 - m)
 
 
 def draw_marks(image, marks, font):
@@ -172,7 +176,7 @@ def build_of(folder, where):
         fields = dict(line.split(" ", 1) for line in f.read().splitlines() if " " in line)
     if not re.fullmatch(r"[0-9a-f]{40}", fields.get("commit", "")):
         raise SpecError(f"{where}: {path} has no commit")
-    return {"commit": fields["commit"], "taken": fields.get("taken", "")}
+    return {"commit": fields["commit"], "main": fields.get("origin/main", ""), "taken": fields.get("taken", "")}
 
 
 def render(spec_path, shots, strings, font):
@@ -193,31 +197,36 @@ def render(spec_path, shots, strings, font):
             screen = json.load(f)
         scale = screen.get("scale", image.width / screen["width"])
         full = (screen["width"], screen["height"])
+        crop = spec.get("crop") or {}
+        top, bottom = crop.get("top", 0.0), crop.get("bottom", 1.0)
+        if not 0 <= top < bottom <= 1:
+            raise SpecError(f"{where}: crop needs 0 <= top < bottom <= 1")
+        area = (0, round(top * image.height), image.width, round(bottom * image.height))
         marks = []
         for i, mark in enumerate(spec.get("marks", [])):
             raw = find(screen["nodes"], mark["target"], lang, strings, full, f"{where} mark {i + 1}")
             box = tuple(v * scale for v in raw)
-            x, y = place(box, mark.get("side", "auto"), image.size)
+            if box[3] <= area[1] or box[1] >= area[3]:
+                raise SpecError(f"{where} mark {i + 1}: the target is outside the crop")
+            x, y = place(box, mark.get("side", "auto"), area)
             marks.append((box + (x, y), mark.get("n"), mark.get("box", False)))
         draw_marks(image, marks, font)
-        crop = spec.get("crop")
-        if crop:
-            top, bottom = crop.get("top", 0.0), crop.get("bottom", 1.0)
-            if not 0 <= top < bottom <= 1:
-                raise SpecError(f"{where}: crop needs 0 <= top < bottom <= 1")
-            image = image.crop((0, round(top * image.height), image.width, round(bottom * image.height)))
+        image = image.crop(area)
         if image.width > MAX_WIDTH:
             image = image.resize((MAX_WIDTH, round(image.height * MAX_WIDTH / image.width)), Image.LANCZOS)
-        out = os.path.join(ROOT, "help", "img", lang, f"{name}.webp")
+        written.append((os.path.join(ROOT, "help", "img", lang, f"{name}.webp"), image))
+    # Written only once every language has drawn, so a failure never leaves a mixed set.
+    done = []
+    for out, image in written:
         os.makedirs(os.path.dirname(out), exist_ok=True)
         image.save(out, "WEBP", quality=80, method=6)
-        written.append((out, os.path.getsize(out), image.size))
+        done.append((out, os.path.getsize(out), image.size))
     # Which code each picture shows: one entry when every language came from the same commit.
     same = len({t["commit"] for t in taken.values()}) == 1
     spec["takenFrom"] = taken["en"] if same else taken
     with open(spec_path, "w", encoding="utf-8") as f:
         f.write(json.dumps(spec, ensure_ascii=False, indent=2) + "\n")
-    return written
+    return done
 
 
 def main():

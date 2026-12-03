@@ -25,7 +25,13 @@
     var labelled = document.querySelectorAll("[data-aria]");
     for (var i = 0; i < labelled.length; i++) {
       var text = data.ui[lang][labelled[i].getAttribute("data-aria")];
-      if (text) labelled[i].setAttribute("aria-label", text);
+      if (!text) continue;
+      // A heading's link button is named after its heading, in the language shown.
+      if (labelled[i].classList.contains("hlink")) {
+        var shown = labelled[i].parentNode.querySelector('.t[data-l="' + lang + '"]');
+        if (shown) text += ": " + shown.textContent;
+      }
+      labelled[i].setAttribute("aria-label", text);
     }
   }
 
@@ -52,20 +58,22 @@
   /** Loads the shown language's search index (assets/search-<lang>.js) once, then calls back. */
   function withIndex(then) {
     var lang = L.current();
+    // Called back only while that language is still the one shown.
+    var call = function (index) { if (L.current() === lang) then(index); };
     var have = window.CMHelpSearch && window.CMHelpSearch[lang];
-    if (have) { then(have); return; }
+    if (have) { call(have); return; }
     if (!loading[lang]) {
       loading[lang] = [];
       var s = document.createElement("script");
       s.src = "assets/search-" + lang + ".js";
-      s.onload = function () {
+      s.onload = s.onerror = function () {
         var cbs = loading[lang]; loading[lang] = null;
         var index = (window.CMHelpSearch || {})[lang] || [];
         for (var i = 0; i < cbs.length; i++) cbs[i](index);
       };
       document.head.appendChild(s);
     }
-    if (loading[lang]) loading[lang].push(then);
+    loading[lang].push(call);
   }
 
   /** Lower case, no accents, and the spellings Hinglish varies in (aa/a, ee/i, oo/u, w/v) made one. */
@@ -166,35 +174,55 @@
 
   // ---- heading links -------------------------------------------------------------------------
 
-  function showToast(message, link) {
+  /** [stay]: the link is there to copy by hand, so it stays until closed. */
+  function showToast(message, link, stay) {
     toastText.textContent = message;
     toastLink.value = link;
     toast.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.hidden = true; }, 10000);
+    if (!stay) toastTimer = setTimeout(function () { toast.hidden = true; }, 10000);
   }
   $("toast-close").addEventListener("click", function () { toast.hidden = true; });
   toastLink.addEventListener("focus", function () { toastLink.select(); });
 
   document.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest("a.hlink") : null;
-    if (!a) return;
-    var id = a.getAttribute("href").slice(1);
-    if (!ID.test(id)) return;
+    if (!a) { carryLanguage(e); return; }
+    var m = /^(?:([a-z0-9-]+\.html))?(?:#([a-z0-9-]+))?$/.exec(a.getAttribute("href"));
+    if (!m || !(m[1] || m[2]) || (m[2] && !ID.test(m[2]))) return;
     e.preventDefault();
-    // The public address of this part, in the language shown now, whether the page came from
-    // the website or from inside the app.
-    var link = data.canonical + "?lang=" + encodeURIComponent(L.current()) + "#" + id;
-    try { history.replaceState(history.state, "", "#" + id); } catch (err) { /* file:// */ }
-    document.getElementById(id).scrollIntoView();
-    var done = function () { showToast(ui("linkCopied"), link); };
-    var shown = function () { showToast(ui("linkShow"), link); toastLink.focus(); };
+    // The public address of this part, whether the page came from the website or from inside
+    // the app, with the language shown now as a hint (?hl=): it opens in that language unless
+    // the reader has chosen one of their own.
+    var page = m[1] || data.page, id = m[2];
+    var link = data.base + page + "?hl=" + encodeURIComponent(L.current()) + (id ? "#" + id : "");
+    if (id && !m[1]) {
+      try { history.replaceState(history.state, "", "#" + id); } catch (err) { /* file:// */ }
+      document.getElementById(id).scrollIntoView();
+    }
+    var done = function () { showToast(ui("linkCopied"), link, false); };
+    var shown = function () { showToast(ui("linkShow"), link, true); toastLink.focus(); };
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(link).then(done, shown);
     } else {
       shown();
     }
   });
+
+  /** The help's own links carry the language shown, for a WebView that keeps no storage. */
+  function carryLanguage(e) {
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var m = /^([a-z0-9-]+\.html)(#[a-z0-9-]+)?$/.exec(a.getAttribute("href"));
+    if (!m) return;
+    e.preventDefault();
+    if (m[1] === data.page && m[2]) location.hash = m[2];
+    else location.href = m[1] + "?hl=" + encodeURIComponent(L.current()) + (m[2] || "");
+  }
+
+  function go(page, id) {
+    location.replace(page + "?hl=" + encodeURIComponent(L.current()) + (id ? "#" + id : ""));
+  }
 
   // ---- an address with a part of the help in it ---------------------------------------------
 
@@ -208,11 +236,11 @@
     withIndex(function (index) {
       for (var i = 0; i < index.length; i++) {
         if (index[i].id === id && /^[a-z0-9-]+\.html$/.test(index[i].page)) {
-          location.replace(index[i].page + "#" + id);
+          go(index[i].page, id);
           return;
         }
         if (index[i].page === id + ".html") {
-          location.replace(id + ".html");
+          go(id + ".html", id);
           return;
         }
       }

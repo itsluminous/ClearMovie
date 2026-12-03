@@ -1,14 +1,19 @@
 /* ClearMovie help: picks the language before the page is drawn (help/README.md).
  *
- * Order: a ?lang= in the address (the app passes its own language, and a
- * shared link carries the language it was copied in) wins, unless the reader
- * chose another language here while that same ?lang= was given: then the
- * reader's choice wins. So the help follows the app's language, and a choice
- * made in the help is kept until the app's language changes. Without ?lang=,
- * the language of this visit, then the reader's last choice, then the
- * browser's language. Only the three known codes are ever used; anything
- * else in the address is ignored. ?lang= is then taken out of the address,
- * so a reload or a copied address keeps the language of the visit. */
+ * ?lang= is the app's own language (the app opens the help with it). It wins,
+ * unless the reader chose another language here while that same ?lang= was
+ * given: then the reader's choice wins. So the help follows the app's
+ * language, and a choice made in the help is kept until the app's language
+ * changes.
+ *
+ * ?hl= is a softer hint: a copied link carries the language it was copied in,
+ * and the help's own links carry the language shown (for a WebView without
+ * storage). It is used only when this visit has no language yet and the reader
+ * has no choice of their own, and it never clears that choice.
+ *
+ * Otherwise: the language of this visit, then the reader's last choice, then
+ * the browser's language. Only the three known codes are ever used; anything
+ * else in the address is ignored. Both are then taken out of the address. */
 (function () {
   "use strict";
   var LANGS = ["en", "hi", "hi-Latn"];
@@ -32,10 +37,11 @@
     return "en";
   }
 
-  var param = null, url = null;
+  var param = null, hint = null, url = null;
   try {
     url = new URL(window.location.href);
     param = known(url.searchParams.get("lang"));
+    hint = known(url.searchParams.get("hl"));
   } catch (e) { url = null; }
   var manual = readManual();
   var lang;
@@ -48,11 +54,12 @@
     }
     write("sessionStorage", BASE, param);
   } else {
-    lang = known(read("sessionStorage", VISIT)) || (manual && manual.lang) || browserLang();
+    lang = known(read("sessionStorage", VISIT)) || (manual && manual.lang) || hint || browserLang();
   }
   write("sessionStorage", VISIT, lang);
-  if (url && url.searchParams.has("lang")) {
+  if (url && (url.searchParams.has("lang") || url.searchParams.has("hl"))) {
     url.searchParams.delete("lang");
+    url.searchParams.delete("hl");
     try { history.replaceState(history.state, "", url.pathname + url.search + url.hash); } catch (e) { /* file:// */ }
   }
 

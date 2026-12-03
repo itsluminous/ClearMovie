@@ -37,7 +37,11 @@ RES_DIRS = {"en": "values", "hi": "values-hi", "hi-Latn": "values-b+hi+Latn"}
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 TOKEN = re.compile(r"\[\[(.+?)\]\]")
-PLACEHOLDER = re.compile(r"%(\d+\$)?[sd%]")
+PLACEHOLDER = re.compile(r"%(\d+\$)?[-#+ 0,(]*\d*(\.\d+)?[a-zA-Z%]")
+# Ids the pages use themselves: a section may not take one.
+RESERVED = {"top", "main", "results", "results-list", "results-none", "missing", "toast", "toast-text",
+            "toast-link", "toast-close", "q", "q-clear", "lang-select", "search-form", "cm-data", "index"}
+MARKER = ".built-by-build-help"
 
 # Small line icons (24 x 24, drawn with the text colour), for [[icon:name]] and the page itself.
 ICONS = {
@@ -100,6 +104,10 @@ def android_text(element):
         c = raw[i]
         if c == "\\" and i + 1 < len(raw):
             n = raw[i + 1]
+            if n == "u" and re.fullmatch(r"[0-9a-fA-F]{4}", raw[i + 2:i + 6]):
+                out.append(chr(int(raw[i + 2:i + 6], 16)))
+                i += 6
+                continue
             out.append({"n": "\n", "t": "\t"}.get(n, n))
             i += 2
             continue
@@ -219,7 +227,8 @@ def webp_size(path):
 
 
 class Pictures:
-    def __init__(self):
+    def __init__(self, strings):
+        self.strings = strings
         self.used = {}
 
     def figure(self, name, where):
@@ -230,6 +239,12 @@ class Pictures:
             raise HelpError(f"{where}: no picture spec help/shots/{name}.json")
         spec = load_json(spec_path)
         alt = check_text(spec.get("alt"), f"help/shots/{name}.json alt")
+        taken = spec.get("takenFrom")
+        if not isinstance(taken, dict) or not (
+            re.fullmatch(r"[0-9a-f]{40}", str(taken.get("commit", "")))
+            or all(re.fullmatch(r"[0-9a-f]{40}", str(taken.get(lang, {}).get("commit", ""))) for lang in LANGS)
+        ):
+            raise HelpError(f"help/shots/{name}.json: no takenFrom: draw its pictures with scripts/help-shots.sh")
         display = spec.get("display", "screen")
         if display not in ("screen", "detail"):
             raise HelpError(f"help/shots/{name}.json: display is screen or detail")
@@ -242,7 +257,8 @@ class Pictures:
             self.used[(lang, name)] = path
             out.append(
                 f'<figure class="shot {display} t" data-l="{lang}" lang="{lang}"><img src="img/{lang}/{name}.webp" '
-                f'width="{w}" height="{h}" alt="{esc(alt[lang])}" loading="lazy" decoding="async"></figure>'
+                f'width="{w}" height="{h}" alt="{esc(Text(self.strings, lang, where).plain(alt[lang]))}" '
+                f'loading="lazy" decoding="async"></figure>'
             )
         return "".join(out)
 
@@ -263,7 +279,7 @@ class Site:
         self.base = book["baseUrl"]
         if not self.base.startswith("https://") or not self.base.endswith("/"):
             raise HelpError("help/chapters.json: baseUrl is an https URL ending in /")
-        self.pictures = Pictures()
+        self.pictures = Pictures(self.strings)
         self.ids = {}
         self.chapters = []
         listed = set()
@@ -288,6 +304,8 @@ class Site:
     def claim(self, ident, kind, where):
         if not isinstance(ident, str) or not ID.match(ident):
             raise HelpError(f"{where}: {kind} id {ident!r} must be lower-case words joined by -")
+        if ident in RESERVED:
+            raise HelpError(f"{where}: {kind} id {ident!r} is used by the pages themselves; choose another")
         if ident in self.ids:
             raise HelpError(f"{where}: id {ident!r} is used twice ({self.ids[ident]} and {kind})")
         self.ids[ident] = kind
@@ -297,6 +315,9 @@ class Site:
         s = load_json(path)
         if s.get("id") != sid:
             raise HelpError(f"{where}: id must be {sid!r}, as its file name")
+        unknown = set(s) - {"id", "title", "summary", "keywords", "blocks"}
+        if unknown:
+            raise HelpError(f"{where}: unknown {', '.join(sorted(unknown))}")
         check_text(s.get("title"), f"{where} title")
         if "summary" in s:
             check_text(s["summary"], f"{where} summary")
@@ -308,6 +329,10 @@ class Site:
         for i, b in enumerate(blocks):
             at = f"{where} block {i + 1}"
             kind = b.get("type")
+            allowed = {"steps": {"steps"}, "sub": {"id", "title"}, "note": {"text"}, "image": {"image"}}.get(kind, set())
+            unknown = set(b) - allowed - {"type"}
+            if unknown:
+                raise HelpError(f"{at}: a {kind} block has no {', '.join(sorted(unknown))}")
             if kind == "steps":
                 if not b.get("steps"):
                     raise HelpError(f"{at}: steps is empty")
@@ -318,6 +343,8 @@ class Site:
                     extra = set(step) - {"text", "result", "image", "wait"}
                     if extra:
                         raise HelpError(f"{at} step {j + 1}: unknown {', '.join(sorted(extra))}")
+                    if "wait" in step and not isinstance(step["wait"], bool):
+                        raise HelpError(f"{at} step {j + 1}: wait is true or false")
             elif kind == "sub":
                 self.claim(b.get("id"), "subsection", at)
                 check_text(b.get("title"), f"{at} title")
@@ -341,10 +368,14 @@ class Site:
     def ui_tri(self, key, tag="span"):
         return tri({lang: self.ui[lang][key] for lang in LANGS}, lambda _l, v: esc(v), tag)
 
-    def heading(self, level, ident, title, where):
+    def heading(self, level, ident, title, where, target=None, inner=None):
+        """A heading with its link button; [target] is the page it links to when not this part of this page."""
+        href = target or f"#{ident}"
+        text = inner or tri(title, self.t(where))
+        attr = f' id="{ident}" class="anchor-target"' if ident else ""
         return (
-            f'<div class="hrow h{level}row"><h{level} id="{ident}" class="anchor-target">{tri(title, self.t(where))}</h{level}>'
-            f'<a class="hlink" href="#{ident}" data-aria="linkTo" aria-label="{esc(self.ui["en"]["linkTo"])}">'
+            f'<div class="hrow h{level}row"><h{level}{attr}>{text}</h{level}>'
+            f'<a class="hlink" href="{href}" data-aria="linkTo" aria-label="{esc(self.ui["en"]["linkTo"])}">'
             f'{icon("link")}</a></div>'
         )
 
@@ -385,7 +416,7 @@ class Site:
         return "\n".join(out)
 
     def page(self, name, titles, body, *, home=False):
-        blob = {"ui": self.ui, "titles": titles, "canonical": self.base + name, "home": home}
+        blob = {"ui": self.ui, "titles": titles, "base": self.base, "page": name, "home": home}
         data = json.dumps(blob, ensure_ascii=False).replace("<", "\\u003c")
         options = "".join(
             f'<option value="{lang}" lang="{lang}">{esc(LANG_NAMES[lang])}</option>' for lang in LANGS
@@ -450,7 +481,7 @@ class Site:
             f'<li><a href="#{s["id"]}">{tri(s["title"], self.t(where))}</a></li>' for s in chapter["sections"]
         )
         body = [
-            f'<h1>{tri(chapter["title"], self.t(where))}</h1>',
+            self.heading(1, chapter["id"], chapter["title"], where),
             f'<nav class="toc" data-aria="inThisChapter" aria-label="{esc(self.ui["en"]["inThisChapter"])}"><p class="label">{self.ui_tri("inThisChapter")}</p><ul>{toc}</ul></nav>',
         ]
         body += [self.section_html(s) for s in chapter["sections"]]
@@ -477,13 +508,14 @@ class Site:
                 f'<li><a href="{chapter["id"]}.html#{s["id"]}">{tri(s["title"], self.t(where))}</a></li>'
                 for s in chapter["sections"]
             )
+            link = f'<a href="{chapter["id"]}.html">{tri(chapter["title"], self.t(where))}</a>'
             cards.append(
-                f'<section class="card"><h2><a href="{chapter["id"]}.html">{tri(chapter["title"], self.t(where))}</a></h2>'
+                f'<section class="card">{self.heading(2, None, None, where, chapter["id"] + ".html", link)}'
                 f"<ul>{items}</ul></section>"
             )
         soon = "" if self.complete else f'<p class="soon">{icon("info")}{self.ui_tri("moreSoon")}</p>'
         body = (
-            f'<h1>{self.ui_tri("siteTitle")}</h1>'
+            f'{self.heading(1, None, None, "index", "index.html", self.ui_tri("siteTitle"))}'
             f'<p class="lead">{self.ui_tri("intro")}</p>{soon}'
             f'<div class="cards">{"".join(cards)}</div>'
         )
@@ -527,9 +559,13 @@ class Site:
         return f'(window.CMHelpSearch = window.CMHelpSearch || {{}})["{lang}"] = {data};\n'
 
     def build(self, out):
-        if os.path.isdir(out):
+        if os.path.lexists(out):
+            # Only ever a folder this script made: never delete anything else.
+            if not os.path.isfile(os.path.join(out, MARKER)) or os.path.islink(out):
+                raise HelpError(f"{out} exists and was not made by build-help.py; remove it yourself or choose another --out")
             shutil.rmtree(out)
         os.makedirs(os.path.join(out, "assets"))
+        write(os.path.join(out, MARKER), "Made by scripts/build-help.py; deleted and made again on each build.\n")
         for i, chapter in enumerate(self.ready):
             write(os.path.join(out, f'{chapter["id"]}.html'), self.chapter_page(i, chapter))
         write(os.path.join(out, "index.html"), self.index_page())
@@ -559,8 +595,8 @@ def main():
                 site.build(os.path.join(tmp, "help"))
         else:
             out = os.path.abspath(args.out)
-            if out in (ROOT, os.path.join(ROOT, "site"), HELP) or not out.rstrip("/").endswith("help"):
-                raise HelpError(f"--out must be a folder named help, not {out}")
+            if os.path.basename(out) != "help" or out == HELP:
+                raise HelpError(f"--out must be a folder named help, other than help/ itself, not {out}")
             site.build(out)
     except HelpError as e:
         print(f"build-help: {e}", file=sys.stderr)

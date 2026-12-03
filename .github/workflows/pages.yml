@@ -44,13 +44,15 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      # The help pages (help/README.md): built from help/ and the app's own
+      # strings into site/help/, which is not committed. A broken help fails
+      # the deploy, which leaves the site already live as it was; Android CI's
+      # "Check the help pages" step names the problem.
+      - name: Build the help pages
+        run: python3 scripts/build-help.py --out site/help
       # Points the marked Download buttons in this copy of site/index.html at
       # the latest release's single APK. It never fails the deploy: on any
       # problem it warns and leaves the committed release-page link in place.
-      # The help pages (help/README.md): built from help/ and the app's own
-      # strings into site/help/, which is not committed.
-      - name: Build the help pages
-        run: python3 scripts/build-help.py --out site/help
       - name: Point the Download buttons at the latest APK
         env:
           GITHUB_TOKEN: ${{ github.token }}

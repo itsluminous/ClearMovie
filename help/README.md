@@ -25,10 +25,11 @@ python3 scripts/build-help.py --check   # checks everything, writes nothing
 ```
 
 The build puts the app's own text in for every `[[string_name]]`, so a renamed
-string or a missing translation fails the build instead of reaching the help.
-It also fails on a text missing a language, Devanagari in Hinglish, an id used
-twice, a section not listed in `chapters.json`, or a picture missing for a
-language. Android CI runs `--check` on every change, and the website deploy
+or missing string fails the build instead of reaching the help. (A string not
+yet translated shows in English, as it does in the app.) The build also fails on
+a text missing a language, Devanagari in Hinglish, an id used twice or one the
+pages use themselves, an unknown field, a section not listed in `chapters.json`,
+or a picture missing for a language or not drawn by `help-shots.sh`. Android CI runs `--check` on every change, and the website deploy
 (`.github/workflows/pages.yml`) builds the pages from `main`.
 
 A section whose file does not exist yet is left out, and a chapter with no
@@ -49,7 +50,7 @@ Every heading has the same id in every language, and each page holds all three
 languages, so one link (`save.html#share-on-whatsapp`) opens the same part in
 whatever language the reader has chosen. `index.html#<id>` goes to the page that
 has that id, so a link needs only the id. The link button beside each heading
-copies the public address with the language shown (`?lang=hi-Latn`).
+copies the public address with the language shown as a hint (`?hl=hi-Latn`).
 
 Ids are public addresses: never rename one once it is on `main`. To retire a
 section, keep its id as a subsection of the section that replaces it.
@@ -57,13 +58,17 @@ section, keep its id as a subsection of the section that replaces it.
 The language shown (`site/lang.js`):
 
 1. `?lang=en`, `?lang=hi` or `?lang=hi-Latn` in the address: the app passes its
-   own language this way, and a copied link carries the language it was copied in.
-   It wins, unless the reader picked another language in the help's menu while
+   own language this way. It wins, unless the reader picked another language in the help's menu while
    that same `?lang=` was given; then the reader's pick wins. So the help follows
    the app's language, and a pick made in the help lasts until the app's language
    changes.
 2. Without `?lang=`: the language of this visit, then the reader's last pick,
-   then Hindi if the browser asks for Hindi, else English.
+   then `?hl=` (the hint a copied link or the help's own links carry), then Hindi
+   if the browser asks for Hindi, else English. A hint never clears a pick.
+
+The in-app screen opens `index.html?lang=<the app's language>`. Its WebView must
+turn DOM storage on so a pick is remembered; without it, the help's own links
+still carry the language shown.
 
 The pick is kept in the browser's own storage on the phone. Nothing is sent
 anywhere: the pages load no fonts, scripts or pictures from other sites, and
