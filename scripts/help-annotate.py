@@ -59,6 +59,7 @@ MARK = (214, 66, 0)      # deep orange: stands out on the app's light and amber 
 HALO = (255, 255, 255)
 MAX_WIDTH = 540
 RADIUS = 26
+SMALL = 20  # a smaller number, for the margin beside a box
 RING = 5
 GAP = 10
 CALM = 6  # the most a spot may vary (grey levels, standard deviation) and still be "empty"
@@ -136,53 +137,53 @@ def find(nodes, target, lang, strings, size, where):
 
 
 def place(box, side, area, others, gray):
-    """Where the number goes: beside the target, inside [area], and on nothing else: not on another
-    word or button the screen lists ([others], placed numbers included), and on the calmest pixels
-    of [gray] (the picture in grey), which also keeps it off icons and radio circles the screen dump
-    cannot see. So a number never hides a control the reader is not meant to tap."""
+    """Where the number goes, and how big: beside the target, inside [area], on nothing else. Not on
+    another word or button the screen lists ([others], placed numbers included), and only on calm
+    pixels of [gray] (the picture in grey), which also keeps it off icons, radio circles and other
+    cards the screen dump cannot see. Beside the target first, then a smaller number beside it (it
+    fits the margin beside a box), then above or below. Returns (x, y, radius); fails when no spot
+    is clean, so a picture never hides a control the reader is not meant to tap."""
     l, t, r, b = box
     x0, y0, x1, y1 = area
     cy = (t + b) / 2
     cx = (l + r) / 2
-    d = RADIUS + GAP
-    m = RADIUS + RING
-    options = {
-        "left": (l - d, cy),
-        "right": (r + d, cy),
-        "above": (cx, t - d),
-        "below": (cx, b + d),
-        # Beside the ring, at its ends: for a wide card with no room to its sides.
-        "above-left": (l + m, t - d),
-        "below-left": (l + m, b + d),
-        "above-right": (r - m, t - d),
-        "below-right": (r - m, b + d),
-    }
 
-    def fits(p):
-        return x0 + m <= p[0] <= x1 - m and y0 + m <= p[1] <= y1 - m
+    def spots(radius):
+        d, m = radius + GAP, radius + RING
+        return {
+            "left": (l - d, cy),
+            "right": (r + d, cy),
+            "above": (cx, t - d),
+            "below": (cx, b + d),
+            "above-left": (l + m, t - d),
+            "below-left": (l + m, b + d),
+            "above-right": (r - m, t - d),
+            "below-right": (r - m, b + d),
+        }
 
-    def covers(p):
+    def clean(p, radius):
+        m = radius + RING
+        if not (x0 + m <= p[0] <= x1 - m and y0 + m <= p[1] <= y1 - m):
+            return False
         cl, ct, cr, cb = p[0] - m, p[1] - m, p[0] + m, p[1] + m
-        return sum(
-            max(0, min(cr, o[2]) - max(cl, o[0])) * max(0, min(cb, o[3]) - max(ct, o[1])) for o in others
-        )
+        if any(min(cr, o[2]) > max(cl, o[0]) and min(cb, o[3]) > max(ct, o[1]) for o in others):
+            return False
+        region = gray.crop((round(cl), round(ct), round(cr), round(cb)))
+        return ImageStat.Stat(region).stddev[0] < CALM
 
-    def busy(p):
-        # How much the picture changes under the number: 0 on a plain background.
-        region = gray.crop((round(p[0] - m), round(p[1] - m), round(p[0] + m), round(p[1] + m)))
-        return ImageStat.Stat(region).stddev[0]
-
-    order = ([side] if side in options else []) + [n for n in options if n != side]
-    room = [n for n in order if fits(options[n])]
-    if not room:
-        raise SpecError("no room for the number beside its target")
-    # The first side, in order, on nothing listed and on calm pixels; else the least bad one.
-    calm = [n for n in room if covers(options[n]) == 0 and busy(options[n]) < CALM]
-    name = calm[0] if calm else min(room, key=lambda n: (covers(options[n]) > 0, busy(options[n])))
-    return options[name]
+    beside = ["left", "right"]
+    around = ["above", "below", "above-left", "below-left", "above-right", "below-right"]
+    tries = [(side, RADIUS), (side, SMALL)] if side in spots(RADIUS) else []
+    tries += [(n, RADIUS) for n in beside] + [(n, SMALL) for n in beside]
+    tries += [(n, RADIUS) for n in around] + [(n, SMALL) for n in around]
+    for name, radius in tries:
+        p = spots(radius)[name]
+        if clean(p, radius):
+            return p[0], p[1], radius
+    raise SpecError("no clean spot for the number beside its target: every spot covers a word, a button or an icon")
 
 
-def draw_marks(image, marks, font):
+def draw_marks(image, marks, fonts):
     d = ImageDraw.Draw(image)
     for box, number, ring in marks:
         if ring:
@@ -194,10 +195,10 @@ def draw_marks(image, marks, font):
     for box, number, ring in marks:
         if number is None:
             continue
-        x, y = box[4], box[5]
-        d.ellipse((x - RADIUS - 3, y - RADIUS - 3, x + RADIUS + 3, y + RADIUS + 3), fill=HALO)
-        d.ellipse((x - RADIUS, y - RADIUS, x + RADIUS, y + RADIUS), fill=MARK)
-        d.text((x, y + 1), str(number), font=font, fill=HALO, anchor="mm")
+        x, y, radius = box[4], box[5], box[6]
+        d.ellipse((x - radius - 3, y - radius - 3, x + radius + 3, y + radius + 3), fill=HALO)
+        d.ellipse((x - radius, y - radius, x + radius, y + radius), fill=MARK)
+        d.text((x, y + 1), str(number), font=fonts[radius], fill=HALO, anchor="mm")
 
 
 def others_than(nodes, target, scale, full):
@@ -248,7 +249,7 @@ def build_of(folder, where):
     return {"commit": fields["commit"], "main": fields.get("origin/main", ""), "taken": fields.get("taken", "")}
 
 
-def render(spec_path, shots, strings, font):
+def render(spec_path, shots, strings, fonts):
     name = os.path.splitext(os.path.basename(spec_path))[0]
     with open(spec_path, encoding="utf-8") as f:
         spec = json.load(f)
@@ -285,17 +286,22 @@ def render(spec_path, shots, strings, font):
             if box[3] <= area[1] or box[1] >= area[3]:
                 raise SpecError(f"{where} mark {i + 1}: the target is outside the crop")
             others = others_than(screen["nodes"], raw, scale, full) + placed
-            try:
-                x, y = place(box, mark.get("side", "auto"), room, others, gray)
-            except SpecError as e:
-                raise SpecError(f"{where} mark {i + 1}: {e}") from e
-            m = RADIUS + RING
-            placed.append((x - m, y - m, x + m, y + m))
-            marks.append((box + (x, y), mark.get("n"), mark.get("box", False)))
-            if fit:
-                edge = m + 8
-                area = (0, round(min(area[1], y - edge, box[1] - 12)), image.width, round(max(area[3], y + edge, box[3] + 12)))
-        draw_marks(image, marks, font)
+            if mark.get("n") is None:
+                x, y, radius = 0, 0, RADIUS
+            else:
+                try:
+                    x, y, radius = place(box, mark.get("side", "auto"), room, others, gray)
+                except SpecError as e:
+                    raise SpecError(f"{where} mark {i + 1}: {e}") from e
+                m = radius + RING
+                placed.append((x - m, y - m, x + m, y + m))
+                print(f"  {name} {lang}: number {mark['n']} at {round(x)},{round(y)} (radius {radius})")
+                if fit:
+                    edge = m + 8
+                    area = (0, max(0, round(min(area[1], y - edge, box[1] - 12))), image.width,
+                            min(image.height, round(max(area[3], y + edge, box[3] + 12))))
+            marks.append((box + (x, y, radius), mark.get("n"), mark.get("box", False)))
+        draw_marks(image, marks, fonts)
         image = image.crop(area)
         if image.width > MAX_WIDTH:
             image = image.resize((MAX_WIDTH, round(image.height * MAX_WIDTH / image.width)), Image.LANCZOS)
@@ -324,11 +330,11 @@ def main():
     args = parser.parse_args()
     specs = args.specs or sorted(glob.glob(os.path.join(ROOT, "help", "shots", "*.json")))
     strings = load_strings()
-    font = ImageFont.truetype(FONT, 30)
+    fonts = {RADIUS: ImageFont.truetype(FONT, 30), SMALL: ImageFont.truetype(FONT, 24)}
     failed = 0
     for spec in specs:
         try:
-            for out, size, (w, h) in render(spec, args.shots, strings, font):
+            for out, size, (w, h) in render(spec, args.shots, strings, fonts):
                 print(f"{os.path.relpath(out, ROOT)}  {w}x{h}  {size // 1024} KB")
         except (SpecError, KeyError, ValueError, OSError) as e:
             failed += 1
