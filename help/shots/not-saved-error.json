@@ -21,9 +21,9 @@
     "pad": 0.07
   },
   "takenFrom": {
-    "commit": "97de9ad3e2b52ef4a4895a26fc51e0ed2c2bde07",
-    "main": "c47f81839564b38641fac738a0ea9f3f71afd254",
-    "taken": "2026-12-03T15:00Z",
+    "commit": "210c808acf967aa94e7eff0ade931168ec9aada8",
+    "main": "f48213ed166a390b3aadabd0fa9e6d4c16edfceb",
+    "taken": "2026-12-03T15:24Z",
     "inputs": "6767f1d45da3e1ed"
   }
 }
