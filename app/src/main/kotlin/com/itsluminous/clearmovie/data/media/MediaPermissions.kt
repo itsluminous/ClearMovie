@@ -66,9 +66,9 @@ enum class MediaAccessState {
     /**
      * Only the photos the user selected (API 34+). Items outside that set can
      * not be opened by link later, so they are kept by a persisted grant or
-     * copied, and MediaStore links kept under [Full] read as
-     * [MediaStatus.NO_ACCESS]; the copy question before a big copy offers
-     * "Allow all photos".
+     * copied, and MediaStore links kept under [Full] to items outside the
+     * selected set read as [MediaStatus.NO_ACCESS]; the copy question before
+     * a big copy offers "Allow all photos".
      */
     Partial,
 

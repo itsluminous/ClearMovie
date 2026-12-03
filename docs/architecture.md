@@ -1242,13 +1242,13 @@ free. `MediaCopier` writes `<name>.part`, syncs and renames, and a cancelled
 or failed copy leaves no file. Names on disk come from `SafeFileName` (a
 random prefix, an ASCII stem, an extension from the MIME type) and every path
 is checked to stay in its folder. `MediaAccess.check` marks clips whose media
-is gone (`MISSING`) or unreadable (`NO_ACCESS`); the timeline draws either as a
-pale red item with no picture, whose bar starts with Replace and Delete, and
-an export waits until it is replaced or taken out. Under partial access
-(Android 14+) the Photo Picker still offers every photo and video, and what is
-picked is kept by a persisted grant (copied only past the grant cap above), so
-the app shows no banner for it; the copy question offers Allow all photos when
-a big copy is needed.
+is gone (`MISSING`) or unreadable (`NO_ACCESS`); the timeline draws either in
+the error colour with no picture, its bar starts with Replace, and an export
+waits until it is replaced or taken out. Under partial access (Android 14+) the
+Photo Picker still offers every photo and video, and what is picked is kept by
+a persisted grant (copied only past the grant cap above, or when a provider
+refuses the grant); the copy question offers Allow all photos when a big copy
+is needed.
 
 **Files.** `filesDir/projects/<id>/media/` (copies), `filesDir/presets/<id>/`
 (preset files), `cacheDir/thumbs/`. Deleting a project removes its row, its own

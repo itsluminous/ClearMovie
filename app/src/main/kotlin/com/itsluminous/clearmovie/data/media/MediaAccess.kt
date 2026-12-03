@@ -54,7 +54,7 @@ data class IntakeItem(
 enum class MediaStatus {
     AVAILABLE,
 
-    /** Deleted or moved: the timeline shows the clip pale red with Replace first, and export waits. */
+    /** Deleted or moved: the timeline shows the clip in the error colour with Replace first, and export waits. */
     MISSING,
 
     /**
