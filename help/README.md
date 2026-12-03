@@ -1,0 +1,112 @@
+# The ClearMovie help
+
+The step-by-step help that the website shows at
+[itsluminous.github.io/ClearMovie/help](https://itsluminous.github.io/ClearMovie/help/),
+in English, Hindi and Hinglish. How to write it is in [STYLE.md](STYLE.md).
+
+## Files
+
+| File | What it is | Who changes it |
+| --- | --- | --- |
+| `chapters.json` | The chapters, in reading order, and the ids of their sections | Only to add or move a section |
+| `sections/<id>.json` | One section: its title, steps, subsections and notes, in all three languages | The section's writer |
+| `shots/<picture>.json` | How one picture is made: which screenshot, and where its numbers and rings go | The section's writer |
+| `img/<lang>/<picture>.webp` | The finished pictures, one per language (made by `scripts/help-shots.sh`) | Made, never drawn by hand |
+| `ui.json` | The help's own words: search, language, "What happens:" and the rest | Rarely |
+| `site/` | The pages' stylesheet and scripts | Rarely |
+
+Name a section's pictures after the section: `save-video-sizes` belongs to `save-video`.
+
+## Building the pages
+
+```sh
+python3 scripts/build-help.py           # writes site/help/ (not committed)
+python3 scripts/build-help.py --check   # checks everything, writes nothing
+```
+
+The build puts the app's own text in for every `[[string_name]]`, so a renamed
+string or a missing translation fails the build instead of reaching the help.
+It also fails on a text missing a language, Devanagari in Hinglish, an id used
+twice, a section not listed in `chapters.json`, or a picture missing for a
+language. Android CI runs `--check` on every change, and the website deploy
+(`.github/workflows/pages.yml`) builds the pages from `main`.
+
+A section whose file does not exist yet is left out, and a chapter with no
+sections yet does not show. Until every section is written, the contents page
+says that more topics are coming.
+
+To look at the pages, build them and serve `site/` on your own computer only:
+
+```sh
+python3 scripts/build-help.py && python3 -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+then open `http://127.0.0.1:8000/help/`.
+
+## Links and languages
+
+Every heading has the same id in every language, and each page holds all three
+languages, so one link (`save.html#share-on-whatsapp`) opens the same part in
+whatever language the reader has chosen. `index.html#<id>` goes to the page that
+has that id, so a link needs only the id. The link button beside each heading
+copies the public address with the language shown (`?lang=hi-Latn`).
+
+Ids are public addresses: never rename one once it is on `main`. To retire a
+section, keep its id as a subsection of the section that replaces it.
+
+The language shown (`site/lang.js`):
+
+1. `?lang=en`, `?lang=hi` or `?lang=hi-Latn` in the address: the app passes its
+   own language this way, and a copied link carries the language it was copied in.
+   It wins, unless the reader picked another language in the help's menu while
+   that same `?lang=` was given; then the reader's pick wins. So the help follows
+   the app's language, and a pick made in the help lasts until the app's language
+   changes.
+2. Without `?lang=`: the language of this visit, then the reader's last pick,
+   then Hindi if the browser asks for Hindi, else English.
+
+The pick is kept in the browser's own storage on the phone. Nothing is sent
+anywhere: the pages load no fonts, scripts or pictures from other sites, and
+their Content-Security-Policy allows only their own files.
+
+## Pictures
+
+```sh
+./gradlew installDebug installDebugAndroidTest
+ANDROID_SERIAL=emulator-5750 scripts/help-shots.sh /tmp/clearmovie-help-shots
+```
+
+`help-shots.sh` takes screenshots with UxTour (an instrumented test,
+`scripts/ux-screens.sh`) in each language, on a phone-sized screen in the light
+theme, then `help-annotate.py` draws every spec in `shots/`. Beside each
+screenshot UxTour saves what the screen showed as text (`<name>.nodes.json`),
+and a spec finds where to draw by the app's own string, so one spec fits all
+three languages:
+
+```json
+{
+  "source": "export-choose",
+  "display": "screen",
+  "alt": {"en": "...", "hi": "...", "hi-Latn": "..."},
+  "marks": [
+    {"n": 2, "target": {"string": "export_quality_small"}, "box": true, "side": "left"}
+  ]
+}
+```
+
+`n` is the step's number, `box` rings the button too, and `side` puts the number
+left, right, above or below it. `"crop": {"top": 0.5, "bottom": 1}` keeps part of
+the screen; use `"display": "detail"` for those. The full format is at the top of
+`scripts/help-annotate.py`. A target that is not on the screen fails the run.
+
+- Use an emulator of your own: `ux-screens.sh` clears ClearMovie's data and
+  changes the display settings of the device it is given, and both scripts refuse
+  a real phone.
+- The pictures use the test fixtures only. `help-shots.sh` refuses to run with
+  `UX_MEDIA` set: never use personal photos or videos.
+- `UX_ONLY=editor,export` takes only the states the pictures need. A state UxTour
+  does not reach can come from a test class of its own under
+  `app/src/androidTest/kotlin/com/itsluminous/clearmovie/ui/help/`, run with
+  `UX_TESTS="help.MyShots#tour"`; save its pictures with `ScreenNodes` beside them,
+  as UxTour's `shot()` does.
+- Needs Python 3 with Pillow. The pictures are WebP, at most 540 pixels wide.

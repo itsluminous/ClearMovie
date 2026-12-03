@@ -1,0 +1,75 @@
+/* ClearMovie help: picks the language before the page is drawn (help/README.md).
+ *
+ * Order: a ?lang= in the address (the app passes its own language, and a
+ * shared link carries the language it was copied in) wins, unless the reader
+ * chose another language here while that same ?lang= was given: then the
+ * reader's choice wins. So the help follows the app's language, and a choice
+ * made in the help is kept until the app's language changes. Without ?lang=,
+ * the language of this visit, then the reader's last choice, then the
+ * browser's language. Only the three known codes are ever used; anything
+ * else in the address is ignored. ?lang= is then taken out of the address,
+ * so a reload or a copied address keeps the language of the visit. */
+(function () {
+  "use strict";
+  var LANGS = ["en", "hi", "hi-Latn"];
+  var MANUAL = "cmHelpManual", VISIT = "cmHelpLang", BASE = "cmHelpBase";
+
+  function known(l) { return LANGS.indexOf(l) >= 0 ? l : null; }
+  function read(area, key) { try { return window[area].getItem(key); } catch (e) { return null; } }
+  function write(area, key, value) {
+    try { if (value === null) window[area].removeItem(key); else window[area].setItem(key, value); } catch (e) { /* no storage */ }
+  }
+  function readManual() {
+    try {
+      var m = JSON.parse(read("localStorage", MANUAL) || "null");
+      if (m && known(m.lang) && (m.base === null || known(m.base))) return m;
+    } catch (e) { /* bad value */ }
+    return null;
+  }
+  function browserLang() {
+    var list = navigator.languages || [navigator.language || ""];
+    for (var i = 0; i < list.length; i++) if (/^hi\b/i.test(String(list[i]))) return "hi";
+    return "en";
+  }
+
+  var param = null, url = null;
+  try {
+    url = new URL(window.location.href);
+    param = known(url.searchParams.get("lang"));
+  } catch (e) { url = null; }
+  var manual = readManual();
+  var lang;
+  if (param) {
+    if (manual && manual.base === param) {
+      lang = manual.lang;
+    } else {
+      lang = param;
+      if (manual) write("localStorage", MANUAL, null);
+    }
+    write("sessionStorage", BASE, param);
+  } else {
+    lang = known(read("sessionStorage", VISIT)) || (manual && manual.lang) || browserLang();
+  }
+  write("sessionStorage", VISIT, lang);
+  if (url && url.searchParams.has("lang")) {
+    url.searchParams.delete("lang");
+    try { history.replaceState(history.state, "", url.pathname + url.search + url.hash); } catch (e) { /* file:// */ }
+  }
+
+  var root = document.documentElement;
+  root.setAttribute("data-lang", lang);
+  root.setAttribute("lang", lang);
+
+  window.CMHelpLang = {
+    langs: LANGS.slice(),
+    current: function () { return root.getAttribute("data-lang"); },
+    /** The reader picked a language in the help: show it, and keep it until the app's language changes. */
+    choose: function (l) {
+      if (!known(l)) return;
+      write("localStorage", MANUAL, JSON.stringify({ lang: l, base: known(read("sessionStorage", BASE)) }));
+      write("sessionStorage", VISIT, l);
+      root.setAttribute("data-lang", l);
+      root.setAttribute("lang", l);
+    }
+  };
+})();

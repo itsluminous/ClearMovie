@@ -33,3 +33,6 @@ keystore.properties
 
 # Local site previews
 /site/_local/
+
+# The help pages, built from help/ by scripts/build-help.py (also on deploy)
+/site/help/

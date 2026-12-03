@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "baseUrl": "https://itsluminous.github.io/ClearMovie/help/",
+  "chapters": [
+    {
+      "id": "start",
+      "title": {"en": "Getting started", "hi": "शुरुआत", "hi-Latn": "Shuruaat"},
+      "sections": ["first-open", "home-screen", "open-help", "app-language"]
+    },
+    {
+      "id": "make",
+      "title": {"en": "Make a video", "hi": "वीडियो बनाइए", "hi-Latn": "Video banaiye"},
+      "sections": ["video-from-preset", "video-without-preset", "video-from-gallery", "my-videos"]
+    },
+    {
+      "id": "arrange",
+      "title": {"en": "Arrange your photos and videos", "hi": "फ़ोटो और वीडियो सजाइए", "hi-Latn": "Photos aur videos sajaiye"},
+      "sections": [
+        "watch-preview", "timeline", "add-photos", "change-order", "remove-item", "undo",
+        "photo-duration", "trim-video", "split-video", "rotate", "fill-or-fit", "speed-loop-volume", "text-card"
+      ]
+    },
+    {
+      "id": "captions",
+      "title": {"en": "Words on the video", "hi": "वीडियो पर शब्द", "hi-Latn": "Video par shabd"},
+      "sections": ["add-caption", "caption-style", "move-caption", "caption-animation"]
+    },
+    {
+      "id": "sound",
+      "title": {"en": "Music and your voice", "hi": "संगीत और आपकी आवाज़", "hi-Latn": "Music aur aapki awaaz"},
+      "sections": ["add-music", "music-volume-fade", "lower-for-talk", "record-voice", "pause-voice", "record-other-app"]
+    },
+    {
+      "id": "voices",
+      "title": {"en": "Change the voice", "hi": "आवाज़ बदलिए", "hi-Latn": "Awaaz badaliye"},
+      "sections": ["turn-on-change-voice", "voice-in-video", "type-words", "voice-pack", "hindi-hd", "gemini-voices"]
+    },
+    {
+      "id": "looks",
+      "title": {"en": "Transitions, frames and more", "hi": "ट्रांज़िशन, फ़्रेम और बहुत कुछ", "hi-Latn": "Transitions, frames aur bahut kuch"},
+      "sections": ["transitions", "animations", "picture-in-picture", "add-frame", "rows", "video-shape"]
+    },
+    {
+      "id": "presets",
+      "title": {"en": "Presets", "hi": "प्रीसेट", "hi-Latn": "Presets"},
+      "sections": ["what-is-preset", "replace-or-skip", "new-preset", "frame-setup", "edit-preset", "delete-preset"]
+    },
+    {
+      "id": "save",
+      "title": {"en": "Save and share", "hi": "सेव कीजिए और भेजिए", "hi-Latn": "Save kariye aur bhejiye"},
+      "sections": ["save-video", "find-in-gallery", "stop-saving"]
+    },
+    {
+      "id": "settings",
+      "title": {"en": "Settings", "hi": "सेटिंग्स", "hi-Latn": "Settings"},
+      "sections": ["theme", "storage", "about"]
+    },
+    {
+      "id": "trouble",
+      "title": {"en": "If something goes wrong", "hi": "अगर कुछ गड़बड़ हो जाए", "hi-Latn": "Agar kuch gadbad ho jaaye"},
+      "sections": [
+        "missing-photo", "fix-preset", "phone-full", "not-saved", "cant-see-photos",
+        "microphone-off", "nothing-heard", "app-closed"
+      ]
+    }
+  ]
+}

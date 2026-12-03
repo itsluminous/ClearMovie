@@ -42,6 +42,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # The help pages build from help/ and the app's strings: a renamed or
+      # missing string, a text missing a language, or a missing picture fails
+      # here, before the website deploy would (help/README.md).
+      - name: Check the help pages
+        run: python3 scripts/build-help.py --check
+
       # Verifies gradle-wrapper.jar against the official checksums so a
       # tampered wrapper never runs in CI (the other jobs need this one).
       - name: Validate Gradle wrapper

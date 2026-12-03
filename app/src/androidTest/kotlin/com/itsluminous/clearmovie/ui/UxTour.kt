@@ -843,6 +843,15 @@ class UxTour {
                     page {}
                     ExportSheet(ExportStep.OtherRunning, null, none)
                 }),
+                // Saving and done without a real export, which can take longer than a run allows on a slow emulator.
+                Triple("export-saving", "Export sheet: saving, 37% with time left (a stand-in)", {
+                    page {}
+                    ExportSheet(ExportStep.Running(37, 2, restarted = false), null, none)
+                }),
+                Triple("export-ready", "Export sheet: the video is ready (a stand-in)", {
+                    page {}
+                    ExportSheet(ExportStep.Done("content://media/external/video/media/1", "Dadi's birthday.mp4", 6_900_000L), null, none)
+                }),
             )
         for ((name, what, content) in shots) {
             if (only != null && only.none { name.startsWith(it) }) continue

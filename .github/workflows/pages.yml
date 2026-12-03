@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "help/**"
+      - "scripts/build-help.py"
+      - "app/src/main/res/values*/strings*.xml"
       - "scripts/site-apk-link.py"
       - ".github/workflows/pages.yml"
   # Also started by the `redeploy-site` job of android.yml after each release,
@@ -44,6 +47,10 @@ jobs:
       # Points the marked Download buttons in this copy of site/index.html at
       # the latest release's single APK. It never fails the deploy: on any
       # problem it warns and leaves the committed release-page link in place.
+      # The help pages (help/README.md): built from help/ and the app's own
+      # strings into site/help/, which is not committed.
+      - name: Build the help pages
+        run: python3 scripts/build-help.py --out site/help
       - name: Point the Download buttons at the latest APK
         env:
           GITHUB_TOKEN: ${{ github.token }}
