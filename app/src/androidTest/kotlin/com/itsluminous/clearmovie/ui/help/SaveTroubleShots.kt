@@ -81,6 +81,7 @@ import com.itsluminous.clearmovie.ui.home.HOME_LIST_TAG
 import com.itsluminous.clearmovie.ui.preset.SETUP_LIST_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_CRASH_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_LIST_TAG
+import com.itsluminous.clearmovie.ui.settings.SETTINGS_VERSION_TAG
 import com.itsluminous.clearmovie.ui.theme.ClearMovieTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -318,6 +319,8 @@ class SaveTroubleShots {
             waitForEditor()
             state("trouble-mic-off", "Record voice with the microphone off for good: The microphone is off for ClearMovie") {
                 check(!micAllowed) { "the microphone is already allowed: run right after the app's data is cleared" }
+                // The message of the picture before has gone, so it does not show behind this one.
+                runCatching { compose.waitUntil(MESSAGE_GONE_MS) { !exists(hasText(s(R.string.editor_brought_back))) } }
                 deselect()
                 bar(EditAction.ADD_ROW)
                 waitFor(hasTestTag(addRowTag(RowType.VOICE)))
@@ -342,7 +345,9 @@ class SaveTroubleShots {
                 compose.onNode(hasContentDescription(s(R.string.action_settings))).performClick()
                 waitFor(hasTestTag(SETTINGS_LIST_TAG))
                 waitFor(hasText(s(R.string.settings_storage_presets)))
-                compose.onNodeWithTag(SETTINGS_CRASH_TAG).performScrollTo()
+                waitFor(hasTestTag(SETTINGS_CRASH_TAG))
+                // To the very end (the version), so the crash row sits above the gesture bar.
+                compose.onNodeWithTag(SETTINGS_VERSION_TAG).performScrollTo()
             }
         }
         app.crashLog.clear()
@@ -360,6 +365,8 @@ class SaveTroubleShots {
             waitForEditor()
             state("trouble-preset-banner", "A video whose preset frame file was deleted: A preset file needs fixing, Fix it") {
                 waitFor(hasText(s(R.string.editor_fix_preset)))
+                // The preview's own message (the frame can't be played) goes after a few seconds: the banner alone.
+                runCatching { compose.waitUntil(MESSAGE_GONE_MS) { !exists(hasText(s(R.string.editor_part_unavailable))) } }
             }
             state("trouble-preset-blocked", "Save video with the preset's frame file deleted: You can't save it yet") {
                 tap(EDITOR_EXPORT_TAG)
@@ -403,7 +410,7 @@ class SaveTroubleShots {
                 override fun replaceOther() = Unit
             }
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
-            state("save-stop-confirm", "Stop saving tapped: Stop saving this video?") {
+            state("save-stop-sheet", "Saving, 42% with time left (a stand-in)") {
                 scenario.onActivity {
                     it.enableEdgeToEdge()
                     it.setContent {
@@ -413,6 +420,9 @@ class SaveTroubleShots {
                         }
                     }
                 }
+                waitFor(hasTestTag(EXPORT_STOP_TAG))
+            }
+            state("save-stop-confirm", "Stop saving tapped: Stop saving this video?") {
                 tap(EXPORT_STOP_TAG)
                 waitFor(hasText(s(R.string.export_stop_confirm_title)))
             }
@@ -430,5 +440,8 @@ class SaveTroubleShots {
         const val EDIT_GAP_MS = 50L
         const val BACK_MS = 1_500L
         const val MIC = Manifest.permission.RECORD_AUDIO
+
+        /** A message (snackbar) shows for about 4 seconds. */
+        const val MESSAGE_GONE_MS = 10_000L
     }
 }
