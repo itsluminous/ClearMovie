@@ -1246,8 +1246,9 @@ is gone (`MISSING`) or unreadable (`NO_ACCESS`); the timeline draws either as a
 pale red item with no picture, whose bar starts with Replace and Delete, and
 an export waits until it is replaced or taken out. Under partial access
 (Android 14+) the Photo Picker still offers every photo and video, and what is
-picked is kept by a persisted grant, so the app shows no banner for it; the
-copy question offers Allow all photos when a big copy is needed.
+picked is kept by a persisted grant (copied only past the grant cap above), so
+the app shows no banner for it; the copy question offers Allow all photos when
+a big copy is needed.
 
 **Files.** `filesDir/projects/<id>/media/` (copies), `filesDir/presets/<id>/`
 (preset files), `cacheDir/thumbs/`. Deleting a project removes its row, its own

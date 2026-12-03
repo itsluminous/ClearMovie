@@ -54,10 +54,14 @@ data class IntakeItem(
 enum class MediaStatus {
     AVAILABLE,
 
-    /** Deleted or moved: the clip shows a missing tile with Replace, and export waits. */
+    /** Deleted or moved: the timeline shows the clip pale red with Replace first, and export waits. */
     MISSING,
 
-    /** It may exist, but access was withdrawn (for example photo access turned off). */
+    /**
+     * It may exist, but access was withdrawn (for example photo access turned
+     * off, or lowered to selected photos, after a MediaStore link was kept):
+     * the editor shows it like [MISSING].
+     */
     NO_ACCESS,
 }
 
