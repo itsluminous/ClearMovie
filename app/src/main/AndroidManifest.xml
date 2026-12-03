@@ -95,6 +95,16 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ClearMovie">
 
+        <!-- The help's web view (cm-tut-in-app-help) sends nothing to Google: no usage or
+             crash metrics, and no Safe Browsing (it opens only the help's own pages).
+             NetworkUseConventionTest and scripts/verify-release-apks.sh check both. -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+        <meta-data
+            android:name="android.webkit.WebView.EnableSafeBrowsing"
+            android:value="false" />
+
         <!-- The app's one screen-holding activity. Exported because it is the
              launcher entry. singleTask: there is only ever one, in ClearMovie's
              own task, so a share while ClearMovie is open (handed on by

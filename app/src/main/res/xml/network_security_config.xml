@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ClearMovie makes two kinds of connection, both over HTTPS: the voice pack
-     download (cm-voice-pack-download) from raw.githubusercontent.com, and,
-     only once the user has agreed and added their own key, Gemini voices
-     (cm-voice-gemini) from generativelanguage.googleapis.com. No plain HTTP
+<!-- ClearMovie makes three kinds of connection, all over HTTPS: the voice pack
+     download (cm-voice-pack-download) from raw.githubusercontent.com; only
+     once the user has agreed and added their own key, Gemini voices
+     (cm-voice-gemini) from generativelanguage.googleapis.com; and, when the
+     user opens Help, the help's pages (cm-tut-in-app-help) from
+     itsluminous.github.io. A web view does not obey these trust anchors, so
+     the help screen itself refuses every request outside the help. No plain HTTP
      anywhere, and no other host is trusted: with no trust anchors, a secure
      connection to any other host fails. NetworkUseConventionTest checks this
      file, and scripts/verify-release-apks.sh the copy in the release APK. -->
@@ -18,6 +21,12 @@
     </domain-config>
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="false">generativelanguage.googleapis.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">itsluminous.github.io</domain>
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

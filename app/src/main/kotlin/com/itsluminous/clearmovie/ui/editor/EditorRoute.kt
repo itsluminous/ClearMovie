@@ -102,6 +102,7 @@ fun EditorRoute(
     onClosed: () -> Unit,
     onFixPreset: (PresetId) -> Unit,
     onOpenSettings: () -> Unit = {},
+    onOpenHelp: () -> Unit = {},
     atTop: Boolean = true,
     viewModel: EditorViewModel = hiltViewModel(),
 ) {
@@ -355,6 +356,7 @@ fun EditorRoute(
     }
     val title = ui.project?.name ?: ui.preset?.let { presetName(it) } ?: stringResource(R.string.editor_title_new)
     val latestOnOpenSettings by rememberUpdatedState(onOpenSettings)
+    val latestOnOpenHelp by rememberUpdatedState(onOpenHelp)
     val actions =
         remember(viewModel) {
             object : EditorActions {
@@ -380,6 +382,11 @@ fun EditorRoute(
                 override fun openSettings() {
                     viewModel.pause()
                     latestOnOpenSettings()
+                }
+
+                override fun openHelp() {
+                    viewModel.pause()
+                    latestOnOpenHelp()
                 }
 
                 override fun deleteVideo() = viewModel.askDelete()

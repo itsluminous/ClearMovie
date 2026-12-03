@@ -22,7 +22,7 @@ their imports.
 | `data.project` | `ProjectRepository` (autosave, named save, recovery), `AutosaveGuard`, `NewVideos` (new drafts), `ShareDrafts` (a share's pending draft), `ProjectMedia` (a project's files) | `ui` |
 | `data.preset` | `PresetStore`, the key-colour check, `LoudnessMeter`, `MediaProbe` | `ui` |
 | `data.media` | `MediaAccess`, `MediaResolver`, `MediaCopier`, `CopyBudget`, `MediaPermissions`, persisted grants, `newMainItems` (picked items to clips); for shares `ShareLinks`, `ShareTypes`, `CaptureOrder` and `CaptureDates`, `PendingShare` | `ui` |
-| `data.voice` | `VoicePackStore` (the voice pack on the phone, and taking in downloaded files), `VoiceEngine` (Vosk and Kokoro from the pack), `VoiceTools` / `PackVoiceTools` (a recording's words, and words to a new voice file); `VoiceSource` and `VoiceSources` (where voices come from), `SpokenVoices` (the phrase fitting and file every source shares), `PhoneVoiceSource`, `PhoneTts` / `AndroidPhoneTts` and `Wav` (the phone's own voices, cm-voice-phone-tts); `GeminiVoiceSource`, `GeminiSpeech` (the Gemini API client), `GeminiKeyStore` and `KeystoreCipher` (Google Gemini's voices with the user's own key, cm-voice-gemini); the pack download (cm-voice-pack-download): `PackDownloader`, `PackDownloadJob`, `PackDownloads`. `PackDownloader` and `GeminiSpeech` are the only code that uses the network | `ui` |
+| `data.voice` | `VoicePackStore` (the voice pack on the phone, and taking in downloaded files), `VoiceEngine` (Vosk and Kokoro from the pack), `VoiceTools` / `PackVoiceTools` (a recording's words, and words to a new voice file); `VoiceSource` and `VoiceSources` (where voices come from), `SpokenVoices` (the phrase fitting and file every source shares), `PhoneVoiceSource`, `PhoneTts` / `AndroidPhoneTts` and `Wav` (the phone's own voices, cm-voice-phone-tts); `GeminiVoiceSource`, `GeminiSpeech` (the Gemini API client), `GeminiKeyStore` and `KeystoreCipher` (Google Gemini's voices with the user's own key, cm-voice-gemini); the pack download (cm-voice-pack-download): `PackDownloader`, `PackDownloadJob`, `PackDownloads`. `PackDownloader` and `GeminiSpeech` are the only code here that uses the network (the help's `HelpBrowser`, in `ui.help`, is the third) | `ui` |
 | `data.record` | `VoiceRecorder` (microphone to AAC in M4A), `MicSource` and `AudioRecordMic`, `VoiceRecordings` (the files, and removing unused ones); for Record from another app (cm-record-other-app) `PlaybackCaptureMic` (another app's sound through Android's audio playback capture) and `OtherAppRecorder` (one session's Record and Stop clips) | `ui` |
 | `data.files` | `AppFiles` (where files live), `SafeFileName`, `StorageUsage` | `ui` |
 | `data.export` | `ExportStore`: the export's hidden-then-shown entry in `Movies/ClearMovie` | `ui` |
@@ -34,6 +34,7 @@ their imports.
 | `ui.layout` | `WindowClass`: Material window size classes from the space the screen has | |
 | `ui.home`, `ui.preset`, `ui.pick`, `ui.share`, `ui.editor`, `ui.export`, `ui.settings` | The screens and their view models; `AppLanguage` (the in-app language picker) | |
 | `ui.editor.timeline` | The editor timeline (`TimelineView`) and the pure pieces it runs on: `TimelineZoom`, `TimelineGeometry`, `TimelineGestureArbiter`, `PreviewLayoutReducer`, `ClipActions`, `TrimMath`, `ThumbPlan`, `TapSeek` | |
+| `ui.help` | The in-app help (cm-tut-in-app-help): `HelpPages` (the help's address on GitHub Pages and which addresses belong to it, pure Kotlin), `HelpBrowser` (its web view, the only `ui` code that uses the network), `HelpRoute` / `HelpScreen` | |
 | `ui.media`, `ui.components` | The photo-access explainer, the copy dialogs and `MediaIntake`, the missing-clip tile; progress and play-a-file dialogs | |
 
 `ClearMovieApplication` (`@HiltAndroidApp`), `MainActivity` and the share entry `ShareActivity` sit at the root.
@@ -1090,8 +1091,8 @@ the screen; the playhead is saved by `EditorViewModel`.
   needs: `voices.zip`, the engine for its processor type, and the words
   file of the language in use ("Language", English unless Hindi was
   chosen); the other language's file comes later, the same way, if its
-  words are to be found. `PackDownloader`, one of the two classes allowed
-  to use the network (with `GeminiSpeech`), opens only `https://raw.githubusercontent.com/itsluminous/ClearMovie/<commit>/voice-packs/<folder>/<file>`
+  words are to be found. `PackDownloader`, one of the three classes allowed
+  to use the network (with `GeminiSpeech` and `HelpBrowser`), opens only `https://raw.githubusercontent.com/itsluminous/ClearMovie/<commit>/voice-packs/<folder>/<file>`
   at the commit pinned in `VoicePackSource` (so a later push cannot change
   the bytes), follows no redirect, takes no more than the listed size, and
   resumes a part on disk with a Range request. A dropped connection is
@@ -1108,15 +1109,43 @@ the screen; the playhead is saved by `EditorViewModel`.
   (`VoicePackDownloadWorker.active`), so a stopping worker cannot add a
   file back into a removed pack. The network security config
   (`res/xml/network_security_config.xml`) allows no plain HTTP and trusts
-  only `raw.githubusercontent.com` and `generativelanguage.googleapis.com`.
+  only `raw.githubusercontent.com`, `generativelanguage.googleapis.com` and
+  `itsluminous.github.io` (the in-app help, below).
   `NetworkUseConventionTest` fails the build if any other source uses
-  networking APIs, a networking library is added, or `GeminiSpeech` names
-  any address but its own host; `scripts/verify-release-apks.sh` checks the
+  networking APIs, a networking library is added, or `GeminiSpeech` or
+  `HelpPages` names any address but its own; `scripts/verify-release-apks.sh` checks the
   release APK's exact permissions, its network security config, that every
-  network call in its code is the downloader's, the Gemini client's or a
-  known library method the app never reaches, and (`scripts/check-native-network.py`) that no native library
+  network call in its code is the downloader's, the Gemini client's, the
+  help's web view's or a known library method the app never reaches, and (`scripts/check-native-network.py`) that no native library
   in the APK or the pack's engines imports socket, name lookup or TLS
   functions, since native code is not bound by the network security config.
+- **In-app help.** Home's "?" (left of Settings) and the editor's More
+  options > Help open `HelpRoute`, a web view of the help the website
+  publishes from `help/` (help/README.md), at
+  `https://itsluminous.github.io/ClearMovie/help/index.html?lang=<language>`
+  (the editor's opens its chapter, `arrange.html`). The language is the one
+  the app's screens show, mapped to `en`, `hi` or `hi-Latn`
+  (`HelpPages.language`); a language picked in the help's own menu lasts until
+  the app's language changes. A web view does not obey the network security
+  config's trust anchors, so `HelpBrowser` holds the line itself: JavaScript
+  and DOM storage on (the help's search and language menu) but no JavaScript
+  bridge, no file or content access, no geolocation or mixed content, no
+  `WebChromeClient` (so no permission, file or window requests) and no
+  download listener; `shouldOverrideUrlLoading` keeps only the help's own
+  pages inside (`HelpPages.isHelp`: https, exactly that host, a plain path in
+  `/ClearMovie/help/`), opens another https link the reader tapped in the
+  browser and drops the rest (http, `intent:`, `javascript:`, redirects away);
+  `shouldInterceptRequest` (and a service worker client, for a service
+  worker's own requests) answers every request outside the help's folder
+  with an empty 403. The pages' own Content-Security-Policy allows only their
+  own files, which also covers what the web view does not report to either
+  client (subresource redirects, WebSockets, connection hints). Safe Browsing is off and the manifest opts out of the web view's
+  metrics, so the view sends nothing to Google. When a page can't be opened
+  (no internet, an HTTP or certificate error, a redirect away from the help,
+  or a renderer that stopped), the screen shows its own message with Try
+  again instead of the error page.
+  Back goes back in the help's history, then leaves the screen; the history
+  survives a rotation (`WebView.saveState`).
 - **Fit with blur.** The export blurs the background with a separable
   Gaussian at an eighth of the window (`BlurPasses`, two passes before
   `PlacementEffect`'s own), from every frame of a video; the preview draws the

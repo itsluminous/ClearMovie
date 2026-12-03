@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import com.itsluminous.clearmovie.data.voice.GeminiSpeech
 import com.itsluminous.clearmovie.domain.voice.VoicePackSource
 import com.itsluminous.clearmovie.testing.SourceTree
+import com.itsluminous.clearmovie.ui.help.HelpPages
 import org.junit.Test
 import org.w3c.dom.Element
 import java.io.File
@@ -12,13 +13,15 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * ClearMovie uses the internet only to download the voice pack
- * (cm-voice-pack-download) and, once the user turns them on, for Gemini voices
- * (cm-voice-gemini). This keeps that promise enforced:
- * - Only `data/voice/PackDownloader.kt` and `data/voice/GeminiSpeech.kt` may use
- *   networking APIs in the app's own sources (and the vendored ones), and each
- *   only to reach its own host.
+ * (cm-voice-pack-download), once the user turns them on, for Gemini voices
+ * (cm-voice-gemini), and for the help's pages when the user opens Help
+ * (cm-tut-in-app-help). This keeps that promise enforced:
+ * - Only `data/voice/PackDownloader.kt`, `data/voice/GeminiSpeech.kt` and the
+ *   help's web view, `ui/help/HelpBrowser.kt`, may use networking APIs in the
+ *   app's own sources (and the vendored ones), and each only to reach its own
+ *   host (the help's address is named in `ui/help/HelpPages.kt` alone).
  * - The manifest asks for INTERNET with the network security config, which
- *   allows no plain HTTP and trusts only those two hosts.
+ *   allows no plain HTTP and trusts only those three hosts.
  * - No networking library is a dependency.
  * `scripts/verify-release-apks.sh` checks the release APK itself the same way
  * (its permissions, its network security config, and the code that calls the
@@ -28,7 +31,9 @@ class NetworkUseConventionTest {
     private val moduleDir = SourceTree.resDir.parentFile.parentFile.parentFile
     private val downloader = "com/itsluminous/clearmovie/data/voice/PackDownloader.kt"
     private val gemini = "com/itsluminous/clearmovie/data/voice/GeminiSpeech.kt"
-    private val allowed = setOf(downloader, gemini)
+    private val helpBrowser = "com/itsluminous/clearmovie/ui/help/HelpBrowser.kt"
+    private val helpPages = "com/itsluminous/clearmovie/ui/help/HelpPages.kt"
+    private val allowed = setOf(downloader, gemini, helpBrowser)
 
     /** What counts as using the network. */
     private val networking =
@@ -208,12 +213,12 @@ class NetworkUseConventionTest {
             .flatMap { dir -> dir.walkTopDown().filter { it.isFile && it.extension in setOf("kt", "java") } }
 
     @Test
-    fun `only the voice pack downloader and the Gemini client use the network`() {
+    fun `only the voice pack downloader, the Gemini client and the help's web view use the network`() {
         val files = sources().toList()
         allowed.forEach { a -> assertThat(files.map { it.invariantSeparatorsPath }.any { it.endsWith(a) }).isTrue() }
         val found = files.flatMap { violations(it.invariantSeparatorsPath, it.readText()) }
         assertWithMessage(
-            "Networking outside the voice pack downloader and the Gemini client:\n" + found.joinToString("\n"),
+            "Networking outside the voice pack downloader, the Gemini client and the help's web view:\n" + found.joinToString("\n"),
         ).that(found).isEmpty()
     }
 
@@ -228,6 +233,22 @@ class NetworkUseConventionTest {
         assertThat(GeminiSpeech.ENDPOINT).isEqualTo("https://generativelanguage.googleapis.com/v1beta/interactions")
         // The downloader names no address itself: it opens only the links VoicePackSource allows, on the pack's host.
         assertThat(Regex("""\bhttps?://""").findAll(withoutComments(File(root, downloader).readText())).count()).isEqualTo(0)
+        // The help's web view names no address: it opens HelpPages' start page and lets through only HelpPages' own.
+        assertThat(Regex("""\bhttps?://""").findAll(withoutComments(File(root, helpBrowser).readText())).count()).isEqualTo(0)
+        // HelpPages names one: the help's folder on its host, over HTTPS.
+        val h = withoutComments(File(root, helpPages).readText())
+        assertThat(Regex("""\bhttps?://""").findAll(h).count()).isEqualTo(1)
+        assertThat(h).contains("const val ROOT = \"https://\$HOST\$PATH\"")
+        assertThat(HelpPages.HOST).isEqualTo("itsluminous.github.io")
+        assertThat(HelpPages.ROOT).isEqualTo("https://itsluminous.github.io/ClearMovie/help/")
+        // No other source names the help's host.
+        val elsewhere =
+            sources()
+                .filter { !it.invariantSeparatorsPath.endsWith(helpPages) }
+                .filter { withoutComments(it.readText()).contains(HelpPages.HOST, ignoreCase = true) }
+                .map { it.name }
+                .toList()
+        assertWithMessage("Sources naming the help's host besides HelpPages").that(elsewhere).isEmpty()
     }
 
     @Test
@@ -253,6 +274,9 @@ class NetworkUseConventionTest {
         assertThat(violations("ui/X.kt", "fun `it's fine`() = 1\nval c = u.openConnection()")).hasSize(1)
         assertThat(violations("com/itsluminous/clearmovie/data/voice/PackDownloader.kt", "import java.net.URL")).isEmpty()
         assertThat(violations("com/itsluminous/clearmovie/data/voice/GeminiSpeech.kt", "import java.net.URL")).isEmpty()
+        assertThat(violations("com/itsluminous/clearmovie/ui/help/HelpBrowser.kt", "val w = WebView(context)")).isEmpty()
+        // The help's rules are pure Kotlin: a web view there is caught.
+        assertThat(violations("com/itsluminous/clearmovie/ui/help/HelpPages.kt", "val w = WebView(context)")).hasSize(1)
         // Not a file of the same name elsewhere.
         assertThat(violations("com/itsluminous/clearmovie/ui/GeminiSpeech.kt", "import java.net.URL")).isNotEmpty()
     }
@@ -281,7 +305,7 @@ class NetworkUseConventionTest {
     }
 
     @Test
-    fun `the network security config allows no plain HTTP and trusts only the pack's host and the Gemini API's`() {
+    fun `the network security config allows no plain HTTP and trusts only the pack's host, the Gemini API's and the help's`() {
         val config = xml(File(SourceTree.resDir, "xml/network_security_config.xml"))
         assertThat(config.children("debug-overrides")).isEmpty()
         val base = config.children("base-config").single()
@@ -304,7 +328,7 @@ class NetworkUseConventionTest {
                     .textContent
                     .trim()
             },
-        ).containsExactly(VoicePackSource.HOST, GeminiSpeech.HOST)
+        ).containsExactly(VoicePackSource.HOST, GeminiSpeech.HOST, HelpPages.HOST)
             .inOrder()
         domains.forEach { domain ->
             assertThat(domain.getAttribute("cleartextTrafficPermitted")).isEqualTo("false")
@@ -317,7 +341,23 @@ class NetworkUseConventionTest {
             assertThat(domain.children("pin-set")).isEmpty()
         }
         assertThat(config.childNodes.let { n -> (0 until n.length).map { n.item(it) }.filterIsInstance<Element>().map { it.tagName } })
-            .containsExactly("base-config", "domain-config", "domain-config")
+            .containsExactly("base-config", "domain-config", "domain-config", "domain-config")
+    }
+
+    @Test
+    fun `the help's web view sends nothing to Google`() {
+        // No web view metrics and no Safe Browsing (cm-tut-in-app-help): the view opens only the help's own pages.
+        val app = xml(File(moduleDir, "src/main/AndroidManifest.xml")).children("application").single()
+        val meta = app.children("meta-data").associate { it.getAttributeNS(androidNs, "name") to it.getAttributeNS(androidNs, "value") }
+        assertThat(meta).containsEntry("android.webkit.WebView.MetricsOptOut", "true")
+        assertThat(meta).containsEntry("android.webkit.WebView.EnableSafeBrowsing", "false")
+        val browser = withoutComments(File(moduleDir, "src/main/kotlin/$helpBrowser").readText())
+        assertThat(browser).contains("safeBrowsingEnabled = false")
+        assertThat(browser).doesNotContain("addJavascriptInterface")
+        assertThat(browser).doesNotContain("WebChromeClient")
+        assertThat(browser).doesNotContain("setDownloadListener")
+        assertThat(browser).contains("allowFileAccess = false")
+        assertThat(browser).contains("allowContentAccess = false")
     }
 
     @Test

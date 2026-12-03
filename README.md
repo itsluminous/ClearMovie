@@ -302,8 +302,8 @@ What has shipped, and what is still to come:
 
 ## Privacy Principles
 
-- **The internet only for the voice pack and Gemini voices.** ClearMovie uses the
-  internet for two things, and only when you ask. It downloads the optional voice pack
+- **The internet only for the voice pack, Gemini voices and the help.** ClearMovie uses the
+  internet for three things, and only when you ask. It downloads the optional voice pack
   (and Hindi HD, if you want it) from this repository on
   GitHub, after you tap Download.
   Each file is checked against a SHA-256 fingerprint built into the app before it is used.
@@ -312,11 +312,16 @@ What has shipped, and what is still to come:
   that voice. Before you turn them on, ClearMovie tells you what that means and asks you to agree: on Google's free tier,
   people at Google may read the words, and Google may use them to improve its products.
   Google's terms also say you must be 18 or older. Your key is kept encrypted on the phone
-  and never goes into a backup, and Settings removes it at any time. Like any website,
+  and never goes into a backup, and Settings removes it at any time. When you tap the
+  question mark on Home, or Help in the editor's More options, ClearMovie opens the help's
+  pages from this repository's website on GitHub Pages (itsluminous.github.io). The address
+  it opens names only the page and the app's language. The help screen loads nothing from
+  any other site, and a link to another site opens in your browser. A language you pick in
+  the help is kept on the phone. Like any website,
   GitHub and Google see your phone's internet address, model and Android version when they
   answer. Nothing else is ever uploaded. ClearMovie has no servers, no accounts, no
   telemetry, no analytics and no ads. CI fails any build in which other code uses the
-  network, or that trusts any site but those two.
+  network, or that trusts any site but those three.
 - **Your media stays put.** Photos and videos are read from your gallery where they are.
   The only files copied into the app are preset files you chose to keep a copy of, and
   photos, videos, music and sounds that can't be shared with the app permanently.

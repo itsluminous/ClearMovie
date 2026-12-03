@@ -65,6 +65,9 @@ import com.itsluminous.clearmovie.ui.components.labelHeight
 import com.itsluminous.clearmovie.ui.layout.AdaptiveScreen
 import com.itsluminous.clearmovie.ui.preset.presetName
 
+/** Test tag of Home's "?", which opens the help. */
+const val HOME_HELP_TAG = "home_help"
+
 /** Test tag of the home screen's scrolling grid. */
 const val HOME_LIST_TAG = "home_list"
 
@@ -117,6 +120,7 @@ fun HomeScreen(
     onCancelShare: () -> Unit = {},
     onEditPreset: ((PresetId) -> Unit)? = null,
     onNewPreset: (() -> Unit)? = null,
+    onOpenHelp: (() -> Unit)? = null,
 ) {
     Scaffold(
         topBar = {
@@ -130,6 +134,15 @@ fun HomeScreen(
                     }
                 },
                 actions = {
+                    // The help's "?" left of Settings (cm-tut-in-app-help); neither in the share's pick.
+                    if (share == null && onOpenHelp != null) {
+                        IconButton(onClick = onOpenHelp, modifier = Modifier.testTag(HOME_HELP_TAG)) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_help),
+                                contentDescription = stringResource(R.string.action_help),
+                            )
+                        }
+                    }
                     if (share == null) {
                         IconButton(onClick = onOpenSettings) {
                             Icon(

@@ -2,6 +2,7 @@ package com.itsluminous.clearmovie.ui.navigation
 
 import com.itsluminous.clearmovie.domain.model.PresetId
 import com.itsluminous.clearmovie.domain.model.ProjectId
+import com.itsluminous.clearmovie.ui.help.HelpPage
 
 /**
  * How a new video is started, and so which screens come after the preset
@@ -81,6 +82,10 @@ object Routes {
     const val HOME = "home"
     const val SETTINGS = "settings"
 
+    /** The in-app help (cm-tut-in-app-help): its argument is a [HelpPage] name. */
+    const val ARG_HELP_PAGE = "helpPage"
+    const val HELP = "help/{$ARG_HELP_PAGE}"
+
     const val ARG_PRESET = "presetId"
     const val ARG_PROJECT = "projectId"
     const val ARG_NEW_VIDEO = "newVideo"
@@ -106,6 +111,8 @@ object Routes {
         newVideo: Boolean,
         shareDraft: ProjectId? = null,
     ) = "setup/${presetId.value}?$ARG_NEW_VIDEO=$newVideo" + (shareDraft?.let { "&$ARG_SHARE_DRAFT=${it.value}" } ?: "")
+
+    fun help(page: HelpPage) = "help/${page.name}"
 
     fun presetEdit(presetId: PresetId) = "presetEdit/${presetId.value}"
 

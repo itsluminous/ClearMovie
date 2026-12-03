@@ -3,6 +3,10 @@
 <resources>
     <string name="action_settings">सेटिंग्स</string>
     <string name="action_back">वापस</string>
+    <string name="action_help">सहायता</string>
+    <string name="help_title">सहायता</string>
+    <string name="help_offline">सहायता नहीं खुल सकी। इंटरनेट जाँचें, फिर कोशिश करें।</string>
+    <string name="help_try_again">फिर से कोशिश करें</string>
 
     <string name="home_empty_title">आपके वीडियो यहाँ दिखेंगे</string>
 

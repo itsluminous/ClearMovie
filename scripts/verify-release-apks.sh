@@ -17,22 +17,29 @@
 #      above 14, the highest code 0.0.1's per-ABI APKs used, so every 0.0.1
 #      install accepts it as an update.
 #   4. The internet is used only to download the voice pack
-#      (cm-voice-pack-download) and, once the user turns them on, for Gemini
-#      voices (cm-voice-gemini):
+#      (cm-voice-pack-download), once the user turns them on, for Gemini
+#      voices (cm-voice-gemini), and for the help's pages when the user opens
+#      Help (cm-tut-in-app-help):
 #      a. The APK asks for exactly the permissions listed below; a new one,
 #         from the app or a library, fails until it is added here on purpose.
 #      b. Its network security config allows no plain HTTP, and trusts no
-#         host but raw.githubusercontent.com and
-#         generativelanguage.googleapis.com, each on its own, without
-#         subdomains (no trust anchors elsewhere, no debug overrides).
+#         host but raw.githubusercontent.com,
+#         generativelanguage.googleapis.com and itsluminous.github.io, each
+#         on its own, without subdomains (no trust anchors elsewhere, no debug
+#         overrides).
 #      c. Every call into the network in its code is in the voice pack
-#         downloader (data/voice/PackDownloader.kt) or the Gemini client
-#         (data/voice/GeminiSpeech.kt), one call each, or one of a known list
+#         downloader (data/voice/PackDownloader.kt), the Gemini client
+#         (data/voice/GeminiSpeech.kt) or the help's web view
+#         (ui/help/HelpBrowser.kt, where loadUrl is the one way an address
+#         goes in; its Back and Try again only go back to or reload the
+#         help's own pages), one call each, or one of a known list
 #         of library methods the app never reaches (Media3's HTTP and UDP
 #         sources, JNA reading its own resources). A new one fails. The
 #         Gemini client names one web address, its endpoint on
 #         generativelanguage.googleapis.com, and no string in any other code
-#         names that host.
+#         names that host. Only the help's rules (ui/help/HelpPages.kt) name
+#         itsluminous.github.io, and only as the help's folder.
+#         The manifest opts the web view out of metrics and Safe Browsing.
 #      d. No native library in the APK, nor any voice pack engine (loaded
 #         into the app's process, where the network security config does not
 #         reach), imports socket, name lookup or TLS functions
@@ -167,6 +174,14 @@ fi
 # 4b. The network security config the manifest points at, read from the APK.
 manifest_tree="$("$aapt2" dump xmltree --file AndroidManifest.xml "$apk")" || fail "aapt2 could not read the manifest of $name"
 printf '%s\n' "$manifest_tree" | grep -q 'usesCleartextTraffic(0x010104ec)=false' || fail "$name does not set usesCleartextTraffic=false"
+# The help's web view sends nothing to Google (cm-tut-in-app-help): no metrics, no Safe Browsing.
+for meta in 'android.webkit.WebView.MetricsOptOut=true' 'android.webkit.WebView.EnableSafeBrowsing=false'; do
+  printf '%s\n' "$manifest_tree" | awk -v want="$meta" '
+    /E: meta-data/ { n = ""; v = "" }
+    /:name\(0x01010003\)=/ { if (match($0, /"[^"]*"/)) n = substr($0, RSTART + 1, RLENGTH - 2) }
+    /:value\(0x01010024\)=/ { sub(/.*\)=/, ""); gsub(/"/, ""); sub(/ .*/, ""); v = $0; if (n "=" v == want) found = 1 }
+    END { exit found ? 0 : 1 }' || fail "$name lacks the meta-data $meta"
+done
 nsc_id="$(printf '%s\n' "$manifest_tree" | sed -nE 's/.*:networkSecurityConfig\(0x01010527\)=@(0x[0-9a-f]+).*/\1/p' | head -n 1)"
 [ -n "$nsc_id" ] || fail "$name has INTERNET but no network security config"
 resources="$("$aapt2" dump resources "$apk")" || fail "aapt2 could not read the resources of $name"
@@ -198,10 +213,18 @@ T: 'generativelanguage.googleapis.com'
 E: trust-anchors
 E: certificates
 A: src="system" (Raw: "system")
+E: domain-config
+A: cleartextTrafficPermitted=false
+E: domain
+A: includeSubdomains=false
+T: 'itsluminous.github.io'
+E: trust-anchors
+E: certificates
+A: src="system" (Raw: "system")
 EOF
 )"
 shape="$(printf '%s\n' "$nsc" | sed -E 's/^ +//; s/ \(line=[0-9]+\)$//')"
-[ "$shape" = "$expected_nsc" ] || fail "the network security config in $name is not the expected one (no plain HTTP, only raw.githubusercontent.com and generativelanguage.googleapis.com trusted)"
+[ "$shape" = "$expected_nsc" ] || fail "the network security config in $name is not the expected one (no plain HTTP, only raw.githubusercontent.com, generativelanguage.googleapis.com and itsluminous.github.io trusted)"
 
 # 4c. The code that calls the network, as "<class> <method> -> <call>", from every dex file.
 # Run at the top level (not in a pipeline or $(...)), so a dexdump that fails fails the check.
@@ -242,10 +265,16 @@ gemini_urls="$(grep -E '^Lcom/itsluminous/clearmovie/data/voice/GeminiSpeech[;$]
 gemini_host_elsewhere="$(LC_ALL=C awk '/Class descriptor/ { cls = $NF; gsub(/\047/, "", cls) }
   /const-string/ && tolower($0) ~ /generativelanguage\.googleapis\.com/ { print cls }' "$dex_dir"/classes*.dex.txt |
   grep -v -E '^Lcom/itsluminous/clearmovie/data/voice/GeminiSpeech[;$]' | sort -u || true)"
+# The help's host (cm-tut-in-app-help): every string naming it is in HelpPages, and each of those is the help's folder.
+help_host_strings="$(LC_ALL=C awk '/Class descriptor/ { cls = $NF; gsub(/\047/, "", cls) }
+  /const-string/ && tolower($0) ~ /itsluminous\.github\.io/ { print cls " " $0 }' "$dex_dir"/classes*.dex.txt | sort -u || true)"
+help_host_elsewhere="$(printf '%s\n' "$help_host_strings" | grep -v -E '^(Lcom/itsluminous/clearmovie/ui/help/HelpPages;|$)' | cut -d' ' -f1 | sort -u || true)"
+help_urls="$(grep -E '^Lcom/itsluminous/clearmovie/ui/help/HelpPages;' "$dex_dir/urls.txt" | cut -d' ' -f2- | sort -u || true)"
 rm -rf "$dex_dir"
 expected_calls="$(sort <<'EOF'
 Lcom/itsluminous/clearmovie/data/voice/PackDownloader; connect -> Ljava/net/URL;.openConnection
 Lcom/itsluminous/clearmovie/data/voice/GeminiSpeech; connect -> Ljava/net/URL;.openConnection
+Lcom/itsluminous/clearmovie/ui/help/HelpBrowser; open -> Landroid/webkit/WebView;.load
 Landroidx/media3/datasource/DefaultHttpDataSource; makeConnection -> Ljava/net/URL;.openConnection
 Landroidx/media3/datasource/UdpDataSource; open -> Ljava/net/DatagramSocket;.<init>
 Landroidx/media3/datasource/UdpDataSource; open -> Ljava/net/InetAddress;.getByName
@@ -272,7 +301,7 @@ printf '%s\n' "$calls" | sed 's/^/  /'
 if [ "$calls" != "$expected_calls" ]; then
   echo "Differences (< expected, > in the APK):" >&2
   diff <(printf '%s\n' "$expected_calls") <(printf '%s\n' "$calls") >&2 || true
-  fail "$name has network calls other than the voice pack downloader's, the Gemini client's and the known library ones"
+  fail "$name has network calls other than the voice pack downloader's, the Gemini client's, the help's and the known library ones"
 fi
 
 echo
@@ -281,6 +310,15 @@ printf '%s\n' "$gemini_urls" | sed 's/^/  /'
 [ "$gemini_urls" = "https://generativelanguage.googleapis.com/v1beta/interactions" ] ||
   fail "the Gemini client in $name names other web addresses than its endpoint"
 [ -z "$gemini_host_elsewhere" ] || fail "code other than the Gemini client in $name names the Gemini API's host: $gemini_host_elsewhere"
+
+echo
+echo "Web addresses in the help's rules of $name:"
+printf '%s\n' "$help_urls" | sed 's/^/  /'
+[ -n "$help_urls" ] || fail "the help's rules in $name name no web address"
+if grep -q -v -E '^https://itsluminous\.github\.io/ClearMovie/help/' <<<"$help_urls"; then
+  fail "the help's rules in $name name an address outside the help's folder"
+fi
+[ -z "$help_host_elsewhere" ] || fail "code other than the help's rules in $name names the help's host: $help_host_elsewhere"
 
 # 4d. Native code: neither the APK's libraries nor the voice pack's engines (loaded into the app's
 # process, where the network security config does not reach) may import socket, lookup or TLS functions.
@@ -293,7 +331,7 @@ echo
 pack_manifest="$script_dir/../app/src/main/assets/voice-pack/manifest-v1.json"
 python3 "$script_dir/check-native-network.py" --manifest "$pack_manifest" "$apk" "${engines[@]}" ||
   fail "native code that ClearMovie runs imports network functions, or the engines checked are not the pack's"
-echo "INTERNET only with the network security config, and only the voice pack downloader and the Gemini client call the network."
+echo "INTERNET only with the network security config, and only the voice pack downloader, the Gemini client and the help's web view call the network."
 
 # 5. Signatures (CI sets VERIFY_SIGNATURES=true when the signing secrets exist).
 if [ "${VERIFY_SIGNATURES:-false}" = "true" ]; then

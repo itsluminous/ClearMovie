@@ -23,3 +23,7 @@
 # cm-voice-gemini: the Gemini voices client is the only other code that may use the network, and only
 # to reach the Gemini API's host; kept whole for the same check.
 -keep class com.itsluminous.clearmovie.data.voice.GeminiSpeech { *; }
+# cm-tut-in-app-help: the help screen's web view opens only the help's pages on GitHub Pages; the
+# browser that calls it and the one class naming the help's address are kept whole for the same check.
+-keep class com.itsluminous.clearmovie.ui.help.HelpBrowser { *; }
+-keep class com.itsluminous.clearmovie.ui.help.HelpPages { *; }

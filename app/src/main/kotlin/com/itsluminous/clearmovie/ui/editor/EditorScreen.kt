@@ -191,6 +191,7 @@ const val EMPTY_ADD_TAG = "editor_empty_add"
 const val EDITOR_MORE_TAG = "editor_more"
 const val EDITOR_MENU_SHAPE_TAG = "editor_menu_shape"
 const val EDITOR_MENU_RENAME_TAG = "editor_menu_rename"
+const val EDITOR_MENU_HELP_TAG = "editor_menu_help"
 const val EDITOR_MENU_SETTINGS_TAG = "editor_menu_settings"
 const val EDITOR_MENU_DELETE_TAG = "editor_menu_delete"
 
@@ -216,6 +217,9 @@ interface EditorActions : EditorCallbacks {
 
     /** "Video shape" from More options (cm-aspect-ratio). */
     fun openShape() = Unit
+
+    /** "Help" from More options (cm-tut-in-app-help): the help's chapter on the editor; Back comes back here. */
+    fun openHelp() = Unit
 
     /** "Settings" from More options: the app's settings screen; Back comes back here. */
     fun openSettings() = Unit
@@ -1193,7 +1197,7 @@ private val POPUP_MIN_WIDTH = 112.dp
 /**
  * More options: what the editor needs now and then, out of the way of the
  * everyday controls. Rename video (also a tap on the title), Video shape
- * (cm-aspect-ratio), Settings and, last, Delete video (cm-delete-project),
+ * (cm-aspect-ratio), Help (cm-tut-in-app-help), Settings and, last, Delete video (cm-delete-project),
  * each with its icon. Delete asks before anything goes.
  */
 @Composable
@@ -1237,6 +1241,15 @@ private fun MoreOptions(
                     actions.openShape()
                 },
                 modifier = Modifier.heightIn(min = TOUCH).testTag(EDITOR_MENU_SHAPE_TAG),
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_help), style = itemStyle) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_help), contentDescription = null, modifier = Modifier.size(ICON)) },
+                onClick = {
+                    open = false
+                    actions.openHelp()
+                },
+                modifier = Modifier.heightIn(min = TOUCH).testTag(EDITOR_MENU_HELP_TAG),
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_settings), style = itemStyle) },

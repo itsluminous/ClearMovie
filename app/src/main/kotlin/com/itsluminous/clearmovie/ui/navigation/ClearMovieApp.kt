@@ -25,6 +25,8 @@ import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.project.LaunchDecision
 import com.itsluminous.clearmovie.domain.model.ProjectId
 import com.itsluminous.clearmovie.ui.editor.EditorRoute
+import com.itsluminous.clearmovie.ui.help.HelpPage
+import com.itsluminous.clearmovie.ui.help.HelpRoute
 import com.itsluminous.clearmovie.ui.home.HomeEvent
 import com.itsluminous.clearmovie.ui.home.HomeScreen
 import com.itsluminous.clearmovie.ui.home.HomeViewModel
@@ -44,7 +46,8 @@ import kotlinx.coroutines.withContext
 /**
  * The app's navigation graph (requirement 1-4): Home and preset pick, then
  * setup or repair when a file is not ready, review, the photo and video
- * step, and the editor. The back stack survives rotation and process death.
+ * step, and the editor; Settings and the help (cm-tut-in-app-help) open from
+ * Home and from the editor. The back stack survives rotation and process death.
  *
  * [launchDecision] runs once for a fresh start (never after a rotation or a
  * restored process, whose screens come back on their own): when the app
@@ -167,6 +170,7 @@ fun ClearMovieApp(
                 onVideo = { openEditor(it) },
                 onOpenSettings = dropUnlessResumed { navController.navigate(Routes.SETTINGS) },
                 snackbar = snackbar,
+                onOpenHelp = dropUnlessResumed { navController.navigate(Routes.help(HelpPage.CONTENTS)) },
                 onEditPreset = { navController.navigate(Routes.presetEdit(it)) { launchSingleTop = true } },
                 onNewPreset = dropUnlessResumed { navController.navigate(Routes.PRESET_NEW) },
             )
@@ -194,6 +198,12 @@ fun ClearMovieApp(
         composable(Routes.SETTINGS) {
             // Presets are edited from Home only (cm-home-presets).
             SettingsRoute(onBack = dropUnlessResumed { navController.popBackStack() })
+        }
+        composable(Routes.HELP, arguments = listOf(navArgument(Routes.ARG_HELP_PAGE) { type = NavType.StringType })) { entry ->
+            HelpRoute(
+                page = HelpPage.named(entry.arguments?.getString(Routes.ARG_HELP_PAGE)),
+                onBack = dropUnlessResumed { navController.popBackStack() },
+            )
         }
         composable(
             Routes.SETUP,
@@ -255,6 +265,8 @@ fun ClearMovieApp(
                 onFixPreset = { navController.navigate(Routes.setup(it, newVideo = false)) },
                 // More options > Settings: the settings screen over the editor; its Back comes back here.
                 onOpenSettings = dropUnlessResumed { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
+                // More options > Help: the help's chapter on the editor, over it; its Back comes back here.
+                onOpenHelp = dropUnlessResumed { navController.navigate(Routes.help(HelpPage.EDITOR)) { launchSingleTop = true } },
                 atTop = top?.id == entry.id,
             )
         }

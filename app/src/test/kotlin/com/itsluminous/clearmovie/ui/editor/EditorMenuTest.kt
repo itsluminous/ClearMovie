@@ -44,7 +44,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The editor's actions (kupraki's request): Export in the playback strip opens
- * the export sheet, More options holds Rename video, Video shape and
+ * the export sheet, More options holds Rename video, Video shape, Help and
  * Settings, and a tap on the title or Rename video opens one rename dialog
  * whose name is an undoable edit of the video.
  */
@@ -102,7 +102,7 @@ class EditorMenuTest {
     }
 
     @Test
-    fun `More options holds Rename video, Video shape, Settings and Delete video, in that order, each 48 dp tall, at every size`() {
+    fun `More options holds Rename video, Video shape, Help, Settings and Delete video, in that order, each 48 dp tall, at every size`() {
         var shown by mutableStateOf(ScreenSize.COMPACT to 1f)
         var harness by mutableStateOf(EditorHarness(project, Fixtures.preset))
         compose.setContent { key(shown, harness) { harness.At(shown.first, shown.second) } }
@@ -113,7 +113,13 @@ class EditorMenuTest {
                 compose.waitForIdle()
                 openMenu()
                 val tops =
-                    listOf(EDITOR_MENU_RENAME_TAG, EDITOR_MENU_SHAPE_TAG, EDITOR_MENU_SETTINGS_TAG, EDITOR_MENU_DELETE_TAG).map { tag ->
+                    listOf(
+                        EDITOR_MENU_RENAME_TAG,
+                        EDITOR_MENU_SHAPE_TAG,
+                        EDITOR_MENU_HELP_TAG,
+                        EDITOR_MENU_SETTINGS_TAG,
+                        EDITOR_MENU_DELETE_TAG,
+                    ).map { tag ->
                         compose.onNodeWithTag(tag).assertIsDisplayed().assertHeightIsAtLeast(48.dp)
                         compose
                             .onNodeWithTag(tag)
@@ -123,11 +129,18 @@ class EditorMenuTest {
                 assertThat(tops).isInStrictOrder()
                 compose.onNodeWithText(s(R.string.editor_menu_rename)).assertIsDisplayed()
                 compose.onNodeWithText(s(R.string.editor_menu_shape)).assertIsDisplayed()
+                compose.onNodeWithText(s(R.string.action_help)).assertIsDisplayed()
                 compose.onNodeWithText(s(R.string.action_settings)).assertIsDisplayed()
                 compose.onNodeWithText(s(R.string.editor_menu_delete)).assertIsDisplayed()
                 // One height for every item.
                 val heights =
-                    listOf(EDITOR_MENU_RENAME_TAG, EDITOR_MENU_SHAPE_TAG, EDITOR_MENU_SETTINGS_TAG, EDITOR_MENU_DELETE_TAG).map {
+                    listOf(
+                        EDITOR_MENU_RENAME_TAG,
+                        EDITOR_MENU_SHAPE_TAG,
+                        EDITOR_MENU_HELP_TAG,
+                        EDITOR_MENU_SETTINGS_TAG,
+                        EDITOR_MENU_DELETE_TAG,
+                    ).map {
                         compose
                             .onNodeWithTag(it)
                             .fetchSemanticsNode()
@@ -154,6 +167,15 @@ class EditorMenuTest {
         compose.onNodeWithTag(EDITOR_MENU_DELETE_TAG).assertDoesNotExist()
         // Nothing is deleted by the menu itself: the video is still on screen.
         assertThat(h.project.mainClips).isNotEmpty()
+    }
+
+    @Test
+    fun `Help in More options asks the owner to open the help, and the menu closes`() {
+        val h = show()
+        openMenu()
+        compose.onNodeWithTag(EDITOR_MENU_HELP_TAG).assertIsEnabled().performClick()
+        assertThat(h.calls).containsExactly("help")
+        compose.onNodeWithTag(EDITOR_MENU_HELP_TAG).assertDoesNotExist()
     }
 
     @Test
@@ -347,6 +369,7 @@ class EditorMenuTest {
         openMenu()
         compose.onNodeWithText("वीडियो का नाम बदलें").assertIsDisplayed()
         compose.onNodeWithText("वीडियो की आकृति").assertIsDisplayed()
+        compose.onNodeWithText("सहायता").assertIsDisplayed()
         compose.onNodeWithText("सेटिंग्स").assertIsDisplayed()
         compose.onNodeWithText("वीडियो हटाएँ").assertIsDisplayed()
         compose.onNodeWithTag(EDITOR_MENU_RENAME_TAG).performClick()

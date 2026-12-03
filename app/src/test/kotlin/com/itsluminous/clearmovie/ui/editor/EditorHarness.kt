@@ -153,6 +153,10 @@ class EditorHarness(
                 calls += "settings"
             }
 
+            override fun openHelp() {
+                calls += "help"
+            }
+
             override fun deleteVideo() {
                 calls += "delete"
             }
