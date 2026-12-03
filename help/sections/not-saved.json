@@ -1,0 +1,117 @@
+{
+  "id": "not-saved",
+  "title": {
+    "en": "Your video wasn't saved",
+    "hi": "आपका वीडियो सेव नहीं हुआ",
+    "hi-Latn": "Aapka video save nahi hua"
+  },
+  "summary": {
+    "en": "If saving stops because of a problem, ClearMovie says so and tells you why. Fix what it says, then save again.",
+    "hi": "अगर किसी गड़बड़ की वजह से सेव होना रुक जाए, तो ClearMovie यह बताता है, और वजह भी। जो लिखा है उसे ठीक कीजिए, फिर से सेव कीजिए।",
+    "hi-Latn": "Agar kisi gadbad ki wajah se save hona ruk jaaye, toh ClearMovie yeh batata hai, aur wajah bhi. Jo likha hai use theek kariye, phir se save kariye."
+  },
+  "keywords": {
+    "en": "not saved failed error export went wrong try again",
+    "hi": "सेव नहीं हुआ गड़बड़ एरर फिर से कोशिश",
+    "hi-Latn": "save nahi hua failed error gadbad phir se koshish"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Read what the box says under [[export_failed_title]]. It says why. The list below says what to do for each.",
+            "hi": "[[export_failed_title]] के नीचे डिब्बे में जो लिखा है, उसे पढ़िए। उसमें वजह लिखी है। हर वजह के लिए क्या करें, यह नीचे की सूची में है।",
+            "hi-Latn": "[[export_failed_title]] ke neeche dabbe me jo likha hai, use padhiye. Usme wajah likhi hai. Har wajah ke liye kya karein, yeh neeche ki list me hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Fix what it says. Then tap [[export_try_again]].",
+            "hi": "जो लिखा है उसे ठीक कीजिए। फिर [[export_try_again]] दबाइए।",
+            "hi-Latn": "Jo likha hai use theek kariye. Phir [[export_try_again]] dabaiye."
+          },
+          "result": {
+            "en": "The box shows the sizes again.",
+            "hi": "डिब्बे में फिर से साइज़ दिखेंगे।",
+            "hi-Latn": "Dabbe me phir se size dikhenge."
+          },
+          "image": "not-saved-error"
+        },
+        {
+          "text": {
+            "en": "Choose a size and tap [[export_save]].",
+            "hi": "एक साइज़ चुनिए और [[export_save]] दबाइए।",
+            "hi-Latn": "Ek size chuniye aur [[export_save]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "not-saved-reasons",
+      "title": {
+        "en": "What each message means",
+        "hi": "हर संदेश का मतलब",
+        "hi-Latn": "Har message ka matlab"
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[export_failed_missing]] A photo or video was deleted or moved from the gallery: see “Put back a photo or video that is gone”.",
+        "hi": "[[export_failed_missing]] कोई फ़ोटो या वीडियो गैलरी से हटा दी गई या कहीं और चली गई: “जो फ़ोटो या वीडियो नहीं मिल रही, उसे वापस लगाइए” देखिए।",
+        "hi-Latn": "[[export_failed_missing]] Koi photo ya video gallery se delete ho gayi ya kahin aur chali gayi: “Jo photo ya video nahi mil rahi, use wapas lagaiye” dekhiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[export_failed_preset]] See “Fix a preset when one of its files is gone”.",
+        "hi": "[[export_failed_preset]] “प्रीसेट की कोई फ़ाइल न मिले, तो उसे ठीक कीजिए” देखिए।",
+        "hi-Latn": "[[export_failed_preset]] “Preset ki koi file na mile, toh use theek kariye” dekhiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "“The phone is too full”, with how much to free up: see “When the phone is full”.",
+        "hi": "“फ़ोन बहुत भरा है”, साथ में कितनी जगह खाली करनी है: “जब फ़ोन भर जाए” देखिए।",
+        "hi-Latn": "“Phone bahut bhara hai”, saath me kitni jagah khaali karni hai: “Jab phone bhar jaaye” dekhiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[export_failed_nothing]] Your video has no photos or videos yet: add some, then save.",
+        "hi": "[[export_failed_nothing]] आपके वीडियो में अभी कोई फ़ोटो या वीडियो नहीं है: कुछ जोड़िए, फिर सेव कीजिए।",
+        "hi-Latn": "[[export_failed_nothing]] Aapke video me abhi koi photo ya video nahi hai: kuch add kariye, phir save kariye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[export_failed_gone]] ClearMovie could no longer find this video, for example because it was deleted, so there is nothing to save. Only [[action_close]] shows.",
+        "hi": "[[export_failed_gone]] ClearMovie को यह वीडियो अब नहीं मिला, जैसे अगर इसे हटा दिया गया हो, इसलिए सेव करने को कुछ नहीं है। सिर्फ़ [[action_close]] दिखता है।",
+        "hi-Latn": "[[export_failed_gone]] ClearMovie ko yeh video ab nahi mila, jaise agar ise delete kar diya gaya ho, isliye save karne ko kuch nahi hai. Sirf [[action_close]] dikhta hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[export_failed_other]] Something else stopped it. Tap [[export_try_again]]. If it happens again, tell the person who helps you with ClearMovie.",
+        "hi": "[[export_failed_other]] किसी और वजह से यह रुक गया। [[export_try_again]] दबाइए। अगर फिर से ऐसा हो, तो उस व्यक्ति को बताइए जो ClearMovie में आपकी मदद करता है।",
+        "hi-Latn": "[[export_failed_other]] Kisi aur wajah se yeh ruk gaya. [[export_try_again]] dabaiye. Agar phir se aisa ho, toh us person ko bataiye jo ClearMovie me aapki madad karta hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If you left ClearMovie while it saved, a notification [[notification_export_failed_title]] says why too, when notifications are on. Tap it to open ClearMovie, then tap [[editor_export]] in your video to see the box again.",
+        "hi": "अगर सेव होते समय आप ClearMovie से बाहर चले गए थे, तो नोटिफ़िकेशन चालू होने पर [[notification_export_failed_title]] वाला नोटिफ़िकेशन भी वजह बताता है। ClearMovie खोलने के लिए उसे दबाइए, फिर डिब्बा फिर से देखने के लिए अपने वीडियो में [[editor_export]] दबाइए।",
+        "hi-Latn": "Agar save hote samay aap ClearMovie se bahar chale gaye the, toh notifications chalu hone par [[notification_export_failed_title]] wala notification bhi wajah batata hai. ClearMovie kholne ke liye use dabaiye, phir dabba phir se dekhne ke liye apne video me [[editor_export]] dabaiye."
+      }
+    }
+  ]
+}

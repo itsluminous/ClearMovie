@@ -1,0 +1,25 @@
+{
+  "source": "trouble-preset-banner",
+  "display": "screen",
+  "alt": {
+    "en": "The editor of a video made with a preset. Above the rows, a box says [[preset_repair_title]], and [[editor_fix_preset]] in it is ringed.",
+    "hi": "प्रीसेट से बने वीडियो का एडिटर। पंक्तियों के ऊपर एक डिब्बे में [[preset_repair_title]] लिखा है, और उसमें [[editor_fix_preset]] पर घेरा है।",
+    "hi-Latn": "Preset se bane video ka editor. Lines ke upar ek dabbe me [[preset_repair_title]] likha hai, aur usme [[editor_fix_preset]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "editor_fix_preset"
+      },
+      "box": true,
+      "side": "none"
+    }
+  ],
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "1deffb17ae061577"
+  }
+}

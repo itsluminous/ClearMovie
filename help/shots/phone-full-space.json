@@ -1,0 +1,29 @@
+{
+  "source": "export-error-space",
+  "display": "detail",
+  "alt": {
+    "en": "[[export_failed_title]]. It says the phone is too full, and how much to free up. [[export_try_again]] is ringed.",
+    "hi": "[[export_failed_title]]। लिखा है कि फ़ोन बहुत भरा है, और कितनी जगह खाली करनी है। [[export_try_again]] पर घेरा है।",
+    "hi-Latn": "[[export_failed_title]]. Likha hai ki phone bahut bhara hai, aur kitni jagah khaali karni hai. [[export_try_again]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "export_try_again"
+      },
+      "box": true,
+      "side": "none"
+    }
+  ],
+  "crop": {
+    "fit": "content",
+    "pad": 0.07
+  },
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "e7c10c9187e54118"
+  }
+}

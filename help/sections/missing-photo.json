@@ -1,0 +1,98 @@
+{
+  "id": "missing-photo",
+  "title": {
+    "en": "Put back a photo or video that is gone",
+    "hi": "जो फ़ोटो या वीडियो नहीं मिल रही, उसे वापस लगाइए",
+    "hi-Latn": "Jo photo ya video nahi mil rahi, use wapas lagaiye"
+  },
+  "summary": {
+    "en": "ClearMovie uses your photos and videos where they are in the gallery. If one is deleted or moved after you added it, it shows in pale red, with no picture, in your video, and the video can't be saved until you replace it or take it out.",
+    "hi": "ClearMovie आपकी फ़ोटो और वीडियो वहीं से इस्तेमाल करता है जहाँ वे गैलरी में हैं। अगर जोड़ने के बाद कोई हटा दी जाए या कहीं और चली जाए, तो वह आपके वीडियो में हल्के लाल रंग में, बिना तस्वीर के दिखती है, और जब तक आप उसे बदल न दें या निकाल न दें, वीडियो सेव नहीं होता।",
+    "hi-Latn": "ClearMovie aapki photos aur videos wahin se use karta hai jahan woh gallery me hain. Agar add karne ke baad koi delete ho jaaye ya kahin aur chali jaaye, toh woh aapke video me halke laal rang me, bina tasveer ke dikhti hai, aur jab tak aap use badal na dein ya nikaal na dein, video save nahi hota."
+  },
+  "keywords": {
+    "en": "missing gone deleted moved red broken photo video replace not found can't save",
+    "hi": "नहीं मिली गायब हटाई लाल टूटी फ़ोटो वीडियो बदलें सेव नहीं",
+    "hi-Latn": "missing nahi mili gayab delete laal tooti photo video replace save nahi"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the row of photos and videos, find the item in pale red, with no picture on it. Tap it.",
+            "hi": "फ़ोटो और वीडियो वाली पंक्ति में वह चीज़ ढूँढिए जो हल्के लाल रंग की है और जिस पर कोई तस्वीर नहीं है। उसे दबाइए।",
+            "hi-Latn": "Photos aur videos wali line me woh cheez dhoondhiye jo halke laal rang ki hai aur jis par koi tasveer nahi hai. Use dabaiye."
+          },
+          "result": {
+            "en": "It is chosen, and its buttons show at the bottom, with [[action_replace]] and [[action_delete]] first.",
+            "hi": "वह चुनी जाएगी, और नीचे उसके बटन दिखेंगे, सबसे पहले [[action_replace]] और [[action_delete]]।",
+            "hi-Latn": "Woh chuni jaayegi, aur neeche uske buttons dikhenge, sabse pehle [[action_replace]] aur [[action_delete]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_replace]] at the bottom left.",
+            "hi": "नीचे बाईं तरफ़ [[action_replace]] दबाइए।",
+            "hi-Latn": "Neeche left side me [[action_replace]] dabaiye."
+          },
+          "result": {
+            "en": "Your photos and videos open, for you to choose from.",
+            "hi": "आपकी फ़ोटो और वीडियो खुलेंगी, ताकि आप उनमें से चुन सकें।",
+            "hi-Latn": "Aapki photos aur videos khulengi, taaki aap unme se chun sakein."
+          },
+          "image": "missing-photo-replace"
+        },
+        {
+          "text": {
+            "en": "Tap the photo or video to put in its place. If you only moved it, it is still in the gallery: choose it again.",
+            "hi": "उसकी जगह जो फ़ोटो या वीडियो लगानी है, उसे दबाइए। अगर आपने उसे सिर्फ़ कहीं और रखा था, तो वह अब भी गैलरी में है: उसे फिर से चुनिए।",
+            "hi-Latn": "Uski jagah jo photo ya video lagani hai, use dabaiye. Agar aapne use sirf kahin aur rakha tha, toh woh ab bhi gallery me hai: use phir se chuniye."
+          },
+          "result": {
+            "en": "It takes the pale red item's place in your video.",
+            "hi": "वह आपके वीडियो में लाल वाली चीज़ की जगह लग जाएगी।",
+            "hi-Latn": "Woh aapke video me laal wali cheez ki jagah lag jaayegi."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If you don't need it any more, tap [[action_delete]] instead of [[action_replace]]: it comes out of your video. The undo arrow [[icon:undo]] at the top right brings it back.",
+        "hi": "अगर उसकी अब ज़रूरत नहीं है, तो [[action_replace]] की जगह [[action_delete]] दबाइए: वह आपके वीडियो से निकल जाएगी। ऊपर दाईं तरफ़ वापस वाले तीर [[icon:undo]] से वह वापस आ जाती है।",
+        "hi-Latn": "Agar uski ab zaroorat nahi hai, toh [[action_replace]] ki jagah [[action_delete]] dabaiye: woh aapke video se nikal jaayegi. Upar right side me wapas wale teer [[icon:undo]] se woh wapas aa jaati hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If you tap [[editor_export]] while a photo or video is gone, ClearMovie says [[export_blocked_title]]. Tap [[action_ok]], then replace it or take it out as above.",
+        "hi": "अगर कोई फ़ोटो या वीडियो नहीं मिल रही हो और आप [[editor_export]] दबाएँ, तो ClearMovie बताएगा: [[export_blocked_title]]। [[action_ok]] दबाइए, फिर ऊपर बताए तरीके से उसे बदलिए या निकालिए।",
+        "hi-Latn": "Agar koi photo ya video nahi mil rahi ho aur aap [[editor_export]] dabayein, toh ClearMovie batayega: [[export_blocked_title]]. [[action_ok]] dabaiye, phir upar bataye tarike se use badaliye ya nikaaliye."
+      }
+    },
+    {
+      "type": "image",
+      "image": "missing-photo-blocked"
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Music or a sound whose file is gone shows a warning sign on its row. Tap it, tap [[action_replace]], and choose the file again.",
+        "hi": "जिस संगीत या आवाज़ की फ़ाइल नहीं मिल रही, उसकी पंक्ति पर चेतावनी का निशान दिखता है। उसे दबाइए, [[action_replace]] दबाइए, और फ़ाइल फिर से चुनिए।",
+        "hi-Latn": "Jis music ya sound ki file nahi mil rahi, uski line par warning ka nishaan dikhta hai. Use dabaiye, [[action_replace]] dabaiye, aur file phir se chuniye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If ClearMovie is no longer allowed to see your photos, the photos and videos in your videos show in pale red too. Allow it again, as in “ClearMovie can't see your photos”, and they come back by themselves.",
+        "hi": "अगर ClearMovie को अब आपकी फ़ोटो देखने की अनुमति नहीं है, तो आपके वीडियो की फ़ोटो और वीडियो भी हल्के लाल रंग में दिखती हैं। “ClearMovie आपकी फ़ोटो नहीं देख पा रहा” में बताए तरीके से फिर से अनुमति दीजिए, वे अपने आप वापस आ जाएँगी।",
+        "hi-Latn": "Agar ClearMovie ko ab aapki photos dekhne ki permission nahi hai, toh aapke video ki photos aur videos bhi halke laal rang me dikhti hain. “ClearMovie aapki photos nahi dekh pa raha” me bataye tarike se phir se permission dijiye, woh apne aap wapas aa jaayengi."
+      }
+    }
+  ]
+}

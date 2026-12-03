@@ -1,0 +1,29 @@
+{
+  "source": "trouble-mic-off",
+  "display": "detail",
+  "alt": {
+    "en": "[[mic_off_title]]. [[mic_off_body]] [[media_access_open_settings]] is ringed.",
+    "hi": "[[mic_off_title]]। [[mic_off_body]] [[media_access_open_settings]] पर घेरा है।",
+    "hi-Latn": "[[mic_off_title]]. [[mic_off_body]] [[media_access_open_settings]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "media_access_open_settings"
+      },
+      "box": true,
+      "side": "none"
+    }
+  ],
+  "crop": {
+    "top": 0.3,
+    "bottom": 0.67
+  },
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "762d1ff2e6236c54"
+  }
+}

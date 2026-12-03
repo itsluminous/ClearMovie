@@ -1,0 +1,117 @@
+{
+  "id": "fix-preset",
+  "title": {
+    "en": "Fix a preset when one of its files is gone",
+    "hi": "प्रीसेट की कोई फ़ाइल न मिले, तो उसे ठीक कीजिए",
+    "hi-Latn": "Preset ki koi file na mile, toh use theek kariye"
+  },
+  "summary": {
+    "en": "A preset uses an intro, frame or ending file from your phone. If one of those files is deleted, moved or changed, ClearMovie asks you to choose it again. Your photos, videos and saved videos are safe.",
+    "hi": "प्रीसेट आपके फ़ोन की शुरुआत, फ़्रेम या आख़िरी हिस्से की फ़ाइल इस्तेमाल करता है। अगर इनमें से कोई फ़ाइल हटा दी जाए, कहीं और चली जाए या बदल जाए, तो ClearMovie उसे फिर से चुनने को कहता है। आपकी फ़ोटो, वीडियो और सेव किए वीडियो सुरक्षित रहते हैं।",
+    "hi-Latn": "Preset aapke phone ki intro, frame ya ending file use karta hai. Agar inme se koi file delete ho jaaye, kahin aur chali jaaye ya badal jaaye, toh ClearMovie use phir se chunne ko kehta hai. Aapki photos, videos aur save kiye videos safe rehte hain."
+  },
+  "keywords": {
+    "en": "preset file missing fix repair intro frame ending choose file again",
+    "hi": "प्रीसेट फ़ाइल नहीं मिली ठीक करें शुरुआत फ़्रेम आख़िरी फ़ाइल चुनें",
+    "hi-Latn": "preset file nahi mili theek karein intro frame ending file chunein"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In a video made with that preset, a box above the rows says [[preset_repair_title]]. Tap [[editor_fix_preset]] in it.",
+            "hi": "उस प्रीसेट से बने वीडियो में पंक्तियों के ऊपर एक डिब्बे में [[preset_repair_title]] लिखा होता है। उसमें [[editor_fix_preset]] दबाइए।",
+            "hi-Latn": "Us preset se bane video me lines ke upar ek dabbe me [[preset_repair_title]] likha hota hai. Usme [[editor_fix_preset]] dabaiye."
+          },
+          "result": {
+            "en": "The preset's files open. Under the file that is gone it says [[preset_slot_missing]] (or [[preset_slot_changed]])",
+            "hi": "प्रीसेट की फ़ाइलें खुलेंगी। जो फ़ाइल नहीं मिल रही, उसके नीचे लिखा होगा: [[preset_slot_missing]] (या [[preset_slot_changed]])",
+            "hi-Latn": "Preset ki files khulengi. Jo file nahi mil rahi, uske neeche likha hoga: [[preset_slot_missing]] (ya [[preset_slot_changed]])"
+          },
+          "image": "fix-preset-banner"
+        },
+        {
+          "text": {
+            "en": "Tap [[preset_choose_file]] below that file, on the right.",
+            "hi": "उस फ़ाइल के नीचे दाईं तरफ़ [[preset_choose_file]] दबाइए।",
+            "hi-Latn": "Us file ke neeche right side me [[preset_choose_file]] dabaiye."
+          },
+          "result": {
+            "en": "The phone's list of files opens.",
+            "hi": "फ़ोन की फ़ाइलों की सूची खुलेगी।",
+            "hi-Latn": "Phone ki files ki list khulegi."
+          },
+          "image": "fix-preset-repair"
+        },
+        {
+          "text": {
+            "en": "Find the same file and tap it. If it is no longer on the phone, put it back first, for example by downloading it again from where you got it.",
+            "hi": "वही फ़ाइल ढूँढिए और उसे दबाइए। अगर वह अब फ़ोन में नहीं है, तो पहले उसे वापस लाइए, जैसे जहाँ से मिली थी वहाँ से फिर से डाउनलोड करके।",
+            "hi-Latn": "Wahi file dhoondhiye aur use dabaiye. Agar woh ab phone me nahi hai, toh pehle use wapas laiye, jaise jahan se mili thi wahan se phir se download karke."
+          },
+          "result": {
+            "en": "The file says [[preset_slot_ready]]. If it was the frame, [[frame_look_title]] opens: tap its screen colour, as in “Set up the frame's green screen”, and tap [[action_done]].",
+            "hi": "फ़ाइल के नीचे [[preset_slot_ready]] लिखा आएगा। अगर वह फ़्रेम था, तो [[frame_look_title]] खुलेगा: “फ़्रेम की हरी स्क्रीन सेट कीजिए” में बताए तरीके से उसका स्क्रीन वाला रंग दबाइए, और [[action_done]] दबाइए।",
+            "hi-Latn": "File ke neeche [[preset_slot_ready]] likha aayega. Agar woh frame tha, toh [[frame_look_title]] khulega: “Frame ki hari screen set kariye” me bataye tarike se uska screen wala rang dabaiye, aur [[action_done]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[preset_setup_done]] at the bottom.",
+            "hi": "नीचे [[preset_setup_done]] दबाइए।",
+            "hi-Latn": "Neeche [[preset_setup_done]] dabaiye."
+          },
+          "result": {
+            "en": "Your video opens again, with the missing part back in the big picture.",
+            "hi": "आपका वीडियो फिर से खुलेगा, और जो हिस्सा नहीं था वह बड़ी तस्वीर में वापस होगा।",
+            "hi-Latn": "Aapka video phir se khulega, aur jo hissa nahi tha woh badi tasveer me wapas hoga."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Until it is fixed, a message at the bottom may also say [[editor_part_unavailable]], and tapping [[editor_export]] shows [[export_blocked_title]].",
+        "hi": "जब तक यह ठीक न हो, नीचे एक संदेश भी आ सकता है: [[editor_part_unavailable]], और [[editor_export]] दबाने पर लिखा आता है: [[export_blocked_title]]।",
+        "hi-Latn": "Jab tak yeh theek na ho, neeche ek message bhi aa sakta hai: [[editor_part_unavailable]], aur [[editor_export]] dabane par likha aata hai: [[export_blocked_title]]."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "fix-preset-home",
+      "title": {
+        "en": "Fix it from Home",
+        "hi": "होम से ठीक कीजिए",
+        "hi-Latn": "Home se theek kariye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, the preset's card says how many files are missing, such as [[\"1 file missing, tap to fix\"]]. Tap the card.",
+            "hi": "होम पर प्रीसेट के कार्ड पर लिखा होता है कि कितनी फ़ाइलें नहीं मिलीं, जैसे [[\"1 फ़ाइल नहीं मिली, ठीक करें\"]]। कार्ड दबाइए।",
+            "hi-Latn": "Home par preset ke card par likha hota hai ki kitni files nahi mili, jaise [[\"1 file nahi mili, theek karein\"]]. Card dabaiye."
+          },
+          "result": {
+            "en": "The preset's files open, as above.",
+            "hi": "ऊपर की तरह प्रीसेट की फ़ाइलें खुलेंगी।",
+            "hi-Latn": "Upar ki tarah preset ki files khulengi."
+          },
+          "image": "fix-preset-home"
+        },
+        {
+          "text": {
+            "en": "Choose the file again as in steps 2 and 3 above, then tap [[action_next]] at the bottom to make a new video with the preset.",
+            "hi": "ऊपर के क़दम 2 और 3 की तरह फ़ाइल फिर से चुनिए, फिर प्रीसेट से नया वीडियो बनाने के लिए नीचे [[action_next]] दबाइए।",
+            "hi-Latn": "Upar ke step 2 aur 3 ki tarah file phir se chuniye, phir preset se naya video banane ke liye neeche [[action_next]] dabaiye."
+          }
+        }
+      ]
+    }
+  ]
+}

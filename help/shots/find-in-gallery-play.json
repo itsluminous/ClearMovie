@@ -1,0 +1,29 @@
+{
+  "source": "export-ready",
+  "display": "detail",
+  "alt": {
+    "en": "[[export_done_title]]. [[action_play]] is ringed.",
+    "hi": "[[export_done_title]]। [[action_play]] पर घेरा है।",
+    "hi-Latn": "[[export_done_title]]. [[action_play]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "action_play"
+      },
+      "box": true,
+      "side": "none"
+    }
+  ],
+  "crop": {
+    "fit": "content",
+    "pad": 0.07
+  },
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "e384ae3bac1ef7cb"
+  }
+}

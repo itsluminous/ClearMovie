@@ -1,0 +1,122 @@
+{
+  "id": "phone-full",
+  "title": {
+    "en": "When the phone is full",
+    "hi": "जब फ़ोन भर जाए",
+    "hi-Latn": "Jab phone bhar jaaye"
+  },
+  "summary": {
+    "en": "Saving a video needs free space on the phone, and so do photos and videos ClearMovie has to copy. When there is not enough, ClearMovie says how much it needs. Nothing in your video is lost.",
+    "hi": "वीडियो सेव करने के लिए फ़ोन में खाली जगह चाहिए, और उन फ़ोटो और वीडियो के लिए भी जिनकी ClearMovie को कॉपी बनानी होती है। जगह कम हो, तो ClearMovie बताता है कि कितनी चाहिए। आपके वीडियो में से कुछ नहीं खोता।",
+    "hi-Latn": "Video save karne ke liye phone me khaali jagah chahiye, aur un photos aur videos ke liye bhi jinki ClearMovie ko copy banani hoti hai. Jagah kam ho, toh ClearMovie batata hai ki kitni chahiye. Aapke video me se kuch nahi khota."
+  },
+  "keywords": {
+    "en": "phone full storage space not enough free up memory delete too full",
+    "hi": "फ़ोन भरा जगह कम स्टोरेज खाली करें मेमोरी हटाइए",
+    "hi-Latn": "phone full bhara jagah kam storage khaali karein memory delete"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Open the phone's gallery and delete videos and photos you no longer need. Long videos free the most space.",
+            "hi": "फ़ोन की गैलरी खोलिए और जिन वीडियो और फ़ोटो की अब ज़रूरत नहीं, उन्हें हटाइए। लंबे वीडियो सबसे ज़्यादा जगह खाली करते हैं।",
+            "hi-Latn": "Phone ki gallery kholiye aur jin videos aur photos ki ab zaroorat nahi, unhe delete kariye. Lambe videos sabse zyada jagah khaali karte hain."
+          }
+        },
+        {
+          "text": {
+            "en": "Many galleries keep what you delete in a bin for some days. To free the space now, open the gallery's [[\"Bin\"]] or [[\"Trash\"]] and empty it.",
+            "hi": "कई गैलरी हटाई हुई चीज़ें कुछ दिनों तक [[\"Bin\"]] या [[\"Trash\"]] में रखती हैं। जगह अभी खाली करनी हो, तो गैलरी का [[\"Bin\"]] या [[\"Trash\"]] खोलकर उसे खाली कीजिए।",
+            "hi-Latn": "Kai galleries delete ki hui cheezein kuch dinon tak [[\"Bin\"]] ya [[\"Trash\"]] me rakhti hain. Jagah abhi khaali karni ho, toh gallery ka [[\"Bin\"]] ya [[\"Trash\"]] khol kar use khaali kariye."
+          }
+        },
+        {
+          "text": {
+            "en": "Go back to ClearMovie and try again.",
+            "hi": "ClearMovie में वापस जाइए और फिर से कोशिश कीजिए।",
+            "hi-Latn": "ClearMovie me wapas jaiye aur phir se koshish kariye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Settings in ClearMovie shows how much space its own files take: see “See how much space ClearMovie uses, and free some”. Apps you never use free space too, when you uninstall them.",
+        "hi": "ClearMovie की सेटिंग्स में दिखता है कि उसकी अपनी फ़ाइलें कितनी जगह लेती हैं: “देखिए ClearMovie कितनी जगह लेता है, और जगह खाली कीजिए” देखिए। जो ऐप आप कभी इस्तेमाल नहीं करते, उन्हें हटाने से भी जगह खाली होती है।",
+        "hi-Latn": "ClearMovie ki Settings me dikhta hai ki uski apni files kitni jagah leti hain: “Dekhiye ClearMovie kitni jagah leta hai, aur jagah khaali kariye” dekhiye. Jo apps aap kabhi use nahi karte, unhe uninstall karne se bhi jagah khaali hoti hai."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "phone-full-saving",
+      "title": {
+        "en": "When you save your video",
+        "hi": "जब आप वीडियो सेव करें",
+        "hi-Latn": "Jab aap video save karein"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "If a size says in red how much more free space it needs, that size can't be saved. Tap a smaller one, such as [[export_quality_small]], then [[export_save]].",
+            "hi": "अगर किसी साइज़ के नीचे लाल रंग में लिखा हो कि कितनी और खाली जगह चाहिए, तो वह साइज़ सेव नहीं हो सकता। कोई छोटा साइज़ दबाइए, जैसे [[export_quality_small]], फिर [[export_save]]।",
+            "hi-Latn": "Agar kisi size ke neeche laal rang me likha ho ki kitni aur khaali jagah chahiye, toh woh size save nahi ho sakta. Koi chhota size dabaiye, jaise [[export_quality_small]], phir [[export_save]]."
+          },
+          "image": "phone-full-sizes"
+        },
+        {
+          "text": {
+            "en": "If saving stops with [[export_failed_title]] and says the phone is too full, free up the space it names, as above. Then tap [[export_try_again]], and save again.",
+            "hi": "अगर सेव होना [[export_failed_title]] के साथ रुक जाए और लिखा हो कि फ़ोन बहुत भरा है, तो जितनी जगह लिखी है उतनी ऊपर बताए तरीके से खाली कीजिए। फिर [[export_try_again]] दबाइए, और फिर से सेव कीजिए।",
+            "hi-Latn": "Agar save hona [[export_failed_title]] ke saath ruk jaaye aur likha ho ki phone bahut bhara hai, toh jitni jagah likhi hai utni upar bataye tarike se khaali kariye. Phir [[export_try_again]] dabaiye, aur phir se save kariye."
+          },
+          "image": "phone-full-space"
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "phone-full-adding",
+      "title": {
+        "en": "When you add photos and videos",
+        "hi": "जब आप फ़ोटो और वीडियो जोड़ें",
+        "hi-Latn": "Jab aap photos aur videos add karein"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "If ClearMovie says [[copy_no_space_title]], the photos and videos you chose need copying and don't fit. Tap [[copy_budget_choose_fewer]], and choose fewer of them, or free up space first and add them again.",
+            "hi": "अगर ClearMovie बताए: [[copy_no_space_title]], तो आपकी चुनी फ़ोटो और वीडियो की कॉपी बननी है और वे समा नहीं रहीं। [[copy_budget_choose_fewer]] दबाइए और उनमें से कम चुनिए, या पहले जगह खाली करके उन्हें फिर से जोड़िए।",
+            "hi-Latn": "Agar ClearMovie bataye: [[copy_no_space_title]], toh aapki chuni photos aur videos ki copy banni hai aur woh sama nahi rahi. [[copy_budget_choose_fewer]] dabaiye aur unme se kam chuniye, ya pehle jagah khaali karke unhe phir se add kariye."
+          },
+          "image": "phone-full-copy"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If ClearMovie says your latest changes could not be saved because the phone is full, keep ClearMovie open and free up some space. While it is open, nothing is lost.",
+        "hi": "अगर ClearMovie बताए कि फ़ोन भर जाने की वजह से आपके नए बदलाव सेव नहीं हो सके, तो ClearMovie खुला रखिए और थोड़ी जगह खाली कीजिए। जब तक वह खुला है, कुछ नहीं खोता।",
+        "hi-Latn": "Agar ClearMovie bataye ki phone bhar jaane ki wajah se aapke naye badlaav save nahi ho sake, toh ClearMovie khula rakhiye aur thodi jagah khaali kariye. Jab tak woh khula hai, kuch nahi khota."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A photo or video is copied when ClearMovie can't use it where it is, for example when it may not see all your photos. Allowing all photos, as in “ClearMovie can't see your photos”, means fewer copies.",
+        "hi": "ClearMovie किसी फ़ोटो या वीडियो की कॉपी तब बनाता है जब वह उसे वहीं से इस्तेमाल नहीं कर सकता, जैसे जब उसे आपकी सारी फ़ोटो देखने की अनुमति न हो। “ClearMovie आपकी फ़ोटो नहीं देख पा रहा” में बताए तरीके से सभी फ़ोटो की अनुमति देने पर कम कॉपी बनती हैं।",
+        "hi-Latn": "ClearMovie kisi photo ya video ki copy tab banata hai jab woh use wahin se use nahi kar sakta, jaise jab use aapki saari photos dekhne ki permission na ho. “ClearMovie aapki photos nahi dekh pa raha” me bataye tarike se sabhi photos ki permission dene par kam copies banti hain."
+      }
+    }
+  ]
+}

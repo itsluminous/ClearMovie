@@ -1,0 +1,29 @@
+{
+  "source": "export-choose-sizes",
+  "display": "screen",
+  "alt": {
+    "en": "[[export_title]]. Under [[export_quality_best]] it says in red how much more free space it needs. [[export_quality_small]] is ringed, with the number 1.",
+    "hi": "[[export_title]]। [[export_quality_best]] के नीचे लाल रंग में लिखा है कि कितनी और खाली जगह चाहिए। [[export_quality_small]] पर घेरा है, साथ में नंबर 1।",
+    "hi-Latn": "[[export_title]]. [[export_quality_best]] ke neeche laal rang me likha hai ki kitni aur khaali jagah chahiye. [[export_quality_small]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "export_quality_small"
+      },
+      "box": true,
+      "side": {
+        "en": "auto",
+        "hi": "auto",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "92040cadbe836acb"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "source": "save-stop-confirm",
+  "display": "screen",
+  "alt": {
+    "en": "The saving box, dimmed, with a question over it: [[export_stop_confirm_title]] [[export_stop]] is ringed.",
+    "hi": "सेव होने वाला डिब्बा, धुंधला, और उसके ऊपर सवाल: [[export_stop_confirm_title]] [[export_stop]] पर घेरा है।",
+    "hi-Latn": "Save hone wala dabba, dhundhla, aur uske upar sawaal: [[export_stop_confirm_title]] [[export_stop]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "export_stop"
+      },
+      "box": true,
+      "side": "none"
+    }
+  ],
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "0af6fb0b5e54e130"
+  }
+}

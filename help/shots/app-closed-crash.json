@@ -1,0 +1,28 @@
+{
+  "source": "trouble-crash-settings",
+  "display": "detail",
+  "alt": {
+    "en": "Settings, at [[settings_section_about]]. Below it, [[settings_crash_share]] is ringed with the number 3, and a line says when ClearMovie closed.",
+    "hi": "सेटिंग्स, [[settings_section_about]] पर। उसके नीचे [[settings_crash_share]] पर नंबर 3 के साथ घेरा है, और एक लाइन में लिखा है कि ClearMovie कब बंद हुआ।",
+    "hi-Latn": "Settings, [[settings_section_about]] par. Uske neeche [[settings_crash_share]] par number 3 ke saath ghera hai, aur ek line me likha hai ki ClearMovie kab band hua."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "settings_crash_share"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.72,
+    "bottom": 0.975
+  },
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "25dadb845aae13e2"
+  }
+}

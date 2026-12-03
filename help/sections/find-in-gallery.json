@@ -1,0 +1,101 @@
+{
+  "id": "find-in-gallery",
+  "title": {
+    "en": "Find your saved video",
+    "hi": "अपना सेव किया वीडियो ढूँढिए",
+    "hi-Latn": "Apna save kiya video dhoondhiye"
+  },
+  "summary": {
+    "en": "ClearMovie puts every video you save in the phone's gallery, in an album called ClearMovie. You can watch it in ClearMovie as soon as it is saved, and in the gallery at any time.",
+    "hi": "ClearMovie हर सेव किया वीडियो फ़ोन की गैलरी में, ClearMovie नाम के एल्बम में रखता है। सेव होते ही आप उसे ClearMovie में देख सकते हैं, और गैलरी में कभी भी।",
+    "hi-Latn": "ClearMovie har save kiya video phone ki gallery me, ClearMovie naam ke album me rakhta hai. Save hote hi aap use ClearMovie me dekh sakte hain, aur gallery me kabhi bhi."
+  },
+  "keywords": {
+    "en": "gallery album where saved watch play movies folder file find",
+    "hi": "गैलरी एल्बम कहाँ सेव हुआ देखना चलाना फ़ोल्डर ढूँढना",
+    "hi-Latn": "gallery album kahan save hua dekhna chalana folder dhoondhna"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "When your video has saved, the box says [[export_done_title]]. To watch it now, tap [[action_play]] in that box.",
+            "hi": "वीडियो सेव हो जाने पर डिब्बे में [[export_done_title]] लिखा आता है। अभी देखने के लिए उसी डिब्बे में [[action_play]] दबाइए।",
+            "hi-Latn": "Video save ho jaane par dabbe me [[export_done_title]] likha aata hai. Abhi dekhne ke liye usi dabbe me [[action_play]] dabaiye."
+          },
+          "result": {
+            "en": "Your video plays in ClearMovie. When you have seen it, tap [[action_close]].",
+            "hi": "आपका वीडियो ClearMovie में चलेगा। देख लेने के बाद [[action_close]] दबाइए।",
+            "hi-Latn": "Aapka video ClearMovie me chalega. Dekh lene ke baad [[action_close]] dabaiye."
+          },
+          "image": "find-in-gallery-play"
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "find-in-gallery-later",
+      "title": {
+        "en": "Find it later in the gallery",
+        "hi": "बाद में गैलरी में ढूँढिए",
+        "hi-Latn": "Baad me gallery me dhoondhiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On the phone's home screen, open the gallery app. On many phones it is called [[\"Gallery\"]] or [[\"Photos\"]].",
+            "hi": "फ़ोन की होम स्क्रीन पर गैलरी वाला ऐप खोलिए। कई फ़ोन पर उसका नाम [[\"Gallery\"]] या [[\"Photos\"]] होता है।",
+            "hi-Latn": "Phone ki home screen par gallery wala app kholiye. Kai phones par uska naam [[\"Gallery\"]] ya [[\"Photos\"]] hota hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Open its list of albums. Each gallery app keeps it in its own place: look at the top or the bottom for a word such as [[\"Albums\"]], [[\"Collections\"]] or [[\"Library\"]].",
+            "hi": "उसमें एल्बम की सूची खोलिए। हर गैलरी ऐप में यह अलग जगह होती है: ऊपर या नीचे [[\"Albums\"]], [[\"Collections\"]] या [[\"Library\"]] जैसा कोई शब्द ढूँढिए।",
+            "hi-Latn": "Usme albums ki list kholiye. Har gallery app me yeh alag jagah hoti hai: upar ya neeche [[\"Albums\"]], [[\"Collections\"]] ya [[\"Library\"]] jaisa koi shabd dhoondhiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the album [[\"ClearMovie\"]].",
+            "hi": "[[\"ClearMovie\"]] एल्बम दबाइए।",
+            "hi-Latn": "[[\"ClearMovie\"]] album dabaiye."
+          },
+          "result": {
+            "en": "Every video you saved from ClearMovie is there.",
+            "hi": "ClearMovie से सेव किए सारे वीडियो वहाँ हैं।",
+            "hi-Latn": "ClearMovie se save kiye saare videos wahan hain."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap a video to watch it. To send it, tap the gallery's share button [[icon:share]].",
+            "hi": "देखने के लिए वीडियो दबाइए। भेजने के लिए गैलरी का भेजने वाला बटन [[icon:share]] दबाइए।",
+            "hi-Latn": "Dekhne ke liye video dabaiye. Bhejne ke liye gallery ka share button [[icon:share]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If ClearMovie may show notifications, a notification [[notification_export_done_title]] also comes when saving finishes, even while you are in another app. Tap it to play the video, or tap [[export_share]] in it to send it.",
+        "hi": "अगर ClearMovie को नोटिफ़िकेशन दिखाने की अनुमति है, तो सेव पूरा होने पर [[notification_export_done_title]] वाला नोटिफ़िकेशन भी आता है, चाहे आप किसी दूसरे ऐप में हों। वीडियो चलाने के लिए उसे दबाइए, या भेजने के लिए उसमें [[export_share]] दबाइए।",
+        "hi-Latn": "Agar ClearMovie ko notification dikhane ki permission hai, toh save poora hone par [[notification_export_done_title]] wala notification bhi aata hai, chahe aap kisi doosre app me hon. Video chalane ke liye use dabaiye, ya bhejne ke liye usme [[export_share]] dabaiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The saved video has your video's name. If you save the same video again, the album keeps both, and the newer one has (1) after its name. In a file manager app, the videos are in the folder Movies, then ClearMovie.",
+        "hi": "सेव किए वीडियो का नाम वही होता है जो आपके वीडियो का है। अगर आप वही वीडियो फिर से सेव करते हैं, तो एल्बम में दोनों रहते हैं, और नए वाले के नाम के बाद (1) लिखा होता है। फ़ाइल मैनेजर ऐप में ये वीडियो Movies फ़ोल्डर के अंदर ClearMovie फ़ोल्डर में होते हैं।",
+        "hi-Latn": "Save kiye video ka naam wahi hota hai jo aapke video ka hai. Agar aap wahi video phir se save karte hain, toh album me dono rehte hain, aur naye wale ke naam ke baad (1) likha hota hai. File manager app me yeh videos Movies folder ke andar ClearMovie folder me hote hain."
+      }
+    }
+  ]
+}

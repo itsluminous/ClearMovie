@@ -1,0 +1,29 @@
+{
+  "source": "trouble-preset-home",
+  "display": "detail",
+  "alt": {
+    "en": "Home. The preset's card says one file is missing, and the card is ringed.",
+    "hi": "होम। प्रीसेट के कार्ड पर लिखा है कि एक फ़ाइल नहीं मिली, और कार्ड पर घेरा है।",
+    "hi-Latn": "Home. Preset ke card par likha hai ki ek file nahi mili, aur card par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "preset_event_frame_name"
+      },
+      "box": true,
+      "side": "none"
+    }
+  ],
+  "crop": {
+    "top": 0.08,
+    "bottom": 0.36
+  },
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "62282ea5d1ae98cd"
+  }
+}

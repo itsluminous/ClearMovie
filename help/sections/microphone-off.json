@@ -1,0 +1,145 @@
+{
+  "id": "microphone-off",
+  "title": {
+    "en": "Turn the microphone back on for ClearMovie",
+    "hi": "ClearMovie के लिए माइक्रोफ़ोन फिर से चालू कीजिए",
+    "hi-Latn": "ClearMovie ke liye microphone phir se chalu kariye"
+  },
+  "summary": {
+    "en": "ClearMovie needs the microphone to record your voice, and Android wants the same permission before it records another app's sound. If it was refused, nothing is recorded. Here is how to allow it again.",
+    "hi": "आपकी आवाज़ रिकॉर्ड करने के लिए ClearMovie को माइक्रोफ़ोन चाहिए, और दूसरे ऐप की आवाज़ रिकॉर्ड करने से पहले भी Android यही अनुमति माँगता है। अगर मना कर दिया गया, तो कुछ रिकॉर्ड नहीं होता। फिर से अनुमति ऐसे दीजिए।",
+    "hi-Latn": "Aapki awaaz record karne ke liye ClearMovie ko microphone chahiye, aur doosre app ki awaaz record karne se pehle bhi Android yahi permission maangta hai. Agar mana kar diya gaya, toh kuch record nahi hota. Phir se permission aise dijiye."
+  },
+  "keywords": {
+    "en": "microphone mic permission record voice off denied allow settings",
+    "hi": "माइक्रोफ़ोन माइक अनुमति आवाज़ रिकॉर्ड बंद सेटिंग्स",
+    "hi-Latn": "microphone mic permission awaaz record band settings"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "If you tapped [[\"Don't allow\"]] when Android asked, nothing was recorded. Tap [[record_voice]] once more, from the plus [[icon:add]] at the right end of the voice row.",
+            "hi": "अगर Android के पूछने पर आपने [[\"Don't allow\"]] दबाया था, तो कुछ रिकॉर्ड नहीं हुआ। आवाज़ वाली पंक्ति के दाएँ सिरे के प्लस [[icon:add]] से एक बार और [[record_voice]] दबाइए।",
+            "hi-Latn": "Agar Android ke poochne par aapne [[\"Don't allow\"]] dabaya tha, toh kuch record nahi hua. Voice wali line ke right side ke plus [[icon:add]] se ek baar aur [[record_voice]] dabaiye."
+          },
+          "result": {
+            "en": "ClearMovie asks [[mic_title]]",
+            "hi": "ClearMovie पूछेगा: [[mic_title]]",
+            "hi-Latn": "ClearMovie poochega: [[mic_title]]"
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_continue]].",
+            "hi": "[[action_continue]] दबाइए।",
+            "hi-Latn": "[[action_continue]] dabaiye."
+          },
+          "result": {
+            "en": "Android asks whether ClearMovie may record sound. If ClearMovie says [[mic_off_title]] instead, go on to “If Android no longer asks” below.",
+            "hi": "Android पूछेगा कि क्या ClearMovie आवाज़ रिकॉर्ड कर सकता है। अगर इसकी जगह ClearMovie बताए: [[mic_off_title]], तो नीचे “अगर Android अब नहीं पूछता” पर जाइए।",
+            "hi-Latn": "Android poochega ki kya ClearMovie awaaz record kar sakta hai. Agar iski jagah ClearMovie bataye: [[mic_off_title]], toh neeche “Agar Android ab nahi poochta” par jaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"While using the app\"]]. On Android 10, tap [[\"Allow\"]].",
+            "hi": "[[\"While using the app\"]] दबाइए। Android 10 पर [[\"Allow\"]] दबाइए।",
+            "hi-Latn": "[[\"While using the app\"]] dabaiye. Android 10 par [[\"Allow\"]] dabaiye."
+          },
+          "result": {
+            "en": "The countdown starts. Speak when it says [[record_recording]].",
+            "hi": "उल्टी गिनती शुरू होगी। जब [[record_recording]] लिखा आए, तब बोलिए।",
+            "hi-Latn": "Ulti ginti shuru hogi. Jab [[record_recording]] likha aaye, tab boliye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "microphone-off-settings",
+      "title": {
+        "en": "If Android no longer asks",
+        "hi": "अगर Android अब नहीं पूछता",
+        "hi-Latn": "Agar Android ab nahi poochta"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "When ClearMovie says [[mic_off_title]], tap [[media_access_open_settings]] in that box.",
+            "hi": "जब ClearMovie बताए: [[mic_off_title]], तो उसी डिब्बे में [[media_access_open_settings]] दबाइए।",
+            "hi-Latn": "Jab ClearMovie bataye: [[mic_off_title]], toh usi dabbe me [[media_access_open_settings]] dabaiye."
+          },
+          "result": {
+            "en": "Android's own page for ClearMovie opens.",
+            "hi": "Android का ClearMovie वाला अपना पेज खुलेगा।",
+            "hi-Latn": "Android ka ClearMovie wala apna page khulega."
+          },
+          "image": "microphone-off-dialog"
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Permissions\"]].",
+            "hi": "[[\"Permissions\"]] दबाइए।",
+            "hi-Latn": "[[\"Permissions\"]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Microphone\"]].",
+            "hi": "[[\"Microphone\"]] दबाइए।",
+            "hi-Latn": "[[\"Microphone\"]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Allow only while using the app\"]]. On Android 10, tap [[\"Allow\"]].",
+            "hi": "[[\"Allow only while using the app\"]] दबाइए। Android 10 पर [[\"Allow\"]] दबाइए।",
+            "hi-Latn": "[[\"Allow only while using the app\"]] dabaiye. Android 10 par [[\"Allow\"]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the back arrow [[icon:back]] at the top left until ClearMovie shows again. Then tap [[record_voice]] once more.",
+            "hi": "ऊपर बाईं तरफ़ पीछे जाने वाला तीर [[icon:back]] तब तक दबाइए जब तक ClearMovie फिर से न दिखे। फिर एक बार और [[record_voice]] दबाइए।",
+            "hi-Latn": "Upar left side me peeche jaane wala teer [[icon:back]] tab tak dabaiye jab tak ClearMovie phir se na dikhe. Phir ek baar aur [[record_voice]] dabaiye."
+          },
+          "result": {
+            "en": "The countdown starts at once.",
+            "hi": "उल्टी गिनती तुरंत शुरू होगी।",
+            "hi-Latn": "Ulti ginti turant shuru hogi."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Android asks twice at most: after you refuse twice, it stops asking (on Android 10, once you tick [[\"Don't ask again\"]]). Then only its Settings can allow the microphone. Android shows its own buttons in the phone's language.",
+        "hi": "Android ज़्यादा से ज़्यादा दो बार पूछता है: दो बार मना करने के बाद वह पूछना बंद कर देता है (Android 10 पर, [[\"Don't ask again\"]] चुनने के बाद)। तब माइक्रोफ़ोन की अनुमति सिर्फ़ उसकी सेटिंग्स से दी जा सकती है। Android अपने बटन फ़ोन की भाषा में दिखाता है।",
+        "hi-Latn": "Android zyada se zyada do baar poochta hai: do baar mana karne ke baad woh poochna band kar deta hai (Android 10 par, [[\"Don't ask again\"]] chunne ke baad). Tab microphone ki permission sirf uski Settings se di ja sakti hai. Android apne buttons phone ki bhasha me dikhata hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[other_app_record]] says [[mic_off_title]] too, because Android wants this permission for any recording, though ClearMovie keeps the microphone off. Allow it the same way.",
+        "hi": "[[other_app_record]] में भी [[mic_off_title]] लिखा आता है, क्योंकि Android हर रिकॉर्डिंग के लिए यह अनुमति चाहता है, हालाँकि ClearMovie माइक्रोफ़ोन बंद ही रखता है। इसकी अनुमति भी इसी तरह दीजिए।",
+        "hi-Latn": "[[other_app_record]] me bhi [[mic_off_title]] likha aata hai, kyunki Android har recording ke liye yeh permission chahta hai, halaanki ClearMovie microphone band hi rakhta hai. Iski permission bhi isi tarah dijiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If ClearMovie says [[record_no_mic]], the microphone is allowed but busy, for example in a call or a voice recorder app. Close that, then tap [[record_voice]] again.",
+        "hi": "अगर ClearMovie बताए: [[record_no_mic]], तो माइक्रोफ़ोन की अनुमति है पर वह कहीं और चल रहा है, जैसे किसी कॉल या आवाज़ रिकॉर्ड करने वाले ऐप में। उसे बंद कीजिए, फिर से [[record_voice]] दबाइए।",
+        "hi-Latn": "Agar ClearMovie bataye: [[record_no_mic]], toh microphone ki permission hai par woh kahin aur chal raha hai, jaise kisi call ya voice recorder app me. Use band kariye, phir se [[record_voice]] dabaiye."
+      }
+    }
+  ]
+}

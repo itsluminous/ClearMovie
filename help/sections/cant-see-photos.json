@@ -1,0 +1,134 @@
+{
+  "id": "cant-see-photos",
+  "title": {
+    "en": "ClearMovie can't see your photos",
+    "hi": "ClearMovie आपकी फ़ोटो नहीं देख पा रहा",
+    "hi-Latn": "ClearMovie aapki photos nahi dekh pa raha"
+  },
+  "summary": {
+    "en": "If Android was told not to let ClearMovie see your photos and videos, you can still make videos, but ClearMovie has to copy each photo and video you add, which uses more space. Here is how to allow it again.",
+    "hi": "अगर Android को कहा गया कि ClearMovie आपकी फ़ोटो और वीडियो न देखे, तो भी आप वीडियो बना सकते हैं, पर ClearMovie को हर जोड़ी गई फ़ोटो और वीडियो की कॉपी बनानी पड़ती है, जिससे ज़्यादा जगह लगती है। फिर से अनुमति ऐसे दीजिए।",
+    "hi-Latn": "Agar Android ko kaha gaya ki ClearMovie aapki photos aur videos na dekhe, toh bhi aap video bana sakte hain, par ClearMovie ko har add ki gayi photo aur video ki copy banani padti hai, jisse zyada jagah lagti hai. Phir se permission aise dijiye."
+  },
+  "keywords": {
+    "en": "photos permission access denied allow gallery can't see don't allow settings",
+    "hi": "फ़ोटो अनुमति इजाज़त गैलरी नहीं देख सकता सेटिंग्स",
+    "hi-Latn": "photos permission access allow gallery nahi dekh sakta settings"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "When you add photos, ClearMovie shows [[media_access_denied_title]]. Tap [[media_access_try_again]] at the bottom.",
+            "hi": "फ़ोटो जोड़ते समय ClearMovie [[media_access_denied_title]] दिखाता है। नीचे [[media_access_try_again]] दबाइए।",
+            "hi-Latn": "Photos add karte samay ClearMovie [[media_access_denied_title]] dikhata hai. Neeche [[media_access_try_again]] dabaiye."
+          },
+          "result": {
+            "en": "Android asks again whether ClearMovie may see your photos and videos.",
+            "hi": "Android फिर से पूछेगा कि क्या ClearMovie आपकी फ़ोटो और वीडियो देख सकता है।",
+            "hi-Latn": "Android phir se poochega ki kya ClearMovie aapki photos aur videos dekh sakta hai."
+          },
+          "image": "cant-see-photos-denied"
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Allow all\"]]. On some phones it says [[\"Allow\"]].",
+            "hi": "[[\"Allow all\"]] दबाइए। कुछ फ़ोन पर उस पर [[\"Allow\"]] लिखा होता है।",
+            "hi-Latn": "[[\"Allow all\"]] dabaiye. Kuch phones par us par [[\"Allow\"]] likha hota hai."
+          },
+          "result": {
+            "en": "Your photos and videos open, for you to choose from.",
+            "hi": "आपकी फ़ोटो और वीडियो खुलेंगी, ताकि आप उनमें से चुन सकें।",
+            "hi-Latn": "Aapki photos aur videos khulengi, taaki aap unme se chun sakein."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[media_access_not_now]] opens your photos all the same. The ones you choose are then copied into ClearMovie, which uses more space.",
+        "hi": "[[media_access_not_now]] दबाने पर भी आपकी फ़ोटो खुलती हैं। तब आपकी चुनी फ़ोटो और वीडियो की कॉपी ClearMovie में बनती है, जिससे ज़्यादा जगह लगती है।",
+        "hi-Latn": "[[media_access_not_now]] dabane par bhi aapki photos khulti hain. Tab aapki chuni photos aur videos ki copy ClearMovie me banti hai, jisse zyada jagah lagti hai."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "cant-see-photos-settings",
+      "title": {
+        "en": "If Android no longer asks",
+        "hi": "अगर Android अब नहीं पूछता",
+        "hi-Latn": "Agar Android ab nahi poochta"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "If the screen says that Android won't ask again, tap [[media_access_open_settings]] at the bottom.",
+            "hi": "अगर स्क्रीन पर लिखा हो कि Android अब दोबारा नहीं पूछेगा, तो नीचे [[media_access_open_settings]] दबाइए।",
+            "hi-Latn": "Agar screen par likha ho ki Android ab dobara nahi poochega, toh neeche [[media_access_open_settings]] dabaiye."
+          },
+          "result": {
+            "en": "Android's own page for ClearMovie opens.",
+            "hi": "Android का ClearMovie वाला अपना पेज खुलेगा।",
+            "hi-Latn": "Android ka ClearMovie wala apna page khulega."
+          },
+          "image": "cant-see-photos-blocked"
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Permissions\"]].",
+            "hi": "[[\"Permissions\"]] दबाइए।",
+            "hi-Latn": "[[\"Permissions\"]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Photos and videos\"]]. On Android 10 to 12 it is called [[\"Files and media\"]] or [[\"Storage\"]].",
+            "hi": "[[\"Photos and videos\"]] दबाइए। Android 10 से 12 पर इसका नाम [[\"Files and media\"]] या [[\"Storage\"]] होता है।",
+            "hi-Latn": "[[\"Photos and videos\"]] dabaiye. Android 10 se 12 par iska naam [[\"Files and media\"]] ya [[\"Storage\"]] hota hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Allow all\"]]. On some phones it says [[\"Allow\"]] or [[\"Allow access to media only\"]].",
+            "hi": "[[\"Allow all\"]] दबाइए। कुछ फ़ोन पर [[\"Allow\"]] या [[\"Allow access to media only\"]] लिखा होता है।",
+            "hi-Latn": "[[\"Allow all\"]] dabaiye. Kuch phones par [[\"Allow\"]] ya [[\"Allow access to media only\"]] likha hota hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the back arrow [[icon:back]] at the top left until ClearMovie shows again.",
+            "hi": "ऊपर बाईं तरफ़ पीछे जाने वाला तीर [[icon:back]] तब तक दबाइए जब तक ClearMovie फिर से न दिखे।",
+            "hi-Latn": "Upar left side me peeche jaane wala teer [[icon:back]] tab tak dabaiye jab tak ClearMovie phir se na dikhe."
+          },
+          "result": {
+            "en": "ClearMovie can now see your photos and videos, and you can choose them.",
+            "hi": "अब ClearMovie आपकी फ़ोटो और वीडियो देख सकता है, और आप उन्हें चुन सकते हैं।",
+            "hi-Latn": "Ab ClearMovie aapki photos aur videos dekh sakta hai, aur aap unhe chun sakte hain."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Android shows its own buttons and pages in the phone's language, so on a phone set to Hindi they are in Hindi.",
+        "hi": "Android अपने बटन और पेज फ़ोन की भाषा में दिखाता है, इसलिए जिस फ़ोन की भाषा हिंदी है, उस पर वे हिंदी में होते हैं।",
+        "hi-Latn": "Android apne buttons aur pages phone ki bhasha me dikhata hai, isliye jis phone ki bhasha Hindi hai, us par woh Hindi me hote hain."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "On Android 14 and newer, Android can also let ClearMovie see only the photos you pick ([[\"Select photos and videos\"]]). Then the others you add are copied. If ClearMovie asks [[copy_budget_title]] before a big copy, [[media_access_allow_all]] in that box lets you allow all photos instead.",
+        "hi": "Android 14 और नए वर्शन पर Android ClearMovie को सिर्फ़ आपकी चुनी फ़ोटो देखने दे सकता है ([[\"Select photos and videos\"]])। तब बाकी जो आप जोड़ेंगे, उनकी कॉपी बनेगी। अगर बड़ी कॉपी से पहले ClearMovie पूछे: [[copy_budget_title]], तो उसी डिब्बे में [[media_access_allow_all]] दबाकर आप सभी फ़ोटो की अनुमति दे सकते हैं।",
+        "hi-Latn": "Android 14 aur naye version par Android ClearMovie ko sirf aapki chuni photos dekhne de sakta hai ([[\"Select photos and videos\"]]). Tab baaki jo aap add karenge, unki copy banegi. Agar badi copy se pehle ClearMovie pooche: [[copy_budget_title]], toh usi dabbe me [[media_access_allow_all]] dabakar aap sabhi photos ki permission de sakte hain."
+      }
+    }
+  ]
+}

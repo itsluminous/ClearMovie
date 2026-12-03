@@ -1,0 +1,70 @@
+{
+  "id": "nothing-heard",
+  "title": {
+    "en": "Nothing was heard from another app",
+    "hi": "दूसरे ऐप से कुछ सुनाई नहीं दिया",
+    "hi-Latn": "Doosre app se kuch sunai nahi diya"
+  },
+  "summary": {
+    "en": "When you record another app's sound and ClearMovie hears only silence, it adds nothing and says so. Usually the sound did not play while it recorded, or that app does not let others record its sound.",
+    "hi": "जब आप दूसरे ऐप की आवाज़ रिकॉर्ड करते हैं और ClearMovie को सिर्फ़ चुप्पी सुनाई देती है, तो वह कुछ नहीं जोड़ता और यह बता देता है। अक्सर इसकी वजह यह होती है कि रिकॉर्ड होते समय आवाज़ नहीं चली, या वह ऐप दूसरों को अपनी आवाज़ रिकॉर्ड नहीं करने देता।",
+    "hi-Latn": "Jab aap doosre app ki awaaz record karte hain aur ClearMovie ko sirf chuppi sunai deti hai, toh woh kuch nahi jodta aur yeh bata deta hai. Aksar iski wajah yeh hoti hai ki record hote samay awaaz nahi chali, ya woh app doosron ko apni awaaz record nahi karne deta."
+  },
+  "keywords": {
+    "en": "nothing heard silent no sound another app record other app not added",
+    "hi": "कुछ सुनाई नहीं दिया आवाज़ नहीं दूसरा ऐप रिकॉर्ड",
+    "hi-Latn": "kuch sunai nahi diya awaaz nahi doosra app record"
+  },
+  "blocks": [
+    {
+      "type": "note",
+      "text": {
+        "en": "Back in ClearMovie the message says [[other_app_silent]] While you are still in the other app, it is shorter: [[other_app_silent_short]]",
+        "hi": "ClearMovie में वापस आने पर संदेश में लिखा होता है: [[other_app_silent]] जब आप अभी दूसरे ऐप में हों, तो छोटा संदेश आता है: [[other_app_silent_short]]",
+        "hi-Latn": "ClearMovie me wapas aane par message me likha hota hai: [[other_app_silent]] Jab aap abhi doosre app me hon, toh chhota message aata hai: [[other_app_silent_short]]"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap [[other_app_record_action]] first, then play the sound in the other app. Stop only after the sound has finished.",
+            "hi": "पहले [[other_app_record_action]] दबाइए, फिर दूसरे ऐप में आवाज़ चलाइए। आवाज़ ख़त्म होने के बाद ही रोकिए।",
+            "hi-Latn": "Pehle [[other_app_record_action]] dabaiye, phir doosre app me awaaz chalaiye. Awaaz khatam hone ke baad hi rokiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Check that the other app is not muted, and that you can hear its sound on the phone while it records.",
+            "hi": "देखिए कि दूसरे ऐप में आवाज़ बंद (म्यूट) न हो, और रिकॉर्ड होते समय फ़ोन पर उसकी आवाज़ सुनाई दे।",
+            "hi-Latn": "Dekhiye ki doosre app me awaaz band (mute) na ho, aur record hote samay phone par uski awaaz sunai de."
+          }
+        },
+        {
+          "text": {
+            "en": "Try once more. If nothing is heard again, that app does not let other apps record it. Play the same sound in another app, for example the web browser, and record it from there.",
+            "hi": "एक बार और कोशिश कीजिए। अगर फिर भी कुछ सुनाई न दे, तो वह ऐप दूसरे ऐप को अपनी आवाज़ रिकॉर्ड नहीं करने देता। वही आवाज़ किसी दूसरे ऐप में चलाइए, जैसे वेब ब्राउज़र में, और वहाँ से रिकॉर्ड कीजिए।",
+            "hi-Latn": "Ek baar aur koshish kariye. Agar phir bhi kuch sunai na de, toh woh app doosre apps ko apni awaaz record nahi karne deta. Wahi awaaz kisi doosre app me chalaiye, jaise web browser me, aur wahan se record kariye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Android never lets any app record calls or the Gemini app's own speech, and some apps block it too. ClearMovie can't change that.",
+        "hi": "Android किसी भी ऐप को कॉल या Gemini ऐप की अपनी बोली रिकॉर्ड नहीं करने देता, और कुछ ऐप भी इसे रोकते हैं। ClearMovie इसे बदल नहीं सकता।",
+        "hi-Latn": "Android kisi bhi app ko calls ya Gemini app ki apni boli record nahi karne deta, aur kuch apps bhi ise rokte hain. ClearMovie ise badal nahi sakta."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If ClearMovie says [[other_app_failed]], Android did not let the recording start. Tap [[other_app_record_action]] again.",
+        "hi": "अगर ClearMovie बताए: [[other_app_failed]], तो Android ने रिकॉर्डिंग शुरू नहीं होने दी। फिर से [[other_app_record_action]] दबाइए।",
+        "hi-Latn": "Agar ClearMovie bataye: [[other_app_failed]], toh Android ne recording shuru nahi hone di. Phir se [[other_app_record_action]] dabaiye."
+      }
+    }
+  ]
+}

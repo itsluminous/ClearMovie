@@ -1,0 +1,29 @@
+{
+  "source": "copy-no-space",
+  "display": "detail",
+  "alt": {
+    "en": "[[copy_no_space_title]]. It says how much space the photos and videos need, and how much is free. [[copy_budget_choose_fewer]] is ringed, with the number 1.",
+    "hi": "[[copy_no_space_title]]। लिखा है कि फ़ोटो और वीडियो को कितनी जगह चाहिए, और कितनी खाली है। [[copy_budget_choose_fewer]] पर घेरा है, साथ में नंबर 1।",
+    "hi-Latn": "[[copy_no_space_title]]. Likha hai ki photos aur videos ko kitni jagah chahiye, aur kitni khaali hai. [[copy_budget_choose_fewer]] par ghera hai, saath me number 1."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "copy_budget_choose_fewer"
+      },
+      "box": true,
+      "side": "below"
+    }
+  ],
+  "crop": {
+    "fit": "content",
+    "pad": 0.07
+  },
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "46638a846e577c38"
+  }
+}

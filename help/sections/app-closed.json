@@ -1,0 +1,94 @@
+{
+  "id": "app-closed",
+  "title": {
+    "en": "If ClearMovie closed by itself",
+    "hi": "अगर ClearMovie अपने आप बंद हो गया",
+    "hi-Latn": "Agar ClearMovie apne aap band ho gaya"
+  },
+  "summary": {
+    "en": "ClearMovie saves your work as you go, within a second or two of each change. If it closes by itself, or the phone switches off, your video is still there when you open ClearMovie again.",
+    "hi": "ClearMovie आपका काम साथ-साथ सेव करता है, हर बदलाव के एक-दो सेकंड के अंदर। अगर वह अपने आप बंद हो जाए, या फ़ोन बंद हो जाए, तो ClearMovie फिर से खोलने पर आपका वीडियो वहीं मिलता है।",
+    "hi-Latn": "ClearMovie aapka kaam saath-saath save karta hai, har badlaav ke ek-do second ke andar. Agar woh apne aap band ho jaaye, ya phone band ho jaaye, toh ClearMovie phir se kholne par aapka video wahin milta hai."
+  },
+  "keywords": {
+    "en": "closed crashed stopped lost work recover brought back autosave crash details",
+    "hi": "बंद हो गया क्रैश काम खो गया वापस सेव क्रैश की जानकारी",
+    "hi-Latn": "band ho gaya crash kaam kho gaya wapas autosave crash ki jaankari"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Open ClearMovie again.",
+            "hi": "ClearMovie फिर से खोलिए।",
+            "hi-Latn": "ClearMovie phir se kholiye."
+          },
+          "result": {
+            "en": "If you were changing a video, it opens again at once, and a message at the bottom says [[editor_brought_back]].",
+            "hi": "अगर आप कोई वीडियो बदल रहे थे, तो वह तुरंत फिर से खुलेगा, और नीचे एक संदेश में लिखा होगा: [[editor_brought_back]]।",
+            "hi-Latn": "Agar aap koi video badal rahe the, toh woh turant phir se khulega, aur neeche ek message me likha hoga: [[editor_brought_back]]."
+          },
+          "image": "app-closed-back"
+        },
+        {
+          "text": {
+            "en": "Look at the last thing you changed. A change made in the last second or two before it closed may be missing: make it again.",
+            "hi": "जो आख़िरी बदलाव किया था, उसे देखिए। बंद होने से ठीक एक-दो सेकंड पहले किया बदलाव शायद न हो: उसे फिर से कीजिए।",
+            "hi-Latn": "Jo aakhiri badlaav kiya tha, use dekhiye. Band hone se theek ek-do second pehle kiya badlaav shayad na ho: use phir se kariye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "app-closed-crash",
+      "title": {
+        "en": "If ClearMovie crashed",
+        "hi": "अगर ClearMovie क्रैश हुआ",
+        "hi-Latn": "Agar ClearMovie crash hua"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "After a crash, ClearMovie opens at Home instead, so that the same trouble does not close it again. Your video is under [[home_my_videos]], with your changes: tap it to carry on.",
+            "hi": "क्रैश के बाद ClearMovie होम पर खुलता है, ताकि वही गड़बड़ उसे फिर से बंद न कर दे। आपका वीडियो आपके बदलावों के साथ [[home_my_videos]] में है: आगे काम करने के लिए उसे दबाइए।",
+            "hi-Latn": "Crash ke baad ClearMovie Home par khulta hai, taaki wahi gadbad use phir se band na kar de. Aapka video aapke badlaavon ke saath [[home_my_videos]] me hai: aage kaam karne ke liye use dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "To help get it fixed, tap the gear [[icon:settings]] at the top right of Home, and slide up to [[settings_section_about]].",
+            "hi": "इसे ठीक करवाने में मदद के लिए होम पर ऊपर दाईं तरफ़ सेटिंग्स का निशान [[icon:settings]] दबाइए, और [[settings_section_about]] तक ऊपर की ओर खिसकाइए।",
+            "hi-Latn": "Ise theek karwane me madad ke liye Home par upar right side me Settings ka nishaan [[icon:settings]] dabaiye, aur [[settings_section_about]] tak upar ki taraf khiskaiye."
+          },
+          "result": {
+            "en": "It shows [[settings_crash_share]], with the day and time ClearMovie closed.",
+            "hi": "वहाँ [[settings_crash_share]] दिखेगा, साथ में वह दिन और समय जब ClearMovie बंद हुआ।",
+            "hi-Latn": "Wahan [[settings_crash_share]] dikhega, saath me woh din aur samay jab ClearMovie band hua."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[settings_crash_share]], and send it to the person who helps you with ClearMovie. “Send the details after ClearMovie closed by itself”, in the Settings chapter, says more.",
+            "hi": "[[settings_crash_share]] दबाइए, और उस व्यक्ति को भेजिए जो ClearMovie में आपकी मदद करता है। सेटिंग्स वाले अध्याय में “ClearMovie अपने आप बंद हो जाए, तो उसकी जानकारी भेजिए” में और बताया गया है।",
+            "hi-Latn": "[[settings_crash_share]] dabaiye, aur us person ko bhejiye jo ClearMovie me aapki madad karta hai. Settings wale chapter me “ClearMovie apne aap band ho jaaye, toh uski jaankari bhejiye” me aur bataya gaya hai."
+          },
+          "image": "app-closed-crash"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The details are sent only if you share them yourself.",
+        "hi": "यह जानकारी तभी जाती है जब आप ख़ुद उसे शेयर करें।",
+        "hi-Latn": "Yeh jaankari tabhi jaati hai jab aap khud use share karein."
+      }
+    }
+  ]
+}

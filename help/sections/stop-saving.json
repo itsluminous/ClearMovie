@@ -1,0 +1,124 @@
+{
+  "id": "stop-saving",
+  "title": {
+    "en": "Stop saving, or save another video instead",
+    "hi": "सेव करना रोकिए, या उसकी जगह दूसरा वीडियो सेव कीजिए",
+    "hi-Latn": "Save karna rokiye, ya uski jagah doosra video save kariye"
+  },
+  "summary": {
+    "en": "While a video saves, you can stop it, or hide the box and carry on with other things. Only one video saves at a time.",
+    "hi": "वीडियो सेव होते समय आप उसे रोक सकते हैं, या डिब्बा छिपाकर दूसरे काम कर सकते हैं। एक समय पर एक ही वीडियो सेव होता है।",
+    "hi-Latn": "Video save hote samay aap use rok sakte hain, ya dabba chhupa kar doosre kaam kar sakte hain. Ek samay par ek hi video save hota hai."
+  },
+  "keywords": {
+    "en": "stop cancel saving export hide another video one at a time",
+    "hi": "रोकना बंद सेव एक्सपोर्ट छिपाना दूसरा वीडियो",
+    "hi-Latn": "rokna band cancel save export chhupana doosra video"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "While it saves, the box says [[export_saving_title]]. To stop, tap [[export_stop]] at the bottom.",
+            "hi": "सेव होते समय डिब्बे में [[export_saving_title]] लिखा होता है। रोकने के लिए नीचे [[export_stop]] दबाइए।",
+            "hi-Latn": "Save hote samay dabbe me [[export_saving_title]] likha hota hai. Rokne ke liye neeche [[export_stop]] dabaiye."
+          },
+          "result": {
+            "en": "ClearMovie asks [[export_stop_confirm_title]]",
+            "hi": "ClearMovie पूछेगा: [[export_stop_confirm_title]]",
+            "hi-Latn": "ClearMovie poochega: [[export_stop_confirm_title]]"
+          },
+          "image": "stop-saving-stop"
+        },
+        {
+          "text": {
+            "en": "Tap [[export_stop]] once more. If you change your mind, tap [[export_keep_saving]] instead: saving carries on.",
+            "hi": "एक बार और [[export_stop]] दबाइए। अगर इरादा बदल जाए, तो उसकी जगह [[export_keep_saving]] दबाइए: सेव होता रहेगा।",
+            "hi-Latn": "Ek baar aur [[export_stop]] dabaiye. Agar iraada badal jaaye, toh uski jagah [[export_keep_saving]] dabaiye: save hota rahega."
+          },
+          "result": {
+            "en": "Saving stops, and the box shows the sizes again, with [[export_stopped]]",
+            "hi": "सेव होना रुक जाएगा, और डिब्बे में फिर से साइज़ दिखेंगे, साथ में: [[export_stopped]]",
+            "hi-Latn": "Save hona ruk jaayega, aur dabbe me phir se size dikhenge, saath me: [[export_stopped]]"
+          },
+          "image": "stop-saving-confirm"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Stopping changes nothing in your video in ClearMovie. To save it later, tap [[editor_export]] [[icon:export]] again.",
+        "hi": "रोकने से ClearMovie में आपके वीडियो में कुछ नहीं बदलता। बाद में सेव करने के लिए फिर से [[editor_export]] [[icon:export]] दबाइए।",
+        "hi-Latn": "Rokne se ClearMovie me aapke video me kuch nahi badalta. Baad me save karne ke liye phir se [[editor_export]] [[icon:export]] dabaiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To use ClearMovie while it saves, tap [[export_hide]] instead of stopping. Saving carries on, even if you leave ClearMovie. To see the box again, tap [[editor_export]] [[icon:export]] below the big picture.",
+        "hi": "सेव होते समय ClearMovie इस्तेमाल करना हो, तो रोकने की जगह [[export_hide]] दबाइए। सेव होता रहेगा, चाहे आप ClearMovie से बाहर भी चले जाएँ। डिब्बा फिर से देखने के लिए बड़ी तस्वीर के नीचे [[editor_export]] [[icon:export]] दबाइए।",
+        "hi-Latn": "Save hote samay ClearMovie use karna ho, toh rokne ki jagah [[export_hide]] dabaiye. Save hota rahega, chahe aap ClearMovie se bahar bhi chale jaayein. Dabba phir se dekhne ke liye badi tasveer ke neeche [[editor_export]] [[icon:export]] dabaiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If notifications are on, the notification [[notification_export_title]] has [[export_stop]] too. That one stops saving at once, without asking first.",
+        "hi": "अगर नोटिफ़िकेशन चालू हैं, तो [[notification_export_title]] वाले नोटिफ़िकेशन में भी [[export_stop]] होता है। वह बिना पूछे तुरंत सेव करना रोक देता है।",
+        "hi-Latn": "Agar notifications chalu hain, toh [[notification_export_title]] wale notification me bhi [[export_stop]] hota hai. Woh bina pooche turant save karna rok deta hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If the box says [[export_restarted]], Android paused ClearMovie while it saved. Nothing is wrong: it carries on by itself, and takes a little longer.",
+        "hi": "अगर डिब्बे में लिखा हो: [[export_restarted]], तो Android ने सेव होते समय ClearMovie को थोड़ी देर रोका था। कोई गड़बड़ नहीं है: यह अपने आप चलता रहेगा, बस थोड़ा ज़्यादा समय लेगा।",
+        "hi-Latn": "Agar dabbe me likha ho: [[export_restarted]], toh Android ne save hote samay ClearMovie ko thodi der roka tha. Koi gadbad nahi hai: yeh apne aap chalta rahega, bas thoda zyada time lega."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "stop-saving-other",
+      "title": {
+        "en": "When another video is saving",
+        "hi": "जब कोई दूसरा वीडियो सेव हो रहा हो",
+        "hi-Latn": "Jab koi doosra video save ho raha ho"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "If you tap [[editor_export]] in one video while another is still saving, ClearMovie says [[export_other_running_title]].",
+            "hi": "अगर एक वीडियो सेव हो रहा हो और आप दूसरे वीडियो में [[editor_export]] दबाएँ, तो ClearMovie बताएगा: [[export_other_running_title]]।",
+            "hi-Latn": "Agar ek video save ho raha ho aur aap doosre video me [[editor_export]] dabayein, toh ClearMovie batayega: [[export_other_running_title]]."
+          },
+          "image": "stop-saving-other"
+        },
+        {
+          "text": {
+            "en": "To let the other video finish first, tap [[action_close]]. Save this one when the other is ready.",
+            "hi": "पहले दूसरे वीडियो को पूरा होने देना हो, तो [[action_close]] दबाइए। वह तैयार हो जाए, तब यह वाला सेव कीजिए।",
+            "hi-Latn": "Pehle doosre video ko poora hone dena ho, toh [[action_close]] dabaiye. Woh taiyaar ho jaaye, tab yeh wala save kariye."
+          }
+        },
+        {
+          "text": {
+            "en": "To stop the other video and save this one now, tap [[export_other_replace]].",
+            "hi": "दूसरे वीडियो को रोककर अभी यह वाला सेव करना हो, तो [[export_other_replace]] दबाइए।",
+            "hi-Latn": "Doosre video ko rok kar abhi yeh wala save karna ho, toh [[export_other_replace]] dabaiye."
+          },
+          "result": {
+            "en": "The sizes show. Choose one and tap [[export_save]]: the other video stops without being saved, and this one starts.",
+            "hi": "साइज़ दिखेंगे। एक चुनिए और [[export_save]] दबाइए: दूसरा वीडियो बिना सेव हुए रुक जाएगा, और यह वाला शुरू होगा।",
+            "hi-Latn": "Size dikhenge. Ek chuniye aur [[export_save]] dabaiye: doosra video bina save hue ruk jaayega, aur yeh wala shuru hoga."
+          }
+        }
+      ]
+    }
+  ]
+}

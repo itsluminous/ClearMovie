@@ -1,0 +1,24 @@
+{
+  "source": "trouble-brought-back",
+  "display": "screen",
+  "alt": {
+    "en": "The editor, opened again by itself. At the bottom, the message [[editor_brought_back]] is ringed.",
+    "hi": "एडिटर, अपने आप फिर से खुला हुआ। नीचे [[editor_brought_back]] वाले संदेश पर घेरा है।",
+    "hi-Latn": "Editor, apne aap phir se khula hua. Neeche [[editor_brought_back]] wale message par ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "editor_brought_back",
+        "area": "text"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "824ab08ce49cf847"
+  }
+}

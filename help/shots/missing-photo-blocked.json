@@ -1,0 +1,20 @@
+{
+  "source": "trouble-missing-blocked",
+  "display": "detail",
+  "alt": {
+    "en": "[[export_blocked_title]]. [[export_blocked_missing]]",
+    "hi": "[[export_blocked_title]]। [[export_blocked_missing]]",
+    "hi-Latn": "[[export_blocked_title]]. [[export_blocked_missing]]"
+  },
+  "marks": [],
+  "crop": {
+    "top": 0.36,
+    "bottom": 0.66
+  },
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "2b5ee9613d3f895a"
+  }
+}

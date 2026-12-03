@@ -1,0 +1,24 @@
+{
+  "source": "picker-blocked",
+  "display": "screen",
+  "alt": {
+    "en": "[[media_access_denied_title]]. [[media_access_blocked_body]] At the bottom, [[media_access_open_settings]] is ringed, with the number 1.",
+    "hi": "[[media_access_denied_title]]। [[media_access_blocked_body]] नीचे [[media_access_open_settings]] पर घेरा है, साथ में नंबर 1।",
+    "hi-Latn": "[[media_access_denied_title]]. [[media_access_blocked_body]] Neeche [[media_access_open_settings]] par ghera hai, saath me number 1."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "media_access_open_settings"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "ed3c784d09715c52"
+  }
+}

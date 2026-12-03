@@ -1,0 +1,33 @@
+{
+  "source": "save-stop-sheet",
+  "display": "detail",
+  "alt": {
+    "en": "[[export_saving_title]], 42% done, about 3 minutes left. [[export_stop]] is ringed, with the number 1.",
+    "hi": "[[export_saving_title]], 42% पूरा, करीब 3 मिनट बाकी। [[export_stop]] पर घेरा है, साथ में नंबर 1।",
+    "hi-Latn": "[[export_saving_title]], 42% poora, kareeb 3 minute baaki. [[export_stop]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "export_stop"
+      },
+      "box": true,
+      "side": {
+        "en": "below",
+        "hi": "below",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "crop": {
+    "fit": "content",
+    "pad": 0.07
+  },
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "9593ad1f5de5d835"
+  }
+}

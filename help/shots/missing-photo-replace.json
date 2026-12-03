@@ -1,0 +1,25 @@
+{
+  "source": "trouble-missing",
+  "display": "screen",
+  "alt": {
+    "en": "The editor. In the row of photos and videos, the third item is pale red, with no picture on it. It is chosen, and at the bottom left [[action_replace]] is ringed.",
+    "hi": "एडिटर। फ़ोटो और वीडियो वाली पंक्ति में तीसरी चीज़ हल्के लाल रंग की है, उस पर कोई तस्वीर नहीं है। वह चुनी हुई है, और नीचे बाईं तरफ़ [[action_replace]] पर घेरा है।",
+    "hi-Latn": "Editor. Photos aur videos wali line me teesri cheez halke laal rang ki hai, us par koi tasveer nahi hai. Woh chuni hui hai, aur neeche left side me [[action_replace]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "action_replace"
+      },
+      "box": true,
+      "side": "none"
+    }
+  ],
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "4875fa10f8242b68"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "source": "export-other-running",
+  "display": "detail",
+  "alt": {
+    "en": "[[export_other_running_title]]. [[action_close]] and [[export_other_replace]] are ringed.",
+    "hi": "[[export_other_running_title]]। [[action_close]] और [[export_other_replace]] पर घेरा है।",
+    "hi-Latn": "[[export_other_running_title]]. [[action_close]] aur [[export_other_replace]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "action_close"
+      },
+      "box": true,
+      "side": "none"
+    },
+    {
+      "n": 3,
+      "target": {
+        "string": "export_other_replace"
+      },
+      "box": true,
+      "side": "none"
+    }
+  ],
+  "crop": {
+    "fit": "content",
+    "pad": 0.07
+  },
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "94b3e2adde47f497"
+  }
+}

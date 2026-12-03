@@ -1,0 +1,25 @@
+{
+  "source": "trouble-preset-repair",
+  "display": "screen",
+  "alt": {
+    "en": "[[preset_repair_title]], with the preset's files. The frame says [[preset_slot_missing]], and its [[preset_choose_file]] is ringed, with the number 2.",
+    "hi": "[[preset_repair_title]], प्रीसेट की फ़ाइलों के साथ। फ़्रेम के नीचे लिखा है: [[preset_slot_missing]], और उसके [[preset_choose_file]] पर घेरा है, साथ में नंबर 2।",
+    "hi-Latn": "[[preset_repair_title]], preset ki files ke saath. Frame ke neeche likha hai: [[preset_slot_missing]], aur uske [[preset_choose_file]] par ghera hai, saath me number 2."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "preset_choose_file",
+        "nth": 1
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:15Z",
+    "inputs": "9c4ad2cf81b40acc"
+  }
+}
