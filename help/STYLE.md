@@ -101,6 +101,10 @@ language, never word for word.
   screen.
 - Light theme, a phone held upright, the app's own colours, normal text size
   (`scripts/help-shots.sh` sets them). Test fixtures only, never personal media.
+- Always from the latest code: rebase onto a freshly fetched `origin/main`, then
+  run `scripts/help-shots.sh`, which builds the app from that checkout. Never use
+  a published release APK, which lacks what was added since. The spec's
+  `takenFrom` records the commit; never edit it by hand.
 
 ## Template
 

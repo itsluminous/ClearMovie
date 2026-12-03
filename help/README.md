@@ -72,13 +72,17 @@ their Content-Security-Policy allows only their own files.
 ## Pictures
 
 ```sh
-./gradlew installDebug installDebugAndroidTest
 ANDROID_SERIAL=emulator-5750 scripts/help-shots.sh /tmp/clearmovie-help-shots
 ```
 
-`help-shots.sh` takes screenshots with UxTour (an instrumented test,
+The pictures always show the latest code, never a published release, because a
+release lacks what was added since. `help-shots.sh` fetches `origin`, refuses a
+checkout that does not contain the fetched `origin/main` or has uncommitted
+changes under `app/`, and builds and installs the debug app and its test APK from
+the checkout itself. It then takes screenshots with UxTour (an instrumented test,
 `scripts/ux-screens.sh`) in each language, on a phone-sized screen in the light
-theme, then `help-annotate.py` draws every spec in `shots/`. Beside each
+theme, and `help-annotate.py` draws every spec in `shots/`, writing the commit the
+screenshots came from into the spec as `takenFrom`. Beside each
 screenshot UxTour saves what the screen showed as text (`<name>.nodes.json`),
 and a spec finds where to draw by the app's own string, so one spec fits all
 three languages:

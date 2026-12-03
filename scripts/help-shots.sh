@@ -4,17 +4,22 @@
 #
 #   ANDROID_SERIAL=emulator-5750 scripts/help-shots.sh <shots-dir> [spec ...]
 #
+# The pictures always show the latest code, never a published release: the
+# script fetches origin, refuses a checkout that does not contain the fetched
+# origin/main or has uncommitted app changes, then builds and installs the
+# debug app and its test APK from this checkout. The commit is written to
+# <shots-dir>/<lang folder>/build.txt, and help-annotate.py copies it into
+# each spec it draws ("takenFrom"), so every picture says what it shows.
+#
 # <shots-dir> is a scratch folder outside the repository: it gets one folder
 # of screenshots per language (help-en, help-hi, help-hl), each with
 # <name>.png and <name>.nodes.json. Each spec (help/shots/<image>.json, all of
 # them when none are named) then becomes help/img/<lang>/<image>.webp.
 #
-# Install the debug app and its test APK first
-# (./gradlew installDebug installDebugAndroidTest). Pictures come from
-# UxTour#tour unless UX_TESTS names other test methods; UX_ONLY limits which
-# states are pictured (scripts/ux-screens.sh). The pictures use the test
-# fixtures only: personal media (UX_MEDIA) is refused. HELP_SKIP_SHOTS=1
-# draws from screenshots already in <shots-dir>.
+# Pictures come from UxTour#tour and #stateless unless UX_TESTS names other test methods;
+# UX_ONLY limits which states are pictured (scripts/ux-screens.sh). They use
+# the test fixtures only: personal media (UX_MEDIA) is refused.
+# HELP_SKIP_SHOTS=1 draws again from screenshots already in <shots-dir>.
 set -euo pipefail
 
 : "${ANDROID_SERIAL:?set ANDROID_SERIAL to your own emulator}"
@@ -29,16 +34,35 @@ fi
 shots="${1:?usage: scripts/help-shots.sh <shots-dir> [spec ...]}"
 shift
 root="$(cd "$(dirname "$0")/.." && pwd)"
-case "$(cd "$(dirname "$shots")" 2>/dev/null && pwd)/" in
+mkdir -p "$shots"
+case "$(cd "$shots" && pwd)/" in
   "$root"/*) echo "Refusing: put <shots-dir> outside the repository ($root)"; exit 2 ;;
 esac
 
 if [ "${HELP_SKIP_SHOTS:-}" != 1 ]; then
+  cd "$root"
+  git fetch -q origin
+  if ! git merge-base --is-ancestor origin/main HEAD; then
+    echo "Refusing: this checkout does not contain the latest origin/main. Rebase onto it first."
+    exit 2
+  fi
+  if [ -n "$(git status --porcelain -- app)" ]; then
+    echo "Refusing: app/ has uncommitted changes, so the pictures would not match a commit."
+    exit 2
+  fi
+  commit="$(git rev-parse HEAD)"
+  main="$(git rev-parse origin/main)"
+  ./gradlew -q installDebug installDebugAndroidTest
   # A phone held upright, light theme, the app's own colours, normal font size.
-  UX_TESTS="${UX_TESTS:-UxTour#tour}" UX_EXPORT_CONFIGS="help-en help-hi help-hl" \
+  # No real export: the saving and done sheets are UxTour's stand-ins.
+  UX_TESTS="${UX_TESTS:-UxTour#tour UxTour#stateless}" UX_EXPORT_CONFIGS="" \
     "$root/scripts/ux-screens.sh" "$shots" \
     help-en=411,portrait,light,brand,en,1.0 \
     help-hi=411,portrait,light,brand,hi,1.0 \
     help-hl=411,portrait,light,brand,hi-Latn,1.0
+  for folder in help-en help-hi help-hl; do
+    printf 'commit %s\norigin/main %s\ntaken %s\n' "$commit" "$main" "$(date -u +%Y-%m-%dT%H:%MZ)" \
+      >"$shots/$folder/build.txt"
+  done
 fi
 python3 "$root/scripts/help-annotate.py" --shots "$shots" "$@"

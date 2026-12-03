@@ -30,7 +30,9 @@ words are on (the smallest tappable node around them); "area": "text"
 covers only the words. "side" places the number left, right,
 above, below or on the target (auto when left out); "box": true rings the
 target too. A target that is not on the screen fails the run, so a picture
-never shows a mark in the wrong place.
+never shows a mark in the wrong place. Each spec it draws gets "takenFrom":
+the commit the screenshots were taken from (build.txt, written by
+help-shots.sh), so a picture always says which code it shows.
 
 Needs Python 3 with Pillow (PIL). Nothing is drawn from personal media:
 the screenshots come from the test fixtures (scripts/help-shots.sh).
@@ -39,6 +41,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 
 try:
@@ -66,6 +69,7 @@ def load_strings():
     # The same reading of strings.xml as the page builder, so a mark and a step name one text.
     import importlib.util
 
+    sys.dont_write_bytecode = True  # no __pycache__ in scripts/
     spec = importlib.util.spec_from_file_location("build_help", os.path.join(ROOT, "scripts", "build-help.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -159,13 +163,27 @@ def draw_marks(image, marks, font):
         d.text((x, y + 1), str(number), font=font, fill=HALO, anchor="mm")
 
 
+def build_of(folder, where):
+    """The commit the screenshots in [folder] were taken from (help-shots.sh writes build.txt)."""
+    path = os.path.join(folder, "build.txt")
+    if not os.path.isfile(path):
+        raise SpecError(f"{where}: no build.txt in {folder}: take the screenshots with scripts/help-shots.sh")
+    with open(path, encoding="utf-8") as f:
+        fields = dict(line.split(" ", 1) for line in f.read().splitlines() if " " in line)
+    if not re.fullmatch(r"[0-9a-f]{40}", fields.get("commit", "")):
+        raise SpecError(f"{where}: {path} has no commit")
+    return {"commit": fields["commit"], "taken": fields.get("taken", "")}
+
+
 def render(spec_path, shots, strings, font):
     name = os.path.splitext(os.path.basename(spec_path))[0]
     with open(spec_path, encoding="utf-8") as f:
         spec = json.load(f)
     written = []
+    taken = {}
     for lang, folder in LANGS.items():
         where = f"help/shots/{name}.json ({lang})"
+        taken[lang] = build_of(os.path.join(shots, folder), where)
         png = os.path.join(shots, folder, f'{spec["source"]}.png')
         dump = os.path.join(shots, folder, f'{spec["source"]}.nodes.json')
         if not os.path.isfile(png) or not os.path.isfile(dump):
@@ -194,6 +212,11 @@ def render(spec_path, shots, strings, font):
         os.makedirs(os.path.dirname(out), exist_ok=True)
         image.save(out, "WEBP", quality=80, method=6)
         written.append((out, os.path.getsize(out), image.size))
+    # Which code each picture shows: one entry when every language came from the same commit.
+    same = len({t["commit"] for t in taken.values()}) == 1
+    spec["takenFrom"] = taken["en"] if same else taken
+    with open(spec_path, "w", encoding="utf-8") as f:
+        f.write(json.dumps(spec, ensure_ascii=False, indent=2) + "\n")
     return written
 
 
