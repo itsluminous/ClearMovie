@@ -475,9 +475,13 @@ class VoicesShots {
             state("voices-pack-progress", "Downloading the voice pack, with Hide") {
                 tap(VOICE_PACK_DOWNLOAD_TAG)
                 waitFor(hasTestTag(VOICE_PACK_PROGRESS_TAG))
-                // Past "Starting the download", once the sizes show, and some of it downloaded so the bar shows it.
+                // Past "Starting the download", once the sizes show, and a tenth of it downloaded so the bar shows it.
                 compose.waitUntil(LONG_MS) { !exists(hasText(s(R.string.pack_starting))) && exists(hasTestTag(VOICE_PACK_HIDE_TAG)) }
-                Thread.sleep(PROGRESS_MS)
+                val underway =
+                    SemanticsMatcher("a tenth downloaded") {
+                        (it.config.getOrNull(SemanticsProperties.ProgressBarRangeInfo)?.current ?: 0f) >= PROGRESS_SHOWN
+                    }
+                compose.waitUntil(LONG_MS) { exists(hasTestTag(VOICE_PACK_PROGRESS_TAG) and underway) }
             }
             // Hide: the download goes on while the panel stays; then wait for the pack (about 150 MB).
             runCatching {
@@ -593,7 +597,7 @@ class VoicesShots {
         const val LONG_MS = 60_000L
         const val WORK_MS = 300_000L
         const val DOWNLOAD_MS = 900_000L
-        const val PROGRESS_MS = 15_000L
+        const val PROGRESS_SHOWN = 0.1f
         const val PANEL_END_PX = 4_000f
         const val SETTLE_MS = 700L
         const val IDLE_MS = 300L
