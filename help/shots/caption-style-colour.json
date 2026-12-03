@@ -1,0 +1,32 @@
+{
+  "source": "captions-font",
+  "display": "detail",
+  "alt": {
+    "en": "The parts at the top of the box. [[caption_tab_colour]], the last, is ringed.",
+    "hi": "डिब्बे में ऊपर के हिस्से। आख़िरी हिस्से [[caption_tab_colour]] पर घेरा है।",
+    "hi-Latn": "Dabbe me upar ke hisse. Aakhri hisse [[caption_tab_colour]] par ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "caption_tab_colour"
+      },
+      "box": true,
+      "side": {
+        "en": "none",
+        "hi": "none",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "crop": {
+    "top": 0.565,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "da05953e12858abf"
+  }
+}

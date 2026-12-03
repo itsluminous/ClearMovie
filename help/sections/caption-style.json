@@ -1,0 +1,214 @@
+{
+  "id": "caption-style",
+  "title": {
+    "en": "Change where the words are, and their size, font and colour",
+    "hi": "शब्दों की जगह, आकार, फ़ॉन्ट और रंग बदलिए",
+    "hi-Latn": "Shabdon ki jagah, size, font aur rang badaliye"
+  },
+  "summary": {
+    "en": "Words start in your preset's style. You can move them up or down and make them bigger, bolder or another colour.",
+    "hi": "शब्द आपके प्रीसेट के ढंग में शुरू होते हैं। आप उन्हें ऊपर या नीचे कर सकते हैं, और बड़ा, मोटा या किसी और रंग का बना सकते हैं।",
+    "hi-Latn": "Shabd aapke preset ke style me shuru hote hain. Aap unhe upar ya neeche kar sakte hain, aur bada, mota ya kisi aur rang ka bana sakte hain."
+  },
+  "keywords": {
+    "en": "caption style place position size bigger smaller font bold colour color outline band",
+    "hi": "कैप्शन जगह आकार बड़ा छोटा फ़ॉन्ट मोटा रंग किनारा पट्टी",
+    "hi-Latn": "caption jagah size bada chhota font mota rang kinara patti"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the words on the top row, the one for words. (Right after [[action_add_caption]], the words' box is already open: go on with step 3.)",
+            "hi": "ऊपर वाली पंक्ति पर, जो शब्दों के लिए है, शब्दों को दबाइए। ([[action_add_caption]] के ठीक बाद शब्दों का डिब्बा पहले से खुला होता है: क़दम 3 से आगे बढ़िए।)",
+            "hi-Latn": "Upar wali row par, jo shabdon ke liye hai, shabdon ko dabaiye. ([[action_add_caption]] ke theek baad shabdon ka dabba pehle se khula hota hai: step 3 se aage badhiye.)"
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_edit_text]].",
+            "hi": "नीचे [[action_edit_text]] दबाइए।",
+            "hi-Latn": "Neeche [[action_edit_text]] dabaiye."
+          },
+          "result": {
+            "en": "The box [[caption_title]] opens.",
+            "hi": "डिब्बा [[caption_title]] खुलेगा।",
+            "hi-Latn": "Dabba [[caption_title]] khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "At the top of the box, tap [[caption_tab_place]].",
+            "hi": "डिब्बे में ऊपर [[caption_tab_place]] दबाइए।",
+            "hi-Latn": "Dabbe me upar [[caption_tab_place]] dabaiye."
+          },
+          "image": "caption-style-tabs"
+        },
+        {
+          "text": {
+            "en": "Tap where on the picture the words should be, such as [[caption_place_top]] or [[caption_place_middle]]. [[caption_place_usual]] puts them back in your preset's own place.",
+            "hi": "तस्वीर पर शब्द कहाँ हों, वह दबाइए, जैसे [[caption_place_top]] या [[caption_place_middle]]। [[caption_place_usual]] उन्हें आपके प्रीसेट की अपनी जगह पर वापस रख देता है।",
+            "hi-Latn": "Tasveer par shabd kahan hon, woh dabaiye, jaise [[caption_place_top]] ya [[caption_place_middle]]. [[caption_place_usual]] unhe aapke preset ki apni jagah par wapas rakh deta hai."
+          },
+          "result": {
+            "en": "The words move there on the big picture at once.",
+            "hi": "बड़ी तस्वीर पर शब्द तुरंत वहाँ चले जाएँगे।",
+            "hi-Latn": "Badi tasveer par shabd turant wahan chale jaayenge."
+          },
+          "image": "caption-style-place"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "The box closes, and the words keep their new look.",
+            "hi": "डिब्बा बंद हो जाएगा, और शब्द अपने नए रूप में रहेंगे।",
+            "hi-Latn": "Dabba band ho jaayega, aur shabd apne naye roop me rahenge."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "caption-size",
+      "title": {
+        "en": "Make the words bigger or smaller",
+        "hi": "शब्दों को बड़ा या छोटा कीजिए",
+        "hi-Latn": "Shabdon ko bada ya chhota kariye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Open the words' box, as in steps 1 and 2 above.",
+            "hi": "ऊपर के क़दम 1 और 2 की तरह शब्दों का डिब्बा खोलिए।",
+            "hi-Latn": "Upar ke step 1 aur 2 ki tarah shabdon ka dabba kholiye."
+          }
+        },
+        {
+          "text": {
+            "en": "At the top of the box, tap [[caption_tab_size]].",
+            "hi": "डिब्बे में ऊपर [[caption_tab_size]] दबाइए।",
+            "hi-Latn": "Dabbe me upar [[caption_tab_size]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the small upright bar on the line and slide it towards [[caption_size_bigger]] or [[caption_size_smaller]].",
+            "hi": "लाइन पर छोटी खड़ी पट्टी पर उँगली रखिए और उसे [[caption_size_bigger]] या [[caption_size_smaller]] की तरफ़ खिसकाइए।",
+            "hi-Latn": "Line par chhoti khadi patti par ungli rakhiye aur use [[caption_size_bigger]] ya [[caption_size_smaller]] ki taraf khiskaiye."
+          },
+          "result": {
+            "en": "The words below the line, and on the big picture, change size as you slide.",
+            "hi": "खिसकाते समय लाइन के नीचे और बड़ी तस्वीर पर शब्दों का आकार बदलता जाएगा।",
+            "hi-Latn": "Khiskaate time line ke neeche aur badi tasveer par shabdon ka size badalta jaayega."
+          },
+          "image": "caption-style-size"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "The box closes, and the words keep their new look.",
+            "hi": "डिब्बा बंद हो जाएगा, और शब्द अपने नए रूप में रहेंगे।",
+            "hi-Latn": "Dabba band ho jaayega, aur shabd apne naye roop me rahenge."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "caption-font-colour",
+      "title": {
+        "en": "Choose the letters and their colour",
+        "hi": "अक्षर और उनका रंग चुनिए",
+        "hi-Latn": "Akshar aur unka rang chuniye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Open the words' box, as in steps 1 and 2 above.",
+            "hi": "ऊपर के क़दम 1 और 2 की तरह शब्दों का डिब्बा खोलिए।",
+            "hi-Latn": "Upar ke step 1 aur 2 ki tarah shabdon ka dabba kholiye."
+          }
+        },
+        {
+          "text": {
+            "en": "At the top of the box, tap [[caption_tab_font]].",
+            "hi": "डिब्बे में ऊपर [[caption_tab_font]] दबाइए।",
+            "hi-Latn": "Dabbe me upar [[caption_tab_font]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the kind of letters you like: [[caption_font_sans]], [[caption_font_sans_bold]], [[caption_font_serif]] or [[caption_font_serif_bold]]. Each one has English and Hindi letters.",
+            "hi": "जो अक्षर पसंद हों, वह दबाइए: [[caption_font_sans]], [[caption_font_sans_bold]], [[caption_font_serif]] या [[caption_font_serif_bold]]। हर एक में अंग्रेज़ी और हिंदी दोनों अक्षर हैं।",
+            "hi-Latn": "Jo akshar pasand hon, woh dabaiye: [[caption_font_sans]], [[caption_font_sans_bold]], [[caption_font_serif]] ya [[caption_font_serif_bold]]. Har ek me English aur Hindi dono akshar hain."
+          },
+          "image": "caption-style-font"
+        },
+        {
+          "text": {
+            "en": "At the top of the box, tap [[caption_tab_colour]].",
+            "hi": "डिब्बे में ऊपर [[caption_tab_colour]] दबाइए।",
+            "hi-Latn": "Dabbe me upar [[caption_tab_colour]] dabaiye."
+          },
+          "image": "caption-style-colour"
+        },
+        {
+          "text": {
+            "en": "Tap a colour for the words.",
+            "hi": "शब्दों के लिए कोई रंग दबाइए।",
+            "hi-Latn": "Shabdon ke liye koi rang dabaiye."
+          },
+          "result": {
+            "en": "The colour you tapped gets a tick, and the words on the big picture take it.",
+            "hi": "जो रंग आपने दबाया उस पर सही का निशान आ जाएगा, और बड़ी तस्वीर पर शब्द उसी रंग के हो जाएँगे।",
+            "hi-Latn": "Jo rang aapne dabaya us par sahi ka nishaan aa jaayega, aur badi tasveer par shabd usi rang ke ho jaayenge."
+          },
+          "image": "caption-style-colours"
+        },
+        {
+          "text": {
+            "en": "If the words are hard to read on the photo, tap the switch [[caption_outline]] (a thin edge around each letter) or [[caption_background]] (a strip behind the words, dark or light so they stand out) below the colours.",
+            "hi": "अगर फ़ोटो पर शब्द पढ़ने में मुश्किल हों, तो रंगों के नीचे स्विच [[caption_outline]] (हर अक्षर के चारों ओर पतली लाइन) या [[caption_background]] (शब्दों के पीछे एक पट्टी, गहरी या हल्की, ताकि शब्द उभर कर दिखें) दबाइए।",
+            "hi-Latn": "Agar photo par shabd padhne me mushkil hon, toh rangon ke neeche switch [[caption_outline]] (har akshar ke chaaron taraf patli line) ya [[caption_background]] (shabdon ke peeche ek patti, gehri ya halki, taaki shabd ubhar kar dikhein) dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "The box closes, and the words keep their new look.",
+            "hi": "डिब्बा बंद हो जाएगा, और शब्द अपने नए रूप में रहेंगे।",
+            "hi-Latn": "Dabba band ho jaayega, aur shabd apne naye roop me rahenge."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Every change shows on the big picture at once, so you can try things. [[caption_reset]], at the bottom of the box, puts back your preset's style. [[action_cancel]] takes back everything you changed since you opened the box.",
+        "hi": "हर बदलाव बड़ी तस्वीर पर तुरंत दिखता है, इसलिए आप आज़मा कर देख सकते हैं। डिब्बे में नीचे [[caption_reset]] आपके प्रीसेट का ढंग वापस ला देता है। [[action_cancel]] डिब्बा खोलने के बाद के सारे बदलाव वापस ले लेता है।",
+        "hi-Latn": "Har badlaav badi tasveer par turant dikhta hai, isliye aap aazma kar dekh sakte hain. Dabbe me neeche [[caption_reset]] aapke preset ka style wapas la deta hai. [[action_cancel]] dabba kholne ke baad ke saare badlaav wapas le leta hai."
+      }
+    }
+  ]
+}

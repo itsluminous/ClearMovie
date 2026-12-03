@@ -1,0 +1,20 @@
+{
+  "source": "looks-add-row",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[add_row_title]]: [[timeline_row_text]], [[timeline_row_pip]] and [[timeline_row_frame]], each with what it is for. [[timeline_row_music]] and [[timeline_row_voice]] are further down.",
+    "hi": "डिब्बा [[add_row_title]]: [[timeline_row_text]], [[timeline_row_pip]] और [[timeline_row_frame]], हर एक के साथ लिखा है कि वह किस लिए है। [[timeline_row_music]] और [[timeline_row_voice]] और नीचे हैं।",
+    "hi-Latn": "Dabba [[add_row_title]]: [[timeline_row_text]], [[timeline_row_pip]] aur [[timeline_row_frame]], har ek ke saath likha hai ki woh kis liye hai. [[timeline_row_music]] aur [[timeline_row_voice]] aur neeche hain."
+  },
+  "marks": [],
+  "crop": {
+    "top": 0.7,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "1f2ac380e308971a"
+  }
+}

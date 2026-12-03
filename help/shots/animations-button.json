@@ -1,0 +1,29 @@
+{
+  "source": "looks-photo-transition",
+  "display": "detail",
+  "alt": {
+    "en": "A photo's buttons, slid to the left. [[action_animation]] is ringed, with the number 2.",
+    "hi": "फ़ोटो के बटन, बाईं तरफ़ खिसकाए हुए। [[action_animation]] पर घेरा है, साथ में नंबर 2।",
+    "hi-Latn": "Photo ke buttons, left side ko khiskaye hue. [[action_animation]] par ghera hai, saath me number 2."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "action_animation"
+      },
+      "box": true,
+      "side": "above"
+    }
+  ],
+  "crop": {
+    "top": 0.8,
+    "bottom": 0.98
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "bc9f2213a4d45fe0"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "source": "looks-row-selected",
+  "display": "screen",
+  "alt": {
+    "en": "A row chosen by its small picture on the left. The buttons at the bottom are for the row: [[bar_add_here]], [[bar_show_on_top]] (ringed, number 2), [[bar_bring_forward]], [[bar_send_backward]] and [[bar_show_at_bottom]].",
+    "hi": "बाईं तरफ़ की छोटी तस्वीर से चुनी गई पंक्ति। नीचे के बटन पंक्ति के लिए हैं: [[bar_add_here]], [[bar_show_on_top]] (घेरा, नंबर 2), [[bar_bring_forward]], [[bar_send_backward]] और [[bar_show_at_bottom]]।",
+    "hi-Latn": "Left side ki chhoti tasveer se chuni gayi row. Neeche ke buttons row ke liye hain: [[bar_add_here]], [[bar_show_on_top]] (ghera, number 2), [[bar_bring_forward]], [[bar_send_backward]] aur [[bar_show_at_bottom]]."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "bar_show_on_top"
+      },
+      "box": true,
+      "side": "above"
+    }
+  ],
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "e9aff8e92e09681c"
+  }
+}

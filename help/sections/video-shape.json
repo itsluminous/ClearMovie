@@ -1,0 +1,91 @@
+{
+  "id": "video-shape",
+  "title": {
+    "en": "Make the video wide, tall or square",
+    "hi": "वीडियो को चौड़ा, लंबा या चौकोर बनाइए",
+    "hi-Latn": "Video ko chauda, lamba ya square banaiye"
+  },
+  "summary": {
+    "en": "A wide video fills a TV. A tall one fills a phone held upright, as for a WhatsApp status. A square one is in between.",
+    "hi": "चौड़ा वीडियो टीवी पर पूरा भरता है। लंबा वीडियो सीधे पकड़े फ़ोन पर पूरा भरता है, जैसे WhatsApp स्टेटस के लिए। चौकोर वीडियो इनके बीच का है।",
+    "hi-Latn": "Chauda video TV par poora bharta hai. Lamba video seedhe pakde phone par poora bharta hai, jaise WhatsApp status ke liye. Square video inke beech ka hai."
+  },
+  "keywords": {
+    "en": "shape landscape portrait square wide tall size aspect ratio whatsapp status",
+    "hi": "आकृति लैंडस्केप पोर्ट्रेट चौकोर चौड़ा लंबा स्टेटस",
+    "hi-Latn": "shape landscape portrait square chauda lamba status"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the editor, tap the three dots [[icon:more]] at the top right.",
+            "hi": "एडिटर में, ऊपर दाईं तरफ़ तीन बिंदुओं [[icon:more]] को दबाइए।",
+            "hi-Latn": "Editor me, upar right side me teen bindu [[icon:more]] dabaiye."
+          },
+          "result": {
+            "en": "A list opens.",
+            "hi": "एक सूची खुलेगी।",
+            "hi-Latn": "Ek list khulegi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[editor_menu_shape]].",
+            "hi": "[[editor_menu_shape]] दबाइए।",
+            "hi-Latn": "[[editor_menu_shape]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[shape_change_title]]. The shape your video has now is chosen.",
+            "hi": "एक डिब्बा खुलेगा: [[shape_change_title]]। आपके वीडियो की अभी की आकृति चुनी हुई है।",
+            "hi-Latn": "Ek dabba khulega: [[shape_change_title]]. Aapke video ka abhi ka shape chuna hua hai."
+          },
+          "image": "video-shape-menu"
+        },
+        {
+          "text": {
+            "en": "Tap [[shape_landscape]] (wide), [[shape_portrait]] (tall) or [[shape_square]].",
+            "hi": "[[shape_landscape]] (चौड़ा), [[shape_portrait]] (लंबा) या [[shape_square]] दबाइए।",
+            "hi-Latn": "[[shape_landscape]] (chauda), [[shape_portrait]] (lamba) ya [[shape_square]] dabaiye."
+          },
+          "result": {
+            "en": "A line in the box says what else changes. If your preset's frame is made for another shape, it says the frame will be switched off.",
+            "hi": "डिब्बे में एक लाइन बताती है कि और क्या बदलेगा। अगर आपके प्रीसेट का फ़्रेम किसी और आकृति के लिए बना है, तो वह बताती है कि फ़्रेम बंद हो जाएगा।",
+            "hi-Latn": "Dabbe me ek line batati hai ki aur kya badlega. Agar aapke preset ka frame kisi aur shape ke liye bana hai, toh woh batati hai ki frame band ho jaayega."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom right of the box, tap [[shape_change]].",
+            "hi": "डिब्बे में नीचे दाईं तरफ़ [[shape_change]] दबाइए।",
+            "hi-Latn": "Dabbe me neeche right side me [[shape_change]] dabaiye."
+          },
+          "result": {
+            "en": "The box closes, and the big picture takes the new shape, with your photos and videos in it.",
+            "hi": "डिब्बा बंद हो जाएगा, और बड़ी तस्वीर नई आकृति ले लेगी, उसमें आपकी फ़ोटो और वीडियो के साथ।",
+            "hi-Latn": "Dabba band ho jaayega, aur badi tasveer naya shape le legi, usme aapki photos aur videos ke saath."
+          },
+          "image": "video-shape-box"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Changed your mind? Tap [[action_undo]] [[icon:undo]] at the top: the old shape comes back, and so does the preset's frame if it was switched off.",
+        "hi": "मन बदल गया? ऊपर [[action_undo]] [[icon:undo]] दबाइए: पुरानी आकृति वापस आ जाएगी, और अगर प्रीसेट का फ़्रेम बंद हुआ था, तो वह भी।",
+        "hi-Latn": "Mann badal gaya? Upar [[action_undo]] [[icon:undo]] dabaiye: purana shape wapas aa jaayega, aur agar preset ka frame band hua tha, toh woh bhi."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A video made without a preset asks for its shape once, when it first opens. This is how to change it later.",
+        "hi": "बिना प्रीसेट के बना वीडियो अपनी आकृति एक बार पूछता है, जब वह पहली बार खुलता है। बाद में बदलने का तरीक़ा यही है।",
+        "hi-Latn": "Bina preset ke bana video apna shape ek baar poochta hai, jab woh pehli baar khulta hai. Baad me badalne ka tareeka yahi hai."
+      }
+    }
+  ]
+}

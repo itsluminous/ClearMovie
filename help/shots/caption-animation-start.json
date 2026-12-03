@@ -1,0 +1,27 @@
+{
+  "source": "captions-animation",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[animation_title]] on [[animation_tab_start]], with small moving pictures: [[effect_none]], [[anim_fade_in]] (ringed) and [[anim_zoom_in]], and more below them.",
+    "hi": "डिब्बा [[animation_title]], [[animation_tab_start]] पर, छोटी चलती तस्वीरों के साथ: [[effect_none]], [[anim_fade_in]] (घेरा) और [[anim_zoom_in]], और उनके नीचे और भी।",
+    "hi-Latn": "Dabba [[animation_title]], [[animation_tab_start]] par, chhoti chalti tasveeron ke saath: [[effect_none]], [[anim_fade_in]] (ghera) aur [[anim_zoom_in]], aur unke neeche aur bhi."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "anim_fade_in"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.69,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "78bbd169135fa881"
+  }
+}

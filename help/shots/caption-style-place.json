@@ -1,0 +1,28 @@
+{
+  "source": "captions-place",
+  "display": "screen",
+  "alt": {
+    "en": "The box on [[caption_tab_place]], with [[caption_place_usual]], [[caption_place_top]] and [[caption_place_middle]]. [[caption_place_top]] is chosen and ringed, and on the big picture the words are now at the top.",
+    "hi": "डिब्बा [[caption_tab_place]] पर, [[caption_place_usual]], [[caption_place_top]] और [[caption_place_middle]] के साथ। [[caption_place_top]] चुना हुआ है और उस पर घेरा है, और बड़ी तस्वीर पर शब्द अब ऊपर हैं।",
+    "hi-Latn": "Dabba [[caption_tab_place]] par, [[caption_place_usual]], [[caption_place_top]] aur [[caption_place_middle]] ke saath. [[caption_place_top]] chuna hua hai aur us par ghera hai, aur badi tasveer par shabd ab upar hain."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "caption_place_top"
+      },
+      "box": true,
+      "side": {
+        "en": "none",
+        "hi": "none",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "4a4fbdc0374ddf9e"
+  }
+}

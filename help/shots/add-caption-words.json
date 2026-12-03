@@ -1,0 +1,24 @@
+{
+  "source": "captions-words",
+  "display": "screen",
+  "alt": {
+    "en": "The box [[caption_title]] at the bottom, with the words typed in [[caption_text_hint]], ringed with the number 3. The big picture shows the words over the photo.",
+    "hi": "नीचे डिब्बा [[caption_title]], [[caption_text_hint]] में लिखे शब्दों के साथ, उस पर घेरा और नंबर 3। बड़ी तस्वीर पर फ़ोटो के ऊपर शब्द दिख रहे हैं।",
+    "hi-Latn": "Neeche dabba [[caption_title]], [[caption_text_hint]] me likhe shabdon ke saath, us par ghera aur number 3. Badi tasveer par photo ke upar shabd dikh rahe hain."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "caption_text_hint"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "c871440b02840a1a"
+  }
+}

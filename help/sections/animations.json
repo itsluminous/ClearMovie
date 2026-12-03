@@ -1,0 +1,108 @@
+{
+  "id": "animations",
+  "title": {
+    "en": "Make a photo zoom or fade",
+    "hi": "फ़ोटो को ज़ूम या धीरे से आने-जाने वाला बनाइए",
+    "hi-Latn": "Photo ko zoom ya fade wala banaiye"
+  },
+  "summary": {
+    "en": "A photo can come in slowly, go out slowly, or move gently closer while it shows, so it doesn't sit still.",
+    "hi": "फ़ोटो धीरे से आ सकती है, धीरे से जा सकती है, या दिखते समय धीरे-धीरे पास आ सकती है, ताकि वह स्थिर न लगे।",
+    "hi-Latn": "Photo dheere se aa sakti hai, dheere se ja sakti hai, ya dikhte time dheere-dheere paas aa sakti hai, taaki woh ruki hui na lage."
+  },
+  "keywords": {
+    "en": "animation zoom fade gentle zoom slide move photo ken burns",
+    "hi": "एनिमेशन ज़ूम धीरे पास दूर सरक फ़ोटो",
+    "hi-Latn": "animation zoom fade halka zoom slide photo"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the row of photos and videos, tap the photo.",
+            "hi": "फ़ोटो और वीडियो की पंक्ति में फ़ोटो दबाइए।",
+            "hi-Latn": "Photos aur videos ki row me photo dabaiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, and the buttons at the bottom are now for it.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और नीचे के बटन अब उसके लिए हैं।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur neeche ke buttons ab uske liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_animation]]. If you can't see it, slide the buttons at the bottom to the left.",
+            "hi": "नीचे [[action_animation]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[action_animation]] dabaiye. Na dikhe, toh neeche ke buttons ko left side me khiskaiye."
+          },
+          "result": {
+            "en": "A box opens: [[animation_title]].",
+            "hi": "एक डिब्बा खुलेगा: [[animation_title]]।",
+            "hi-Latn": "Ek dabba khulega: [[animation_title]]."
+          },
+          "image": "animations-button"
+        },
+        {
+          "text": {
+            "en": "At the top of the box, tap when it should move: [[animation_tab_start]] for how it comes in, [[animation_tab_end]] for how it goes, or [[animation_tab_during]] for while it shows.",
+            "hi": "डिब्बे में ऊपर दबाइए कि कब चले: आने के ढंग के लिए [[animation_tab_start]], जाने के लिए [[animation_tab_end]], या दिखते समय के लिए [[animation_tab_during]]।",
+            "hi-Latn": "Dabbe me upar dabaiye ki kab chale: aane ke tareeke ke liye [[animation_tab_start]], jaane ke liye [[animation_tab_end]], ya dikhte time ke liye [[animation_tab_during]]."
+          },
+          "image": "animations-tabs"
+        },
+        {
+          "text": {
+            "en": "Tap one of the small moving pictures. In [[animation_tab_during]], [[anim_ken_burns_in]] moves slowly closer to the photo all the time it shows, and [[anim_ken_burns_out]] slowly away.",
+            "hi": "छोटी चलती तस्वीरों में से कोई एक दबाइए। [[animation_tab_during]] में [[anim_ken_burns_in]] फ़ोटो दिखते पूरे समय धीरे-धीरे उसके पास जाता है, और [[anim_ken_burns_out]] धीरे-धीरे दूर।",
+            "hi-Latn": "Chhoti chalti tasveeron me se koi ek dabaiye. [[animation_tab_during]] me [[anim_ken_burns_in]] photo dikhte poore time dheere-dheere uske paas jaata hai, aur [[anim_ken_burns_out]] dheere-dheere door."
+          },
+          "result": {
+            "en": "It gets a border, and the big picture plays the photo with it.",
+            "hi": "उसके चारों ओर लाइन आ जाएगी, और बड़ी तस्वीर फ़ोटो को उसके साथ चलाएगी।",
+            "hi-Latn": "Uske chaaron taraf line aa jaayegi, aur badi tasveer photo ko uske saath chalayegi."
+          },
+          "image": "animations-during"
+        },
+        {
+          "text": {
+            "en": "In [[animation_tab_start]] and [[animation_tab_end]], to make it quicker or slower, slide the box up until you see the [[effect_length]] line below the pictures.",
+            "hi": "[[animation_tab_start]] और [[animation_tab_end]] में, इसे जल्दी या धीरे करने के लिए, डिब्बे को ऊपर खिसकाइए, जब तक तस्वीरों के नीचे [[effect_length]] वाली लाइन न दिखे।",
+            "hi-Latn": "[[animation_tab_start]] aur [[animation_tab_end]] me, ise jaldi ya dheere karne ke liye, dabbe ko upar khiskaiye, jab tak tasveeron ke neeche [[effect_length]] wali line na dikhe."
+          }
+        },
+        {
+          "text": {
+            "en": "Slide the small upright bar on that line: to the right for slower, to the left for quicker.",
+            "hi": "उस लाइन पर छोटी खड़ी पट्टी को खिसकाइए: धीरे करने के लिए दाईं तरफ़, जल्दी करने के लिए बाईं तरफ़।",
+            "hi-Latn": "Us line par chhoti khadi patti ko khiskaiye: dheere karne ke liye right side, jaldi karne ke liye left side."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A photo can have one of each: one way in, one way out and one while it shows. [[effect_none]], the first picture, takes one off.",
+        "hi": "एक फ़ोटो में हर एक का एक हो सकता है: आने का एक ढंग, जाने का एक, और दिखते समय का एक। पहली तस्वीर [[effect_none]] उसे हटा देती है।",
+        "hi-Latn": "Ek photo me har ek ka ek ho sakta hai: aane ka ek tareeka, jaane ka ek, aur dikhte time ka ek. Pehli tasveer [[effect_none]] use hata deti hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Videos, text cards and words on the video have [[action_animation]] too. A video has no [[animation_tab_during]]: it moves by itself.",
+        "hi": "वीडियो, लिखावट वाले कार्ड और वीडियो पर लिखे शब्दों में भी [[action_animation]] है। वीडियो में [[animation_tab_during]] नहीं होता: वह अपने आप चलता है।",
+        "hi-Latn": "Videos, text cards aur video par likhe shabdon me bhi [[action_animation]] hai. Video me [[animation_tab_during]] nahi hota: woh apne aap chalta hai."
+      }
+    }
+  ]
+}

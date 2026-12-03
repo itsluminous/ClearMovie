@@ -1,0 +1,32 @@
+{
+  "source": "captions-font",
+  "display": "detail",
+  "alt": {
+    "en": "The box on [[caption_tab_font]], with four kinds of letters: [[caption_font_sans]], [[caption_font_sans_bold]] (in use, ringed), [[caption_font_serif]] and [[caption_font_serif_bold]].",
+    "hi": "डिब्बा [[caption_tab_font]] पर, चार तरह के अक्षरों के साथ: [[caption_font_sans]], [[caption_font_sans_bold]] (अभी लगा है, घेरा), [[caption_font_serif]] और [[caption_font_serif_bold]]।",
+    "hi-Latn": "Dabba [[caption_tab_font]] par, chaar tarah ke aksharon ke saath: [[caption_font_sans]], [[caption_font_sans_bold]] (abhi laga hai, ghera), [[caption_font_serif]] aur [[caption_font_serif_bold]]."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "caption_font_sans_bold"
+      },
+      "box": true,
+      "side": {
+        "en": "none",
+        "hi": "none",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "crop": {
+    "top": 0.565,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "59a35bba000d1b7c"
+  }
+}

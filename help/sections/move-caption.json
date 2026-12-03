@@ -1,0 +1,78 @@
+{
+  "id": "move-caption",
+  "title": {
+    "en": "Move the words, or make their box wider",
+    "hi": "शब्दों को खिसकाइए, या उनका डिब्बा चौड़ा कीजिए",
+    "hi-Latn": "Shabdon ko khiskaiye, ya unka dabba chauda kariye"
+  },
+  "summary": {
+    "en": "Put the words exactly where you want them on the picture with your finger, for example away from a face.",
+    "hi": "उँगली से शब्दों को तस्वीर पर ठीक वहाँ रखिए जहाँ आप चाहें, जैसे किसी चेहरे से हटकर।",
+    "hi-Latn": "Ungli se shabdon ko tasveer par theek wahan rakhiye jahan aap chahein, jaise kisi chehre se hatkar."
+  },
+  "keywords": {
+    "en": "move drag caption box wider narrower handle position place",
+    "hi": "खिसकाना कैप्शन डिब्बा चौड़ा पतला जगह",
+    "hi-Latn": "khiskana move caption dabba chauda patla jagah"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the words on the top row, the one for words.",
+            "hi": "ऊपर वाली पंक्ति पर, जो शब्दों के लिए है, शब्दों को दबाइए।",
+            "hi-Latn": "Upar wali row par, jo shabdon ke liye hai, shabdon ko dabaiye."
+          },
+          "result": {
+            "en": "On the big picture, a box with small handles on its edges goes around the words.",
+            "hi": "बड़ी तस्वीर पर शब्दों के चारों ओर एक डिब्बा आ जाएगा, जिसके किनारों पर छोटे हैंडल हैं।",
+            "hi-Latn": "Badi tasveer par shabdon ke chaaron taraf ek dabba aa jaayega, jiske kinaaron par chhote handle hain."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the words inside the box and slide it to where they should be.",
+            "hi": "डिब्बे के अंदर शब्दों पर उँगली रखिए और उसे वहाँ खिसकाइए जहाँ शब्द होने चाहिए।",
+            "hi-Latn": "Dabbe ke andar shabdon par ungli rakhiye aur use wahan khiskaiye jahan shabd hone chahiye."
+          },
+          "result": {
+            "en": "The words move with your finger, and stay there when you lift it.",
+            "hi": "शब्द आपकी उँगली के साथ चलेंगे, और उँगली उठाने पर वहीं रहेंगे।",
+            "hi-Latn": "Shabd aapki ungli ke saath chalenge, aur ungli uthane par wahin rahenge."
+          },
+          "image": "move-caption-box"
+        },
+        {
+          "text": {
+            "en": "To make the box wider or narrower, put your finger on a handle on its left or right edge and slide it out or in.",
+            "hi": "डिब्बा चौड़ा या पतला करने के लिए, उसके बाएँ या दाएँ किनारे के हैंडल पर उँगली रखिए और उसे बाहर या अंदर खिसकाइए।",
+            "hi-Latn": "Dabba chauda ya patla karne ke liye, uske left ya right kinaare ke handle par ungli rakhiye aur use bahar ya andar khiskaiye."
+          },
+          "result": {
+            "en": "The words stay the same size and fit themselves to the box again, on more lines or fewer.",
+            "hi": "शब्दों का आकार वही रहेगा, और वे डिब्बे में फिर से ज़्यादा या कम लाइनों में आ जाएँगे।",
+            "hi-Latn": "Shabdon ka size wahi rahega, aur woh dabbe me phir se zyada ya kam lines me aa jaayenge."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The handles at the top and bottom of the box make it taller or shorter. It never gets shorter than the words need.",
+        "hi": "डिब्बे के ऊपर और नीचे वाले हैंडल उसे लंबा या छोटा करते हैं। वह शब्दों की ज़रूरत से छोटा कभी नहीं होता।",
+        "hi-Latn": "Dabbe ke upar aur neeche wale handle use lamba ya chhota karte hain. Woh shabdon ki zaroorat se chhota kabhi nahi hota."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "For the usual places, [[caption_tab_place]] in the words' box is quicker: see \"Change where the words are, and their size, font and colour\". If you move them by mistake, tap [[action_undo]] [[icon:undo]] at the top.",
+        "hi": "आम जगहों के लिए, शब्दों के डिब्बे में [[caption_tab_place]] ज़्यादा जल्दी है: देखिए \"शब्दों की जगह, आकार, फ़ॉन्ट और रंग बदलिए\"। ग़लती से खिसक जाएँ, तो ऊपर [[action_undo]] [[icon:undo]] दबाइए।",
+        "hi-Latn": "Aam jagahon ke liye, shabdon ke dabbe me [[caption_tab_place]] zyada jaldi hai: dekhiye \"Shabdon ki jagah, size, font aur rang badaliye\". Galti se khisak jaayein, toh upar [[action_undo]] [[icon:undo]] dabaiye."
+      }
+    }
+  ]
+}

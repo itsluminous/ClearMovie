@@ -1,0 +1,27 @@
+{
+  "source": "looks-transition",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[transition_title]]: [[effect_length]], then [[transition_apply_all]], [[transition_remove]] and [[transition_insert_here]], then the moving pictures. [[transition_crossfade]] has a border and is ringed.",
+    "hi": "डिब्बा [[transition_title]]: [[effect_length]], फिर [[transition_apply_all]], [[transition_remove]] और [[transition_insert_here]], फिर चलती तस्वीरें। [[transition_crossfade]] के चारों ओर लाइन है, और उस पर घेरा है।",
+    "hi-Latn": "Dabba [[transition_title]]: [[effect_length]], phir [[transition_apply_all]], [[transition_remove]] aur [[transition_insert_here]], phir chalti tasveerein. [[transition_crossfade]] ke chaaron taraf line hai, aur us par ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "transition_crossfade"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.69,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "8b8f916f4adff9be"
+  }
+}

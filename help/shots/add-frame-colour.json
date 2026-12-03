@@ -1,0 +1,32 @@
+{
+  "source": "looks-frame-look",
+  "display": "detail",
+  "alt": {
+    "en": "[[frame_look_title]] on [[action_key_colour]]: the frame's picture (ringed), with light and dark grey squares where photos and videos will show, and below it [[frame_look_amount]]. [[action_done]] is at the top right.",
+    "hi": "[[frame_look_title]], [[action_key_colour]] पर: फ़्रेम की तस्वीर (घेरा), जहाँ फ़ोटो और वीडियो दिखेंगे वहाँ हल्के और गहरे सलेटी खाने, और उसके नीचे [[frame_look_amount]]। ऊपर दाईं तरफ़ [[action_done]] है।",
+    "hi-Latn": "[[frame_look_title]], [[action_key_colour]] par: frame ki tasveer (ghera), jahan photos aur videos dikhenge wahan halke aur gehre grey khaane, aur uske neeche [[frame_look_amount]]. Upar right side me [[action_done]] hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "frame_look_still"
+      },
+      "box": true,
+      "side": {
+        "en": "none",
+        "hi": "none",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "crop": {
+    "top": 0.03,
+    "bottom": 0.655
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "f91b52e9a75b90c7"
+  }
+}

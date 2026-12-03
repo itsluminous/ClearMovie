@@ -1,0 +1,20 @@
+{
+  "source": "looks-frame",
+  "display": "detail",
+  "alt": {
+    "en": "The buttons of the preset's frame: [[bar_frame_on]], [[bar_key_colour]], [[bar_picture_area]], [[action_trim]], [[action_split]] and [[action_rotate]], with more to the right.",
+    "hi": "प्रीसेट के फ़्रेम के बटन: [[bar_frame_on]], [[bar_key_colour]], [[bar_picture_area]], [[action_trim]], [[action_split]] और [[action_rotate]], और दाईं तरफ़ और भी।",
+    "hi-Latn": "Preset ke frame ke buttons: [[bar_frame_on]], [[bar_key_colour]], [[bar_picture_area]], [[action_trim]], [[action_split]] aur [[action_rotate]], aur right side me aur bhi."
+  },
+  "marks": [],
+  "crop": {
+    "top": 0.8,
+    "bottom": 0.98
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "fec51024aef08847"
+  }
+}

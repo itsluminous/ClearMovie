@@ -1,0 +1,108 @@
+{
+  "id": "transitions",
+  "title": {
+    "en": "Change how one photo or video moves into the next",
+    "hi": "एक फ़ोटो या वीडियो से अगले पर जाने का ढंग बदलिए",
+    "hi-Latn": "Ek photo ya video se agle par jaane ka tareeka badaliye"
+  },
+  "summary": {
+    "en": "Between two photos or videos, the first can fade into the next, wipe it in or slide away. You choose for each pair, or once for all of them.",
+    "hi": "दो फ़ोटो या वीडियो के बीच, पहला धीरे से अगले में बदल सकता है, उसे पोंछ कर ला सकता है या सरक कर हट सकता है। आप हर जोड़ी के लिए चुन सकते हैं, या एक बार सबके लिए।",
+    "hi-Latn": "Do photos ya videos ke beech, pehla dheere se agle me badal sakta hai, use wipe kar ke la sakta hai ya sarak kar hat sakta hai. Aap har jodi ke liye chun sakte hain, ya ek baar sabke liye."
+  },
+  "keywords": {
+    "en": "transition crossfade fade wipe slide circle zoom between next change",
+    "hi": "ट्रांज़िशन बदलाव क्रॉसफ़ेड धीरे पोंछ सरक गोला ज़ूम बीच अगला",
+    "hi-Latn": "transition crossfade fade wipe slide circle zoom beech agla"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the row of photos and videos, tap the one before the change.",
+            "hi": "फ़ोटो और वीडियो की पंक्ति में, बदलाव से पहले वाले को दबाइए।",
+            "hi-Latn": "Photos aur videos ki row me, badlaav se pehle wale ko dabaiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, and the buttons at the bottom are now for it.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और नीचे के बटन अब उसके लिए हैं।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur neeche ke buttons ab uske liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_transition]]. If you can't see it, slide the buttons at the bottom to the left.",
+            "hi": "नीचे [[action_transition]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[action_transition]] dabaiye. Na dikhe, toh neeche ke buttons ko left side me khiskaiye."
+          },
+          "result": {
+            "en": "A box opens: [[transition_title]]. Below its buttons are small moving pictures, one for each kind of change.",
+            "hi": "एक डिब्बा खुलेगा: [[transition_title]]। उसके बटनों के नीचे छोटी चलती तस्वीरें हैं, हर तरह के बदलाव के लिए एक।",
+            "hi-Latn": "Ek dabba khulega: [[transition_title]]. Uske buttons ke neeche chhoti chalti tasveerein hain, har tarah ke badlaav ke liye ek."
+          },
+          "image": "transitions-button"
+        },
+        {
+          "text": {
+            "en": "Tap the one you like, such as [[transition_crossfade]], or [[transition_tile_black]] or [[transition_tile_white]] to fade through black or white.",
+            "hi": "जो पसंद हो उसे दबाइए, जैसे [[transition_crossfade]], या काले या सफ़ेद से होकर बदलने के लिए [[transition_tile_black]] या [[transition_tile_white]]।",
+            "hi-Latn": "Jo pasand ho use dabaiye, jaise [[transition_crossfade]], ya kaale ya safed se hokar badalne ke liye [[transition_tile_black]] ya [[transition_tile_white]]."
+          },
+          "result": {
+            "en": "It gets a border, and the big picture plays from a moment before the change, so you can see it.",
+            "hi": "उसके चारों ओर लाइन आ जाएगी, और बड़ी तस्वीर बदलाव से थोड़ा पहले से चलेगी, ताकि आप उसे देख सकें।",
+            "hi-Latn": "Uske chaaron taraf line aa jaayegi, aur badi tasveer badlaav se thoda pehle se chalegi, taaki aap use dekh sakein."
+          },
+          "image": "transitions-panel"
+        },
+        {
+          "text": {
+            "en": "To make the change quicker or slower, slide the small upright bar on the [[effect_length]] line at the top of the box.",
+            "hi": "बदलाव को जल्दी या धीरे करने के लिए, डिब्बे में ऊपर [[effect_length]] वाली लाइन पर छोटी खड़ी पट्टी को खिसकाइए।",
+            "hi-Latn": "Badlaav ko jaldi ya dheere karne ke liye, dabbe me upar [[effect_length]] wali line par chhoti khadi patti ko khiskaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "To have the same change between every two items of your video, tap [[transition_apply_all]]. It then reads [[transition_applied_all]].",
+            "hi": "अपने वीडियो की हर दो चीज़ों के बीच यही बदलाव चाहिए, तो [[transition_apply_all]] दबाइए। फिर उस पर [[transition_applied_all]] लिखा आएगा।",
+            "hi-Latn": "Apne video ki har do cheezon ke beech yahi badlaav chahiye, toh [[transition_apply_all]] dabaiye. Phir us par [[transition_applied_all]] likha aayega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Slide the box up to see more kinds: [[transition_wipe]] and [[transition_slide]] from each side, [[transition_circle]] and [[transition_tile_zoom]].",
+        "hi": "और तरह के बदलाव देखने के लिए डिब्बे को ऊपर खिसकाइए: हर तरफ़ से [[transition_wipe]] और [[transition_slide]], [[transition_circle]] और [[transition_tile_zoom]]।",
+        "hi-Latn": "Aur tarah ke badlaav dekhne ke liye dabbe ko upar khiskaiye: har taraf se [[transition_wipe]] aur [[transition_slide]], [[transition_circle]] aur [[transition_tile_zoom]]."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A small bow tie on the row, between two items, shows where a change is. To take one away, open it as above and tap [[transition_remove]]. [[transition_insert_here]] in the same box adds a photo, video or card between the two.",
+        "hi": "पंक्ति पर दो चीज़ों के बीच एक छोटी बो-टाई बताती है कि वहाँ बदलाव है। उसे हटाने के लिए, ऊपर की तरह खोलिए और [[transition_remove]] दबाइए। उसी डिब्बे में [[transition_insert_here]] दोनों के बीच कोई फ़ोटो, वीडियो या कार्ड जोड़ता है।",
+        "hi-Latn": "Row par do cheezon ke beech ek chhoti bow tie batati hai ki wahan badlaav hai. Use hatane ke liye, upar ki tarah kholiye aur [[transition_remove]] dabaiye. Usi dabbe me [[transition_insert_here]] dono ke beech koi photo, video ya card jodta hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The last photo or video has no change after it, so its [[action_transition]] is grey.",
+        "hi": "आख़िरी फ़ोटो या वीडियो के बाद कोई बदलाव नहीं होता, इसलिए उसका [[action_transition]] धुँधला होता है।",
+        "hi-Latn": "Aakhri photo ya video ke baad koi badlaav nahi hota, isliye uska [[action_transition]] dhundhla hota hai."
+      }
+    }
+  ]
+}

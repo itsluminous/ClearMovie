@@ -1,0 +1,32 @@
+{
+  "source": "captions-words",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[caption_title]] with its parts at the top: [[caption_tab_words]], [[caption_tab_place]] (ringed), [[caption_tab_size]], [[caption_tab_font]] and [[caption_tab_colour]].",
+    "hi": "डिब्बा [[caption_title]], ऊपर उसके हिस्सों के साथ: [[caption_tab_words]], [[caption_tab_place]] (घेरा), [[caption_tab_size]], [[caption_tab_font]] और [[caption_tab_colour]]।",
+    "hi-Latn": "Dabba [[caption_title]], upar uske hisson ke saath: [[caption_tab_words]], [[caption_tab_place]] (ghera), [[caption_tab_size]], [[caption_tab_font]] aur [[caption_tab_colour]]."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "caption_tab_place"
+      },
+      "box": true,
+      "side": {
+        "en": "none",
+        "hi": "none",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "crop": {
+    "top": 0.56,
+    "bottom": 0.84
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "fbb101d9c5f29706"
+  }
+}

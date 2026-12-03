@@ -1,0 +1,32 @@
+{
+  "source": "looks-row-remove",
+  "display": "detail",
+  "alt": {
+    "en": "The question before a row with something on it goes, saying how many items go with it, with [[action_cancel]] and [[action_remove_row]] (ringed, number 3).",
+    "hi": "कुछ रखी हुई पंक्ति हटाने से पहले का सवाल, जो बताता है कि उसके साथ कितनी चीज़ें जाएँगी, [[action_cancel]] और [[action_remove_row]] (घेरा) के साथ।",
+    "hi-Latn": "Kuch rakhi hui row hatane se pehle ka sawaal, jo batata hai ki uske saath kitni cheezein jaayengi, [[action_cancel]] aur [[action_remove_row]] (ghera) ke saath."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "action_remove_row"
+      },
+      "box": true,
+      "side": {
+        "hi": "none",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "crop": {
+    "top": 0.783,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "2207a73ea3a8beba"
+  }
+}

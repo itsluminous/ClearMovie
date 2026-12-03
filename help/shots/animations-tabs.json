@@ -1,0 +1,32 @@
+{
+  "source": "looks-animation",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[animation_title]] with three parts at the top: [[animation_tab_start]] (in use), [[animation_tab_end]] and [[animation_tab_during]] (ringed).",
+    "hi": "डिब्बा [[animation_title]], ऊपर तीन हिस्सों के साथ: [[animation_tab_start]] (अभी खुला), [[animation_tab_end]] और [[animation_tab_during]] (घेरा)।",
+    "hi-Latn": "Dabba [[animation_title]], upar teen hisson ke saath: [[animation_tab_start]] (abhi khula), [[animation_tab_end]] aur [[animation_tab_during]] (ghera)."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "animation_tab_during"
+      },
+      "box": true,
+      "side": {
+        "en": "none",
+        "hi": "none",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "crop": {
+    "top": 0.69,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "49c4533400725bb8"
+  }
+}

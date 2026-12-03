@@ -1,0 +1,29 @@
+{
+  "source": "captions-selected",
+  "display": "detail",
+  "alt": {
+    "en": "The buttons for the words: [[action_edit_text]], [[action_animation]] (ringed, number 2), [[action_move_earlier]], [[action_move_later]], [[bar_move_to_row]] and [[bar_delete]].",
+    "hi": "शब्दों के बटन: [[action_edit_text]], [[action_animation]] (घेरा, नंबर 2), [[action_move_earlier]], [[action_move_later]], [[bar_move_to_row]] और [[bar_delete]]।",
+    "hi-Latn": "Shabdon ke buttons: [[action_edit_text]], [[action_animation]] (ghera, number 2), [[action_move_earlier]], [[action_move_later]], [[bar_move_to_row]] aur [[bar_delete]]."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "action_animation"
+      },
+      "box": true,
+      "side": "above"
+    }
+  ],
+  "crop": {
+    "top": 0.8,
+    "bottom": 0.98
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "485c52971896b8e5"
+  }
+}

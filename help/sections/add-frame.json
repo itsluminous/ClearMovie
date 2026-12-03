@@ -1,0 +1,190 @@
+{
+  "id": "add-frame",
+  "title": {
+    "en": "Use another frame for part of your video",
+    "hi": "वीडियो के किसी हिस्से के लिए दूसरा फ़्रेम लगाइए",
+    "hi-Latn": "Video ke kisi hisse ke liye doosra frame lagaiye"
+  },
+  "summary": {
+    "en": "A frame is a video with a coloured screen, like a green screen, that runs over your photos and videos so they show through it. From any moment you can change to another frame, and change what each frame does.",
+    "hi": "फ़्रेम एक वीडियो है जिसमें एक रंगीन स्क्रीन होती है, जैसे हरी स्क्रीन, जो आपकी फ़ोटो और वीडियो के ऊपर चलता है ताकि वे उसके बीच से दिखें। किसी भी पल से आप दूसरा फ़्रेम लगा सकते हैं, और बदल सकते हैं कि हर फ़्रेम क्या करे।",
+    "hi-Latn": "Frame ek video hai jisme ek rangeen screen hoti hai, jaise green screen, jo aapki photos aur videos ke upar chalta hai taaki woh uske beech se dikhein. Kisi bhi pal se aap doosra frame laga sakte hain, aur badal sakte hain ki har frame kya kare."
+  },
+  "keywords": {
+    "en": "frame overlay green screen border another second frame video colour area loop",
+    "hi": "फ़्रेम हरी स्क्रीन दूसरा फ़्रेम वीडियो रंग जगह दोहराएँ",
+    "hi-Latn": "frame green screen doosra frame video rang jagah loop"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the times above the rows at the moment it should start.",
+            "hi": "पंक्तियों के ऊपर लिखे समय पर, उस पल पर दबाइए जहाँ से यह शुरू होना चाहिए।",
+            "hi-Latn": "Rows ke upar likhe time par, us pal par dabaiye jahan se yeh shuru hona chahiye."
+          },
+          "result": {
+            "en": "The upright line across the rows moves there, and the big picture shows that moment.",
+            "hi": "पंक्तियों के आर-पार खड़ी लाइन वहाँ आ जाएगी, और बड़ी तस्वीर उस पल को दिखाएगी।",
+            "hi-Latn": "Rows ke aar-paar khadi line wahan aa jaayegi, aur badi tasveer us pal ko dikhayegi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the plus [[icon:add]] at the right end of the frame's row. In a video made with a preset, it is usually the second row from the top.",
+            "hi": "फ़्रेम वाली पंक्ति के दाएँ सिरे पर प्लस [[icon:add]] दबाइए। प्रीसेट से बने वीडियो में यह आम तौर पर ऊपर से दूसरी पंक्ति है।",
+            "hi-Latn": "Frame wali row ke right end par plus [[icon:add]] dabaiye. Preset se bane video me yeh aam taur par upar se doosri row hai."
+          },
+          "result": {
+            "en": "A box opens at the bottom. Its title says the time the new frame starts from.",
+            "hi": "नीचे एक डिब्बा खुलेगा। उसका शीर्षक बताता है कि नया फ़्रेम किस समय से शुरू होगा।",
+            "hi-Latn": "Neeche ek dabba khulega. Uska title batata hai ki naya frame kis time se shuru hoga."
+          }
+        },
+        {
+          "text": {
+            "en": "In the box, tap [[insert_overlay]].",
+            "hi": "डिब्बे में [[insert_overlay]] दबाइए।",
+            "hi-Latn": "Dabbe me [[insert_overlay]] dabaiye."
+          },
+          "result": {
+            "en": "The phone's list of files opens, with your videos.",
+            "hi": "फ़ोन की फ़ाइलों की सूची खुलेगी, आपके वीडियो के साथ।",
+            "hi-Latn": "Phone ki files ki list khulegi, aapke videos ke saath."
+          },
+          "image": "add-frame-choose"
+        },
+        {
+          "text": {
+            "en": "Look for the frame video in the list. If you don't see it, tap the three lines at the top left and choose another place, such as [[\"Downloads\"]] or [[\"Videos\"]].",
+            "hi": "सूची में फ़्रेम वाला वीडियो ढूँढिए। न दिखे, तो ऊपर बाईं तरफ़ तीन लाइनों को दबाइए और कोई दूसरी जगह चुनिए, जैसे [[\"Downloads\"]] या [[\"Videos\"]]।",
+            "hi-Latn": "List me frame wala video dhoondhiye. Na dikhe, toh upar left side me teen lines ko dabaiye aur koi doosri jagah chuniye, jaise [[\"Downloads\"]] ya [[\"Videos\"]]."
+          }
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Tap the frame video.",
+            "hi": "फ़्रेम वाले वीडियो को दबाइए।",
+            "hi-Latn": "Frame wale video ko dabaiye."
+          },
+          "result": {
+            "en": "After a few seconds, ClearMovie comes back with [[frame_look_title]], on [[action_key_colour]]. Stay on this screen until it opens.",
+            "hi": "कुछ सेकंड में ClearMovie [[frame_look_title]] के साथ वापस आएगा, [[action_key_colour]] पर। उसके खुलने तक इसी स्क्रीन पर रहिए।",
+            "hi-Latn": "Kuch second me ClearMovie [[frame_look_title]] ke saath wapas aayega, [[action_key_colour]] par. Uske khulne tak isi screen par rahiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Look at the frame's picture. Where your photos and videos will show, it has light and dark grey squares: ClearMovie takes out a green screen to start with. If your frame's screen is another colour, tap that colour on the picture.",
+            "hi": "फ़्रेम की तस्वीर देखिए। जहाँ आपकी फ़ोटो और वीडियो दिखेंगे, वहाँ हल्के और गहरे सलेटी खाने हैं: शुरू में ClearMovie हरी स्क्रीन हटाता है। अगर आपके फ़्रेम की स्क्रीन किसी और रंग की है, तो तस्वीर पर वह रंग दबाइए।",
+            "hi-Latn": "Frame ki tasveer dekhiye. Jahan aapki photos aur videos dikhenge, wahan halke aur gehre grey khaane hain: shuru me ClearMovie green screen hatata hai. Agar aapke frame ki screen kisi aur rang ki hai, toh tasveer par woh rang dabaiye."
+          },
+          "result": {
+            "en": "The colour you tapped turns into grey squares too.",
+            "hi": "जो रंग आपने दबाया, वह भी सलेटी खानों में बदल जाएगा।",
+            "hi-Latn": "Jo rang aapne dabaya, woh bhi grey khaanon me badal jaayega."
+          },
+          "image": "add-frame-colour"
+        },
+        {
+          "text": {
+            "en": "If some of the colour is still there at its edges, slide the small upright bar on the [[frame_look_amount]] line towards [[frame_look_more]].",
+            "hi": "अगर किनारों पर थोड़ा रंग अब भी बचा है, तो [[frame_look_amount]] वाली लाइन पर छोटी खड़ी पट्टी को [[frame_look_more]] की तरफ़ खिसकाइए।",
+            "hi-Latn": "Agar kinaaron par thoda rang ab bhi bacha hai, toh [[frame_look_amount]] wali line par chhoti khadi patti ko [[frame_look_more]] ki taraf khiskaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right.",
+            "hi": "ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Upar right side me [[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "The new frame starts at the upright line. When you add it from your preset's frame row, ClearMovie puts it on a new row of its own. If another frame was showing at that moment, it now stops there. The new frame is chosen, with its own buttons at the bottom.",
+            "hi": "नया फ़्रेम खड़ी लाइन से शुरू होता है। आपके प्रीसेट के फ़्रेम की पंक्ति से जोड़ने पर ClearMovie उसे अपनी अलग नई पंक्ति पर रखता है। अगर उस पल कोई और फ़्रेम दिख रहा था, तो वह अब वहीं रुक जाता है। नया फ़्रेम चुना हुआ है, और नीचे उसके अपने बटन हैं।",
+            "hi-Latn": "Naya frame khadi line se shuru hota hai. Aapke preset ke frame ki row se jodne par ClearMovie use apni alag nayi row par rakhta hai. Agar us pal koi aur frame dikh raha tha, toh woh ab wahin ruk jaata hai. Naya frame chuna hua hai, aur neeche uske apne buttons hain."
+          },
+          "image": "add-frame-new"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To choose where your photos and videos show inside the new frame, tap it, then [[bar_picture_area]] at the bottom, and drag the box on its picture.",
+        "hi": "नए फ़्रेम में आपकी फ़ोटो और वीडियो कहाँ दिखें, यह चुनने के लिए उसे दबाइए, फिर नीचे [[bar_picture_area]], और उसकी तस्वीर पर डिब्बे को खिसकाइए।",
+        "hi-Latn": "Naye frame me aapki photos aur videos kahan dikhein, yeh chunne ke liye use dabaiye, phir neeche [[bar_picture_area]], aur uski tasveer par dabbe ko khiskaiye."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "frame-buttons",
+      "title": {
+        "en": "What a frame's buttons do",
+        "hi": "फ़्रेम के बटन क्या करते हैं",
+        "hi-Latn": "Frame ke buttons kya karte hain"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap a frame on its row: your preset's frame, or one you added.",
+            "hi": "उसकी पंक्ति पर किसी फ़्रेम को दबाइए: आपके प्रीसेट का फ़्रेम, या आपका जोड़ा हुआ।",
+            "hi-Latn": "Uski row par kisi frame ko dabaiye: aapke preset ka frame, ya aapka joda hua."
+          },
+          "result": {
+            "en": "The buttons at the bottom are now for the frame. Slide them to the left to see them all.",
+            "hi": "नीचे के बटन अब फ़्रेम के लिए हैं। सारे देखने के लिए उन्हें बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche ke buttons ab frame ke liye hain. Saare dekhne ke liye unhe left side me khiskaiye."
+          },
+          "image": "add-frame-buttons"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[bar_frame_on]] is only on your preset's frame. Tap it to hide the frame's picture, and again to show it. Its sound plays on. [[bar_key_colour]] and [[bar_picture_area]] open [[frame_look_title]], to change the colour taken out and where your photos and videos show.",
+        "hi": "[[bar_frame_on]] सिर्फ़ आपके प्रीसेट के फ़्रेम पर होता है। फ़्रेम की तस्वीर छिपाने के लिए उसे दबाइए, और दिखाने के लिए फिर से। उसकी आवाज़ चलती रहती है। [[bar_key_colour]] और [[bar_picture_area]] से [[frame_look_title]] खुलता है, हटाया हुआ रंग और आपकी फ़ोटो और वीडियो की जगह बदलने के लिए।",
+        "hi-Latn": "[[bar_frame_on]] sirf aapke preset ke frame par hota hai. Frame ki tasveer chhupane ke liye use dabaiye, aur dikhane ke liye phir se. Uski awaaz chalti rehti hai. [[bar_key_colour]] aur [[bar_picture_area]] se [[frame_look_title]] khulta hai, hataya hua rang aur aapki photos aur videos ki jagah badalne ke liye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[action_trim]] chooses which part of the frame video plays. [[action_split]] cuts the frame in two. [[action_rotate]] turns it a quarter turn with each tap. [[action_speed]] plays it faster or slower.",
+        "hi": "[[action_trim]] चुनता है कि फ़्रेम वीडियो का कौन सा हिस्सा चले। [[action_split]] फ़्रेम को दो हिस्सों में काटता है। [[action_rotate]] हर बार दबाने पर उसे चौथाई घुमाता है। [[action_speed]] उसे तेज़ या धीमा चलाता है।",
+        "hi-Latn": "[[action_trim]] chunta hai ki frame video ka kaun sa hissa chale. [[action_split]] frame ko do hisson me kaatta hai. [[action_rotate]] har baar dabane par use chauthai ghumata hai. [[action_speed]] use tez ya dheema chalata hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "When the frame video has its own sound, it also has [[action_volume]] (how loud), [[action_fade]] (its sound coming in and going out slowly) and [[bar_lower_music]] (how much softer it gets while other sound plays).",
+        "hi": "जब फ़्रेम वीडियो की अपनी आवाज़ हो, तो उसमें [[action_volume]] (कितनी ज़ोर से), [[action_fade]] (उसकी आवाज़ का धीरे से आना और जाना) और [[bar_lower_music]] (दूसरी आवाज़ चलते समय वह कितनी धीमी हो) भी होते हैं।",
+        "hi-Latn": "Jab frame video ki apni awaaz ho, toh usme [[action_volume]] (kitni zor se), [[action_fade]] (uski awaaz ka dheere se aana aur jaana) aur [[bar_lower_music]] (doosri awaaz chalte time woh kitni dheemi ho) bhi hote hain."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[action_loop]] is a switch. On, the frame video starts again to fill all its time. Off, it plays once. [[action_replace]] takes another video from your files and keeps the frame's settings, then asks again for the colour to take out. [[bar_duplicate]] puts a copy right after the frame. It is grey when its row has no room right after it, for example when the frame already runs to the end of your video.",
+        "hi": "[[action_loop]] एक स्विच है। चालू हो, तो फ़्रेम वीडियो अपना पूरा समय भरने के लिए फिर से शुरू होता है। बंद हो, तो एक बार चलता है। [[action_replace]] आपकी फ़ाइलों से दूसरा वीडियो लेता है और फ़्रेम की सेटिंग रखता है, फिर हटाने वाला रंग दोबारा पूछता है। [[bar_duplicate]] फ़्रेम के ठीक बाद उसकी एक कॉपी रखता है। जब उसकी पंक्ति पर ठीक बाद में जगह न हो, जैसे जब फ़्रेम पहले से वीडियो के आख़िर तक चलता है, तब यह धुँधला होता है।",
+        "hi-Latn": "[[action_loop]] ek switch hai. On ho, toh frame video apna poora time bharne ke liye phir se shuru hota hai. Off ho, toh ek baar chalta hai. [[action_replace]] aapki files se doosra video leta hai aur frame ki settings rakhta hai, phir hatane wala rang dobara poochta hai. [[bar_duplicate]] frame ke theek baad uski ek copy rakhta hai. Jab uski row par theek baad me jagah na ho, jaise jab frame pehle se video ke aakhir tak chalta hai, tab yeh dhundhla hota hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[action_move_earlier]] and [[action_move_later]] move the frame half a second at a time. A frame you added also has [[bar_move_to_row]]. [[bar_delete]] takes the frame out. [[action_undo]] [[icon:undo]] at the top brings it back.",
+        "hi": "[[action_move_earlier]] और [[action_move_later]] फ़्रेम को एक बार में आधा सेकंड खिसकाते हैं। आपके जोड़े हुए फ़्रेम में [[bar_move_to_row]] भी होता है। [[bar_delete]] फ़्रेम को निकाल देता है। ऊपर [[action_undo]] [[icon:undo]] उसे वापस लाता है।",
+        "hi-Latn": "[[action_move_earlier]] aur [[action_move_later]] frame ko ek baar me aadha second khiskaate hain. Aapke jode hue frame me [[bar_move_to_row]] bhi hota hai. [[bar_delete]] frame ko nikaal deta hai. Upar [[action_undo]] [[icon:undo]] use wapas laata hai."
+      }
+    }
+  ]
+}

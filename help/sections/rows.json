@@ -1,0 +1,168 @@
+{
+  "id": "rows",
+  "title": {
+    "en": "Add, move or remove rows",
+    "hi": "पंक्तियाँ जोड़िए, खिसकाइए या हटाइए",
+    "hi-Latn": "Rows jodiye, khiskaiye ya hataiye"
+  },
+  "summary": {
+    "en": "Below the big picture, your video has rows: the photos and videos, and rows for words, small pictures, frames, music and voices. Each row has a small picture on its left that says what it is for.",
+    "hi": "बड़ी तस्वीर के नीचे आपके वीडियो की पंक्तियाँ हैं: फ़ोटो और वीडियो की, और शब्दों, छोटी तस्वीरों, फ़्रेम, संगीत और आवाज़ों की पंक्तियाँ। हर पंक्ति के बाईं तरफ़ एक छोटी तस्वीर है जो बताती है कि वह किस लिए है।",
+    "hi-Latn": "Badi tasveer ke neeche aapke video ki rows hain: photos aur videos ki, aur shabdon, chhoti tasveeron, frames, music aur awaazon ki rows. Har row ke left side me ek chhoti tasveer hai jo batati hai ki woh kis liye hai."
+  },
+  "keywords": {
+    "en": "row rows add row remove row move row layer on top order show fewer rows",
+    "hi": "पंक्ति पंक्तियाँ जोड़ना हटाना खिसकाना ऊपर नीचे",
+    "hi-Latn": "row rows add row hatana khiskana upar neeche"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the empty space below the rows, so that nothing has a border.",
+            "hi": "पंक्तियों के नीचे ख़ाली जगह पर दबाइए, ताकि किसी के चारों ओर किनारा न रहे।",
+            "hi-Latn": "Rows ke neeche khaali jagah par dabaiye, taaki kisi ke chaaron taraf kinaara na rahe."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_add_row]]. If you can't see it, slide the buttons at the bottom to the left.",
+            "hi": "नीचे [[action_add_row]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[action_add_row]] dabaiye. Na dikhe, toh neeche ke buttons ko left side me khiskaiye."
+          },
+          "result": {
+            "en": "A box opens: [[add_row_title]]. Each kind of row says what it is for.",
+            "hi": "एक डिब्बा खुलेगा: [[add_row_title]]। हर तरह की पंक्ति बताती है कि वह किस लिए है।",
+            "hi-Latn": "Ek dabba khulega: [[add_row_title]]. Har tarah ki row batati hai ki woh kis liye hai."
+          },
+          "image": "rows-add"
+        },
+        {
+          "text": {
+            "en": "Tap the kind you want: [[timeline_row_text]], [[timeline_row_pip]] or [[timeline_row_frame]]. Slide the box up for [[timeline_row_music]] and [[timeline_row_voice]].",
+            "hi": "जो चाहिए वह दबाइए: [[timeline_row_text]], [[timeline_row_pip]] या [[timeline_row_frame]]। [[timeline_row_music]] और [[timeline_row_voice]] के लिए डिब्बे को ऊपर खिसकाइए।",
+            "hi-Latn": "Jo chahiye woh dabaiye: [[timeline_row_text]], [[timeline_row_pip]] ya [[timeline_row_frame]]. [[timeline_row_music]] aur [[timeline_row_voice]] ke liye dabbe ko upar khiskaiye."
+          },
+          "result": {
+            "en": "The new, empty row comes in, chosen, with its own buttons at the bottom. [[bar_add_here]] puts something on it.",
+            "hi": "नई, ख़ाली पंक्ति आ जाएगी, चुनी हुई, और नीचे उसके अपने बटन होंगे। [[bar_add_here]] उस पर कुछ रखता है।",
+            "hi-Latn": "Nayi, khaali row aa jaayegi, chuni hui, aur neeche uske apne buttons honge. [[bar_add_here]] us par kuch rakhta hai."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "move-row",
+      "title": {
+        "en": "Move a row, or choose what shows on top",
+        "hi": "पंक्ति खिसकाइए, या चुनिए कि ऊपर क्या दिखे",
+        "hi-Latn": "Row khiskaiye, ya chuniye ki upar kya dikhe"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the small picture at the left of the row.",
+            "hi": "पंक्ति के बाईं तरफ़ की छोटी तस्वीर को दबाइए।",
+            "hi-Latn": "Row ke left side ki chhoti tasveer ko dabaiye."
+          },
+          "result": {
+            "en": "The small picture gets a coloured border, and the buttons at the bottom are now for the row.",
+            "hi": "उस छोटी तस्वीर के चारों ओर रंगीन लाइन आ जाएगी, और नीचे के बटन अब पंक्ति के लिए हैं।",
+            "hi-Latn": "Us chhoti tasveer ke chaaron taraf rangeen line aa jaayegi, aur neeche ke buttons ab row ke liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "On a row with pictures or words, choose what covers what in the finished video: tap [[bar_show_on_top]], [[bar_bring_forward]], [[bar_send_backward]] or [[bar_show_at_bottom]]. A row on top is drawn over the rows under it.",
+            "hi": "तस्वीरों या शब्दों वाली पंक्ति पर, चुनिए कि बने हुए वीडियो में कौन किसके ऊपर दिखे: [[bar_show_on_top]], [[bar_bring_forward]], [[bar_send_backward]] या [[bar_show_at_bottom]] दबाइए। ऊपर वाली पंक्ति अपने नीचे वाली पंक्तियों के ऊपर दिखती है।",
+            "hi-Latn": "Tasveeron ya shabdon wali row par, chuniye ki bane hue video me kaun kiske upar dikhe: [[bar_show_on_top]], [[bar_bring_forward]], [[bar_send_backward]] ya [[bar_show_at_bottom]] dabaiye. Upar wali row apne neeche wali rows ke upar dikhti hai."
+          },
+          "image": "rows-selected"
+        },
+        {
+          "text": {
+            "en": "To move the row up or down on this screen only, tap [[bar_move_row_up]] or [[bar_move_row_down]] at the bottom. If you can't see them, slide the buttons at the bottom to the left. This doesn't change the video.",
+            "hi": "पंक्ति को सिर्फ़ इस स्क्रीन पर ऊपर या नीचे करने के लिए, नीचे [[bar_move_row_up]] या [[bar_move_row_down]] दबाइए। न दिखें, तो नीचे के बटनों को बाईं तरफ़ खिसकाइए। इससे वीडियो नहीं बदलता।",
+            "hi-Latn": "Row ko sirf is screen par upar ya neeche karne ke liye, neeche [[bar_move_row_up]] ya [[bar_move_row_down]] dabaiye. Na dikhein, toh neeche ke buttons ko left side me khiskaiye. Isse video nahi badalta."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "You can also put your finger on the small picture at the left of a row and hold it: a box opens with the same choices in full words, under [[stack_heading]] and [[row_heading]].",
+        "hi": "आप पंक्ति के बाईं तरफ़ की छोटी तस्वीर पर उँगली रखकर दबाए भी रख सकते हैं: एक डिब्बा खुलेगा जिसमें यही विकल्प पूरे शब्दों में हैं, [[stack_heading]] और [[row_heading]] के नीचे।",
+        "hi-Latn": "Aap row ke left side ki chhoti tasveer par ungli rakh kar dabaye bhi rakh sakte hain: ek dabba khulega jisme yahi options poore shabdon me hain, [[stack_heading]] aur [[row_heading]] ke neeche."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "remove-row",
+      "title": {
+        "en": "Remove a row",
+        "hi": "पंक्ति हटाइए",
+        "hi-Latn": "Row hataiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the small picture at the left of the row.",
+            "hi": "पंक्ति के बाईं तरफ़ की छोटी तस्वीर को दबाइए।",
+            "hi-Latn": "Row ke left side ki chhoti tasveer ko dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_remove_row]]. If you can't see it, slide the buttons at the bottom to the left.",
+            "hi": "नीचे [[action_remove_row]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[action_remove_row]] dabaiye. Na dikhe, toh neeche ke buttons ko left side me khiskaiye."
+          },
+          "result": {
+            "en": "An empty row goes at once. A row with something on it asks first, and says how many items go with it.",
+            "hi": "ख़ाली पंक्ति तुरंत हट जाती है। जिस पंक्ति पर कुछ है, वह पहले पूछती है, और बताती है कि उसके साथ कितनी चीज़ें जाएँगी।",
+            "hi-Latn": "Khaali row turant hat jaati hai. Jis row par kuch hai, woh pehle poochti hai, aur batati hai ki uske saath kitni cheezein jaayengi."
+          }
+        },
+        {
+          "text": {
+            "en": "If a box asks, tap [[action_remove_row]] in it, at its bottom right.",
+            "hi": "अगर डिब्बा पूछे, तो उसमें नीचे दाईं तरफ़ [[action_remove_row]] दबाइए।",
+            "hi-Latn": "Agar dabba pooche, toh usme neeche right side me [[action_remove_row]] dabaiye."
+          },
+          "result": {
+            "en": "The row and what was on it are gone. [[action_undo]] [[icon:undo]] at the top brings them back.",
+            "hi": "पंक्ति और उस पर जो था, सब हट जाएगा। ऊपर [[action_undo]] [[icon:undo]] उन्हें वापस लाता है।",
+            "hi-Latn": "Row aur us par jo tha, sab hat jaayega. Upar [[action_undo]] [[icon:undo]] unhe wapas laata hai."
+          },
+          "image": "rows-remove"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[action_remove_row]] can't remove the row of photos and videos, or your preset's frame row. To hide the preset's frame, tap its row's small picture, then [[bar_frame_on]].",
+        "hi": "[[action_remove_row]] से फ़ोटो और वीडियो की पंक्ति, और आपके प्रीसेट के फ़्रेम की पंक्ति, नहीं हटतीं। प्रीसेट का फ़्रेम छिपाने के लिए, उसकी पंक्ति की छोटी तस्वीर दबाइए, फिर [[bar_frame_on]]।",
+        "hi-Latn": "[[action_remove_row]] se photos aur videos ki row, aur aapke preset ke frame ki row, nahi hattin. Preset ka frame chhupane ke liye, uski row ki chhoti tasveer dabaiye, phir [[bar_frame_on]]."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "When there isn't room for every row, for example while a box is open, some rows fold away. The words under the rows say how many more there are: tap them to see every row, and [[timeline_show_fewer_rows]] to fold them again.",
+        "hi": "जब सारी पंक्तियों के लिए जगह न हो, जैसे कोई डिब्बा खुला हो, तो कुछ पंक्तियाँ छिप जाती हैं। पंक्तियों के नीचे लिखे शब्द बताते हैं कि और कितनी हैं: सारी पंक्तियाँ देखने के लिए उन्हें दबाइए, और फिर से छिपाने के लिए [[timeline_show_fewer_rows]]।",
+        "hi-Latn": "Jab saari rows ke liye jagah na ho, jaise koi dabba khula ho, toh kuch rows chhup jaati hain. Rows ke neeche likhe shabd batate hain ki aur kitni hain: saari rows dekhne ke liye unhe dabaiye, aur phir se chhupane ke liye [[timeline_show_fewer_rows]]."
+      }
+    }
+  ]
+}

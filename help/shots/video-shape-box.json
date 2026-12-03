@@ -1,0 +1,32 @@
+{
+  "source": "looks-shape",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[shape_change_title]]: [[shape_landscape]], [[shape_portrait]] (chosen) and [[shape_square]], the line that says the preset's frame will be switched off, and [[shape_change]], ringed.",
+    "hi": "डिब्बा [[shape_change_title]]: [[shape_landscape]], [[shape_portrait]] (चुना हुआ) और [[shape_square]], वह लाइन जो बताती है कि प्रीसेट का फ़्रेम बंद हो जाएगा, और [[shape_change]], उस पर घेरा।",
+    "hi-Latn": "Dabba [[shape_change_title]]: [[shape_landscape]], [[shape_portrait]] (chuna hua) aur [[shape_square]], woh line jo batati hai ki preset ka frame band ho jaayega, aur [[shape_change]], us par ghera."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "shape_change"
+      },
+      "box": true,
+      "side": {
+        "en": "none",
+        "hi": "none",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "crop": {
+    "top": 0.25,
+    "bottom": 0.73
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "e645c5f3e900ddbd"
+  }
+}

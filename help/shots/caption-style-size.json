@@ -1,0 +1,33 @@
+{
+  "source": "captions-size",
+  "display": "detail",
+  "alt": {
+    "en": "The box on [[caption_tab_size]]: the line between [[caption_size_smaller]] and [[caption_size_bigger]], with a small upright bar on it, is ringed. The words below show at their size.",
+    "hi": "डिब्बा [[caption_tab_size]] पर: [[caption_size_smaller]] और [[caption_size_bigger]] के बीच वाली लाइन पर, जिस पर छोटी खड़ी पट्टी है, घेरा है। नीचे शब्द उसी आकार में दिख रहे हैं।",
+    "hi-Latn": "Dabba [[caption_tab_size]] par: [[caption_size_smaller]] aur [[caption_size_bigger]] ke beech wali line par, jis par chhoti khadi patti hai, ghera hai. Neeche shabd usi size me dikh rahe hain."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "caption_tab_size",
+        "nth": 1
+      },
+      "box": true,
+      "side": {
+        "en": "none",
+        "hi": "none",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "crop": {
+    "top": 0.565,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "a448102046094246"
+  }
+}

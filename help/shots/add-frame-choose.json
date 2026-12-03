@@ -1,0 +1,27 @@
+{
+  "source": "looks-frame-add",
+  "display": "screen",
+  "alt": {
+    "en": "The box after the plus at the right end of the frame's row: its title gives the time the new frame starts, and it has one choice, [[insert_overlay]], ringed with the number 3.",
+    "hi": "फ़्रेम वाली पंक्ति के दाएँ सिरे के प्लस के बाद खुला डिब्बा: उसका शीर्षक बताता है कि नया फ़्रेम किस समय से शुरू होगा, और उसमें एक विकल्प है, [[insert_overlay]], उस पर घेरा।",
+    "hi-Latn": "Frame wali row ke right end ke plus ke baad khula dabba: uska title batata hai ki naya frame kis time se shuru hoga, aur usme ek option hai, [[insert_overlay]], ghera aur number 3."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "insert_overlay"
+      },
+      "box": true,
+      "side": {
+        "hi": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "2daaa89760bed51d"
+  }
+}

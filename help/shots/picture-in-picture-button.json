@@ -1,0 +1,25 @@
+{
+  "source": "looks-pip",
+  "display": "screen",
+  "alt": {
+    "en": "A small photo at the top right of the big picture. It is chosen on its row, and its buttons are at the bottom, with [[action_position]] ringed (number 2).",
+    "hi": "बड़ी तस्वीर में ऊपर दाईं तरफ़ एक छोटी फ़ोटो। वह अपनी पंक्ति पर चुनी हुई है, और नीचे उसके बटन हैं, [[action_position]] पर घेरा (नंबर 2)।",
+    "hi-Latn": "Badi tasveer me upar right side me ek chhoti photo. Woh apni row par chuni hui hai, aur neeche uske buttons hain, [[action_position]] par ghera (number 2)."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "action_position"
+      },
+      "box": true,
+      "side": "above"
+    }
+  ],
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "c935fad9d557e91c"
+  }
+}

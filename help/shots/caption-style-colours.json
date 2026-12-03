@@ -1,0 +1,20 @@
+{
+  "source": "captions-colour",
+  "display": "detail",
+  "alt": {
+    "en": "The box on [[caption_tab_colour]]: six colours, the one in use with a tick, and below them the switches [[caption_outline]] and [[caption_background]].",
+    "hi": "डिब्बा [[caption_tab_colour]] पर: छह रंग, जो लगा है उस पर सही का निशान, और उनके नीचे स्विच [[caption_outline]] और [[caption_background]]।",
+    "hi-Latn": "Dabba [[caption_tab_colour]] par: chhe rang, jo laga hai us par sahi ka nishaan, aur unke neeche switch [[caption_outline]] aur [[caption_background]]."
+  },
+  "marks": [],
+  "crop": {
+    "top": 0.565,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "3bdaea2892e6f9b7"
+  }
+}

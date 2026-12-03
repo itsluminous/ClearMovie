@@ -1,0 +1,27 @@
+{
+  "source": "looks-add-row",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[add_row_title]]: [[timeline_row_text]], [[timeline_row_pip]] (ringed) and [[timeline_row_frame]], each with what it is for.",
+    "hi": "डिब्बा [[add_row_title]]: [[timeline_row_text]], [[timeline_row_pip]] (घेरा) और [[timeline_row_frame]], हर एक के साथ लिखा है कि वह किस लिए है।",
+    "hi-Latn": "Dabba [[add_row_title]]: [[timeline_row_text]], [[timeline_row_pip]] (ghera) aur [[timeline_row_frame]], har ek ke saath likha hai ki woh kis liye hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "timeline_row_pip"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.7,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "e44dcdf7e5dc3b53"
+  }
+}

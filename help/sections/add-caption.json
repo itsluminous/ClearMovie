@@ -1,0 +1,110 @@
+{
+  "id": "add-caption",
+  "title": {
+    "en": "Put words on a photo or video",
+    "hi": "फ़ोटो या वीडियो पर शब्द लिखिए",
+    "hi-Latn": "Photo ya video par shabd likhiye"
+  },
+  "summary": {
+    "en": "Show a few words on top of one photo or video, such as a name or a greeting. They show for as long as that photo or video does.",
+    "hi": "किसी एक फ़ोटो या वीडियो के ऊपर कुछ शब्द दिखाइए, जैसे कोई नाम या बधाई। ये तब तक दिखते हैं जब तक वह फ़ोटो या वीडियो दिखता है।",
+    "hi-Latn": "Kisi ek photo ya video ke upar kuch shabd dikhaiye, jaise koi naam ya badhai. Yeh tab tak dikhte hain jab tak woh photo ya video dikhta hai."
+  },
+  "keywords": {
+    "en": "caption words text title name greeting write type",
+    "hi": "कैप्शन शब्द लिखावट नाम बधाई लिखना",
+    "hi-Latn": "caption shabd text naam badhai likhna"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the row of photos and videos, tap the one the words should go on.",
+            "hi": "फ़ोटो और वीडियो की पंक्ति में वह दबाइए जिस पर शब्द आने चाहिए।",
+            "hi-Latn": "Photos aur videos ki row me woh dabaiye jis par shabd aane chahiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, and the buttons at the bottom are now for it.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और नीचे के बटन अब उसके लिए हैं।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur neeche ke buttons ab uske liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_add_caption]].",
+            "hi": "नीचे [[action_add_caption]] दबाइए।",
+            "hi-Latn": "Neeche [[action_add_caption]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[caption_title]]. Some words are already on the big picture, to start from.",
+            "hi": "एक डिब्बा खुलेगा: [[caption_title]]। शुरुआत के लिए बड़ी तस्वीर पर पहले से कुछ शब्द होंगे।",
+            "hi-Latn": "Ek dabba khulega: [[caption_title]]. Shuruaat ke liye badi tasveer par pehle se kuch shabd honge."
+          },
+          "image": "add-caption-button"
+        },
+        {
+          "text": {
+            "en": "Tap the long box [[caption_text_hint]].",
+            "hi": "लंबे खाने [[caption_text_hint]] को दबाइए।",
+            "hi-Latn": "Lambe khaane [[caption_text_hint]] ko dabaiye."
+          },
+          "result": {
+            "en": "The keyboard opens.",
+            "hi": "कीबोर्ड खुलेगा।",
+            "hi-Latn": "Keyboard khulega."
+          },
+          "image": "add-caption-words"
+        },
+        {
+          "text": {
+            "en": "Take out the words that are there, with the keyboard's delete key.",
+            "hi": "जो शब्द पहले से हैं, उन्हें कीबोर्ड की मिटाने वाली कुंजी से मिटाइए।",
+            "hi-Latn": "Jo shabd pehle se hain, unhe keyboard ki mitane wali key se mitaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Type your own words.",
+            "hi": "अपने शब्द लिखिए।",
+            "hi-Latn": "Apne shabd likhiye."
+          },
+          "result": {
+            "en": "The big picture shows your words as you type.",
+            "hi": "आप जैसे-जैसे लिखेंगे, बड़ी तस्वीर पर आपके शब्द दिखते जाएँगे।",
+            "hi-Latn": "Aap jaise-jaise likhenge, badi tasveer par aapke shabd dikhte jaayenge."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "The box closes. The words are on the top row, the one for words, above the photo or video you chose.",
+            "hi": "डिब्बा बंद हो जाएगा। शब्द सबसे ऊपर वाली पंक्ति पर हैं, जो शब्दों के लिए है, आपकी चुनी फ़ोटो या वीडियो के ठीक ऊपर।",
+            "hi-Latn": "Dabba band ho jaayega. Shabd sabse upar wali row par hain, jo shabdon ke liye hai, aapki chuni photo ya video ke theek upar."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The words stay with that photo or video: if you move it to another place in the row, they move with it.",
+        "hi": "शब्द उसी फ़ोटो या वीडियो के साथ रहते हैं: अगर आप उसे पंक्ति में किसी और जगह ले जाएँ, तो शब्द भी साथ जाते हैं।",
+        "hi-Latn": "Shabd usi photo ya video ke saath rehte hain: agar aap use row me kisi aur jagah le jaayein, toh shabd bhi saath jaate hain."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To change the words later, tap them on the top row, then [[action_edit_text]] at the bottom. [[action_cancel]] in the box takes back what you changed this time.",
+        "hi": "बाद में शब्द बदलने के लिए, ऊपर वाली पंक्ति पर उन्हें दबाइए, फिर नीचे [[action_edit_text]]। डिब्बे में [[action_cancel]] इस बार के बदलाव वापस ले लेता है।",
+        "hi-Latn": "Baad me shabd badalne ke liye, upar wali row par unhe dabaiye, phir neeche [[action_edit_text]]. Dabbe me [[action_cancel]] is baar ke badlaav wapas le leta hai."
+      }
+    }
+  ]
+}

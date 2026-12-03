@@ -1,0 +1,114 @@
+{
+  "id": "caption-animation",
+  "title": {
+    "en": "Make the words fade or pop in",
+    "hi": "शब्दों को धीरे से या उछल कर लाइए",
+    "hi-Latn": "Shabdon ko dheere se ya uchhal kar laiye"
+  },
+  "summary": {
+    "en": "Choose how the words come onto the picture and how they go: slowly, with a jump, or sliding in from a side.",
+    "hi": "चुनिए कि शब्द तस्वीर पर कैसे आएँ और कैसे जाएँ: धीरे से, उछल कर, या किसी तरफ़ से सरक कर।",
+    "hi-Latn": "Chuniye ki shabd tasveer par kaise aayein aur kaise jaayein: dheere se, uchhal kar, ya kisi taraf se sarak kar."
+  },
+  "keywords": {
+    "en": "caption animation fade pop bounce slide zoom pulse words come in",
+    "hi": "कैप्शन एनिमेशन धीरे उछल कूद सरक धड़कन",
+    "hi-Latn": "caption animation fade pop bounce slide zoom pulse"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the words on the top row, the one for words.",
+            "hi": "ऊपर वाली पंक्ति पर, जो शब्दों के लिए है, शब्दों को दबाइए।",
+            "hi-Latn": "Upar wali row par, jo shabdon ke liye hai, shabdon ko dabaiye."
+          },
+          "result": {
+            "en": "The buttons at the bottom are now for the words.",
+            "hi": "नीचे के बटन अब शब्दों के लिए हैं।",
+            "hi-Latn": "Neeche ke buttons ab shabdon ke liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_animation]].",
+            "hi": "नीचे [[action_animation]] दबाइए।",
+            "hi-Latn": "Neeche [[action_animation]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[animation_title]], with [[animation_tab_start]], [[animation_tab_end]] and [[animation_tab_during]] at the top.",
+            "hi": "एक डिब्बा खुलेगा: [[animation_title]], जिसमें ऊपर [[animation_tab_start]], [[animation_tab_end]] और [[animation_tab_during]] हैं।",
+            "hi-Latn": "Ek dabba khulega: [[animation_title]], jisme upar [[animation_tab_start]], [[animation_tab_end]] aur [[animation_tab_during]] hain."
+          },
+          "image": "caption-animation-button"
+        },
+        {
+          "text": {
+            "en": "[[animation_tab_start]] is open: it is for how the words come in. Tap one of the small moving pictures, such as [[anim_fade_in]] or [[anim_zoom_in]].",
+            "hi": "[[animation_tab_start]] खुला है: यह इसके लिए है कि शब्द कैसे आएँ। छोटी चलती तस्वीरों में से कोई एक दबाइए, जैसे [[anim_fade_in]] या [[anim_zoom_in]]।",
+            "hi-Latn": "[[animation_tab_start]] khula hai: yeh iske liye hai ki shabd kaise aayein. Chhoti chalti tasveeron me se koi ek dabaiye, jaise [[anim_fade_in]] ya [[anim_zoom_in]]."
+          },
+          "result": {
+            "en": "The one you tapped gets a border, and the big picture plays the words coming in.",
+            "hi": "जो आपने दबाया उसके चारों ओर लाइन आ जाएगी, और बड़ी तस्वीर पर शब्द आते हुए दिखेंगे।",
+            "hi-Latn": "Jo aapne dabaya uske chaaron taraf line aa jaayegi, aur badi tasveer par shabd aate hue dikhenge."
+          },
+          "image": "caption-animation-start"
+        },
+        {
+          "text": {
+            "en": "To make it quicker or slower, slide the box up until you see the [[effect_length]] line below the pictures.",
+            "hi": "इसे जल्दी या धीरे करने के लिए, डिब्बे को ऊपर खिसकाइए, जब तक तस्वीरों के नीचे [[effect_length]] वाली लाइन न दिखे।",
+            "hi-Latn": "Ise jaldi ya dheere karne ke liye, dabbe ko upar khiskaiye, jab tak tasveeron ke neeche [[effect_length]] wali line na dikhe."
+          }
+        },
+        {
+          "text": {
+            "en": "Slide the small upright bar on that line: to the right for slower, to the left for quicker.",
+            "hi": "उस लाइन पर छोटी खड़ी पट्टी को खिसकाइए: धीरे करने के लिए दाईं तरफ़, जल्दी करने के लिए बाईं तरफ़।",
+            "hi-Latn": "Us line par chhoti khadi patti ko khiskaiye: dheere karne ke liye right side, jaldi karne ke liye left side."
+          }
+        },
+        {
+          "text": {
+            "en": "To choose how the words go away, tap [[animation_tab_end]] at the top of the box.",
+            "hi": "शब्द कैसे जाएँ, यह चुनने के लिए डिब्बे में ऊपर [[animation_tab_end]] दबाइए।",
+            "hi-Latn": "Shabd kaise jaayein, yeh chunne ke liye dabbe me upar [[animation_tab_end]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap a moving picture, such as [[anim_fade_out]].",
+            "hi": "कोई चलती तस्वीर दबाइए, जैसे [[anim_fade_out]]।",
+            "hi-Latn": "Koi chalti tasveer dabaiye, jaise [[anim_fade_out]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "There are more moving pictures below the first ones: slide the box up to see them, such as [[anim_pop]], [[anim_bounce]] and [[anim_slide_in]] from a side. [[animation_tab_during]] has [[anim_pulse]], which makes the words beat gently all the time they show.",
+        "hi": "पहली तस्वीरों के नीचे और चलती तस्वीरें हैं: उन्हें देखने के लिए डिब्बे को ऊपर खिसकाइए, जैसे [[anim_pop]], [[anim_bounce]] और किसी तरफ़ से [[anim_slide_in]]। [[animation_tab_during]] में [[anim_pulse]] है, जिससे शब्द दिखते पूरे समय धीरे-धीरे धड़कते हैं।",
+        "hi-Latn": "Pehli tasveeron ke neeche aur chalti tasveerein hain: unhe dekhne ke liye dabbe ko upar khiskaiye, jaise [[anim_pop]], [[anim_bounce]] aur kisi taraf se [[anim_slide_in]]. [[animation_tab_during]] me [[anim_pulse]] hai, jisse shabd dikhte poore time dheere-dheere dhadakte hain."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[effect_none]], the first picture in each part, takes that animation off. Your preset may already give new words one, such as [[anim_fade_in]]: then it has a border when the box opens.",
+        "hi": "हर हिस्से की पहली तस्वीर [[effect_none]] वह एनिमेशन हटा देती है। हो सकता है आपका प्रीसेट नए शब्दों को पहले से कोई एनिमेशन देता हो, जैसे [[anim_fade_in]]: तब डिब्बा खुलने पर उसके चारों ओर लाइन होगी।",
+        "hi-Latn": "Har hisse ki pehli tasveer [[effect_none]] woh animation hata deti hai. Ho sakta hai aapka preset naye shabdon ko pehle se koi animation deta ho, jaise [[anim_fade_in]]: tab dabba khulne par uske chaaron taraf line hogi."
+      }
+    }
+  ]
+}

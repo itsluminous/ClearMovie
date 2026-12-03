@@ -1,0 +1,29 @@
+{
+  "source": "captions-selected",
+  "display": "screen",
+  "alt": {
+    "en": "The words chosen: on the big picture a box with handles is around them, with the number 2 under it. The buttons at the bottom are for the words.",
+    "hi": "शब्द चुने हुए हैं: बड़ी तस्वीर पर उनके चारों ओर हैंडल वाला डिब्बा है, उसके नीचे नंबर 2। नीचे के बटन शब्दों के लिए हैं।",
+    "hi-Latn": "Shabd chune hue hain: badi tasveer par unke chaaron taraf handle wala dabba hai, uske neeche number 2. Neeche ke buttons shabdon ke liye hain."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "caption_box_description"
+      },
+      "box": false,
+      "side": {
+        "en": "below",
+        "hi": "below",
+        "hi-Latn": "below"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "55014872c619875b"
+  }
+}

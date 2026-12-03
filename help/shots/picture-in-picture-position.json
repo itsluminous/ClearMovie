@@ -1,0 +1,27 @@
+{
+  "source": "looks-pip-position",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[pip_title]] with the corners [[pip_top_left]] (ringed), [[pip_top_right]] (in use) and [[pip_bottom_left]], and [[action_done]] at the top right.",
+    "hi": "डिब्बा [[pip_title]], कोनों के साथ: [[pip_top_left]] (घेरा), [[pip_top_right]] (अभी लगा है) और [[pip_bottom_left]], और ऊपर दाईं तरफ़ [[action_done]]।",
+    "hi-Latn": "Dabba [[pip_title]], konon ke saath: [[pip_top_left]] (ghera), [[pip_top_right]] (abhi laga hai) aur [[pip_bottom_left]], aur upar right side me [[action_done]]."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "pip_top_left"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.68,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "410edd650bb0ec81"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "source": "looks-pip-sheet",
+  "display": "detail",
+  "alt": {
+    "en": "The box for the new row, with one choice: [[insert_gallery]], ringed.",
+    "hi": "नई पंक्ति का डिब्बा, एक विकल्प के साथ: [[insert_gallery]], उस पर घेरा।",
+    "hi-Latn": "Nayi row ka dabba, ek option ke saath: [[insert_gallery]], us par ghera."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "insert_gallery"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.82,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "7f143bd8b43955c7"
+  }
+}

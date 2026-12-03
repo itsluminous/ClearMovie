@@ -1,0 +1,189 @@
+{
+  "id": "picture-in-picture",
+  "title": {
+    "en": "Show a small photo in a corner",
+    "hi": "कोने में एक छोटी फ़ोटो दिखाइए",
+    "hi-Latn": "Kone me ek chhoti photo dikhaiye"
+  },
+  "summary": {
+    "en": "Put a small photo or video in a corner of the picture, over your other photos and videos, for example the person whose birthday it is.",
+    "hi": "तस्वीर के किसी कोने में, आपकी बाक़ी फ़ोटो और वीडियो के ऊपर, एक छोटी फ़ोटो या वीडियो रखिए, जैसे जिसका जन्मदिन है उसकी।",
+    "hi-Latn": "Tasveer ke kisi kone me, aapki baaki photos aur videos ke upar, ek chhoti photo ya video rakhiye, jaise jiska janamdin hai uski."
+  },
+  "keywords": {
+    "en": "picture in picture pip small photo corner inset overlay",
+    "hi": "तस्वीर में तस्वीर छोटी फ़ोटो कोना",
+    "hi-Latn": "picture in picture pip chhoti photo kona corner"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the times above the rows at the moment it should start.",
+            "hi": "पंक्तियों के ऊपर लिखे समय पर, उस पल पर दबाइए जहाँ से यह शुरू होना चाहिए।",
+            "hi-Latn": "Rows ke upar likhe time par, us pal par dabaiye jahan se yeh shuru hona chahiye."
+          },
+          "result": {
+            "en": "The upright line across the rows moves there, and the big picture shows that moment.",
+            "hi": "पंक्तियों के आर-पार खड़ी लाइन वहाँ आ जाएगी, और बड़ी तस्वीर उस पल को दिखाएगी।",
+            "hi-Latn": "Rows ke aar-paar khadi line wahan aa jaayegi, aur badi tasveer us pal ko dikhayegi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the empty space below the rows, so that nothing has a border.",
+            "hi": "पंक्तियों के नीचे ख़ाली जगह पर दबाइए, ताकि किसी के चारों ओर किनारा न रहे।",
+            "hi-Latn": "Rows ke neeche khaali jagah par dabaiye, taaki kisi ke chaaron taraf kinaara na rahe."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_add_row]]. If you can't see it, slide the buttons at the bottom to the left.",
+            "hi": "नीचे [[action_add_row]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[action_add_row]] dabaiye. Na dikhe, toh neeche ke buttons ko left side me khiskaiye."
+          },
+          "result": {
+            "en": "A box opens: [[add_row_title]].",
+            "hi": "एक डिब्बा खुलेगा: [[add_row_title]]।",
+            "hi-Latn": "Ek dabba khulega: [[add_row_title]]."
+          }
+        },
+        {
+          "text": {
+            "en": "In the box, tap [[timeline_row_pip]].",
+            "hi": "डिब्बे में [[timeline_row_pip]] दबाइए।",
+            "hi-Latn": "Dabbe me [[timeline_row_pip]] dabaiye."
+          },
+          "result": {
+            "en": "A new, empty row comes in. It is chosen: the small picture at its left has a coloured border, and the buttons at the bottom are for the row.",
+            "hi": "एक नई, ख़ाली पंक्ति आ जाएगी। वह चुनी हुई है: उसके बाईं तरफ़ की छोटी तस्वीर के चारों ओर रंगीन लाइन है, और नीचे के बटन पंक्ति के लिए हैं।",
+            "hi-Latn": "Ek nayi, khaali row aa jaayegi. Woh chuni hui hai: uske left side ki chhoti tasveer ke chaaron taraf rangeen line hai, aur neeche ke buttons row ke liye hain."
+          },
+          "image": "picture-in-picture-row"
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[bar_add_here]].",
+            "hi": "नीचे [[bar_add_here]] दबाइए।",
+            "hi-Latn": "Neeche [[bar_add_here]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens with [[insert_gallery]].",
+            "hi": "एक डिब्बा खुलेगा, उसमें [[insert_gallery]] होगा।",
+            "hi-Latn": "Ek dabba khulega, usme [[insert_gallery]] hoga."
+          }
+        },
+        {
+          "text": {
+            "en": "In the box, tap [[insert_gallery]].",
+            "hi": "डिब्बे में [[insert_gallery]] दबाइए।",
+            "hi-Latn": "Dabbe me [[insert_gallery]] dabaiye."
+          },
+          "result": {
+            "en": "Your phone's gallery opens.",
+            "hi": "आपके फ़ोन की गैलरी खुलेगी।",
+            "hi-Latn": "Aapke phone ki gallery khulegi."
+          },
+          "image": "picture-in-picture-gallery"
+        },
+        {
+          "text": {
+            "en": "Tap the photo or video you want.",
+            "hi": "जो फ़ोटो या वीडियो चाहिए उसे दबाइए।",
+            "hi-Latn": "Jo photo ya video chahiye use dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Add\"]] at the bottom of the gallery.",
+            "hi": "गैलरी में नीचे [[\"Add\"]] दबाइए।",
+            "hi-Latn": "Gallery me neeche [[\"Add\"]] dabaiye."
+          },
+          "result": {
+            "en": "It shows small at the top right of the big picture, for a few seconds from the upright line. It is on the new row, chosen, with its own buttons at the bottom.",
+            "hi": "वह बड़ी तस्वीर में ऊपर दाईं तरफ़ छोटी दिखेगी, खड़ी लाइन से कुछ सेकंड तक। वह नई पंक्ति पर है, चुनी हुई, और नीचे उसके अपने बटन हैं।",
+            "hi-Latn": "Woh badi tasveer me upar right side me chhoti dikhegi, khadi line se kuch second tak. Woh nayi row par hai, chuni hui, aur neeche uske apne buttons hain."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "pip-corner",
+      "title": {
+        "en": "Choose its corner and size",
+        "hi": "उसका कोना और आकार चुनिए",
+        "hi-Latn": "Uska kona aur size chuniye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "If the small photo has no border, tap it on its row.",
+            "hi": "अगर छोटी फ़ोटो के चारों ओर किनारा नहीं है, तो उसकी पंक्ति पर उसे दबाइए।",
+            "hi-Latn": "Agar chhoti photo ke chaaron taraf kinaara nahi hai, toh uski row par use dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_position]]. If you can't see it, slide the buttons at the bottom to the left.",
+            "hi": "नीचे [[action_position]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[action_position]] dabaiye. Na dikhe, toh neeche ke buttons ko left side me khiskaiye."
+          },
+          "result": {
+            "en": "A box opens: [[pip_title]].",
+            "hi": "एक डिब्बा खुलेगा: [[pip_title]]।",
+            "hi-Latn": "Ek dabba khulega: [[pip_title]]."
+          },
+          "image": "picture-in-picture-button"
+        },
+        {
+          "text": {
+            "en": "Tap a corner: [[pip_top_left]], [[pip_top_right]], [[pip_bottom_left]] or [[pip_bottom_right]].",
+            "hi": "कोई कोना दबाइए: [[pip_top_left]], [[pip_top_right]], [[pip_bottom_left]] या [[pip_bottom_right]]।",
+            "hi-Latn": "Koi kona dabaiye: [[pip_top_left]], [[pip_top_right]], [[pip_bottom_left]] ya [[pip_bottom_right]]."
+          },
+          "image": "picture-in-picture-position"
+        },
+        {
+          "text": {
+            "en": "To change its size, slide the box up until you see the line under the corners.",
+            "hi": "आकार बदलने के लिए, डिब्बे को ऊपर खिसकाइए, जब तक कोनों के नीचे वाली लाइन न दिखे।",
+            "hi-Latn": "Size badalne ke liye, dabbe ko upar khiskaiye, jab tak konon ke neeche wali line na dikhe."
+          }
+        },
+        {
+          "text": {
+            "en": "Slide the small upright bar on that line: to the right for bigger, to the left for smaller.",
+            "hi": "उस लाइन पर छोटी खड़ी पट्टी को खिसकाइए: बड़ा करने के लिए दाईं तरफ़, छोटा करने के लिए बाईं तरफ़।",
+            "hi-Latn": "Us line par chhoti khadi patti ko khiskaiye: bada karne ke liye right side, chhota karne ke liye left side."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "The small photo moves to that corner, at that size.",
+            "hi": "छोटी फ़ोटो उस कोने में, उस आकार में चली जाएगी।",
+            "hi-Latn": "Chhoti photo us kone me, us size me chali jaayegi."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To show a small photo for longer, tap it, then [[action_duration]], as for any photo. To add another small photo later, tap the row's plus [[icon:add]] at its right end.",
+        "hi": "छोटी फ़ोटो को ज़्यादा देर दिखाने के लिए, उसे दबाइए, फिर [[action_duration]], जैसे किसी भी फ़ोटो के लिए। बाद में एक और छोटी फ़ोटो जोड़नी हो, तो पंक्ति के दाएँ सिरे पर उसका प्लस [[icon:add]] दबाइए।",
+        "hi-Latn": "Chhoti photo ko zyada der dikhane ke liye, use dabaiye, phir [[action_duration]], jaise kisi bhi photo ke liye. Baad me ek aur chhoti photo jodni ho, toh row ke right end par uska plus [[icon:add]] dabaiye."
+      }
+    }
+  ]
+}

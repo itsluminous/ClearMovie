@@ -1,0 +1,27 @@
+{
+  "source": "looks-animation-during",
+  "display": "detail",
+  "alt": {
+    "en": "The box on [[animation_tab_during]], with [[effect_none]], [[anim_ken_burns_in]] (ringed) and [[anim_ken_burns_out]].",
+    "hi": "डिब्बा [[animation_tab_during]] पर, [[effect_none]], [[anim_ken_burns_in]] (घेरा) और [[anim_ken_burns_out]] के साथ।",
+    "hi-Latn": "Dabba [[animation_tab_during]] par, [[effect_none]], [[anim_ken_burns_in]] (ghera) aur [[anim_ken_burns_out]] ke saath."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "anim_ken_burns_in"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.74,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "14d3705f85b1236e"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "source": "looks-frame-new",
+  "display": "screen",
+  "alt": {
+    "en": "The new frame on a row of its own, chosen, starting where the other frame now stops. The big picture shows a photo through it, and its buttons are at the bottom, starting with [[bar_key_colour]] and [[bar_picture_area]].",
+    "hi": "नया फ़्रेम अपनी अलग पंक्ति पर, चुना हुआ, वहीं से शुरू होता हुआ जहाँ दूसरा फ़्रेम अब रुकता है। बड़ी तस्वीर में उसके बीच से एक फ़ोटो दिख रही है, और नीचे उसके बटन हैं, [[bar_key_colour]] और [[bar_picture_area]] से शुरू।",
+    "hi-Latn": "Naya frame apni alag row par, chuna hua, wahin se shuru hota hua jahan doosra frame ab rukta hai. Badi tasveer me uske beech se ek photo dikh rahi hai, aur neeche uske buttons hain, [[bar_key_colour]] aur [[bar_picture_area]] se shuru."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "db34ad9a5d33e76f67380753c528e1a2dd8a9312",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:41Z",
+    "inputs": "1921d05326460243"
+  }
+}
