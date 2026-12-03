@@ -124,7 +124,9 @@ fun EditorRoute(
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val resources = LocalResources.current
-    val access = rememberMediaAccessController(askedBefore = false, onAsked = {})
+    // An open video means photo access was asked about already (or given in Settings): when Android won't show its
+    // question, the state reads "refused for good" at once, so Allow all photos never taps into nothing.
+    val access = rememberMediaAccessController(askedBefore = true, onAsked = {})
 
     fun taken(uris: List<Uri>) {
         val purpose = pending?.let(IntakePurpose::decode)

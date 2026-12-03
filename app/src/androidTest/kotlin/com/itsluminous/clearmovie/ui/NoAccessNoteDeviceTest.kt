@@ -44,9 +44,10 @@ import org.junit.runner.RunWith
  * The editor's note about photos and videos ClearMovie can't open while it may
  * not see every photo (access lowered after they were added), with the
  * device's real text shaping: on a 320 dp phone, in English, Hindi and
- * Hinglish, at the usual and the largest text, the words show in full, the
- * button keeps its 48 dp and its label at most two lines, and a tap reaches
- * Allow all photos (or Open Settings when Android won't ask again).
+ * Hinglish, at the usual and the largest text, the words show in full (at the
+ * largest, only the title, so the note stays small), the button keeps its
+ * 48 dp and its label at most two lines, and a tap reaches Allow all photos
+ * (or Open Settings when Android won't ask again).
  *
  * Lowering the app's real photo access inside an instrumented test is not
  * possible: Android ends the app's process, and the test with it, when a
@@ -93,6 +94,19 @@ class NoAccessNoteDeviceTest {
         return compose.activity.createConfigurationContext(config).getString(id)
     }
 
+    private fun quantity(
+        tag: String,
+        id: Int,
+        n: Int,
+    ): String {
+        val config = android.content.res.Configuration(compose.activity.resources.configuration)
+        config.setLocales(android.os.LocaleList.forLanguageTags(tag))
+        return compose.activity
+            .createConfigurationContext(config)
+            .resources
+            .getQuantityString(id, n, n)
+    }
+
     @Test
     fun theNoteSaysWhyAndItsButtonFitsInEveryLanguageAndTextSize() {
         for (tag in listOf("en", "hi", "hi-Latn")) {
@@ -101,7 +115,7 @@ class NoAccessNoteDeviceTest {
                     at(tag, font, NoAccessNote(3, openSettings = settings))
                     val where = "$tag at $font, openSettings=$settings"
                     try {
-                        checkNote(tag, settings, where)
+                        checkNote(tag, font, settings, where)
                     } catch (e: AssertionError) {
                         throw AssertionError("$where: ${e.message}", e)
                     }
@@ -112,18 +126,24 @@ class NoAccessNoteDeviceTest {
 
     private fun checkNote(
         tag: String,
+        font: Float,
         settings: Boolean,
         where: String,
     ) {
         compose.onNodeWithTag(EDITOR_NO_ACCESS_TAG).assertIsDisplayed()
         val inNote = hasAnyAncestor(hasTestTag(EDITOR_NO_ACCESS_TAG))
         compose.onNode(hasText(localized(tag, R.string.editor_no_access_title)) and inNote).assertIsDisplayed()
+        val body = if (settings) R.plurals.editor_no_access_settings_body else R.plurals.editor_no_access_body
+        val bodyNodes = compose.onAllNodes(hasText(quantity(tag, body, 3)) and inNote).fetchSemanticsNodes()
+        // The second sentence at the usual text; at the largest, title and button only, so the rows stay in sight.
+        assertWithMessage("$where: body shown").that(bodyNodes.size).isEqualTo(if (font < 1.5f) 1 else 0)
         val label = localized(tag, if (settings) R.string.media_access_open_settings else R.string.media_access_allow_all)
         val button = compose.onNodeWithTag(EDITOR_NO_ACCESS_BUTTON_TAG).assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         val box = compose.onNodeWithTag(EDITOR_NO_ACCESS_TAG).getUnclippedBoundsInRoot()
         val b = button.getUnclippedBoundsInRoot()
         assertWithMessage("$where: the button stays inside the note").that(b.right.value).isAtMost(box.right.value + 0.5f)
-        assertWithMessage("$where: the note fits a 640 dp phone").that(box.bottom.value).isAtMost(640f)
+        // Up to three lines of title and the button at the largest text: a third of a 640 dp phone at most.
+        assertWithMessage("$where: the note's height").that((box.bottom - box.top).value).isAtMost(if (font < 1.5f) 240f else 260f)
         val layouts = mutableListOf<TextLayoutResult>()
         compose
             .onNode(hasText(label) and hasAnyAncestor(hasTestTag(EDITOR_NO_ACCESS_BUTTON_TAG)), useUnmergedTree = true)

@@ -355,11 +355,12 @@ class MediaAccess(
 
         /**
          * Whether [ref] opens again once the app may see every photo and video:
-         * a MediaStore link to one item, kept under full access, with no grant
-         * of its own. Such a clip reads [MediaStatus.NO_ACCESS] while access is
-         * lowered, and Allow all photos brings it back.
+         * a MediaStore link to one photo or video, as kept under full access.
+         * Such a clip reads [MediaStatus.NO_ACCESS] while access is lowered, and
+         * Allow all photos brings it back. Music and sounds are not photo and
+         * video access, so they never count.
          */
-        fun opensWithFullAccess(ref: MediaRef): Boolean = ref is MediaRef.Store && MediaStoreGateway.isMediaStoreItem(ref.uri.toUri())
+        fun opensWithFullAccess(ref: MediaRef): Boolean = ref is MediaRef.Store && MediaStoreGateway.isVisualItem(ref.uri.toUri(), null)
 
         /** The media a clip plays, if any (an intro or ending plays its preset slot unless it was replaced). */
         fun Clip.mediaRef(): MediaRef? =

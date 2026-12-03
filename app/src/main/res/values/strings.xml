@@ -198,7 +198,7 @@
     <string name="export_try_again">Try again</string>
     <string name="export_blocked_missing">A photo or video in this video was moved or deleted. Tap Replace on it first, then save.</string>
     <!-- A photo or video that can't be opened only because ClearMovie may not see all photos (access lowered after it was added). -->
-    <string name="export_blocked_no_access">ClearMovie can\'t open a photo or video in this video, because it can\'t see all your photos. Allow all photos from the note in the editor, or tap Replace on it, then save.</string>
+    <string name="export_blocked_no_access">Some photos or videos in this video can\'t be opened, because ClearMovie can\'t see all your photos. Use the note in the editor to allow them, or tap Replace on each, then save.</string>
     <!-- Music or a sound (not a photo or video) that can't be opened: its item's Replace picks a file for it and keeps its settings. -->
     <string name="export_blocked_missing_sound">A music or sound file in this video can\'t be opened any more. Its item shows a warning sign. Tap it, tap Replace and choose a file, then save.</string>
     <string name="export_blocked_preset">A preset file was moved or deleted. Tap Fix it in the editor first, then save.</string>
@@ -229,8 +229,8 @@
         <item quantity="other">%1$d photos and videos in this video can\'t be opened until you allow all photos.</item>
     </plurals>
     <plurals name="editor_no_access_settings_body">
-        <item quantity="one">%1$d photo or video in this video can\'t be opened. In Settings, tap Permissions, then Photos and videos, and allow all.</item>
-        <item quantity="other">%1$d photos and videos in this video can\'t be opened. In Settings, tap Permissions, then Photos and videos, and allow all.</item>
+        <item quantity="one">%1$d photo or video in this video can\'t be opened until you let ClearMovie see all your photos and videos in Settings.</item>
+        <item quantity="other">%1$d photos and videos in this video can\'t be opened until you let ClearMovie see all your photos and videos in Settings.</item>
     </plurals>
     <string name="editor_not_saved">Your latest changes could not be saved because the phone is full. Free up some space; nothing is lost while ClearMovie is open.</string>
     <string name="settings_section_storage">Storage</string>

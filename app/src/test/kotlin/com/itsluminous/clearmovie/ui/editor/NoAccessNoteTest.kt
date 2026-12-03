@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,12 +17,20 @@ import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.media.MediaAccessState
 import com.itsluminous.clearmovie.data.media.MediaStatus
+import com.itsluminous.clearmovie.domain.model.AudioClip
+import com.itsluminous.clearmovie.domain.model.AudioRole
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.Fixtures
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.PhotoClip
+import com.itsluminous.clearmovie.domain.model.SequentialIds
+import com.itsluminous.clearmovie.domain.model.TrackId
+import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.VideoClip
+import com.itsluminous.clearmovie.domain.model.addRow
+import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.testing.ScreenSize
+import com.itsluminous.clearmovie.ui.editor.timeline.clipTag
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,6 +51,7 @@ class NoAccessNoteTest {
     private val linked = ClipId("linked")
     private val picked = ClipId("picked")
     private val video = ClipId("video")
+    private val song = ClipId("song")
 
     private val project =
         Fixtures.blankWith(
@@ -66,6 +76,16 @@ class NoAccessNoteTest {
         assertThat(noAccessNote(project, allThree, null)).isNull()
         assertThat(noAccessNote(project, mapOf(linked to MediaStatus.MISSING), MediaAccessState.Partial)).isNull()
         assertThat(noAccessNote(project, mapOf(picked to MediaStatus.NO_ACCESS), MediaAccessState.Partial)).isNull()
+        // Music is not photo and video access; an item deleted since the check is not counted.
+        val withSong =
+            project.addRow(TrackType.AUDIO, AudioRole.MUSIC, id = TrackId("music")).addToTrack(
+                TrackId("music"),
+                AudioClip(song, MediaRef.Store("content://media/external/audio/media/288"), 0, 5000, 10_000),
+                0,
+                SequentialIds("m"),
+            )
+        assertThat(noAccessNote(withSong, mapOf(song to MediaStatus.NO_ACCESS), MediaAccessState.Partial)).isNull()
+        assertThat(noAccessNote(project, mapOf(ClipId("gone") to MediaStatus.NO_ACCESS), MediaAccessState.Partial)).isNull()
     }
 
     @Test
@@ -83,13 +103,31 @@ class NoAccessNoteTest {
                 }
                 compose.waitForIdle()
                 compose.onNodeWithText(context.getString(R.string.editor_no_access_title)).assertIsDisplayed()
-                compose
-                    .onNodeWithText(context.resources.getQuantityString(R.plurals.editor_no_access_body, 2, 2))
-                    .assertIsDisplayed()
+                // The second sentence at the usual text only (the largest keeps to the title and the button).
+                if (font < 1.5f) {
+                    compose.onNodeWithText(context.resources.getQuantityString(R.plurals.editor_no_access_body, 2, 2)).assertIsDisplayed()
+                }
                 compose.onNodeWithText(context.getString(R.string.media_access_allow_all)).performClick()
                 assertThat(h.calls).containsExactly("allowAll")
             }
         }
+    }
+
+    @Test
+    fun `at the largest text on a phone the note keeps to its title and button, and the photos stay in sight`() {
+        val h = EditorHarness(project, null)
+        h.missing = allThree
+        h.noAccess = NoAccessNote(3, openSettings = true)
+        compose.setContent { h.At(ScreenSize.COMPACT, 2f) }
+        compose.waitForIdle()
+        compose.onNodeWithText(context.getString(R.string.editor_no_access_title)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.media_access_open_settings)).assertIsDisplayed()
+        assertThat(
+            compose
+                .onAllNodesWithText(context.resources.getQuantityString(R.plurals.editor_no_access_settings_body, 3, 3))
+                .fetchSemanticsNodes(),
+        ).isEmpty()
+        compose.onNodeWithTag(clipTag(linked), useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test

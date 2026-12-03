@@ -1645,9 +1645,12 @@ internal fun NoAccessBanner(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.editor_no_access_title), style = MaterialTheme.typography.titleSmall)
-                    // When Android won't ask again, the words say where to allow it in Settings instead.
-                    val body = if (note.openSettings) R.plurals.editor_no_access_settings_body else R.plurals.editor_no_access_body
-                    Text(pluralStringResource(body, note.count, note.count), style = MaterialTheme.typography.bodyMedium)
+                    // At large text the title and the button say enough, and the rows the note is about stay in sight.
+                    if (LocalDensity.current.fontScale < NOTE_BODY_MAX_FONT_SCALE) {
+                        // When Android won't ask again, the words say it is done in Settings instead.
+                        val body = if (note.openSettings) R.plurals.editor_no_access_settings_body else R.plurals.editor_no_access_body
+                        Text(pluralStringResource(body, note.count, note.count), style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -1662,6 +1665,9 @@ internal fun NoAccessBanner(
         }
     }
 }
+
+/** Text this much larger than usual or more leaves out the note's second sentence. */
+private const val NOTE_BODY_MAX_FONT_SCALE = 1.5f
 
 /** The editor's note about items it can't open without full photo access ([NoAccessBanner]), and its button. */
 const val EDITOR_NO_ACCESS_TAG = "editor_no_access"

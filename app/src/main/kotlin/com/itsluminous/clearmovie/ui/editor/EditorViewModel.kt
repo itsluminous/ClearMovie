@@ -173,7 +173,8 @@ data class NoAccessNote(
 
 /**
  * The note for the items of [project] that [missing] marks [MediaStatus.NO_ACCESS] and that full access would
- * open again (MediaStore links kept under full access), or null when there are none or access is full already.
+ * open again (MediaStore links to a photo or video, kept under full access), or null when there are none or
+ * access is full already. Items no longer in [project] are not counted.
  */
 internal fun noAccessNote(
     project: Project,
@@ -1363,7 +1364,7 @@ class EditorViewModel
                     preset = set.preset,
                     presetNeedsRepair = set.presetStatus?.needsRepair?.isNotEmpty() == true,
                     missing = missing,
-                    noAccess = noAccessNote(project, missing, access),
+                    noAccess = noAccessNote(session.current ?: project, missing, access),
                     schedule = schedule,
                 )
             }
