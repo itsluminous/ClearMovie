@@ -1,0 +1,27 @@
+{
+  "source": "voices-gemini-notice",
+  "display": "screen",
+  "alt": {
+    "en": "The [[settings_gemini_notice_title]] box: what is sent to Google, and what Google may do with it. [[settings_gemini_agree]] is ringed.",
+    "hi": "[[settings_gemini_notice_title]] वाला डिब्बा: Google को क्या भेजा जाता है, और Google उसके साथ क्या कर सकता है। [[settings_gemini_agree]] पर घेरा है।",
+    "hi-Latn": "[[settings_gemini_notice_title]] wala dabba: Google ko kya bheja jaata hai, aur Google uske saath kya kar sakta hai. [[settings_gemini_agree]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "settings_gemini_agree"
+      },
+      "box": true,
+      "side": {
+        "all": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:20Z",
+    "inputs": "62643b0007474561"
+  }
+}

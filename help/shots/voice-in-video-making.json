@@ -1,0 +1,20 @@
+{
+  "source": "voices-making",
+  "display": "detail",
+  "alt": {
+    "en": "The words, and under them [[voice_working_voice]] with a bar and [[voice_work_stop]].",
+    "hi": "शब्द, और उनके नीचे [[voice_working_voice]], साथ में एक पट्टी और [[voice_work_stop]]।",
+    "hi-Latn": "Shabd, aur unke neeche [[voice_working_voice]], saath me ek patti aur [[voice_work_stop]]."
+  },
+  "marks": [],
+  "crop": {
+    "top": 0.621,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:20Z",
+    "inputs": "d42949d70cd0f2d4"
+  }
+}

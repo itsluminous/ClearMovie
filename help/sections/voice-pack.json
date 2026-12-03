@@ -1,0 +1,189 @@
+{
+  "id": "voice-pack",
+  "title": {
+    "en": "Download the voice pack",
+    "hi": "आवाज़ पैक डाउनलोड कीजिए",
+    "hi-Latn": "Awaaz pack download kariye"
+  },
+  "summary": {
+    "en": "The voices of the voice pack, and finding the words in a recording, need the free voice pack, about 150 MB. ClearMovie asks for it the first time you choose one of its voices, and downloads it once.",
+    "hi": "आवाज़ पैक की आवाज़ों के लिए, और रिकॉर्डिंग में शब्द ढूँढने के लिए, मुफ़्त आवाज़ पैक चाहिए, करीब 150 MB। आप पहली बार उसकी कोई आवाज़ चुनते हैं तब ClearMovie उसे माँगता है, और वह एक ही बार डाउनलोड होता है।",
+    "hi-Latn": "Awaaz pack ki awaazon ke liye, aur recording me shabd dhoondhne ke liye, free awaaz pack chahiye, kareeb 150 MB. Aap pehli baar uski koi awaaz chunte hain tab ClearMovie use maangta hai, aur woh ek hi baar download hota hai."
+  },
+  "keywords": {
+    "en": "voice pack download internet wifi mobile data size free",
+    "hi": "आवाज़ पैक डाउनलोड इंटरनेट वाई-फ़ाई मोबाइल डेटा साइज़ मुफ़्त",
+    "hi-Latn": "awaaz pack voice pack download internet wifi mobile data size free"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Choose a voice, as in Say your recording in another voice.",
+            "hi": "आवाज़ चुनिए, जैसे अपनी रिकॉर्डिंग दूसरी आवाज़ में बुलवाते समय।",
+            "hi-Latn": "Awaaz chuniye, jaise apni recording doosri awaaz me bulwate time."
+          },
+          "result": {
+            "en": "The first time, a box opens: [[pack_title]]. It says how big the download is, and how much room it takes on the phone.",
+            "hi": "पहली बार एक डिब्बा खुलेगा: [[pack_title]]। उसमें लिखा है कि डाउनलोड कितना बड़ा है, और फ़ोन में कितनी जगह लेगा।",
+            "hi-Latn": "Pehli baar ek dabba khulega: [[pack_title]]. Usme likha hai ki download kitna bada hai, aur phone me kitni jagah lega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[pack_download]]. If the box says you are on mobile data, the download uses that much of your data: to use Wi-Fi instead, tap [[media_access_not_now]], connect to Wi-Fi and choose the voice again.",
+            "hi": "[[pack_download]] दबाइए। अगर डिब्बा कहे कि आप मोबाइल डेटा पर हैं, तो डाउनलोड उतना डेटा लेगा: वाई-फ़ाई से करना हो, तो [[media_access_not_now]] दबाइए, वाई-फ़ाई जोड़िए और आवाज़ फिर से चुनिए।",
+            "hi-Latn": "[[pack_download]] dabaiye. Agar dabba kahe ki aap mobile data par hain, toh download utna data lega: Wi-Fi se karna ho, toh [[media_access_not_now]] dabaiye, Wi-Fi jodiye aur awaaz phir se chuniye."
+          },
+          "result": {
+            "en": "[[pack_downloading_title]] shows, with a bar that fills and how much is done.",
+            "hi": "[[pack_downloading_title]] दिखेगा, साथ में भरती हुई पट्टी और कितना हो गया।",
+            "hi-Latn": "[[pack_downloading_title]] dikhega, saath me bharti hui patti aur kitna ho gaya."
+          },
+          "image": "voice-pack-needed"
+        },
+        {
+          "text": {
+            "en": "To carry on editing meanwhile, tap [[export_hide]]. The download goes on.",
+            "hi": "इस बीच एडिट करते रहना हो, तो [[export_hide]] दबाइए। डाउनलोड चलता रहेगा।",
+            "hi-Latn": "Is beech edit karte rehna ho, toh [[export_hide]] dabaiye. Download chalta rahega."
+          },
+          "image": "voice-pack-progress"
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Wait. On a good connection it takes a few minutes. You can leave ClearMovie meanwhile: the download carries on.",
+            "hi": "इंतज़ार कीजिए। अच्छे इंटरनेट पर कुछ मिनट लगते हैं। इस बीच आप ClearMovie से बाहर भी जा सकते हैं: डाउनलोड चलता रहेगा।",
+            "hi-Latn": "Intezaar kariye. Achhe internet par kuch minute lagte hain. Is beech aap ClearMovie se bahar bhi ja sakte hain: download chalta rahega."
+          },
+          "result": {
+            "en": "[[pack_added]] shows at the bottom of the screen. Now the voice works.",
+            "hi": "स्क्रीन के नीचे [[pack_added]] दिखेगा। अब आवाज़ काम करेगी।",
+            "hi-Latn": "Screen ke neeche [[pack_added]] dikhega. Ab awaaz kaam karegi."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[action_cancel]] stops the download and removes what was downloaded. If the connection drops, the box says [[pack_failed_title]]: tap [[export_try_again]], and it carries on from where it stopped.",
+        "hi": "[[action_cancel]] डाउनलोड रोक देता है और जो डाउनलोड हुआ उसे हटा देता है। अगर इंटरनेट टूट जाए, तो डिब्बे में [[pack_failed_title]] लिखा आएगा: [[export_try_again]] दबाइए, डाउनलोड वहीं से आगे चलेगा जहाँ रुका था।",
+        "hi-Latn": "[[action_cancel]] download rok deta hai aur jo download hua use hata deta hai. Agar internet toot jaaye, toh dabbe me [[pack_failed_title]] likha aayega: [[export_try_again]] dabaiye, download wahin se aage chalega jahan ruka tha."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The voice pack comes from ClearMovie's own page on GitHub, and the phone checks every file before using it. Your recordings and videos never leave the phone.",
+        "hi": "आवाज़ पैक ClearMovie के अपने GitHub पेज से आता है, और फ़ोन हर फ़ाइल को इस्तेमाल से पहले जाँचता है। आपकी रिकॉर्डिंग और वीडियो कभी फ़ोन से बाहर नहीं जाते।",
+        "hi-Latn": "Awaaz pack ClearMovie ke apne GitHub page se aata hai, aur phone har file ko use se pehle jaanchta hai. Aapki recordings aur videos kabhi phone se bahar nahi jaate."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "pack-in-browser",
+      "title": {
+        "en": "Download it in the browser instead",
+        "hi": "इसके बजाय ब्राउज़र में डाउनलोड कीजिए",
+        "hi-Latn": "Iske bajaye browser me download kariye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the [[pack_title]] box, tap [[pack_use_browser]].",
+            "hi": "[[pack_title]] वाले डिब्बे में [[pack_use_browser]] दबाइए।",
+            "hi-Latn": "[[pack_title]] wale dabbe me [[pack_use_browser]] dabaiye."
+          },
+          "result": {
+            "en": "The browser opens the voice pack's page on GitHub, and the box becomes [[pack_steps_title]], with the names of the files you need.",
+            "hi": "ब्राउज़र में GitHub पर आवाज़ पैक का पेज खुलेगा, और डिब्बा [[pack_steps_title]] बन जाएगा, उसमें ज़रूरी फ़ाइलों के नाम होंगे।",
+            "hi-Latn": "Browser me GitHub par awaaz pack ka page khulega, aur dabba [[pack_steps_title]] ban jaayega, usme zaroori files ke naam honge."
+          }
+        },
+        {
+          "text": {
+            "en": "Come back to ClearMovie. In the box, tap each file's name in turn: the browser downloads that file.",
+            "hi": "ClearMovie पर लौटिए। डिब्बे में हर फ़ाइल का नाम एक-एक करके दबाइए: ब्राउज़र वह फ़ाइल डाउनलोड करेगा।",
+            "hi-Latn": "ClearMovie par lautiye. Dabbe me har file ka naam ek-ek karke dabaiye: browser woh file download karega."
+          }
+        },
+        {
+          "text": {
+            "en": "When every file is downloaded, come back to ClearMovie and tap [[pack_add_files]].",
+            "hi": "सारी फ़ाइलें डाउनलोड हो जाएँ, तो ClearMovie पर लौटिए और [[pack_add_files]] दबाइए।",
+            "hi-Latn": "Saari files download ho jaayen, toh ClearMovie par lautiye aur [[pack_add_files]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Choose the files in your Downloads folder.",
+            "hi": "अपने डाउनलोड फ़ोल्डर में वे फ़ाइलें चुनिए।",
+            "hi-Latn": "Apne Downloads folder me woh files chuniye."
+          },
+          "result": {
+            "en": "[[pack_adding]] shows, then [[pack_added]].",
+            "hi": "[[pack_adding]] दिखेगा, फिर [[pack_added]]।",
+            "hi-Latn": "[[pack_adding]] dikhega, phir [[pack_added]]."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "remove-voice-pack",
+      "title": {
+        "en": "Remove the voice pack",
+        "hi": "आवाज़ पैक हटाइए",
+        "hi-Latn": "Awaaz pack hataiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, tap Settings [[icon:settings]] at the top right. In the editor, tap the three dots [[icon:more]] at the top right, then [[action_settings]].",
+            "hi": "होम पर ऊपर दाईं तरफ़ सेटिंग्स [[icon:settings]] दबाइए। एडिटर में हों, तो ऊपर दाईं तरफ़ तीन बिंदु [[icon:more]] दबाइए, फिर [[action_settings]]।",
+            "hi-Latn": "Home par upar right side me Settings [[icon:settings]] dabaiye. Editor me hon, toh upar right side me teen bindu [[icon:more]] dabaiye, phir [[action_settings]]."
+          },
+          "result": {
+            "en": "[[settings_title]] opens.",
+            "hi": "[[settings_title]] खुलेगा।",
+            "hi-Latn": "[[settings_title]] khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "Slide the list up to [[settings_section_storage]]. On the row [[settings_storage_voice_pack]], tap [[settings_remove_voice_pack]].",
+            "hi": "सूची को [[settings_section_storage]] तक ऊपर खिसकाइए। [[settings_storage_voice_pack]] वाली पंक्ति में [[settings_remove_voice_pack]] दबाइए।",
+            "hi-Latn": "List ko [[settings_section_storage]] tak upar khiskaiye. [[settings_storage_voice_pack]] wali row me [[settings_remove_voice_pack]] dabaiye."
+          },
+          "result": {
+            "en": "A box asks [[settings_remove_voice_pack_title]]",
+            "hi": "एक डिब्बा पूछेगा [[settings_remove_voice_pack_title]]",
+            "hi-Latn": "Ek dabba poochhega [[settings_remove_voice_pack_title]]"
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_remove]].",
+            "hi": "[[action_remove]] दबाइए।",
+            "hi-Latn": "[[action_remove]] dabaiye."
+          },
+          "result": {
+            "en": "The room is free again. Voices you already made stay in your videos.",
+            "hi": "जगह फिर से खाली हो जाएगी। जो आवाज़ें आप बना चुके हैं, वे आपके वीडियो में रहेंगी।",
+            "hi-Latn": "Jagah phir se khaali ho jaayegi. Jo awaazein aap bana chuke hain, woh aapke videos me rahengi."
+          }
+        }
+      ]
+    }
+  ]
+}

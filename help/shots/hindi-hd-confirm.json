@@ -1,0 +1,29 @@
+{
+  "source": "voices-storage-confirm",
+  "display": "screen",
+  "alt": {
+    "en": "[[settings_hindi_hd_download_title]], with its size. [[pack_download]] is ringed, with the number 4.",
+    "hi": "[[settings_hindi_hd_download_title]], साथ में उसका साइज़। [[pack_download]] पर नंबर 4 के साथ घेरा है।",
+    "hi-Latn": "[[settings_hindi_hd_download_title]], saath me uska size. [[pack_download]] par number 4 ke saath ghera hai."
+  },
+  "marks": [
+    {
+      "n": 4,
+      "target": {
+        "string": "pack_download"
+      },
+      "box": true,
+      "side": {
+        "all": "below",
+        "en": "none",
+        "hi": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:20Z",
+    "inputs": "932bd569fdc2bb42"
+  }
+}

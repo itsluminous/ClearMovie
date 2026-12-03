@@ -1,0 +1,128 @@
+{
+  "id": "hindi-hd",
+  "title": {
+    "en": "Hear Hindi words better (Hindi HD)",
+    "hi": "हिंदी शब्द बेहतर पहचानिए (हिंदी HD)",
+    "hi-Latn": "Hindi shabd behtar pehchaaniye (Hindi HD)"
+  },
+  "summary": {
+    "en": "To find the words of a Hindi recording, ClearMovie needs Hindi speech recognition. On a phone with 4 GB of memory or more, you choose between Hindi HD, which hears Hindi words better but is bigger, and the smaller standard Hindi.",
+    "hi": "हिंदी रिकॉर्डिंग के शब्द ढूँढने के लिए ClearMovie को हिंदी बोली पहचानने वाला हिस्सा चाहिए। 4 GB या ज़्यादा मेमोरी वाले फ़ोन पर आप चुनते हैं: हिंदी HD, जो हिंदी शब्द बेहतर पहचानता है पर बड़ा है, या छोटा सामान्य हिंदी।",
+    "hi-Latn": "Hindi recording ke shabd dhoondhne ke liye ClearMovie ko Hindi speech recognition chahiye. 4 GB ya zyada memory wale phone par aap chunte hain: Hindi HD, jo Hindi shabd behtar pehchaanta hai par bada hai, ya chhota Normal Hindi."
+  },
+  "keywords": {
+    "en": "hindi hd speech recognition accurate standard hindi download memory ram storage",
+    "hi": "हिंदी HD बोली पहचान सामान्य हिंदी डाउनलोड मेमोरी स्टोरेज",
+    "hi-Latn": "hindi hd speech recognition normal hindi standard download memory ram storage"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "The first time ClearMovie needs to understand Hindi words, for example when you choose [[voice_language_hindi]] under [[voice_language_label]] and tap [[voice_find_words]], a box opens: [[pack_title]], with [[pack_hindi_choice_title]].",
+            "hi": "पहली बार जब ClearMovie को हिंदी शब्द समझने हों, जैसे जब आप [[voice_language_label]] में [[voice_language_hindi]] चुनकर [[voice_find_words]] दबाते हैं, तो एक डिब्बा खुलेगा: [[pack_title]], उसमें [[pack_hindi_choice_title]] होगा।",
+            "hi-Latn": "Pehli baar jab ClearMovie ko Hindi shabd samajhne hon, jaise jab aap [[voice_language_label]] me [[voice_language_hindi]] chun kar [[voice_find_words]] dabate hain, toh ek dabba khulega: [[pack_title]], usme [[pack_hindi_choice_title]] hoga."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[pack_hindi_hd]] or [[pack_hindi_standard]]. [[pack_hindi_recommended]] is next to the one ClearMovie suggests for your phone, and each says how much it adds to the download.",
+            "hi": "[[pack_hindi_hd]] या [[pack_hindi_standard]] दबाइए। ClearMovie आपके फ़ोन के लिए जो सुझाता है, उसके पास [[pack_hindi_recommended]] लिखा है, और हर एक में लिखा है कि वह डाउनलोड में कितना जोड़ता है।",
+            "hi-Latn": "[[pack_hindi_hd]] ya [[pack_hindi_standard]] dabaiye. ClearMovie aapke phone ke liye jo suggest karta hai, uske paas [[pack_hindi_recommended]] likha hai, aur har ek me likha hai ki woh download me kitna jodta hai."
+          },
+          "image": "hindi-hd-choice"
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Tap [[pack_download]], and wait, as in Download the voice pack.",
+            "hi": "[[pack_download]] दबाइए, और इंतज़ार कीजिए, जैसे आवाज़ पैक डाउनलोड करते समय।",
+            "hi-Latn": "[[pack_download]] dabaiye, aur intezaar kariye, jaise awaaz pack download karte time."
+          },
+          "result": {
+            "en": "Once it is added, Hindi recordings have their words found with the one you chose.",
+            "hi": "जुड़ जाने के बाद, हिंदी रिकॉर्डिंग के शब्द आपके चुने हुए से ढूँढे जाएँगे।",
+            "hi-Latn": "Jud jaane ke baad, Hindi recordings ke shabd aapke chune hue se dhoondhe jaayenge."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A phone with 8 GB of memory or more gets the most accurate Hindi HD, about 1.6 GB to download; a phone with 4 GB or more, a lighter one, about 350 MB. A phone with less than 4 GB is not asked: it uses standard Hindi.",
+        "hi": "8 GB या ज़्यादा मेमोरी वाले फ़ोन को सबसे सटीक हिंदी HD मिलता है, करीब 1.6 GB डाउनलोड; 4 GB या ज़्यादा वाले फ़ोन को हल्का वाला, करीब 350 MB। 4 GB से कम वाले फ़ोन से पूछा नहीं जाता: वह सामान्य हिंदी इस्तेमाल करता है।",
+        "hi-Latn": "8 GB ya zyada memory wale phone ko sabse accurate Hindi HD milta hai, kareeb 1.6 GB download; 4 GB ya zyada wale phone ko halka wala, kareeb 350 MB. 4 GB se kam wale phone se poochha nahi jaata: woh Normal Hindi use karta hai."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "hindi-in-settings",
+      "title": {
+        "en": "Change it later in Settings",
+        "hi": "बाद में सेटिंग्स में बदलिए",
+        "hi-Latn": "Baad me Settings me badaliye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, tap Settings [[icon:settings]] at the top right. In the editor, tap the three dots [[icon:more]] at the top right, then [[action_settings]].",
+            "hi": "होम पर ऊपर दाईं तरफ़ सेटिंग्स [[icon:settings]] दबाइए। एडिटर में हों, तो ऊपर दाईं तरफ़ तीन बिंदु [[icon:more]] दबाइए, फिर [[action_settings]]।",
+            "hi-Latn": "Home par upar right side me Settings [[icon:settings]] dabaiye. Editor me hon, toh upar right side me teen bindu [[icon:more]] dabaiye, phir [[action_settings]]."
+          },
+          "result": {
+            "en": "[[settings_title]] opens.",
+            "hi": "[[settings_title]] खुलेगा।",
+            "hi-Latn": "[[settings_title]] khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "Slide the list up to [[settings_section_storage]]. It has a row [[settings_hindi_hd_title]] and a row [[settings_standard_hindi_title]].",
+            "hi": "सूची को [[settings_section_storage]] तक ऊपर खिसकाइए। उसमें [[settings_hindi_hd_title]] और [[settings_standard_hindi_title]] की पंक्तियाँ हैं।",
+            "hi-Latn": "List ko [[settings_section_storage]] tak upar khiskaiye. Usme [[settings_hindi_hd_title]] aur [[settings_standard_hindi_title]] ki rows hain."
+          }
+        },
+        {
+          "text": {
+            "en": "On the row you want, tap [[pack_download]].",
+            "hi": "जो चाहिए उसकी पंक्ति में [[pack_download]] दबाइए।",
+            "hi-Latn": "Jo chahiye uski row me [[pack_download]] dabaiye."
+          },
+          "result": {
+            "en": "A box asks first, for example [[settings_hindi_hd_download_title]], with its size.",
+            "hi": "पहले एक डिब्बा पूछेगा, जैसे [[settings_hindi_hd_download_title]], साथ में उसका साइज़।",
+            "hi-Latn": "Pehle ek dabba poochhega, jaise [[settings_hindi_hd_download_title]], saath me uska size."
+          },
+          "image": "hindi-hd-storage"
+        },
+        {
+          "text": {
+            "en": "Tap [[pack_download]] in the box.",
+            "hi": "डिब्बे में [[pack_download]] दबाइए।",
+            "hi-Latn": "Dabbe me [[pack_download]] dabaiye."
+          },
+          "result": {
+            "en": "The row says [[settings_value_downloading]], with a bar. When it is added, Hindi speech recognition uses it.",
+            "hi": "पंक्ति में [[settings_value_downloading]] लिखा आएगा, साथ में एक पट्टी। जुड़ जाने पर हिंदी बोली पहचान उसी से होगी।",
+            "hi-Latn": "Row me [[settings_value_downloading]] likha aayega, saath me ek patti. Jud jaane par Hindi speech recognition usi se hogi."
+          },
+          "image": "hindi-hd-confirm"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To free room, tap [[action_remove]] on a row, then [[action_remove]] in the box. Standard Hindi can be removed only while Hindi HD is on the phone. [[pack_download]] shows only while [[settings_voice_change]] is on.",
+        "hi": "जगह खाली करनी हो, तो पंक्ति में [[action_remove]] दबाइए, फिर डिब्बे में [[action_remove]]। सामान्य हिंदी तभी हटता है जब फ़ोन में हिंदी HD हो। [[pack_download]] तभी दिखता है जब [[settings_voice_change]] चालू हो।",
+        "hi-Latn": "Jagah khaali karni ho, toh row me [[action_remove]] dabaiye, phir dabbe me [[action_remove]]. Normal Hindi tabhi hatta hai jab phone me Hindi HD ho. [[pack_download]] tabhi dikhta hai jab [[settings_voice_change]] chalu ho."
+      }
+    }
+  ]
+}

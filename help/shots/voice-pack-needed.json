@@ -1,0 +1,28 @@
+{
+  "source": "voices-pack-needed",
+  "display": "screen",
+  "alt": {
+    "en": "The [[pack_title]] box, with the size of the download. [[pack_download]] is ringed, with the number 2.",
+    "hi": "[[pack_title]] वाला डिब्बा, डाउनलोड के साइज़ के साथ। [[pack_download]] पर नंबर 2 के साथ घेरा है।",
+    "hi-Latn": "[[pack_title]] wala dabba, download ke size ke saath. [[pack_download]] par number 2 ke saath ghera hai."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "pack_download"
+      },
+      "box": true,
+      "side": {
+        "all": "above-right",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:20Z",
+    "inputs": "9b1df1f5333dc268"
+  }
+}

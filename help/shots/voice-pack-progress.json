@@ -1,0 +1,28 @@
+{
+  "source": "voices-pack-progress",
+  "display": "screen",
+  "alt": {
+    "en": "[[pack_downloading_title]], with a bar and how much is done. [[export_hide]] is ringed, with the number 3.",
+    "hi": "[[pack_downloading_title]], साथ में एक पट्टी और कितना हो गया। [[export_hide]] पर नंबर 3 के साथ घेरा है।",
+    "hi-Latn": "[[pack_downloading_title]], saath me ek patti aur kitna ho gaya. [[export_hide]] par number 3 ke saath ghera hai."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "export_hide"
+      },
+      "box": true,
+      "side": {
+        "all": "below",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:20Z",
+    "inputs": "5b49f4d4404dca79"
+  }
+}

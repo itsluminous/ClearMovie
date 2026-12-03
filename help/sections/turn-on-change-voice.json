@@ -1,0 +1,86 @@
+{
+  "id": "turn-on-change-voice",
+  "title": {
+    "en": "Turn on Change voice",
+    "hi": "आवाज़ बदलना चालू कीजिए",
+    "hi-Latn": "Awaaz badalna chalu kariye"
+  },
+  "summary": {
+    "en": "ClearMovie can say your recordings, or words you type, in another voice. On a new phone this is off, so every recording keeps your own voice. Turn it on once in Settings.",
+    "hi": "ClearMovie आपकी रिकॉर्डिंग, या आपके लिखे शब्द, किसी दूसरी आवाज़ में बोल सकता है। नए फ़ोन पर यह बंद रहता है, इसलिए हर रिकॉर्डिंग आपकी अपनी आवाज़ में रहती है। इसे एक बार सेटिंग्स में चालू कीजिए।",
+    "hi-Latn": "ClearMovie aapki recording, ya aapke likhe shabd, kisi doosri awaaz me bol sakta hai. Naye phone par yeh band rehta hai, isliye har recording aapki apni awaaz me rehti hai. Ise ek baar Settings me chalu kariye."
+  },
+  "keywords": {
+    "en": "change voice turn on switch settings another voice voice pack",
+    "hi": "आवाज़ बदलें स्वर बदलें चालू स्विच सेटिंग्स दूसरी आवाज़",
+    "hi-Latn": "awaaz badlein swar badlein chalu switch settings doosri awaaz"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, tap Settings [[icon:settings]] at the top right. In the editor, tap the three dots [[icon:more]] at the top right, then [[action_settings]].",
+            "hi": "होम पर ऊपर दाईं तरफ़ सेटिंग्स [[icon:settings]] दबाइए। एडिटर में हों, तो ऊपर दाईं तरफ़ तीन बिंदु [[icon:more]] दबाइए, फिर [[action_settings]]।",
+            "hi-Latn": "Home par upar right side me Settings [[icon:settings]] dabaiye. Editor me hon, toh upar right side me teen bindu [[icon:more]] dabaiye, phir [[action_settings]]."
+          },
+          "result": {
+            "en": "[[settings_title]] opens.",
+            "hi": "[[settings_title]] खुलेगा।",
+            "hi-Latn": "[[settings_title]] khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the list and slide it up, until you see [[settings_section_voice]].",
+            "hi": "सूची पर उँगली रखकर उसे ऊपर खिसकाइए, जब तक [[settings_section_voice]] न दिखे।",
+            "hi-Latn": "List par ungli rakh kar use upar khiskaiye, jab tak [[settings_section_voice]] na dikhe."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[settings_voice_change]].",
+            "hi": "[[settings_voice_change]] दबाइए।",
+            "hi-Latn": "[[settings_voice_change]] dabaiye."
+          },
+          "result": {
+            "en": "The switch on the right turns on. [[settings_gemini_title]] shows under it: you need it only for Google's voices, so you can leave it off.",
+            "hi": "दाईं तरफ़ का स्विच चालू हो जाएगा। उसके नीचे [[settings_gemini_title]] दिखेगा: यह सिर्फ़ Google की आवाज़ों के लिए है, इसलिए इसे बंद रहने दे सकते हैं।",
+            "hi-Latn": "Right side ka switch chalu ho jaayega. Uske neeche [[settings_gemini_title]] dikhega: yeh sirf Google ki awaazon ke liye hai, isliye ise band rehne de sakte hain."
+          },
+          "image": "turn-on-change-voice-switch"
+        },
+        {
+          "text": {
+            "en": "Tap the back arrow [[icon:back]] at the top left.",
+            "hi": "ऊपर बाईं तरफ़ पीछे वाला तीर [[icon:back]] दबाइए।",
+            "hi-Latn": "Upar left side me peeche wala teer [[icon:back]] dabaiye."
+          },
+          "result": {
+            "en": "You are back where you were. From now on you can choose a voice for each recording.",
+            "hi": "आप वहीं लौट आएँगे जहाँ थे। अब से आप हर रिकॉर्डिंग के लिए आवाज़ चुन सकते हैं।",
+            "hi-Latn": "Aap wahin laut aayenge jahan the. Ab se aap har recording ke liye awaaz chun sakte hain."
+          },
+          "image": "turn-on-change-voice-on"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Turning it on downloads nothing. The free voice pack is downloaded only when you first choose one of its voices, and ClearMovie asks you first.",
+        "hi": "इसे चालू करने से कुछ डाउनलोड नहीं होता। मुफ़्त आवाज़ पैक तभी डाउनलोड होता है जब आप पहली बार उसकी कोई आवाज़ चुनते हैं, और ClearMovie पहले आपसे पूछता है।",
+        "hi-Latn": "Ise chalu karne se kuch download nahi hota. Free awaaz pack tabhi download hota hai jab aap pehli baar uski koi awaaz chunte hain, aur ClearMovie pehle aapse poochhta hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To keep every recording in your own voice again, tap [[settings_voice_change]] once more to turn it off. Recordings already said in another voice stay as they are.",
+        "hi": "हर रिकॉर्डिंग फिर से अपनी आवाज़ में रखनी हो, तो [[settings_voice_change]] एक बार और दबाकर बंद कीजिए। जो रिकॉर्डिंग पहले से दूसरी आवाज़ में बन चुकी हैं, वे वैसी ही रहेंगी।",
+        "hi-Latn": "Har recording phir se apni awaaz me rakhni ho, toh [[settings_voice_change]] ek baar aur dabakar band kariye. Jo recordings pehle se doosri awaaz me ban chuki hain, woh waisi hi rahengi."
+      }
+    }
+  ]
+}

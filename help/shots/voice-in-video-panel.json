@@ -1,0 +1,49 @@
+{
+  "source": "voices-item-panel",
+  "display": "screen",
+  "alt": {
+    "en": "The [[voice_panel_title]] box: [[voice_language_label]] is ringed with the number 3, and [[voice_in_video]] with the number 4.",
+    "hi": "[[voice_panel_title]] वाला डिब्बा: [[voice_language_label]] पर नंबर 3 के साथ, और [[voice_in_video]] पर नंबर 4 के साथ घेरा है।",
+    "hi-Latn": "[[voice_panel_title]] wala dabba: [[voice_language_label]] par number 3 ke saath, aur [[voice_in_video]] par number 4 ke saath ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "voice_language_english"
+      },
+      "box": true
+    },
+    {
+      "n": 3,
+      "target": {
+        "at": [
+          0.45,
+          0.7767
+        ]
+      },
+      "side": "right"
+    },
+    {
+      "target": {
+        "string": "voice_none"
+      },
+      "box": true
+    },
+    {
+      "n": 4,
+      "target": {
+        "at": [
+          0.45,
+          0.8554
+        ]
+      },
+      "side": "right"
+    }
+  ],
+  "takenFrom": {
+    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:20Z",
+    "inputs": "12a63ca659f55f3c"
+  }
+}

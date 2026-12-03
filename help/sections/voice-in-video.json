@@ -1,0 +1,266 @@
+{
+  "id": "voice-in-video",
+  "title": {
+    "en": "Say your recording in another voice",
+    "hi": "अपनी रिकॉर्डिंग दूसरी आवाज़ में बुलवाइए",
+    "hi-Latn": "Apni recording doosri awaaz me bulwaiye"
+  },
+  "summary": {
+    "en": "ClearMovie can listen to a recording you made, write down its words, and say them again in another voice, such as an Indian female voice. Your own recording is kept, so you can always go back to it.",
+    "hi": "ClearMovie आपकी रिकॉर्डिंग सुनकर उसके शब्द लिख सकता है, और उन्हें किसी दूसरी आवाज़ में फिर से बोल सकता है, जैसे भारतीय महिला आवाज़ में। आपकी अपनी रिकॉर्डिंग रखी रहती है, इसलिए आप कभी भी उस पर लौट सकते हैं।",
+    "hi-Latn": "ClearMovie aapki recording sunkar uske shabd likh sakta hai, aur unhe kisi doosri awaaz me phir se bol sakta hai, jaise Indian female awaaz me. Aapki apni recording rakhi rehti hai, isliye aap kabhi bhi us par laut sakte hain."
+  },
+  "keywords": {
+    "en": "change voice another voice female male indian british american words recording speech recognition",
+    "hi": "आवाज़ बदलें स्वर दूसरी आवाज़ महिला पुरुष भारतीय शब्द रिकॉर्डिंग",
+    "hi-Latn": "awaaz badlein swar doosri awaaz mahila purush bharatiya shabd recording"
+  },
+  "blocks": [
+    {
+      "type": "note",
+      "text": {
+        "en": "First turn on [[settings_voice_change]] in Settings (see Turn on Change voice), and record your voice on a voice row.",
+        "hi": "पहले सेटिंग्स में [[settings_voice_change]] चालू कीजिए (देखिए: आवाज़ बदलना चालू कीजिए), और आवाज़ वाली पंक्ति पर अपनी आवाज़ रिकॉर्ड कीजिए।",
+        "hi-Latn": "Pehle Settings me [[settings_voice_change]] chalu kariye (dekhiye: Awaaz badalna chalu kariye), aur voice wali row par apni awaaz record kariye."
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On the voice row, the row with a microphone [[icon:mic]] at its left, tap your recording.",
+            "hi": "माइक्रोफ़ोन [[icon:mic]] वाली पंक्ति पर अपनी रिकॉर्डिंग दबाइए।",
+            "hi-Latn": "Microphone [[icon:mic]] wali row par apni recording dabaiye."
+          },
+          "result": {
+            "en": "It is chosen, so it has a dark border. Its buttons show at the bottom, with [[action_change_voice]] first.",
+            "hi": "वह चुनी जाएगी, इसलिए उसके चारों ओर गहरी लाइन होगी। नीचे उसके बटन दिखेंगे, सबसे पहले [[action_change_voice]]।",
+            "hi-Latn": "Woh chuni jaayegi, isliye uske chaaron taraf gehri line hogi. Neeche uske buttons dikhenge, sabse pehle [[action_change_voice]]."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_change_voice]].",
+            "hi": "नीचे [[action_change_voice]] दबाइए।",
+            "hi-Latn": "Neeche [[action_change_voice]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens at the bottom: [[voice_panel_title]], with [[voice_language_label]] and [[voice_in_video]].",
+            "hi": "नीचे एक डिब्बा खुलेगा: [[voice_panel_title]], उसमें [[voice_language_label]] और [[voice_in_video]] होंगे।",
+            "hi-Latn": "Neeche ek dabba khulega: [[voice_panel_title]], usme [[voice_language_label]] aur [[voice_in_video]] honge."
+          },
+          "image": "voice-in-video-button"
+        },
+        {
+          "text": {
+            "en": "Check that [[voice_language_label]] shows the language you spoke. If it does not, tap it and choose [[voice_language_english]] or [[voice_language_hindi]].",
+            "hi": "देखिए कि [[voice_language_label]] में वही भाषा है जिसमें आप बोले। न हो, तो उसे दबाइए और [[voice_language_english]] या [[voice_language_hindi]] चुनिए।",
+            "hi-Latn": "Dekhiye ki [[voice_language_label]] me wahi bhasha hai jisme aap bole. Na ho, toh use dabaiye aur [[voice_language_english]] ya [[voice_language_hindi]] chuniye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[voice_in_video]].",
+            "hi": "[[voice_in_video]] दबाइए।",
+            "hi-Latn": "[[voice_in_video]] dabaiye."
+          },
+          "result": {
+            "en": "A list of voices opens.",
+            "hi": "आवाज़ों की एक सूची खुलेगी।",
+            "hi-Latn": "Awaazon ki ek list khulegi."
+          },
+          "image": "voice-in-video-panel"
+        },
+        {
+          "text": {
+            "en": "Tap the voice you want, for example [[voice_indian_female]].",
+            "hi": "जो आवाज़ चाहिए उसे दबाइए, जैसे [[voice_indian_female]]।",
+            "hi-Latn": "Jo awaaz chahiye use dabaiye, jaise [[voice_indian_female]]."
+          },
+          "result": {
+            "en": "The list closes. The first time, ClearMovie asks to download the voice pack: see Download the voice pack, further down this page.",
+            "hi": "सूची बंद हो जाएगी। पहली बार ClearMovie आवाज़ पैक डाउनलोड करने को पूछेगा: देखिए, इसी पेज पर आगे, आवाज़ पैक डाउनलोड कीजिए।",
+            "hi-Latn": "List band ho jaayegi. Pehli baar ClearMovie awaaz pack download karne ko poochhega: dekhiye, isi page par aage, Awaaz pack download kariye."
+          },
+          "image": "voice-in-video-list"
+        },
+        {
+          "text": {
+            "en": "Tap [[voice_find_words]].",
+            "hi": "[[voice_find_words]] दबाइए।",
+            "hi-Latn": "[[voice_find_words]] dabaiye."
+          },
+          "result": {
+            "en": "[[voice_engine_loading]] shows, then [[voice_working_words]], with a bar that fills.",
+            "hi": "पहले [[voice_engine_loading]] दिखेगा, फिर [[voice_working_words]], साथ में भरती हुई एक पट्टी।",
+            "hi-Latn": "Pehle [[voice_engine_loading]] dikhega, phir [[voice_working_words]], saath me bharti hui ek patti."
+          },
+          "image": "voice-in-video-finding"
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Wait while ClearMovie listens. A short recording takes a few seconds, a long one longer. To stop, tap [[voice_work_stop]].",
+            "hi": "ClearMovie के सुनने तक इंतज़ार कीजिए। छोटी रिकॉर्डिंग कुछ सेकंड लेती है, लंबी ज़्यादा। रोकना हो, तो [[voice_work_stop]] दबाइए।",
+            "hi-Latn": "ClearMovie ke sunne tak intezaar kariye. Chhoti recording kuch second leti hai, lambi zyada. Rokna ho, toh [[voice_work_stop]] dabaiye."
+          },
+          "result": {
+            "en": "The words show in a box, with the moment they start, such as From 0:00.",
+            "hi": "शब्द एक डिब्बे में दिखेंगे, साथ में वह पल जहाँ से वे शुरू होते हैं, जैसे 0:00 से।",
+            "hi-Latn": "Shabd ek dabbe me dikhenge, saath me woh pal jahan se woh shuru hote hain, jaise 0:00 se."
+          }
+        },
+        {
+          "text": {
+            "en": "Read the words. ClearMovie can hear a word wrong, as in the picture. To correct a word, tap the words and type, as you would in a message.",
+            "hi": "शब्द पढ़िए। ClearMovie कोई शब्द ग़लत सुन सकता है, जैसे चित्र में। ठीक करने के लिए शब्दों पर दबाइए और लिखिए, जैसे मैसेज में लिखते हैं।",
+            "hi-Latn": "Shabd padhiye. ClearMovie koi shabd galat sun sakta hai, jaise tasveer me. Theek karne ke liye shabdon par dabaiye aur likhiye, jaise message me likhte hain."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[voice_make]].",
+            "hi": "[[voice_make]] दबाइए।",
+            "hi-Latn": "[[voice_make]] dabaiye."
+          },
+          "result": {
+            "en": "[[voice_engine_loading]] shows, then [[voice_working_voice]].",
+            "hi": "पहले [[voice_engine_loading]] दिखेगा, फिर [[voice_working_voice]]।",
+            "hi-Latn": "Pehle [[voice_engine_loading]] dikhega, phir [[voice_working_voice]]."
+          },
+          "image": "voice-in-video-words"
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Wait a few seconds; a long recording takes longer. To stop, tap [[voice_work_stop]].",
+            "hi": "कुछ सेकंड इंतज़ार कीजिए; लंबी रिकॉर्डिंग ज़्यादा समय लेती है। रोकना हो, तो [[voice_work_stop]] दबाइए।",
+            "hi-Latn": "Kuch second intezaar kariye; lambi recording zyada time leti hai. Rokna ho, toh [[voice_work_stop]] dabaiye."
+          },
+          "result": {
+            "en": "The box closes. Tap [[action_play]] [[icon:play]] under the big picture: your words now play in the new voice, at the same moments.",
+            "hi": "डिब्बा बंद हो जाएगा। बड़ी तस्वीर के नीचे [[action_play]] [[icon:play]] दबाइए: आपके शब्द अब नई आवाज़ में, उन्हीं पलों पर सुनाई देंगे।",
+            "hi-Latn": "Dabba band ho jaayega. Badi tasveer ke neeche [[action_play]] [[icon:play]] dabaiye: aapke shabd ab nayi awaaz me, unhi palon par sunai denge."
+          },
+          "image": "voice-in-video-making"
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "voice-before-recording",
+      "title": {
+        "en": "Choose the voice before you record",
+        "hi": "रिकॉर्ड करने से पहले आवाज़ चुनिए",
+        "hi-Latn": "Record karne se pehle awaaz chuniye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On the voice row, tap the plus [[icon:add]] at its right end.",
+            "hi": "आवाज़ वाली पंक्ति के दाएँ सिरे पर प्लस [[icon:add]] दबाइए।",
+            "hi-Latn": "Voice wali row ke right side ke aakhir me plus [[icon:add]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens at the bottom, with [[record_voice]] and [[voice_type_words]] in it.",
+            "hi": "नीचे एक डिब्बा खुलेगा, उसमें [[record_voice]] और [[voice_type_words]] होंगे।",
+            "hi-Latn": "Neeche ek dabba khulega, usme [[record_voice]] aur [[voice_type_words]] honge."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[record_voice]].",
+            "hi": "[[record_voice]] दबाइए।",
+            "hi-Latn": "[[record_voice]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[record_voice]], with [[voice_language_label]] and [[voice_in_video]].",
+            "hi": "एक डिब्बा खुलेगा: [[record_voice]], उसमें [[voice_language_label]] और [[voice_in_video]] होंगे।",
+            "hi-Latn": "Ek dabba khulega: [[record_voice]], usme [[voice_language_label]] aur [[voice_in_video]] honge."
+          },
+          "image": "voice-in-video-sheet"
+        },
+        {
+          "text": {
+            "en": "Choose the language you will speak, and the voice, as in steps 3 to 5 above.",
+            "hi": "जिस भाषा में बोलेंगे वह, और आवाज़, चुनिए, जैसे ऊपर कदम 3 से 5 में।",
+            "hi-Latn": "Jis bhasha me bolenge woh, aur awaaz, chuniye, jaise upar step 3 se 5 me."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_continue]].",
+            "hi": "[[action_continue]] दबाइए।",
+            "hi-Latn": "[[action_continue]] dabaiye."
+          },
+          "result": {
+            "en": "The recording starts, as in Record your voice. Speak, then tap [[record_stop]].",
+            "hi": "रिकॉर्डिंग शुरू होगी, जैसे अपनी आवाज़ रिकॉर्ड करते समय। बोलिए, फिर [[record_stop]] दबाइए।",
+            "hi-Latn": "Recording shuru hogi, jaise apni awaaz record karte time. Boliye, phir [[record_stop]] dabaiye."
+          },
+          "image": "voice-in-video-record-sheet"
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Wait: ClearMovie finds the words by itself, and the [[voice_panel_title]] box opens with them. Check them and tap [[voice_make]], as in steps 8 to 10 above.",
+            "hi": "इंतज़ार कीजिए: ClearMovie अपने आप शब्द ढूँढेगा, और [[voice_panel_title]] वाला डिब्बा उनके साथ खुलेगा। उन्हें जाँचिए और [[voice_make]] दबाइए, जैसे ऊपर कदम 8 से 10 में।",
+            "hi-Latn": "Intezaar kariye: ClearMovie apne aap shabd dhoondhega, aur [[voice_panel_title]] wala dabba unke saath khulega. Unhe jaanchiye aur [[voice_make]] dabaiye, jaise upar step 8 se 10 me."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The video remembers the language and voice for its next recording. To record in your own voice again, choose [[voice_none]] in this box.",
+        "hi": "वीडियो अगली रिकॉर्डिंग के लिए यह भाषा और आवाज़ याद रखता है। फिर से अपनी आवाज़ में रिकॉर्ड करना हो, तो इस डिब्बे में [[voice_none]] चुनिए।",
+        "hi-Latn": "Video agli recording ke liye yeh bhasha aur awaaz yaad rakhta hai. Phir se apni awaaz me record karna ho, toh is dabbe me [[voice_none]] chuniye."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "own-voice-again",
+      "title": {
+        "en": "Go back to your own voice",
+        "hi": "अपनी आवाज़ पर लौटिए",
+        "hi-Latn": "Apni awaaz par lautiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the recording, then [[action_change_voice]] at the bottom.",
+            "hi": "रिकॉर्डिंग दबाइए, फिर नीचे [[action_change_voice]]।",
+            "hi-Latn": "Recording dabaiye, phir neeche [[action_change_voice]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[voice_in_video]] and choose [[voice_none]].",
+            "hi": "[[voice_in_video]] दबाइए और [[voice_none]] चुनिए।",
+            "hi-Latn": "[[voice_in_video]] dabaiye aur [[voice_none]] chuniye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[voice_use_recording]].",
+            "hi": "[[voice_use_recording]] दबाइए।",
+            "hi-Latn": "[[voice_use_recording]] dabaiye."
+          },
+          "result": {
+            "en": "Your own recording plays again. Its words are kept, so you can choose a voice again later.",
+            "hi": "आपकी अपनी रिकॉर्डिंग फिर से चलेगी। उसके शब्द रखे रहते हैं, इसलिए बाद में फिर से आवाज़ चुन सकते हैं।",
+            "hi-Latn": "Aapki apni recording phir se chalegi. Uske shabd rakhe rehte hain, isliye baad me phir se awaaz chun sakte hain."
+          }
+        }
+      ]
+    }
+  ]
+}

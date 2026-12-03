@@ -1,0 +1,24 @@
+{
+  "source": "voices-item-bar",
+  "display": "screen",
+  "alt": {
+    "en": "The editor, with the recording on the voice row chosen. At the bottom, [[action_change_voice]] is ringed, with the number 2.",
+    "hi": "एडिटर, आवाज़ वाली पंक्ति की रिकॉर्डिंग चुनी हुई। नीचे [[action_change_voice]] पर नंबर 2 के साथ घेरा है।",
+    "hi-Latn": "Editor, voice wali row ki recording chuni hui. Neeche [[action_change_voice]] par number 2 ke saath ghera hai."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "action_change_voice"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:20Z",
+    "inputs": "b89029d8a6b9dc3f"
+  }
+}

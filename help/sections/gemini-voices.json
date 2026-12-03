@@ -1,0 +1,113 @@
+{
+  "id": "gemini-voices",
+  "title": {
+    "en": "Use Gemini voices with your own key",
+    "hi": "अपनी key से Gemini आवाज़ें इस्तेमाल कीजिए",
+    "hi-Latn": "Apni key se Gemini awaazein use kariye"
+  },
+  "summary": {
+    "en": "Gemini voices sound more natural. Google makes them over the internet, with your own free key from Google AI Studio. Only the words of a Gemini voice item are sent to Google, never your recording.",
+    "hi": "Gemini आवाज़ें ज़्यादा असली लगती हैं। Google उन्हें इंटरनेट पर बनाता है, Google AI Studio की आपकी अपनी मुफ़्त key से। Google को सिर्फ़ Gemini आवाज़ वाले टुकड़े के शब्द भेजे जाते हैं, आपकी रिकॉर्डिंग कभी नहीं।",
+    "hi-Latn": "Gemini awaazein zyada asli lagti hain. Google unhe internet par banata hai, Google AI Studio ki aapki apni free key se. Google ko sirf Gemini awaaz wale tukde ke shabd bheje jaate hain, aapki recording kabhi nahi."
+  },
+  "keywords": {
+    "en": "gemini google api key ai studio natural voice online internet",
+    "hi": "Gemini गूगल API key AI Studio असली आवाज़ ऑनलाइन इंटरनेट",
+    "hi-Latn": "gemini google api key ai studio asli awaaz online internet"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In Settings, turn on [[settings_voice_change]] first, as in Turn on Change voice.",
+            "hi": "सेटिंग्स में पहले [[settings_voice_change]] चालू कीजिए, जैसे आवाज़ बदलना चालू करते समय।",
+            "hi-Latn": "Settings me pehle [[settings_voice_change]] chalu kariye, jaise awaaz badalna chalu karte time."
+          }
+        },
+        {
+          "text": {
+            "en": "Under it, tap [[settings_gemini_title]].",
+            "hi": "उसके नीचे [[settings_gemini_title]] दबाइए।",
+            "hi-Latn": "Uske neeche [[settings_gemini_title]] dabaiye."
+          },
+          "result": {
+            "en": "A box asks [[settings_gemini_notice_title]] and says what Google gets.",
+            "hi": "एक डिब्बा पूछेगा [[settings_gemini_notice_title]] और बताएगा कि Google को क्या मिलता है।",
+            "hi-Latn": "Ek dabba poochhega [[settings_gemini_notice_title]] aur batayega ki Google ko kya milta hai."
+          },
+          "image": "gemini-voices-switch"
+        },
+        {
+          "text": {
+            "en": "Read the box. The words of each Gemini voice go to Google over the internet. On Google's free tier, people at Google may read them, and Google may use them to improve its products. Google's terms say you must be 18 or older. If you agree, tap [[settings_gemini_agree]].",
+            "hi": "डिब्बा पढ़िए। हर Gemini आवाज़ के शब्द इंटरनेट से Google को जाते हैं। Google के मुफ़्त प्लान पर Google के लोग उन्हें पढ़ सकते हैं, और Google उन्हें अपनी चीज़ें बेहतर करने में इस्तेमाल कर सकता है। Google की शर्तों के अनुसार आपकी उम्र 18 या ज़्यादा होनी चाहिए। सहमत हों, तो [[settings_gemini_agree]] दबाइए।",
+            "hi-Latn": "Dabba padhiye. Har Gemini awaaz ke shabd internet se Google ko jaate hain. Google ke free plan par Google ke log unhe padh sakte hain, aur Google unhe apni cheezein behtar karne me use kar sakta hai. Google ki sharton ke hisaab se aapki umar 18 ya zyada honi chahiye. Sahmat hon, toh [[settings_gemini_agree]] dabaiye."
+          },
+          "result": {
+            "en": "[[settings_gemini_title]] turns on, and an empty box [[settings_gemini_key_label]] shows under it.",
+            "hi": "[[settings_gemini_title]] चालू हो जाएगा, और उसके नीचे [[settings_gemini_key_label]] का खाली खाना दिखेगा।",
+            "hi-Latn": "[[settings_gemini_title]] chalu ho jaayega, aur uske neeche [[settings_gemini_key_label]] ka khaali khaana dikhega."
+          },
+          "image": "gemini-voices-notice"
+        },
+        {
+          "text": {
+            "en": "Tap [[settings_gemini_get_key]].",
+            "hi": "[[settings_gemini_get_key]] दबाइए।",
+            "hi-Latn": "[[settings_gemini_get_key]] dabaiye."
+          },
+          "result": {
+            "en": "The browser opens Google AI Studio. Sign in with your Google account, make a key and copy it.",
+            "hi": "ब्राउज़र में Google AI Studio खुलेगा। अपने Google खाते से साइन इन कीजिए, एक key बनाइए और उसे कॉपी कीजिए।",
+            "hi-Latn": "Browser me Google AI Studio khulega. Apne Google account se sign in kariye, ek key banaiye aur use copy kariye."
+          },
+          "image": "gemini-voices-key"
+        },
+        {
+          "text": {
+            "en": "Come back to ClearMovie. Hold your finger on the box [[settings_gemini_key_label]], then tap [[\"Paste\"]] in the small menu.",
+            "hi": "ClearMovie पर लौटिए। [[settings_gemini_key_label]] वाले खाने पर उँगली रखे रहिए, फिर छोटे मेनू में [[\"चिपकाएँ\"]] या [[\"Paste\"]] दबाइए।",
+            "hi-Latn": "ClearMovie par lautiye. [[settings_gemini_key_label]] wale khaane par ungli rakhe rahiye, phir chhote menu me [[\"Paste\"]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[settings_gemini_key_save]].",
+            "hi": "[[settings_gemini_key_save]] दबाइए।",
+            "hi-Latn": "[[settings_gemini_key_save]] dabaiye."
+          },
+          "result": {
+            "en": "The box goes. ClearMovie keeps the key encrypted on this phone and shows only its last four characters.",
+            "hi": "खाना हट जाएगा। ClearMovie key को इस फ़ोन पर ताला लगाकर (encrypted) रखता है और सिर्फ़ उसके आख़िरी चार अक्षर दिखाता है।",
+            "hi-Latn": "Khaana hat jaayega. ClearMovie key ko is phone par encrypted rakhta hai aur sirf uske aakhri chaar akshar dikhata hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Now, when you choose a voice, the list has [[voice_group_gemini]], with two male and two female voices, such as [[voice_gemini_male]]. They say English and Hindi.",
+            "hi": "अब आवाज़ चुनते समय सूची में [[voice_group_gemini]] भी होगा, दो पुरुष और दो महिला आवाज़ों के साथ, जैसे [[voice_gemini_male]]। ये अंग्रेज़ी और हिंदी बोलती हैं।",
+            "hi-Latn": "Ab awaaz chunte time list me [[voice_group_gemini]] bhi hoga, do purush aur do mahila awaazon ke saath, jaise [[voice_gemini_male]]. Yeh English aur Hindi bolti hain."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Gemini voices need the internet, and a free key has limits. When Google asks to wait, ClearMovie counts down and tries again by itself; [[voice_work_stop]] ends the wait. When the day's limit is used up, ClearMovie says when it resets.",
+        "hi": "Gemini आवाज़ों को इंटरनेट चाहिए, और मुफ़्त key की सीमाएँ हैं। जब Google रुकने को कहे, तो ClearMovie उल्टी गिनती गिनकर अपने आप फिर कोशिश करता है; [[voice_work_stop]] इंतज़ार ख़त्म कर देता है। दिन की सीमा पूरी हो जाए, तो ClearMovie बताता है कि वह कब फिर शुरू होगी।",
+        "hi-Latn": "Gemini awaazon ko internet chahiye, aur free key ki seemayein hain. Jab Google rukne ko kahe, toh ClearMovie ulti ginti gin kar apne aap phir koshish karta hai; [[voice_work_stop]] intezaar khatam kar deta hai. Din ki seema poori ho jaaye, toh ClearMovie batata hai ki woh kab phir shuru hogi."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To stop using them, tap [[settings_gemini_title]] again to turn it off. To forget the key, tap [[settings_gemini_key_remove]] on its row, then [[action_remove]]. Voices you already made stay in your videos.",
+        "hi": "इन्हें बंद करना हो, तो [[settings_gemini_title]] फिर से दबाइए। key भुलानी हो, तो उसकी पंक्ति में [[settings_gemini_key_remove]] दबाइए, फिर [[action_remove]]। जो आवाज़ें आप बना चुके हैं, वे आपके वीडियो में रहेंगी।",
+        "hi-Latn": "Inhe band karna ho, toh [[settings_gemini_title]] phir se dabaiye. Key bhulani ho, toh uski row me [[settings_gemini_key_remove]] dabaiye, phir [[action_remove]]. Jo awaazein aap bana chuke hain, woh aapke videos me rahengi."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "source": "voices-typed",
+  "display": "screen",
+  "alt": {
+    "en": "The [[voice_type_words]] box with words typed in. The words are ringed, and [[voice_make]] is ringed with the number 7.",
+    "hi": "[[voice_type_words]] वाला डिब्बा, उसमें लिखे शब्द। शब्दों पर घेरा है, और [[voice_make]] पर नंबर 7 के साथ घेरा है।",
+    "hi-Latn": "[[voice_type_words]] wala dabba, usme likhe shabd. Shabdon par ghera hai, aur [[voice_make]] par number 7 ke saath ghera hai."
+  },
+  "marks": [
+    {
+      "n": 6,
+      "target": {
+        "string": "voice_typed_hint"
+      },
+      "box": true,
+      "side": {
+        "all": "none"
+      }
+    },
+    {
+      "target": {
+        "string": "voice_make"
+      },
+      "box": true
+    },
+    {
+      "n": 7,
+      "target": {
+        "string": "voice_make",
+        "area": "text"
+      },
+      "side": {
+        "all": "right"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:20Z",
+    "inputs": "d24e24c45d61f6d7"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "type-words",
+  "title": {
+    "en": "Type words for a voice to say",
+    "hi": "शब्द लिखिए, आवाज़ उन्हें बोलेगी",
+    "hi-Latn": "Shabd likhiye, awaaz unhe bolegi"
+  },
+  "summary": {
+    "en": "No need to speak: type what should be said, choose a voice, and ClearMovie puts the spoken words on the voice row, from the moment you choose.",
+    "hi": "बोलने की ज़रूरत नहीं: जो कहना है वह लिखिए, आवाज़ चुनिए, और ClearMovie बोले गए शब्द आपके चुने पल से आवाज़ वाली पंक्ति पर रख देगा।",
+    "hi-Latn": "Bolne ki zaroorat nahi: jo kehna hai woh likhiye, awaaz chuniye, aur ClearMovie bole gaye shabd aapke chune pal se voice wali row par rakh dega."
+  },
+  "keywords": {
+    "en": "type words text to speech say read aloud voice message",
+    "hi": "शब्द लिखें टाइप बोलना पढ़कर सुनाना आवाज़ संदेश",
+    "hi-Latn": "shabd likhein type bolna padhkar sunana awaaz message"
+  },
+  "blocks": [
+    {
+      "type": "note",
+      "text": {
+        "en": "First turn on [[settings_voice_change]] in Settings (see Turn on Change voice). You also need a voice row: add one as in Record your voice.",
+        "hi": "पहले सेटिंग्स में [[settings_voice_change]] चालू कीजिए (देखिए: आवाज़ बदलना चालू कीजिए)। आवाज़ वाली पंक्ति भी चाहिए: उसे वैसे ही जोड़िए जैसे अपनी आवाज़ रिकॉर्ड करते समय।",
+        "hi-Latn": "Pehle Settings me [[settings_voice_change]] chalu kariye (dekhiye: Awaaz badalna chalu kariye). Voice wali row bhi chahiye: use waise hi jodiye jaise apni awaaz record karte time."
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Find the moment where the words should start: put your finger on the rows and slide them sideways until the upright line across the rows is at that moment.",
+            "hi": "वह पल ढूँढिए जहाँ से शब्द शुरू होने चाहिए: पंक्तियों पर उँगली रखकर उन्हें दाएँ-बाएँ खिसकाइए, जब तक पंक्तियों के आर-पार खड़ी लाइन उस पल पर न आ जाए।",
+            "hi-Latn": "Woh pal dhoondhiye jahan se shabd shuru hone chahiye: rows par ungli rakh kar unhe right-left khiskaiye, jab tak rows ke aar-paar khadi line us pal par na aa jaaye."
+          }
+        },
+        {
+          "text": {
+            "en": "On the voice row, the row with a microphone [[icon:mic]] at its left, tap the plus [[icon:add]] at its right end.",
+            "hi": "माइक्रोफ़ोन [[icon:mic]] वाली पंक्ति के दाएँ सिरे पर प्लस [[icon:add]] दबाइए।",
+            "hi-Latn": "Microphone [[icon:mic]] wali row ke right side ke aakhir me plus [[icon:add]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens at the bottom.",
+            "hi": "नीचे एक डिब्बा खुलेगा।",
+            "hi-Latn": "Neeche ek dabba khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[voice_type_words]].",
+            "hi": "[[voice_type_words]] दबाइए।",
+            "hi-Latn": "[[voice_type_words]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[voice_type_words]], with [[voice_language_label]], [[voice_in_video]] and a box for the words.",
+            "hi": "एक डिब्बा खुलेगा: [[voice_type_words]], उसमें [[voice_language_label]], [[voice_in_video]] और शब्दों के लिए एक खाना होगा।",
+            "hi-Latn": "Ek dabba khulega: [[voice_type_words]], usme [[voice_language_label]], [[voice_in_video]] aur shabdon ke liye ek khaana hoga."
+          },
+          "image": "type-words-option"
+        },
+        {
+          "text": {
+            "en": "Tap [[voice_language_label]] and choose the language of the words: [[voice_language_english]] or [[voice_language_hindi]].",
+            "hi": "[[voice_language_label]] दबाइए और शब्दों की भाषा चुनिए: [[voice_language_english]] या [[voice_language_hindi]]।",
+            "hi-Latn": "[[voice_language_label]] dabaiye aur shabdon ki bhasha chuniye: [[voice_language_english]] ya [[voice_language_hindi]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[voice_in_video]] and choose a voice. The list has only the voices that speak that language.",
+            "hi": "[[voice_in_video]] दबाइए और आवाज़ चुनिए। सूची में सिर्फ़ वही आवाज़ें हैं जो वह भाषा बोलती हैं।",
+            "hi-Latn": "[[voice_in_video]] dabaiye aur awaaz chuniye. List me sirf wahi awaazein hain jo woh bhasha bolti hain."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the box [[voice_typed_hint]] and type the words. Type Hindi words in Hindi letters: the voice pack's voices read words in English letters as English.",
+            "hi": "[[voice_typed_hint]] वाले खाने पर दबाइए और शब्द लिखिए। हिंदी शब्द हिंदी अक्षरों में लिखिए: आवाज़ पैक की आवाज़ें अंग्रेज़ी अक्षरों में लिखे शब्दों को अंग्रेज़ी की तरह पढ़ती हैं।",
+            "hi-Latn": "[[voice_typed_hint]] wale khaane par dabaiye aur shabd likhiye. Hindi shabd Hindi (Devanagari) akshar me likhiye: awaaz pack ki awaazein English akshar me likhe shabdon ko English ki tarah padhti hain."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[voice_make]].",
+            "hi": "[[voice_make]] दबाइए।",
+            "hi-Latn": "[[voice_make]] dabaiye."
+          },
+          "result": {
+            "en": "[[voice_working_voice]] shows. Then the box closes, and the spoken words are a new item on the voice row, as long as they take to say.",
+            "hi": "[[voice_working_voice]] दिखेगा। फिर डिब्बा बंद हो जाएगा, और बोले गए शब्द आवाज़ वाली पंक्ति पर एक नए टुकड़े की तरह होंगे, उतने लंबे जितना उन्हें बोलने में लगता है।",
+            "hi-Latn": "[[voice_working_voice]] dikhega. Phir dabba band ho jaayega, aur bole gaye shabd voice wali row par ek naye tukde ki tarah honge, utne lambe jitna unhe bolne me lagta hai."
+          },
+          "image": "type-words-typed"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The first time you choose a voice from the voice pack, ClearMovie asks to download it (see Download the voice pack). If the list also has [[voice_group_phone]], those are your phone's own voices: they say typed words without the voice pack.",
+        "hi": "आवाज़ पैक की कोई आवाज़ पहली बार चुनने पर ClearMovie उसे डाउनलोड करने को पूछेगा (देखिए: आवाज़ पैक डाउनलोड कीजिए)। अगर सूची में [[voice_group_phone]] भी है, तो वे आपके फ़ोन की अपनी आवाज़ें हैं: वे आवाज़ पैक के बिना लिखे शब्द बोल देती हैं।",
+        "hi-Latn": "Awaaz pack ki koi awaaz pehli baar chunne par ClearMovie use download karne ko poochhega (dekhiye: Awaaz pack download kariye). Agar list me [[voice_group_phone]] bhi hai, toh woh aapke phone ki apni awaazein hain: woh awaaz pack ke bina likhe shabd bol deti hain."
+      }
+    }
+  ]
+}

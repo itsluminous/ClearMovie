@@ -1,0 +1,28 @@
+{
+  "source": "voices-storage",
+  "display": "detail",
+  "alt": {
+    "en": "Settings, at [[settings_section_storage]]: [[settings_storage_voice_pack]], [[settings_hindi_hd_title]] and [[settings_standard_hindi_title]]. The [[pack_download]] of [[settings_hindi_hd_title]] is ringed, with the number 3.",
+    "hi": "सेटिंग्स, [[settings_section_storage]] पर: [[settings_storage_voice_pack]], [[settings_hindi_hd_title]] और [[settings_standard_hindi_title]]। [[settings_hindi_hd_title]] के [[pack_download]] पर नंबर 3 के साथ घेरा है।",
+    "hi-Latn": "Settings, [[settings_section_storage]] par: [[settings_storage_voice_pack]], [[settings_hindi_hd_title]] aur [[settings_standard_hindi_title]]. [[settings_hindi_hd_title]] ke [[pack_download]] par number 3 ke saath ghera hai."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "pack_download"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.155,
+    "bottom": 0.835
+  },
+  "takenFrom": {
+    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:20Z",
+    "inputs": "dd62a778b9dc2367"
+  }
+}

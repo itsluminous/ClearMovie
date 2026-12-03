@@ -1,0 +1,27 @@
+{
+  "source": "voices-voice-list",
+  "display": "screen",
+  "alt": {
+    "en": "The list of voices, from [[voice_none]] to the American voices. [[voice_indian_female]] is ringed.",
+    "hi": "आवाज़ों की सूची, [[voice_none]] से अमेरिकी आवाज़ों तक। [[voice_indian_female]] पर घेरा है।",
+    "hi-Latn": "Awaazon ki list, [[voice_none]] se American awaazon tak. [[voice_indian_female]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 5,
+      "target": {
+        "string": "voice_indian_female"
+      },
+      "box": true,
+      "side": {
+        "all": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:20Z",
+    "inputs": "16c436a20ade0d2c"
+  }
+}

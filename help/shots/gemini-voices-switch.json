@@ -1,0 +1,27 @@
+{
+  "source": "voices-settings-on",
+  "display": "screen",
+  "alt": {
+    "en": "Settings, at [[settings_section_voice]]: [[settings_voice_change]] is on. [[settings_gemini_title]], off, is ringed.",
+    "hi": "सेटिंग्स, [[settings_section_voice]] पर: [[settings_voice_change]] चालू है। [[settings_gemini_title]], जो बंद है, उस पर घेरा है।",
+    "hi-Latn": "Settings, [[settings_section_voice]] par: [[settings_voice_change]] chalu hai. [[settings_gemini_title]], jo band hai, us par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "settings_gemini_title"
+      },
+      "box": true,
+      "side": {
+        "all": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
+    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
+    "taken": "2026-12-03T12:20Z",
+    "inputs": "8b47cdbfe93751a8"
+  }
+}
