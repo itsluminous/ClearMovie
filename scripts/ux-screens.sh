@@ -23,7 +23,10 @@
 # (progress, then done) runs only for the configs in $UX_EXPORT_CONFIGS
 # (default "base dark w320f20hl"); the others show the sheet's states as
 # stand-ins. UX_ONLY=caption,panel-transition takes only the states whose
-# names start with those words.
+# names start with those words. UX_TESTS="UxTour#tour help.SoundShots#tour"
+# runs those test methods (classes under com.itsluminous.clearmovie.ui)
+# instead of UxTour's two. Beside each picture, <name>.nodes.json lists what
+# the screen showed as text, with bounds (ScreenNodes, for help-annotate.py).
 set -euo pipefail
 
 : "${ANDROID_SERIAL:?set ANDROID_SERIAL to the device to use}"
@@ -120,10 +123,10 @@ for config in "${configs[@]}"; do
   dynarg=$([ "$colours" = dyn ] && echo true || echo false)
   exportarg=false
   for e in ${UX_EXPORT_CONFIGS:-base dark w320f20hl}; do [ "$e" = "$name" ] && exportarg=true; done
-  for method in tour stateless; do
+  for test in ${UX_TESTS:-UxTour#tour UxTour#stateless}; do
     limited "$adb" -s "$ANDROID_SERIAL" shell am instrument -w -e uxtour "$name" -e uxdyn "$dynarg" -e uxexport "$exportarg" \
       ${UX_ONLY:+-e uxonly "$UX_ONLY"} \
-      -e class "com.itsluminous.clearmovie.ui.UxTour#$method" "$runner" | tr -d '\r' | tail -3 || echo "$name $method: gave up or failed"
+      -e class "com.itsluminous.clearmovie.ui.$test" "$runner" | tr -d '\r' | tail -3 || echo "$name $test: gave up or failed"
   done
   rm -rf "${out:?}/$name"
   d pull "$files/ux/$name" "$out/$name" >/dev/null || echo "no pictures for $name"

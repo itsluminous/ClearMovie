@@ -200,6 +200,9 @@ class UxTour {
         // Half size: still sharp enough to judge, and a whole run stays small on disk.
         val bitmap = Bitmap.createScaledBitmap(full, full.width / 2, full.height / 2, true)
         File(out, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // The screen as text, for the help pictures' marks (scripts/help-annotate.py).
+        runCatching { ScreenNodes.write(automation, File(out, "$name.nodes.json"), full.width, full.height, 0.5f) }
+            .onFailure { Log.w(TAG, "no screen nodes for $name", it) }
         manifest += "$name.png\t$what"
     }
 
