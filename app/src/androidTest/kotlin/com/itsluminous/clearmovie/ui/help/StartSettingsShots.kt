@@ -37,8 +37,9 @@ import java.io.File
 /**
  * The help's pictures for Getting started and Settings that UxTour does not
  * take: Home as a new install opens it, with no presets and no videos yet
- * (help/sections/first-open.json), and Settings scrolled to Storage and About
- * (help/sections/storage.json, about.json).
+ * (help/sections/first-open.json), Home with a preset ready
+ * (help/sections/home-screen.json, app-language.json), and Settings scrolled
+ * to Storage and About (help/sections/storage.json, about.json).
  *
  * Runs only when asked, as UxTour does: `-e uxtour <config>`, the folder the
  * pictures go to (`files/ux/<config>/`). `scripts/help-shots.sh` runs it with
@@ -141,26 +142,30 @@ class StartSettingsShots {
     fun settings() {
         assumeTrue("the help's pictures are taken only when asked", prepare())
         val settingsButton = hasContentDescription(context.getString(R.string.action_settings))
+        val names = listOf("start-home", "start-settings-about").filter { name -> only == null || only.any { name.startsWith(it) } }
+        if (names.isEmpty()) return
         // On a busy host a launch can lose its window focus for a while: start again from a new launch, a few times.
-        val name = "start-settings-about"
-        if (only != null && only.none { name.startsWith(it) }) return
         var failure: Throwable? = null
         for (attempt in 1..SETTINGS_TRIES) {
             val reached =
                 runCatching {
                     ActivityScenario.launch(MainActivity::class.java).use {
-                        openSettingsAtAbout(settingsButton)
-                        shot(name, "Settings scrolled to Storage and About")
+                        goHome(settingsButton)
+                        if ("start-home" in names) shot("start-home", "Home with a preset ready and a video, at the top")
+                        if ("start-settings-about" in names) {
+                            openSettingsAtAbout(settingsButton)
+                            shot("start-settings-about", "Settings scrolled to Storage and About")
+                        }
                     }
                 }
             failure = reached.exceptionOrNull() ?: return
-            Log.w(TAG, "try $attempt of $name failed", failure)
+            Log.w(TAG, "try $attempt of the Home and Settings pictures failed", failure)
         }
-        manifest += "$name.png\tFAILED: ${failure?.javaClass?.simpleName}: ${failure?.message?.lineSequence()?.firstOrNull()}"
+        manifest += "start-home.png\tFAILED: ${failure?.javaClass?.simpleName}: ${failure?.message?.lineSequence()?.firstOrNull()}"
     }
 
-    /** From a launch to Settings scrolled to its end: Storage and About. */
-    private fun openSettingsAtAbout(settingsButton: SemanticsMatcher) {
+    /** From a launch to Home, its cards shown. */
+    private fun goHome(settingsButton: SemanticsMatcher) {
         // The editor may reopen at launch (the last video was open), even after Home showed: go back to Home.
         repeat(LAUNCH_TRIES) {
             compose.waitUntil(LONG_TIMEOUT_MS) { exists(settingsButton) || exists(hasTestTag(EDITOR_TIMELINE_TAG)) }
@@ -169,7 +174,14 @@ class StartSettingsShots {
                 compose.waitForIdle()
             }
         }
-        compose.waitUntil(LONG_TIMEOUT_MS) { exists(settingsButton) && exists(hasTestTag(HOME_LIST_TAG)) }
+        compose.waitUntil(LONG_TIMEOUT_MS) {
+            exists(settingsButton) && exists(hasTestTag(HOME_LIST_TAG)) && exists(hasTestTag(BLANK_TAG)) &&
+                exists(hasText(context.getString(R.string.preset_event_frame_name)))
+        }
+    }
+
+    /** From Home to Settings scrolled to its end: Storage and About. */
+    private fun openSettingsAtAbout(settingsButton: SemanticsMatcher) {
         compose.onNode(settingsButton).performClick()
         compose.waitUntil(TIMEOUT_MS) { exists(hasTestTag(SETTINGS_LIST_TAG)) }
         // Storage waits for its sizes: the version row, at the very end, comes after them.
