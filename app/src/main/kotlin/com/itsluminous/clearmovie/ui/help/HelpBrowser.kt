@@ -196,7 +196,13 @@ class HelpBrowser(
         override fun shouldInterceptRequest(
             view: WebView,
             request: WebResourceRequest,
-        ): WebResourceResponse? = if (HelpPages.allowsRequest(request.url.toString())) null else refused()
+        ): WebResourceResponse? {
+            if (HelpPages.allowsRequest(request.url.toString())) return null
+            // A refused page: say so here, as older web views (Android 10) report no HTTP error for an
+            // answer the app gave, and would leave the screen blank. This runs off the main thread.
+            if (request.isForMainFrame) view.post { fail() }
+            return refused()
+        }
 
         override fun onPageStarted(
             view: WebView,
