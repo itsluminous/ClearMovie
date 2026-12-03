@@ -1,0 +1,93 @@
+{
+  "id": "about",
+  "title": {
+    "en": "See which version you have, and send crash details",
+    "hi": "देखिए आपके पास कौन-सा वर्शन है, और क्रैश की जानकारी भेजिए",
+    "hi-Latn": "Dekhiye aapke paas kaun sa version hai, aur crash ki jaankari bhejiye"
+  },
+  "summary": {
+    "en": "The end of Settings says which version of ClearMovie is on your phone. If ClearMovie ever closed by itself, it also offers to send the details to whoever helps you with it.",
+    "hi": "सेटिंग्स के आख़िर में लिखा होता है कि आपके फ़ोन पर ClearMovie का कौन-सा वर्शन है। अगर ClearMovie कभी अपने आप बंद हुआ हो, तो वहीं उसकी जानकारी उस व्यक्ति को भेजने का विकल्प भी होता है जो ClearMovie में आपकी मदद करता है।",
+    "hi-Latn": "Settings ke aakhir me likha hota hai ki aapke phone par ClearMovie ka kaun sa version hai. Agar ClearMovie kabhi apne aap band hua ho, toh wahin uski jaankari us person ko bhejne ka option bhi hota hai jo ClearMovie me aapki madad karta hai."
+  },
+  "keywords": {
+    "en": "about version number update github crash closed report bug problem details",
+    "hi": "जानकारी वर्शन अपडेट क्रैश बंद रिपोर्ट समस्या",
+    "hi-Latn": "jaankari version update github crash band report problem"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, tap the gear [[icon:settings]] at the top right.",
+            "hi": "होम पर ऊपर दाईं तरफ़ सेटिंग्स का निशान [[icon:settings]] दबाइए।",
+            "hi-Latn": "Home par upar right side me Settings ka nishaan [[icon:settings]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the screen and slide it up to the end, to [[settings_section_about]]. There, a line says “Version” and a number: that is the version you have.",
+            "hi": "उँगली स्क्रीन पर रखकर आख़िर तक ऊपर की ओर खिसकाइए, [[settings_section_about]] तक। वहाँ एक लाइन पर “वर्शन” और एक नंबर लिखा है: यही आपका वर्शन है।",
+            "hi-Latn": "Ungli screen par rakh kar aakhir tak upar ki taraf khiskaiye, [[settings_section_about]] tak. Wahan ek line par “Version” aur ek number likha hai: yahi aapka version hai."
+          },
+          "image": "about-version"
+        },
+        {
+          "text": {
+            "en": "To see ClearMovie's page on the internet, where new versions come out, tap the version line. Under the version it says [[settings_version_link]].",
+            "hi": "इंटरनेट पर ClearMovie का पेज देखने के लिए, जहाँ नए वर्शन आते हैं, वर्शन वाली लाइन दबाइए। वर्शन के नीचे [[settings_version_link]] लिखा है।",
+            "hi-Latn": "Internet par ClearMovie ka page dekhne ke liye, jahan naye versions aate hain, version wali line dabaiye. Version ke neeche [[settings_version_link]] likha hai."
+          },
+          "result": {
+            "en": "The page opens in the phone's web browser. ClearMovie itself does not go online for it. If the phone has no web browser, ClearMovie says so.",
+            "hi": "पेज फ़ोन के वेब ब्राउज़र में खुलेगा। इसके लिए ClearMovie ख़ुद इंटरनेट पर नहीं जाता। अगर फ़ोन में कोई वेब ब्राउज़र नहीं है, तो ClearMovie यह बता देगा।",
+            "hi-Latn": "Page phone ke web browser me khulega. Iske liye ClearMovie khud internet par nahi jaata. Agar phone me koi web browser nahi hai, toh ClearMovie yeh bata dega."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "about-crash-details",
+      "title": {
+        "en": "Send the details after ClearMovie closed by itself",
+        "hi": "ClearMovie अपने आप बंद हो जाए, तो उसकी जानकारी भेजिए",
+        "hi-Latn": "ClearMovie apne aap band ho jaaye, toh uski jaankari bhejiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "If ClearMovie closed unexpectedly, [[settings_section_about]] shows [[settings_crash_share]] first, with the day and time it happened. Tap [[settings_crash_share]].",
+            "hi": "अगर ClearMovie अचानक बंद हुआ था, तो [[settings_section_about]] में सबसे पहले [[settings_crash_share]] दिखेगा, साथ में वह दिन और समय जब ऐसा हुआ। [[settings_crash_share]] दबाइए।",
+            "hi-Latn": "Agar ClearMovie achanak band hua tha, toh [[settings_section_about]] me sabse pehle [[settings_crash_share]] dikhega, saath me woh din aur samay jab aisa hua. [[settings_crash_share]] dabaiye."
+          },
+          "result": {
+            "en": "A list of apps opens.",
+            "hi": "ऐप्स की एक सूची खुलेगी।",
+            "hi-Latn": "Apps ki ek list khulegi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the app to send it with, such as [[\"WhatsApp\"]] or your email, and send it to the person who helps you with ClearMovie.",
+            "hi": "जिस ऐप से भेजना है उसे दबाइए, जैसे [[\"WhatsApp\"]] या आपका ईमेल, और उस व्यक्ति को भेजिए जो ClearMovie में आपकी मदद करता है।",
+            "hi-Latn": "Jis app se bhejna hai use dabaiye, jaise [[\"WhatsApp\"]] ya aapka email, aur us person ko bhejiye jo ClearMovie me aapki madad karta hai."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The details are a technical report for the person who fixes ClearMovie: the ClearMovie and Android versions, the phone's model, and what ClearMovie was doing when it closed. Your photos and videos are not in it. Nothing is sent unless you share it yourself. Once ClearMovie is updated to a new version, the line no longer shows.",
+        "hi": "यह जानकारी ClearMovie ठीक करने वाले के लिए एक तकनीकी रिपोर्ट है: ClearMovie और Android के वर्शन, फ़ोन का मॉडल, और बंद होते समय ClearMovie क्या कर रहा था। आपकी फ़ोटो और वीडियो इसमें नहीं होते। जब तक आप ख़ुद शेयर न करें, कुछ नहीं भेजा जाता। ClearMovie का नया वर्शन आने पर यह लाइन नहीं दिखती।",
+        "hi-Latn": "Yeh jaankari ClearMovie theek karne wale ke liye ek technical report hai: ClearMovie aur Android ke version, phone ka model, aur band hote samay ClearMovie kya kar raha tha. Aapki photos aur videos isme nahi hote. Jab tak aap khud share na karein, kuch nahi bheja jaata. ClearMovie ka naya version aane par yeh line nahi dikhti."
+      }
+    }
+  ]
+}

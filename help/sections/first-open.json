@@ -1,0 +1,120 @@
+{
+  "id": "first-open",
+  "title": {
+    "en": "Open ClearMovie for the first time",
+    "hi": "ClearMovie पहली बार खोलिए",
+    "hi-Latn": "ClearMovie pehli baar kholiye"
+  },
+  "summary": {
+    "en": "Find ClearMovie on your phone and open it. Before it first opens your photos and videos, ClearMovie asks you to let it see them.",
+    "hi": "अपने फ़ोन पर ClearMovie ढूँढिए और खोलिए। आपकी फ़ोटो और वीडियो पहली बार खोलने से पहले ClearMovie उन्हें देखने की अनुमति माँगता है।",
+    "hi-Latn": "Apne phone par ClearMovie dhoondhiye aur kholiye. Aapki photos aur videos pehli baar kholne se pehle ClearMovie unhe dekhne ki permission maangta hai."
+  },
+  "keywords": {
+    "en": "start begin install icon launch permission allow access gallery photos first time",
+    "hi": "शुरू इंस्टॉल आइकन अनुमति परमिशन गैलरी फ़ोटो पहली बार",
+    "hi-Latn": "shuru install icon permission allow gallery photos pehli baar"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On your phone, find the ClearMovie icon. It is on the phone's home screen, or in the list of all apps that opens when you slide up from the bottom of the home screen.",
+            "hi": "अपने फ़ोन पर ClearMovie का आइकन ढूँढिए। यह फ़ोन की होम स्क्रीन पर होगा, या सभी ऐप्स की सूची में, जो होम स्क्रीन पर नीचे से ऊपर की ओर खिसकाने पर खुलती है।",
+            "hi-Latn": "Apne phone par ClearMovie ka icon dhoondhiye. Yeh phone ki home screen par hoga, ya saare apps ki list me, jo home screen par neeche se upar ki taraf khiskane par khulti hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the ClearMovie icon.",
+            "hi": "ClearMovie का आइकन दबाइए।",
+            "hi-Latn": "ClearMovie ka icon dabaiye."
+          },
+          "result": {
+            "en": "ClearMovie opens at its Home screen: [[home_new_video]] at the top, and [[home_my_videos]] below it. Until you make a video, it says [[home_empty_title]].",
+            "hi": "ClearMovie अपनी होम स्क्रीन पर खुलेगा: ऊपर [[home_new_video]], और उसके नीचे [[home_my_videos]]। जब तक आप कोई वीडियो नहीं बनाते, वहाँ [[home_empty_title]] लिखा रहेगा।",
+            "hi-Latn": "ClearMovie apni Home screen par khulega: upar [[home_new_video]], aur uske neeche [[home_my_videos]]. Jab tak aap koi video nahi banate, wahan [[home_empty_title]] likha rahega."
+          },
+          "image": "first-open-home"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "When ClearMovie is new on the phone it has no presets yet, so it shows only [[preset_new]] and [[home_start_blank]]. What each part of Home does is in “What is on the Home screen”.",
+        "hi": "जब ClearMovie फ़ोन पर नया होता है, उसमें अभी कोई प्रीसेट नहीं होता, इसलिए वह सिर्फ़ [[preset_new]] और [[home_start_blank]] दिखाता है। होम स्क्रीन पर क्या-क्या है, यह “होम स्क्रीन पर क्या है” में बताया गया है।",
+        "hi-Latn": "Jab ClearMovie phone par naya hota hai, usme abhi koi preset nahi hota, isliye woh sirf [[preset_new]] aur [[home_start_blank]] dikhata hai. Home screen par kya-kya hai, yeh “Home screen par kya hai” me bataya gaya hai."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "first-open-allow-photos",
+      "title": {
+        "en": "Let ClearMovie see your photos and videos",
+        "hi": "ClearMovie को अपनी फ़ोटो और वीडियो देखने दीजिए",
+        "hi-Latn": "ClearMovie ko apni photos aur videos dekhne dijiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Start your first video: on Home, tap a preset, or tap [[home_start_blank]]. “Make a video” tells you what comes next.",
+            "hi": "अपना पहला वीडियो शुरू कीजिए: होम पर कोई प्रीसेट दबाइए, या [[home_start_blank]] दबाइए। आगे क्या आता है, यह “वीडियो बनाइए” में बताया गया है।",
+            "hi-Latn": "Apna pehla video shuru kariye: Home par koi preset dabaiye, ya [[home_start_blank]] dabaiye. Aage kya aata hai, yeh “Video banaiye” me bataya gaya hai."
+          },
+          "result": {
+            "en": "Before ClearMovie opens your photos, it shows [[media_access_title]].",
+            "hi": "आपकी फ़ोटो खोलने से पहले ClearMovie [[media_access_title]] दिखाएगा।",
+            "hi-Latn": "Aapki photos kholne se pehle ClearMovie [[media_access_title]] dikhayega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[media_access_continue]] at the bottom.",
+            "hi": "नीचे [[media_access_continue]] दबाइए।",
+            "hi-Latn": "Neeche [[media_access_continue]] dabaiye."
+          },
+          "result": {
+            "en": "Android asks whether ClearMovie may see your photos and videos.",
+            "hi": "Android पूछेगा कि क्या ClearMovie आपकी फ़ोटो और वीडियो देख सकता है।",
+            "hi-Latn": "Android poochega ki kya ClearMovie aapki photos aur videos dekh sakta hai."
+          },
+          "image": "first-open-explainer"
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Allow all\"]]. On some phones the button says [[\"Allow\"]], and on a phone set to Hindi, Android shows it in Hindi.",
+            "hi": "[[\"Allow all\"]] दबाइए। कुछ फ़ोन पर इस बटन पर [[\"Allow\"]] लिखा होता है, और जिस फ़ोन की भाषा हिंदी है, उस पर Android इसे हिंदी में दिखाता है।",
+            "hi-Latn": "[[\"Allow all\"]] dabaiye. Kuch phones par is button par [[\"Allow\"]] likha hota hai, aur jis phone ki bhasha Hindi hai, us par Android ise Hindi me dikhata hai."
+          },
+          "result": {
+            "en": "Your photos and videos open, for you to choose from.",
+            "hi": "आपकी फ़ोटो और वीडियो खुल जाएँगी, ताकि आप उनमें से चुन सकें।",
+            "hi-Latn": "Aapki photos aur videos khul jayengi, taaki aap unme se chun sakein."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "ClearMovie asks so that it can use your photos and videos where they are, without making copies. They stay on your phone: ClearMovie never sends them anywhere. If you tap [[media_access_not_now]], ClearMovie asks again the next time. If you do not allow all, you can still choose photos and videos, but ClearMovie may have to copy some of them, which uses more space on your phone.",
+        "hi": "ClearMovie इसलिए पूछता है ताकि वह आपकी फ़ोटो और वीडियो वहीं से इस्तेमाल कर सके जहाँ वे हैं, उनकी कॉपी बनाए बिना। वे आपके फ़ोन पर ही रहती हैं: ClearMovie उन्हें कहीं नहीं भेजता। अगर आप [[media_access_not_now]] दबाते हैं, तो ClearMovie अगली बार फिर पूछेगा। अगर आप सबकी अनुमति नहीं देते, तब भी आप फ़ोटो और वीडियो चुन सकते हैं, पर ClearMovie को उनमें से कुछ की कॉपी बनानी पड़ सकती है, जिससे फ़ोन में ज़्यादा जगह लगेगी।",
+        "hi-Latn": "ClearMovie isliye poochta hai taaki woh aapki photos aur videos wahin se use kar sake jahan woh hain, unki copy banaye bina. Woh aapke phone par hi rehti hain: ClearMovie unhe kahin nahi bhejta. Agar aap [[media_access_not_now]] dabate hain, toh ClearMovie agli baar phir poochega. Agar aap sabki permission nahi dete, tab bhi aap photos aur videos chun sakte hain, par ClearMovie ko unme se kuch ki copy banani pad sakti hai, jisse phone me zyada jagah lagegi."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If you tapped [[\"Don't allow\"]], ClearMovie shows [[media_access_denied_title]] the next time, with [[media_access_try_again]] to ask once more. The chapter “If something goes wrong” says what to do if Android no longer asks.",
+        "hi": "अगर आपने [[\"Don't allow\"]] दबाया था, तो अगली बार ClearMovie [[media_access_denied_title]] दिखाएगा, साथ में [[media_access_try_again]], ताकि फिर से पूछा जा सके। अगर Android अब नहीं पूछता, तो क्या करें, यह “अगर कुछ गड़बड़ हो जाए” अध्याय में बताया गया है।",
+        "hi-Latn": "Agar aapne [[\"Don't allow\"]] dabaya tha, toh agli baar ClearMovie [[media_access_denied_title]] dikhayega, saath me [[media_access_try_again]], taaki phir se poocha ja sake. Agar Android ab nahi poochta, toh kya karein, yeh “Agar kuch gadbad ho jaaye” chapter me bataya gaya hai."
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "theme",
+  "title": {
+    "en": "Choose light or dark",
+    "hi": "हल्का या गहरा रंग चुनिए",
+    "hi-Latn": "Light ya dark chuniye"
+  },
+  "summary": {
+    "en": "ClearMovie can show dark letters on a light background, or light letters on a dark one, which is gentler on the eyes at night.",
+    "hi": "ClearMovie हल्की पृष्ठभूमि पर गहरे अक्षर दिखा सकता है, या गहरी पृष्ठभूमि पर हल्के अक्षर, जो रात में आँखों को कम चुभते हैं।",
+    "hi-Latn": "ClearMovie light background par dark letters dikha sakta hai, ya dark background par light letters, jo raat me aankhon ko kam chubhte hain."
+  },
+  "keywords": {
+    "en": "theme dark mode light mode night colours colors wallpaper black white",
+    "hi": "थीम डार्क मोड रात रंग वॉलपेपर काला सफ़ेद",
+    "hi-Latn": "theme dark mode light raat colours wallpaper kala safed"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, tap the gear [[icon:settings]] at the top right.",
+            "hi": "होम पर ऊपर दाईं तरफ़ सेटिंग्स का निशान [[icon:settings]] दबाइए।",
+            "hi-Latn": "Home par upar right side me Settings ka nishaan [[icon:settings]] dabaiye."
+          },
+          "result": {
+            "en": "[[settings_title]] opens, with [[settings_section_theme]] at the top.",
+            "hi": "[[settings_title]] खुलेगा, सबसे ऊपर [[settings_section_theme]] के साथ।",
+            "hi-Latn": "[[settings_title]] khulega, sabse upar [[settings_section_theme]] ke saath."
+          }
+        },
+        {
+          "text": {
+            "en": "Under [[settings_section_theme]], tap [[theme_light]] or [[theme_dark]]. [[theme_system]], the choice ClearMovie starts with, turns dark when your phone does, for example at night if the phone is set to.",
+            "hi": "[[settings_section_theme]] के नीचे [[theme_light]] या [[theme_dark]] दबाइए। [[theme_system]], जिससे ClearMovie शुरू होता है, तब गहरा होता है जब आपका फ़ोन गहरे रंग में होता है, जैसे रात में, अगर फ़ोन में ऐसा चुना हो।",
+            "hi-Latn": "[[settings_section_theme]] ke neeche [[theme_light]] ya [[theme_dark]] dabaiye. [[theme_system]], jisse ClearMovie shuru hota hai, tab dark hota hai jab aapka phone dark me hota hai, jaise raat me, agar phone me aisa chuna ho."
+          },
+          "result": {
+            "en": "ClearMovie changes at once.",
+            "hi": "ClearMovie उसी समय बदल जाएगा।",
+            "hi-Latn": "ClearMovie usi samay badal jayega."
+          },
+          "image": "theme-choose"
+        },
+        {
+          "text": {
+            "en": "[[settings_dynamic_color]] takes ClearMovie's colours from your phone's wallpaper. When ClearMovie is new on the phone, it is on. To use ClearMovie's own colours instead, tap it so that its switch is off, as in the picture. Tap it again to turn it back on.",
+            "hi": "[[settings_dynamic_color]] ClearMovie के रंग आपके फ़ोन के वॉलपेपर से लेता है। जब ClearMovie फ़ोन पर नया होता है, यह चालू होता है। इसकी जगह ClearMovie के अपने रंग चाहिए, तो इसे दबाइए, ताकि इसका स्विच बंद हो जाए, जैसे तस्वीर में है। फिर से चालू करने के लिए इसे दोबारा दबाइए।",
+            "hi-Latn": "[[settings_dynamic_color]] ClearMovie ke colours aapke phone ke wallpaper se leta hai. Jab ClearMovie phone par naya hota hai, yeh on hota hai. Iski jagah ClearMovie ke apne colours chahiye, toh ise dabaiye, taaki iska switch off ho jaaye, jaise tasveer me hai. Phir se on karne ke liye ise dobara dabaiye."
+          },
+          "image": "theme-wallpaper"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[settings_dynamic_color]] needs Android 12 or newer. On an older phone it says [[settings_dynamic_color_unavailable]] and cannot be turned on.",
+        "hi": "[[settings_dynamic_color]] के लिए Android 12 या उससे नया चाहिए। पुराने फ़ोन पर वहाँ [[settings_dynamic_color_unavailable]] लिखा होता है और वह चालू नहीं होता।",
+        "hi-Latn": "[[settings_dynamic_color]] ke liye Android 12 ya usse naya chahiye. Purane phone par wahan [[settings_dynamic_color_unavailable]] likha hota hai aur woh on nahi hota."
+      }
+    }
+  ]
+}

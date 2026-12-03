@@ -1,0 +1,77 @@
+{
+  "id": "home-screen",
+  "title": {
+    "en": "What is on the Home screen",
+    "hi": "होम स्क्रीन पर क्या है",
+    "hi-Latn": "Home screen par kya hai"
+  },
+  "summary": {
+    "en": "Home is where ClearMovie opens. From here you start a new video, carry on with one you made, or open Settings.",
+    "hi": "ClearMovie होम स्क्रीन पर खुलता है। यहाँ से आप नया वीडियो शुरू करते हैं, बनाए हुए वीडियो पर आगे काम करते हैं, या सेटिंग्स खोलते हैं।",
+    "hi-Latn": "ClearMovie Home screen par khulta hai. Yahan se aap naya video shuru karte hain, banaye hue video par aage kaam karte hain, ya Settings kholte hain."
+  },
+  "keywords": {
+    "en": "home main screen start presets cards my videos open settings gear edit pencil",
+    "hi": "होम मुख्य स्क्रीन प्रीसेट मेरे वीडियो सेटिंग्स बदलें",
+    "hi-Latn": "home main screen presets mere videos settings edit"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "At the top right is the gear [[icon:settings]], for [[action_settings]]. Tap it to change ClearMovie's language or colours, to turn on Change voice, or to see how much space ClearMovie uses.",
+            "hi": "ऊपर दाईं तरफ़ सेटिंग्स का निशान [[icon:settings]] है, [[action_settings]] के लिए। ClearMovie की भाषा या रंग बदलने, आवाज़ बदलना चालू करने, या यह देखने के लिए कि ClearMovie कितनी जगह लेता है, इसे दबाइए।",
+            "hi-Latn": "Upar right side me Settings ka nishaan [[icon:settings]] hai, [[action_settings]] ke liye. ClearMovie ki bhasha ya colours badalne, awaaz badalna on karne, ya yeh dekhne ke liye ki ClearMovie kitni jagah leta hai, ise dabaiye."
+          },
+          "image": "home-screen-top"
+        },
+        {
+          "text": {
+            "en": "Under [[home_new_video]], each preset has a card with its name. Tap a preset's card to make a video with its intro, frame and ending. [[home_preset_ready]] under the name means its files are all there. [[home_preset_needs_setup]], or a line saying files are missing, means it needs its files chosen first: tap the card and ClearMovie shows what to do.",
+            "hi": "[[home_new_video]] के नीचे हर प्रीसेट का एक कार्ड है, उसके नाम के साथ। उसके इंट्रो, फ़्रेम और अंत के साथ वीडियो बनाने के लिए प्रीसेट का कार्ड दबाइए। नाम के नीचे [[home_preset_ready]] का मतलब है कि उसकी सारी फ़ाइलें मौजूद हैं। [[home_preset_needs_setup]], या फ़ाइलें न मिलने वाली लाइन, का मतलब है कि पहले उसकी फ़ाइलें चुननी होंगी: कार्ड दबाइए, ClearMovie बताएगा कि क्या करना है।",
+            "hi-Latn": "[[home_new_video]] ke neeche har preset ka ek card hai, uske naam ke saath. Uske intro, frame aur ending ke saath video banane ke liye preset ka card dabaiye. Naam ke neeche [[home_preset_ready]] ka matlab hai ki uski saari files maujood hain. [[home_preset_needs_setup]], ya files na milne wali line, ka matlab hai ki pehle uski files chunni hongi: card dabaiye, ClearMovie batayega ki kya karna hai."
+          }
+        },
+        {
+          "text": {
+            "en": "To change a preset, tap the pencil button on the right of its card.",
+            "hi": "प्रीसेट बदलने के लिए उसके कार्ड पर दाईं तरफ़ पेंसिल वाला बटन दबाइए।",
+            "hi-Latn": "Preset badalne ke liye uske card par right side me pencil wala button dabaiye."
+          },
+          "image": "home-screen-edit"
+        },
+        {
+          "text": {
+            "en": "Below the presets are two more cards. If you can't see them, put your finger on the screen and slide it up. [[home_start_blank]] makes a video from only your photos and videos. [[preset_new]] makes a preset of your own, with your own intro, frame and ending.",
+            "hi": "प्रीसेट के नीचे दो और कार्ड हैं। न दिखें, तो उँगली स्क्रीन पर रखकर ऊपर की ओर खिसकाइए। [[home_start_blank]] सिर्फ़ आपकी फ़ोटो और वीडियो से वीडियो बनाता है। [[preset_new]] आपका अपना प्रीसेट बनाता है, आपके अपने इंट्रो, फ़्रेम और अंत के साथ।",
+            "hi-Latn": "Presets ke neeche do aur cards hain. Na dikhein, toh ungli screen par rakh kar upar ki taraf khiskaiye. [[home_start_blank]] sirf aapki photos aur videos se video banata hai. [[preset_new]] aapka apna preset banata hai, aapke apne intro, frame aur ending ke saath."
+          },
+          "image": "home-screen-end"
+        },
+        {
+          "text": {
+            "en": "Under [[home_my_videos]] are the videos you have made, each with its name and the day you last changed it. Tap a video's card to open it and carry on.",
+            "hi": "[[home_my_videos]] के नीचे आपके बनाए वीडियो हैं, हर एक अपने नाम और उस दिन के साथ जब आपने उसे आख़िरी बार बदला। किसी वीडियो पर आगे काम करने के लिए उसका कार्ड दबाइए।",
+            "hi-Latn": "[[home_my_videos]] ke neeche aapke banaye videos hain, har ek apne naam aur us din ke saath jab aapne use aakhri baar badla. Kisi video par aage kaam karne ke liye uska card dabaiye."
+          },
+          "result": {
+            "en": "The video opens as you left it. ClearMovie saves your changes as you go, so there is nothing to save before you leave.",
+            "hi": "वीडियो वैसा ही खुलेगा जैसा आपने छोड़ा था। ClearMovie आपके बदलाव साथ-साथ सेव करता रहता है, इसलिए बाहर जाने से पहले कुछ सेव नहीं करना होता।",
+            "hi-Latn": "Video waisa hi khulega jaisa aapne chhoda tha. ClearMovie aapke badlaav saath-saath save karta rehta hai, isliye bahar jaane se pehle kuch save nahi karna hota."
+          },
+          "image": "home-screen-videos"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A video you made stays in [[home_my_videos]] even after you save it to the gallery, so you can change it and save it again later.",
+        "hi": "आपका बनाया वीडियो गैलरी में सेव करने के बाद भी [[home_my_videos]] में रहता है, ताकि आप उसे बाद में बदलकर फिर से सेव कर सकें।",
+        "hi-Latn": "Aapka banaya video gallery me save karne ke baad bhi [[home_my_videos]] me rehta hai, taaki aap use baad me badal kar phir se save kar sakein."
+      }
+    }
+  ]
+}

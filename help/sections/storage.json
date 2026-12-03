@@ -1,0 +1,184 @@
+{
+  "id": "storage",
+  "title": {
+    "en": "See how much space ClearMovie uses, and free some",
+    "hi": "देखिए ClearMovie कितनी जगह लेता है, और जगह खाली कीजिए",
+    "hi-Latn": "Dekhiye ClearMovie kitni jagah leta hai, aur jagah khaali kariye"
+  },
+  "summary": {
+    "en": "Settings shows how much of your phone's space ClearMovie's own files take, and lets you remove the ones you no longer need.",
+    "hi": "सेटिंग्स दिखाती है कि ClearMovie की अपनी फ़ाइलें आपके फ़ोन में कितनी जगह लेती हैं, और जिनकी अब ज़रूरत नहीं, उन्हें हटाने देती है।",
+    "hi-Latn": "Settings dikhati hai ki ClearMovie ki apni files aapke phone me kitni jagah leti hain, aur jinki ab zaroorat nahi, unhe hatane deti hai."
+  },
+  "keywords": {
+    "en": "storage space full memory free up remove delete size voice pack copies",
+    "hi": "स्टोरेज जगह फ़ोन भरा मेमोरी खाली हटाना साइज़ आवाज़ पैक",
+    "hi-Latn": "storage jagah phone full memory khaali hatana size awaaz pack"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, tap the gear [[icon:settings]] at the top right.",
+            "hi": "होम पर ऊपर दाईं तरफ़ सेटिंग्स का निशान [[icon:settings]] दबाइए।",
+            "hi-Latn": "Home par upar right side me Settings ka nishaan [[icon:settings]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the screen and slide it up until you see [[settings_section_storage]].",
+            "hi": "उँगली स्क्रीन पर रखकर ऊपर की ओर खिसकाइए, जब तक [[settings_section_storage]] न दिखे।",
+            "hi-Latn": "Ungli screen par rakh kar upar ki taraf khiskaiye, jab tak [[settings_section_storage]] na dikhe."
+          },
+          "result": {
+            "en": "Each line says how much space one kind of ClearMovie's files takes.",
+            "hi": "हर लाइन बताती है कि ClearMovie की एक तरह की फ़ाइलें कितनी जगह लेती हैं।",
+            "hi-Latn": "Har line batati hai ki ClearMovie ki ek tarah ki files kitni jagah leti hain."
+          },
+          "image": "storage-rows"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[settings_storage_presets]] are the intro, frame and ending files your presets keep. [[settings_storage_copied]] are copies ClearMovie made of photos, videos, music and sounds it could not use where they are, and your voice recordings. [[settings_storage_cache]] are small pictures of your videos: ClearMovie makes them again when needed.",
+        "hi": "[[settings_storage_presets]] आपके प्रीसेट के इंट्रो, फ़्रेम और अंत की फ़ाइलें हैं। [[settings_storage_copied]] में वे कॉपी हैं जो ClearMovie ने उन फ़ोटो, वीडियो, संगीत और आवाज़ों की बनाईं जिन्हें वह उनकी जगह से इस्तेमाल नहीं कर सका, और आपकी रिकॉर्ड की हुई आवाज़ें। [[settings_storage_cache]] आपके वीडियो की छोटी तस्वीरें हैं: ClearMovie ज़रूरत पर इन्हें फिर बना लेता है।",
+        "hi-Latn": "[[settings_storage_presets]] aapke presets ke intro, frame aur ending ki files hain. [[settings_storage_copied]] me woh copies hain jo ClearMovie ne un photos, videos, music aur sounds ki banayi jinhe woh unki jagah se use nahi kar saka, aur aapki record ki hui awaazein. [[settings_storage_cache]] aapke videos ki chhoti tasveerein hain: ClearMovie zaroorat par inhe phir bana leta hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The videos you saved to the gallery are not in these lines, and they are often the biggest files. They are in the gallery's ClearMovie album, and you remove them there. The chapter “If something goes wrong” says what to do when the phone is full.",
+        "hi": "गैलरी में सेव किए वीडियो इन लाइनों में नहीं गिने जाते, और अक्सर सबसे बड़ी फ़ाइलें वही होती हैं। वे गैलरी के ClearMovie एल्बम में हैं, और उन्हें वहीं से हटाया जाता है। फ़ोन भर जाए तो क्या करें, यह “अगर कुछ गड़बड़ हो जाए” अध्याय में बताया गया है।",
+        "hi-Latn": "Gallery me save kiye videos in lines me nahi gine jaate, aur aksar sabse badi files wahi hoti hain. Woh gallery ke ClearMovie album me hain, aur unhe wahin se hataya jaata hai. Phone bhar jaaye toh kya karein, yeh “Agar kuch gadbad ho jaaye” chapter me bataya gaya hai."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "storage-voice-pack",
+      "title": {
+        "en": "Remove the voice pack",
+        "hi": "आवाज़ पैक हटाइए",
+        "hi-Latn": "Awaaz pack hataiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "If you downloaded the voice pack and no longer change voices, find [[settings_storage_voice_pack]] under [[settings_section_storage]] and tap [[settings_remove_voice_pack]] beside it.",
+            "hi": "अगर आपने आवाज़ पैक डाउनलोड किया था और अब आवाज़ नहीं बदलते, तो [[settings_section_storage]] के नीचे [[settings_storage_voice_pack]] ढूँढिए और उसके पास [[settings_remove_voice_pack]] दबाइए।",
+            "hi-Latn": "Agar aapne awaaz pack download kiya tha aur ab awaaz nahi badalte, toh [[settings_section_storage]] ke neeche [[settings_storage_voice_pack]] dhoondhiye aur uske paas [[settings_remove_voice_pack]] dabaiye."
+          },
+          "result": {
+            "en": "A box asks [[settings_remove_voice_pack_title]], with how much space it frees.",
+            "hi": "एक डिब्बा पूछेगा [[settings_remove_voice_pack_title]], साथ में कि कितनी जगह खाली होगी।",
+            "hi-Latn": "Ek dabba poochega [[settings_remove_voice_pack_title]], saath me ki kitni jagah khaali hogi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_remove]].",
+            "hi": "[[action_remove]] दबाइए।",
+            "hi-Latn": "[[action_remove]] dabaiye."
+          },
+          "result": {
+            "en": "The voice pack is gone from the phone, with the Hindi speech recognition it includes. Voices you already made stay in your videos. To change a voice again later, ClearMovie downloads the pack again (about 150 MB).",
+            "hi": "आवाज़ पैक फ़ोन से हट जाएगा, उसमें शामिल हिंदी शब्दों की पहचान के साथ। जो आवाज़ें आप बना चुके हैं, वे आपके वीडियो में बनी रहेंगी। बाद में फिर आवाज़ बदलनी हो, तो ClearMovie पैक दोबारा डाउनलोड करेगा (करीब 150 MB)।",
+            "hi-Latn": "Awaaz pack phone se hat jayega, usme shaamil Hindi shabdon ki pehchaan ke saath. Jo awaazein aap bana chuke hain, woh aapke videos me bani rahengi. Baad me phir awaaz badalni ho, toh ClearMovie pack dobara download karega (kareeb 150 MB)."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The line [[settings_storage_voice_pack]] shows only when the pack is on the phone. The lines for Hindi speech recognition, [[settings_hindi_hd_title]] and [[settings_standard_hindi_title]], are explained in the chapter “Change the voice”.",
+        "hi": "[[settings_storage_voice_pack]] वाली लाइन तभी दिखती है जब पैक फ़ोन पर हो। हिंदी शब्दों की पहचान वाली लाइनें, [[settings_hindi_hd_title]] और [[settings_standard_hindi_title]], “आवाज़ बदलिए” अध्याय में बताई गई हैं।",
+        "hi-Latn": "[[settings_storage_voice_pack]] wali line tabhi dikhti hai jab pack phone par ho. Hindi shabdon ki pehchaan wali lines, [[settings_hindi_hd_title]] aur [[settings_standard_hindi_title]], “Awaaz badaliye” chapter me batayi gayi hain."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "storage-more-space",
+      "title": {
+        "en": "Free more space",
+        "hi": "और जगह खाली कीजिए",
+        "hi-Latn": "Aur jagah khaali kariye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Go back to Home: tap the back arrow [[icon:back]] at the top left.",
+            "hi": "होम पर वापस जाइए: ऊपर बाईं तरफ़ पीछे वाला तीर [[icon:back]] दबाइए।",
+            "hi-Latn": "Home par wapas jaaiye: upar left side me peeche wala teer [[icon:back]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Under [[home_my_videos]], tap a video you no longer need.",
+            "hi": "[[home_my_videos]] के नीचे वह वीडियो दबाइए जिसकी अब ज़रूरत नहीं।",
+            "hi-Latn": "[[home_my_videos]] ke neeche woh video dabaiye jiski ab zaroorat nahi."
+          },
+          "result": {
+            "en": "The video opens.",
+            "hi": "वीडियो खुलेगा।",
+            "hi-Latn": "Video khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the three dots [[icon:more]] at the top right.",
+            "hi": "ऊपर दाईं तरफ़ तीन बिंदु [[icon:more]] दबाइए।",
+            "hi-Latn": "Upar right side me teen dots [[icon:more]] dabaiye."
+          },
+          "result": {
+            "en": "A list opens.",
+            "hi": "एक सूची खुलेगी।",
+            "hi-Latn": "Ek list khulegi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[editor_menu_delete]].",
+            "hi": "[[editor_menu_delete]] दबाइए।",
+            "hi-Latn": "[[editor_menu_delete]] dabaiye."
+          },
+          "result": {
+            "en": "A box asks [[editor_delete_title]]",
+            "hi": "एक डिब्बा पूछेगा [[editor_delete_title]]",
+            "hi-Latn": "Ek dabba poochega [[editor_delete_title]]"
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_delete]].",
+            "hi": "[[action_delete]] दबाइए।",
+            "hi-Latn": "[[action_delete]] dabaiye."
+          },
+          "result": {
+            "en": "You are back on Home. The video is gone from [[home_my_videos]], with the copies ClearMovie made for it and the voices you recorded in it. Videos you saved to the gallery from it stay there, and so do your own photos and videos.",
+            "hi": "आप होम पर वापस आ जाएँगे। वीडियो [[home_my_videos]] से हट जाएगा, साथ में उसके लिए ClearMovie की बनाई कॉपी और उसमें रिकॉर्ड की गई आपकी आवाज़ें भी। उससे गैलरी में सेव किए वीडियो वहीं रहेंगे, और आपकी अपनी फ़ोटो और वीडियो भी।",
+            "hi-Latn": "Aap Home par wapas aa jayenge. Video [[home_my_videos]] se hat jayega, saath me uske liye ClearMovie ki banayi copies aur usme record ki gayi aapki awaazein bhi. Usse gallery me save kiye videos wahin rahenge, aur aapki apni photos aur videos bhi."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A deleted video can't be brought back. A preset you delete (see the chapter “Presets”) frees its files' space once no video of yours uses it any more.",
+        "hi": "हटाया गया वीडियो वापस नहीं आता। जिस प्रीसेट को आप हटाते हैं (“प्रीसेट” अध्याय देखिए), उसकी फ़ाइलों की जगह तब खाली होती है जब आपका कोई वीडियो उसे इस्तेमाल नहीं करता।",
+        "hi-Latn": "Hataya gaya video wapas nahi aata. Jis preset ko aap hatate hain (“Presets” chapter dekhiye), uski files ki jagah tab khaali hoti hai jab aapka koi video use use nahi karta."
+      }
+    }
+  ]
+}

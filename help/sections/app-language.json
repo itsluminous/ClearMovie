@@ -1,0 +1,74 @@
+{
+  "id": "app-language",
+  "title": {
+    "en": "Change the app's language",
+    "hi": "ऐप की भाषा बदलिए",
+    "hi-Latn": "App ki bhasha badaliye"
+  },
+  "summary": {
+    "en": "ClearMovie can show its words in English, Hindi or Hinglish (Hindi in English letters). Choose the one you read best.",
+    "hi": "ClearMovie अपने शब्द अंग्रेज़ी, हिंदी या हिंग्लिश (अंग्रेज़ी अक्षरों में हिंदी) में दिखा सकता है। जो भाषा आप सबसे अच्छी तरह पढ़ते हैं, वह चुनिए।",
+    "hi-Latn": "ClearMovie apne shabd English, Hindi ya Hinglish (English letters me Hindi) me dikha sakta hai. Jo bhasha aap sabse achhi tarah padhte hain, woh chuniye."
+  },
+  "keywords": {
+    "en": "language hindi english hinglish change words translate",
+    "hi": "भाषा हिंदी अंग्रेज़ी हिंग्लिश बदलना",
+    "hi-Latn": "bhasha language hindi english hinglish badalna"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, tap the gear [[icon:settings]] at the top right.",
+            "hi": "होम पर ऊपर दाईं तरफ़ सेटिंग्स का निशान [[icon:settings]] दबाइए।",
+            "hi-Latn": "Home par upar right side me Settings ka nishaan [[icon:settings]] dabaiye."
+          },
+          "result": {
+            "en": "[[settings_title]] opens.",
+            "hi": "[[settings_title]] खुलेगा।",
+            "hi-Latn": "[[settings_title]] khulega."
+          },
+          "image": "app-language-open"
+        },
+        {
+          "text": {
+            "en": "Under [[settings_section_language]], tap the language you want: [[\"English\"]], [[\"हिन्दी\"]] or [[\"Hinglish\"]].",
+            "hi": "[[settings_section_language]] के नीचे अपनी भाषा दबाइए: [[\"English\"]], [[\"हिन्दी\"]] या [[\"Hinglish\"]]।",
+            "hi-Latn": "[[settings_section_language]] ke neeche apni bhasha dabaiye: [[\"English\"]], [[\"हिन्दी\"]] ya [[\"Hinglish\"]]."
+          },
+          "result": {
+            "en": "ClearMovie's words change to that language at once, here and on every screen.",
+            "hi": "ClearMovie के शब्द उसी समय उस भाषा में बदल जाएँगे, यहाँ भी और हर स्क्रीन पर भी।",
+            "hi-Latn": "ClearMovie ke shabd usi samay us bhasha me badal jayenge, yahan bhi aur har screen par bhi."
+          },
+          "image": "app-language-list"
+        },
+        {
+          "text": {
+            "en": "To go back to Home, tap the back arrow [[icon:back]] at the top left.",
+            "hi": "होम पर वापस जाने के लिए ऊपर बाईं तरफ़ पीछे वाला तीर [[icon:back]] दबाइए।",
+            "hi-Latn": "Home par wapas jaane ke liye upar left side me peeche wala teer [[icon:back]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Each language is listed in its own letters, so you can find yours whatever language the screen is in. [[language_system]] follows the languages set on your phone: ClearMovie uses the first of them that it has, and English if it has none of them.",
+        "hi": "हर भाषा अपने ही अक्षरों में लिखी है, ताकि स्क्रीन किसी भी भाषा में हो, आप अपनी भाषा ढूँढ सकें। [[language_system]] आपके फ़ोन में चुनी गई भाषाओं के हिसाब से चलता है: उनमें से जो पहली भाषा ClearMovie में है, वही लेता है। उनमें से कोई न हो, तो अंग्रेज़ी।",
+        "hi-Latn": "Har bhasha apne hi letters me likhi hai, taaki screen kisi bhi bhasha me ho, aap apni bhasha dhoondh sakein. [[language_system]] aapke phone me chuni gayi bhashaon ke hisaab se chalta hai: unme se jo pehli bhasha ClearMovie me hai, wahi leta hai. Unme se koi na ho, toh English."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To read this help in another language, tap the language menu with the globe [[icon:globe]] at the top of the page, and choose one. The help then shows ClearMovie's button names as the app shows them in that language.",
+        "hi": "यह सहायता दूसरी भाषा में पढ़ने के लिए पेज के ऊपर ग्लोब [[icon:globe]] वाला भाषा मेन्यू दबाइए, और कोई भाषा चुनिए। फिर सहायता में ClearMovie के बटनों के नाम वैसे ही दिखेंगे जैसे ऐप उस भाषा में दिखाता है।",
+        "hi-Latn": "Yeh help doosri bhasha me padhne ke liye page ke upar globe [[icon:globe]] wala bhasha menu dabaiye, aur koi bhasha chuniye. Phir help me ClearMovie ke buttons ke naam waise hi dikhenge jaise app us bhasha me dikhata hai."
+      }
+    }
+  ]
+}
