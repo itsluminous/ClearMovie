@@ -112,8 +112,8 @@ class CanvasShapeTest {
         assertThat(project.shape).isEqualTo(CanvasShape.LANDSCAPE)
         val upright = project.setShape(CanvasShape.PORTRAIT, frameShape = CanvasShape.LANDSCAPE).normalized().assertValid()
         assertThat(upright.byRole(PresetRole.FRAME).enabled).isFalse()
-        // The frame's music plays on: only the picture does not fit.
-        assertThat(upright.byRole(PresetRole.FRAME_MUSIC).muted).isEqualTo(project.byRole(PresetRole.FRAME_MUSIC).muted)
+        // The frame's sound plays on: only the picture does not fit (cm-frame-item-controls).
+        assertThat(upright.byRole(PresetRole.FRAME).playsSound).isTrue()
         val square = upright.setShape(CanvasShape.SQUARE, frameShape = CanvasShape.LANDSCAPE)
         assertThat(square.byRole(PresetRole.FRAME).enabled).isFalse()
         val back = square.setShape(CanvasShape.LANDSCAPE, frameShape = CanvasShape.LANDSCAPE).normalized().assertValid()

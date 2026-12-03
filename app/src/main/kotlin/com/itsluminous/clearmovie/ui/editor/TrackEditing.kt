@@ -24,6 +24,8 @@ import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.domain.model.bringForward
 import com.itsluminous.clearmovie.domain.model.bringToTop
 import com.itsluminous.clearmovie.domain.model.canFollowItem
+import com.itsluminous.clearmovie.domain.model.duplicateFrame
+import com.itsluminous.clearmovie.domain.model.duplicateFrameRoom
 import com.itsluminous.clearmovie.domain.model.followItem
 import com.itsluminous.clearmovie.domain.model.isPinnedToEnd
 import com.itsluminous.clearmovie.domain.model.moveRow
@@ -34,6 +36,7 @@ import com.itsluminous.clearmovie.domain.model.resizeRanges
 import com.itsluminous.clearmovie.domain.model.rotate
 import com.itsluminous.clearmovie.domain.model.sendBackward
 import com.itsluminous.clearmovie.domain.model.sendToBottom
+import com.itsluminous.clearmovie.domain.model.setFrameLoop
 import com.itsluminous.clearmovie.domain.model.setTrackEnabled
 import com.itsluminous.clearmovie.domain.model.setTrackMuted
 import com.itsluminous.clearmovie.domain.model.splitRange
@@ -86,8 +89,14 @@ fun rowTypeOf(track: Track): RowType =
         }
     }
 
-/** The rows the timeline shows, in screen order, each with its items, its number among rows of its kind, and its place in the stack. */
-fun timelineRows(project: Project): List<TimelineRow> {
+/**
+ * The rows the timeline shows, in screen order, each with its items, its number among rows of its kind, and its place
+ * in the stack. A frame whose video has sound ([framesWithSound]) shows its waveform, as a sound item does.
+ */
+fun timelineRows(
+    project: Project,
+    framesWithSound: Set<MediaRef> = emptySet(),
+): List<TimelineRow> {
     val types = project.tracks.map(::rowTypeOf)
     return project.tracks.mapIndexed { i, t ->
         val type = types[i]
@@ -102,13 +111,14 @@ fun timelineRows(project: Project): List<TimelineRow> {
                 ) {
                     emptyList()
                 } else {
-                    project.resizeRanges(t).let { r -> t.clips.map { rowClip(it, r[it.id]) } }
+                    project.resizeRanges(t).let { r -> t.clips.map { rowClip(it, r[it.id], framesWithSound) } }
                 },
             enabled = t.enabled,
             muted = t.muted,
             number = number,
             stack = stack,
             fixed = t.presetRole != null,
+            heard = t.playsSound,
         )
     }
 }
@@ -116,6 +126,7 @@ fun timelineRows(project: Project): List<TimelineRow> {
 private fun rowClip(
     c: Clip,
     resize: ResizeRange?,
+    framesWithSound: Set<MediaRef>,
 ): RowClip =
     RowClip(
         c.id,
@@ -132,10 +143,24 @@ private fun rowClip(
         resize,
         // The closing message says it is the ending: it is not on the photos and videos row (cm-ending-audio).
         ending = c.isPinnedToEnd,
-        // What it plays, for its waveform: the voice made for a voice item, else its own file (cm-audio-waveform).
+        // What it plays, for its waveform: the voice made for a voice item, else its own file (cm-audio-waveform); a
+        // frame's own sound, in step with its picture (cm-frame-item-controls).
         sound =
-            (c as? AudioClip)?.let {
-                RowSound(it.playedMedia, SoundShape(it.trimStartMs, it.trimEndMs, it.repeat, it.volumeDb, it.fadeInMs, it.fadeOutMs))
+            when (c) {
+                is AudioClip -> {
+                    RowSound(c.playedMedia, SoundShape(c.trimStartMs, c.trimEndMs, c.repeat, c.volumeDb, c.fadeInMs, c.fadeOutMs))
+                }
+
+                is OverlayClip -> {
+                    RowSound(
+                        c.media,
+                        SoundShape(c.trimStartMs, c.trimEndMs, c.repeat, c.volumeDb, c.fadeInMs, c.fadeOutMs, c.speed, c.phaseMs),
+                    ).takeIf { c.media in framesWithSound }
+                }
+
+                else -> {
+                    null
+                }
             },
     )
 
@@ -180,6 +205,8 @@ fun timedBar(
             isVoice = changeVoice && clip is AudioClip && track.audioRole == AudioRole.VOICE && track.presetRole == null,
             missing = clip.id in missing,
             split = splitOffer(project, clip, track),
+            loop = (clip as? OverlayClip)?.repeat ?: true,
+            canDuplicate = clip is OverlayClip && project.duplicateFrameRoom(clip.id) != null,
         )
     return ClipActions.forTimed(timedKind(project, clip), facts)
 }
@@ -196,7 +223,12 @@ private fun splitOffer(
     val offered =
         when (clip) {
             is VideoClip -> true
+
             is AudioClip -> !clip.repeat && clip.anchor == null
+
+            // A frame always has its Split, the preset's too (cm-frame-item-controls), greyed where it can't be cut.
+            is OverlayClip -> return project.splitRange(clip.id) != null
+
             else -> false
         }
     if (!offered || track.presetRole != null) return null
@@ -230,6 +262,8 @@ fun rowBar(
             enabled = track.enabled,
             lowerWhenTalking = track.lowerWhenTalking,
             hasFrameSound = track.hasFrameSound(framesWithSound),
+            // The preset frame row's Mute shows with its sound (an older project that keeps its frame music row shows
+            // none there, so its sound can't play twice).
             isFrameRow = track.type == TrackType.OVERLAY && track.presetRole != PresetRole.FRAME,
             hasVideoSound = track.hasVideoSound(),
         ),
@@ -238,17 +272,19 @@ fun rowBar(
 
 /**
  * Whether [clip], a frame, plays its own sound (cm-frame-audio): its video
- * has a sound track ([framesWithSound]) and it is not the preset's frame,
- * whose sound is the frame music row.
+ * has a sound track ([framesWithSound]). The preset's frame does too since
+ * cm-frame-item-controls, except in an older project that keeps its frame
+ * music row (the frame row is muted there, and its Mute row says so).
  */
+@Suppress("UnusedReceiverParameter")
 fun Project.playsFrameSound(
     clip: OverlayClip,
     framesWithSound: Set<MediaRef>,
-): Boolean = clip.media in framesWithSound && trackOf(clip.id)?.presetRole != PresetRole.FRAME
+): Boolean = clip.media in framesWithSound
 
-/** A frame row (not the preset's) with a frame whose video has sound: its Lower for talk applies. */
+/** A frame row, the preset's too, with a frame whose video has sound: its Lower for talk and Mute row apply. */
 fun Track.hasFrameSound(framesWithSound: Set<MediaRef>): Boolean =
-    type == TrackType.OVERLAY && presetRole != PresetRole.FRAME && clips.any { it is OverlayClip && it.media in framesWithSound }
+    type == TrackType.OVERLAY && clips.any { it is OverlayClip && it.media in framesWithSound }
 
 /**
  * A photo-and-video row with a video that may sound (cm-voice-ducking): its Lower for talk applies. A video known to
@@ -372,27 +408,56 @@ internal fun onTimedAction(
     val track = project.trackOf(id) ?: return
     when (action) {
         EditAction.EDIT_TEXT -> state.panel = OpenPanel(Panel.TEXT, id)
+
         EditAction.ADD_CAPTION -> startCaption(id, project, actions, state)
+
         EditAction.ANIMATION -> state.panel = OpenPanel(Panel.ANIMATION, id)
+
         EditAction.DURATION -> state.panel = OpenPanel(Panel.DURATION, id)
+
         EditAction.POSITION -> state.panel = OpenPanel(Panel.PIP_PLACE, id)
+
         EditAction.FIT -> state.panel = OpenPanel(Panel.FIT, id)
+
         EditAction.ROTATE -> actions.edit { rotate(id) }
+
         EditAction.TRIM -> state.panel = OpenPanel(if (clip is AudioClip) Panel.SOUND_TRIM else Panel.TRIM, id)
+
         EditAction.SPLIT -> state.panel = OpenPanel(Panel.SPLIT, id)
+
         EditAction.VOLUME -> state.panel = OpenPanel(Panel.VOLUME, id)
+
         EditAction.FADE -> state.panel = OpenPanel(Panel.FADE, id)
+
         EditAction.CHANGE_VOICE -> state.panel = OpenPanel(Panel.VOICE, id)
+
         EditAction.LOWER_MUSIC -> state.panel = OpenPanel(Panel.TALK_LOWER, id, trackId = track.id)
+
         EditAction.FOLLOW_ITEM -> actions.edit { followItem(id) }
+
         EditAction.FRAME_ON -> actions.edit { setTrackEnabled(track.id, !track.enabled) }
+
         EditAction.MOVE_EARLIER -> actions.edit { nudgeClip(id, -NUDGE_MS) }
+
         EditAction.MOVE_LATER -> actions.edit { nudgeClip(id, NUDGE_MS) }
+
         EditAction.MOVE_TO_ROW -> state.panel = OpenPanel(Panel.MOVE_TO_ROW, id)
+
         EditAction.KEY_COLOUR -> state.panel = OpenPanel(Panel.FRAME_COLOUR, id)
+
         EditAction.PICTURE_AREA -> state.panel = OpenPanel(Panel.FRAME_AREA, id)
+
         EditAction.PLAY -> actions.playPart(id)
+
         EditAction.REPLACE -> actions.pickForReplace(id)
+
+        // A frame's video controls (cm-frame-item-controls): Speed opens its panel, Loop is a switch.
+        EditAction.SPEED -> state.panel = OpenPanel(Panel.SPEED, id)
+
+        EditAction.LOOP -> (clip as? OverlayClip)?.let { f -> actions.edit { setFrameLoop(id, !f.repeat) } }
+
+        EditAction.DUPLICATE -> if (clip is OverlayClip) actions.edit { duplicateFrame(id) }
+
         else -> Unit
     }
 }

@@ -573,6 +573,7 @@ class LayeredPreviewEngine(
             entries: List<LaneEntry>,
         ) {
             val i = entries.indexOfLast { it.startUs <= t }
+            if (player !== tail) applyFollowerSpeed(player, entries)
             if (entries.getOrNull(i) !is LaneEntry.Play) {
                 val next = (i + 1 until entries.size).firstOrNull { entries[it] is LaneEntry.Play }
                 val until = next?.let { entries[it].startUs - t }
@@ -665,6 +666,28 @@ class LayeredPreviewEngine(
         val within = (t - e.startUs).coerceIn(0, e.durationUs)
         val mediaUs = if (e is LaneEntry.Play) within * e.speed.numerator / e.speed.denominator else within
         player.seekTo(i, mediaUs / 1000)
+    }
+
+    /**
+     * A frame played at another speed (cm-frame-item-controls) plays at it here too, picture and sound: a follower
+     * plays the item it is on at that item's speed, set at every sync and as it moves to its next item. The tail's
+     * is set by [applyTailSpeed].
+     */
+    private fun applyFollowerSpeed(
+        player: PreviewPlayer,
+        entries: List<LaneEntry>,
+    ) {
+        val speed = (entries.getOrNull(player.currentMediaItemIndex) as? LaneEntry.Play)?.speed ?: Speed.X1
+        val wanted = speed.numerator.toFloat() / speed.denominator
+        if (player.speed != wanted) player.speed = wanted
+    }
+
+    /** The lane [player] follows, when it is one of the frame, picture-in-picture or sound players. */
+    private fun laneOf(player: PreviewPlayer): List<LaneEntry>? {
+        val s = schedule ?: return null
+        overlays.indexOf(player).takeIf { it >= 0 }?.let { return s.overlays.getOrNull(it)?.entries }
+        sounds.indexOf(player).takeIf { it >= 0 }?.let { return s.sounds.getOrNull(it)?.entries }
+        return null
     }
 
     /** The tail plays its entry at the entry's speed (a sped-up outgoing video stays sped up). */
@@ -824,7 +847,10 @@ class LayeredPreviewEngine(
         override fun onMediaItemTransition(
             mediaItem: MediaItem?,
             reason: Int,
-        ) = publish()
+        ) {
+            laneOf(player)?.let { applyFollowerSpeed(player, it) }
+            publish()
+        }
 
         override fun onRenderedFirstFrame() {
             val request = stillPending[player] ?: return

@@ -21,6 +21,7 @@ import com.itsluminous.clearmovie.domain.model.PipPlacement
 import com.itsluminous.clearmovie.domain.model.Preset
 import com.itsluminous.clearmovie.domain.model.PresetRole
 import com.itsluminous.clearmovie.domain.model.Project
+import com.itsluminous.clearmovie.domain.model.Rotation
 import com.itsluminous.clearmovie.domain.model.SoundRank
 import com.itsluminous.clearmovie.domain.model.Speed
 import com.itsluminous.clearmovie.domain.model.TextClip
@@ -59,7 +60,7 @@ fun interface LoudnessTable {
  * looked at.
  */
 fun duckingMedia(project: Project): List<MediaRef> {
-    val audible = project.tracks.filter { it.enabled && !it.muted }
+    val audible = project.tracks.filter { it.playsSound }
     val lowered =
         audible.any { t -> t.soundRank.let { it != null && it < SoundRank.VIDEO } && t.lowerWhenTalking && t.clips.isNotEmpty() }
     if (!lowered) return emptyList()
@@ -332,23 +333,25 @@ class RenderPlanBuilder(
 
                 is OverlayClip -> {
                     // The preset frame keeps its own shape (centred, when the video's shape differs); a frame the
-                    // user added covers the canvas.
-                    val placement =
-                        if (track.presetRole == PresetRole.FRAME && ctx.frameBox != NormRect.FULL) {
-                            Placement.Box(ctx.frameBox)
-                        } else {
-                            Placement.FullFrame
-                        }
-                    overlayCopies(clip).forEach { (offset, length, srcEnd) ->
+                    // user added covers the canvas. A frame turned a quarter is drawn whole at its turned shape.
+                    val placement = framePlacement(ctx, track, clip)
+                    overlayCopies(clip).forEach { copy ->
                         lane.add(
                             VisualSegment.Picture(
-                                startUs = startUs + offset,
-                                durationUs = length,
-                                source = Source.Video(clip.media, clip.sourceDurationMs * US, 0, srcEnd),
+                                startUs = startUs + copy.offsetUs,
+                                durationUs = copy.lengthUs,
+                                source =
+                                    Source.Video(
+                                        clip.media,
+                                        clip.sourceDurationMs * US,
+                                        copy.sourceStartUs,
+                                        copy.sourceEndUs,
+                                        clip.speed,
+                                    ),
                                 placement = placement,
                                 key = clip.key,
                                 motion = motionFor(clip.animations, durUs, placement),
-                                clipOffsetUs = offset,
+                                clipOffsetUs = copy.offsetUs,
                             ),
                         )
                     }
@@ -388,19 +391,55 @@ class RenderPlanBuilder(
         return VisualLayer(track.id, role, lane.finish())
     }
 
-    /** A repeated overlay as (clip offset, length, source end) per copy; the last copy is cut. */
-    private fun overlayCopies(clip: OverlayClip): List<Triple<Long, Long, Long>> {
+    /** Where frame [clip] on [track] is drawn: see [frameRect]. */
+    private fun framePlacement(
+        ctx: Context,
+        track: Track,
+        clip: OverlayClip,
+    ): Placement {
+        val box = if (track.presetRole == PresetRole.FRAME) ctx.frameBox else NormRect.FULL
+        if (clip.rotation == Rotation.R0) return if (box == NormRect.FULL) Placement.FullFrame else Placement.Box(box)
+        return Placement.Box(frameRect(box, clip.rotation, ctx.project.shape.aspect), clip.rotation)
+    }
+
+    /**
+     * One pass of a frame's part, or part of one, on the timeline: [offsetUs] into the item, [lengthUs] long, showing
+     * [sourceStartUs]..[sourceEndUs] of its file (at its speed).
+     */
+    private data class FrameCopy(
+        val offsetUs: Long,
+        val lengthUs: Long,
+        val sourceStartUs: Long,
+        val sourceEndUs: Long,
+    )
+
+    /**
+     * A frame as its copies (cm-frame-item-controls): played once, its part from [OverlayClip.phaseMs]; repeating, the first
+     * copy from [OverlayClip.phaseMs] into its part to the part's end, then the whole part again and again, the last
+     * copy cut. Its picture and its sound are planned from the same copies, so they stay together.
+     */
+    private fun overlayCopies(clip: OverlayClip): List<FrameCopy> {
         val durUs = clip.durationMs * US
-        val srcUs = clip.sourceDurationMs * US
-        if (durUs <= 0 || srcUs <= 0) return emptyList()
-        if (!clip.repeat) return listOf(Triple(0L, minOf(durUs, srcUs), minOf(durUs, srcUs)))
-        requireFewCopies(durUs, srcUs)
-        val copies = mutableListOf<Triple<Long, Long, Long>>()
+        val partUs = clip.partMs * US
+        val trimUs = clip.trimStartMs * US
+        if (durUs <= 0 || partUs <= 0) return emptyList()
+        val speed = clip.speed
+        val phaseUs = (clip.phaseMs * US).coerceIn(0, partUs - 1)
+        if (!clip.repeat) {
+            val length = minOf(durUs, speed.timelineMs(partUs - phaseUs))
+            return listOf(FrameCopy(0, length, trimUs + phaseUs, trimUs + phaseUs + speed.sourceUs(length)))
+        }
+        val passUs = speed.timelineMs(partUs).coerceAtLeast(1)
+        requireFewCopies(durUs, passUs)
+        val copies = mutableListOf<FrameCopy>()
         var offset = 0L
+        var from = trimUs + phaseUs
         while (offset < durUs) {
-            val length = minOf(srcUs, durUs - offset)
-            copies += Triple(offset, length, length)
+            val left = speed.timelineMs(trimUs + partUs - from).coerceAtLeast(1)
+            val length = minOf(left, durUs - offset)
+            copies += FrameCopy(offset, length, from, minOf(trimUs + partUs, from + speed.sourceUs(length)))
             offset += length
+            from = trimUs
         }
         return copies
     }
@@ -413,7 +452,7 @@ class RenderPlanBuilder(
         val attackUs = ducking.attackMs * US
         val releaseUs = ducking.releaseMs * US
 
-        val audibleTracks = project.tracks.filter { it.enabled && !it.muted }
+        val audibleTracks = project.tracks.filter { it.playsSound }
         val main = project.main
         val clipSound = mutableListOf<DuckInterval>()
         if (main.enabled && !main.muted) {
@@ -574,42 +613,56 @@ class RenderPlanBuilder(
             layers += AudioLayer(track.id, role, lane.finish())
         }
 
-        // A frame video's own sound (cm-frame-audio), played like music: at the frame's volume after the same loudness
-        // normalisation as a music row, repeated with its picture (each copy from the file's start, so it stays with
-        // the picture, dipping at each join as the preset's frame music does), and lowered for talk as its row says.
-        // Only a frame whose sound has been measured plays (its soundLufs, or [loudness]): a file without sound, or
-        // one that can't be read, has no loudness. The preset's frame is left out: its sound already plays as the frame music row.
-        for (track in audibleTracks.filter { it.type == TrackType.OVERLAY && it.presetRole != PresetRole.FRAME }) {
-            // Each frame with its loudness: its own once measured, else the table's (the export measures one that has none).
+        // A frame video's own sound (cm-frame-audio), played like music: at the frame's volume, with its fades, after
+        // the same loudness normalisation as a music row, from the same copies as its picture (so it stays with the
+        // picture through trim, split, speed and Loop, dipping at each join as a repeating music item does), and
+        // lowered for talk as its row says. A frame the user added plays only once its sound has been measured (its
+        // soundLufs, or [loudness]): a file without sound, or one that can't be read, has no loudness. The preset's
+        // frame plays its sound so too (cm-frame-item-controls), and as its frame music row did, also when its
+        // loudness is not known (the table has it from when it was bound): then at its own volume. A project stored
+        // before that whose frame music row could not move onto it keeps the row, and the frame row muted.
+        for (track in audibleTracks.filter { it.type == TrackType.OVERLAY }) {
+            // Each frame with its normalisation: from its own loudness once measured, else the table's (the export
+            // measures one that has none).
+            val presetRow = track.presetRole == PresetRole.FRAME
             val frames =
                 track.clips
                     .filterIsInstance<OverlayClip>()
                     .filter { it.durationMs > 0 }
-                    .mapNotNull { clip -> (clip.soundLufs ?: loudness.lufs(clip.media))?.let { clip to it } }
-                    .sortedBy { it.first.startMs }
+                    .mapNotNull { clip ->
+                        val lufs = clip.soundLufs ?: loudness.lufs(clip.media)
+                        when {
+                            lufs != null -> clip to (MUSIC_LUFS - lufs).coerceIn(MIN_NORM_DB, MAX_NORM_DB)
+                            presetRow && sound.hasSound(clip.media) != false -> clip to 0.0
+                            else -> null
+                        }
+                    }.sortedBy { it.first.startMs }
             if (frames.isEmpty()) continue
             val duck = duckFor(track)
             val lane = SoundLane(ctx.totalUs)
-            for ((clip, lufs) in frames) {
+            for ((clip, norm) in frames) {
                 val startUs = clip.startMs * US
+                val durUs = clip.durationMs * US
                 val copies = overlayCopies(clip)
-                val norm = (MUSIC_LUFS - lufs).coerceIn(MIN_NORM_DB, MAX_NORM_DB)
                 var env = GainEnvelope.constant(clip.volumeDb + norm)
-                for ((offset, _, _) in copies.drop(1)) {
-                    env += dip(offset, minOf(REPEAT_FADE_US, copies.first().second / 4))
+                if (clip.fadeInMs > 0) env += fadeIn(minOf(clip.fadeInMs * US, durUs))
+                if (clip.fadeOutMs > 0) env += fadeOut(durUs, minOf(clip.fadeOutMs * US, durUs))
+                val passUs = clip.speed.timelineMs(clip.partMs * US)
+                for (copy in copies.drop(1)) {
+                    env += dip(copy.offsetUs, minOf(REPEAT_FADE_US, passUs / 4))
                 }
                 env += duck.shifted(-startUs)
-                copies.forEach { (offset, length, srcEnd) ->
+                copies.forEach { copy ->
                     lane.add(
                         AudioSegment.Sound(
-                            startUs = startUs + offset,
-                            durationUs = length,
+                            startUs = startUs + copy.offsetUs,
+                            durationUs = copy.lengthUs,
                             media = clip.media,
                             sourceDurationUs = clip.sourceDurationMs * US,
-                            clipStartUs = 0,
-                            clipEndUs = srcEnd,
-                            speed = Speed.X1,
-                            gain = env.slice(offset, offset + length),
+                            clipStartUs = copy.sourceStartUs,
+                            clipEndUs = copy.sourceEndUs,
+                            speed = clip.speed,
+                            gain = env.slice(copy.offsetUs, copy.offsetUs + copy.lengthUs),
                         ),
                     )
                 }
@@ -1012,9 +1065,10 @@ fun frameWindow(
     val frame = preset?.frame ?: return NormRect.FULL
     val row =
         project.tracks.firstOrNull { it.presetRole == PresetRole.FRAME && it.enabled && it.clips.isNotEmpty() } ?: return NormRect.FULL
-    // The preset frame's own picture area for this video (cm-frame-area), else the preset's.
-    val area = row.clips.firstNotNullOfOrNull { (it as? OverlayClip)?.area } ?: frame.contentRect
-    return area.within(frameBox(project, preset))
+    // The preset frame's own picture area for this video (cm-frame-area), else the preset's, turned with it.
+    val clip = row.clips.firstOrNull { it is OverlayClip && it.area != null } as? OverlayClip ?: row.clips.firstOrNull() as? OverlayClip
+    val area = clip?.area ?: frame.contentRect
+    return frameAreaOnCanvas(area, frameBox(project, preset), clip?.rotation ?: Rotation.R0, project.shape.aspect)
 }
 
 /**
@@ -1050,9 +1104,9 @@ fun pictureWindow(
             val area =
                 if (track.presetRole == PresetRole.FRAME) {
                     val frame = preset?.frame ?: continue
-                    (clip.area ?: frame.contentRect).within(frameBox(project, preset))
+                    frameAreaOnCanvas(clip.area ?: frame.contentRect, frameBox(project, preset), clip.rotation, project.shape.aspect)
                 } else {
-                    clip.area ?: continue
+                    frameAreaOnCanvas(clip.area ?: continue, NormRect.FULL, clip.rotation, project.shape.aspect)
                 }
             // Later in the stacking is drawn on top, so it wins a tie.
             if (overlap >= bestOverlap) {
@@ -1063,6 +1117,48 @@ fun pictureWindow(
     }
     // A frame over less than half of the item leaves it where it would be without that frame.
     return best?.takeIf { bestOverlap * 2 > endMs - startMs } ?: fallback
+}
+
+/**
+ * Where a frame turned by [rotation] is drawn (cm-frame-item-controls), when unturned it fills [box] on a canvas
+ * [canvasAspect] wide per unit of height: [box] itself for no turn or a half turn; for a quarter turn, its picture
+ * (taken to have [box]'s shape, as it is stretched into it) turned, at the largest size that shows all of it,
+ * centred on the canvas.
+ */
+fun frameRect(
+    box: NormRect,
+    rotation: Rotation,
+    canvasAspect: Double,
+): NormRect {
+    if (rotation == Rotation.R0 || rotation == Rotation.R180) return box
+    val turned = 1.0 / (box.w / box.h * canvasAspect)
+    return if (turned < canvasAspect) {
+        val w = turned / canvasAspect
+        NormRect((1 - w) / 2, 0.0, w, 1.0)
+    } else {
+        val h = canvasAspect / turned
+        NormRect(0.0, (1 - h) / 2, 1.0, h)
+    }
+}
+
+/**
+ * A frame's picture [area] (in units of its own picture, before it is turned) on the canvas, where the frame drawn in
+ * [box] and turned by [rotation] shows it: turned with the picture, then placed in [frameRect].
+ */
+fun frameAreaOnCanvas(
+    area: NormRect,
+    box: NormRect,
+    rotation: Rotation,
+    canvasAspect: Double,
+): NormRect {
+    val turned =
+        when (rotation) {
+            Rotation.R0 -> area
+            Rotation.R90 -> NormRect(1 - area.y - area.h, area.x, area.h, area.w)
+            Rotation.R180 -> NormRect(1 - area.x - area.w, 1 - area.y - area.h, area.w, area.h)
+            Rotation.R270 -> NormRect(area.y, 1 - area.x - area.w, area.h, area.w)
+        }
+    return turned.within(frameRect(box, rotation, canvasAspect))
 }
 
 /** Where the preset's frame is drawn on the video: the whole canvas, or its own shape centred on a canvas of another. */

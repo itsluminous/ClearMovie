@@ -87,12 +87,15 @@ class ReplaceTimedTest {
         val preset = Fixtures.presetProject()
         val closing = requireNotNull(preset.closingMessage())
         assertThrows(IllegalArgumentException::class.java) { preset.replaceSound(closing.id, newSong, 5_000) }
+        // An older project's frame music row (cm-frame-item-controls).
+        val older = Fixtures.legacyPresetProject()
         val frameMusic =
-            preset.tracks
+            older
+                .tracks
                 .single { it.presetRole == PresetRole.FRAME_MUSIC }
                 .clips
                 .single()
-        assertThrows(IllegalArgumentException::class.java) { preset.replaceSound(frameMusic.id, newSong, 5_000) }
+        assertThrows(IllegalArgumentException::class.java) { older.replaceSound(frameMusic.id, newSong, 5_000) }
         assertThrows(IllegalArgumentException::class.java) {
             project.replaceSound(song.id, MediaRef.Preset(PresetSlot.ENDING), 5_000)
         }

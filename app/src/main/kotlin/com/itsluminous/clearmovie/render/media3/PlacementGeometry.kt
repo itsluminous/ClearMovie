@@ -58,7 +58,7 @@ data class PlacementGeometry(
                 }
 
                 is Placement.Box -> {
-                    PlacementGeometry(placement.rect, FULL, placement.rect, FULL, Mode.PLAIN, 0)
+                    PlacementGeometry(placement.rect, FULL, placement.rect, FULL, Mode.PLAIN, placement.rotation.degrees / 90)
                 }
 
                 is Placement.Window -> {

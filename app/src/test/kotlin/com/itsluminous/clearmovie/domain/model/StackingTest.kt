@@ -94,14 +94,14 @@ class StackingTest {
         val below = p.sendToBottom(pip)
         assertThat(below.isBelowMain(pip)).isTrue()
         assertThat(below.isBelowMain(below.main.id)).isFalse()
-        val music = p.byRole(PresetRole.FRAME_MUSIC).id
+        val music = p.byRole(PresetRole.CLOSING_MESSAGE).id
         assertThat(p.isBelowMain(music)).isFalse()
     }
 
     @Test
     fun `sound rows have no stacking position`() {
         val p = project()
-        val music = p.byRole(PresetRole.FRAME_MUSIC).id
+        val music = p.byRole(PresetRole.CLOSING_MESSAGE).id
         assertThat(p.stackIndex(music)).isEqualTo(-1)
         assertThrows(IllegalArgumentException::class.java) { p.bringToTop(music) }
     }

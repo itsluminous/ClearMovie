@@ -161,7 +161,14 @@ class ExportPipeline(
         checkInputs(project)?.let { return ExportOutcome.Failed(it) }
 
         val loudness = withContext(Dispatchers.IO) { measuredLoudness(project, set.loudness, set.resolver) }
-        val sound = soundPresenceOf(readSoundTracks(context, duckingMedia(project), set.resolver))
+        // The preset frame's file too, when its loudness is not known: one without sound plays none (cm-frame-item-controls).
+        val presetFrames =
+            project.tracks
+                .filter { it.presetRole == PresetRole.FRAME && it.playsSound }
+                .flatMap { it.clips.filterIsInstance<OverlayClip>() }
+                .filter { it.soundLufs == null && loudness.lufs(it.media) == null }
+                .map { it.media }
+        val sound = soundPresenceOf(readSoundTracks(context, (duckingMedia(project) + presetFrames).distinct(), set.resolver))
         val plan =
             runCatching { RenderPlanBuilder(set.preset, loudness, sound).build(project, shortSide = quality.shortSide) }
                 .onFailure { Log.w(TAG, "The plan could not be built", it) }
@@ -323,8 +330,9 @@ class ExportPipeline(
     /**
      * [known] plus a measurement of every sound in [project] that has none
      * (cm-flow: a replaced ending was played at its own level), and of every
-     * frame on the user's frame rows that has none kept on it yet, whose own
-     * sound plays like music (cm-frame-audio). A sound that cannot be
+     * frame that has none kept on it yet (the preset's own frame was
+     * measured when it was bound), whose own sound plays like music
+     * (cm-frame-audio, cm-frame-item-controls). A sound that cannot be
      * measured keeps its own level; a frame that cannot plays no sound.
      */
     internal suspend fun measuredLoudness(
@@ -335,7 +343,7 @@ class ExportPipeline(
         val unknown =
             project.tracks
                 .flatMap { t ->
-                    val frames = t.type == TrackType.OVERLAY && t.presetRole != PresetRole.FRAME && t.enabled && !t.muted
+                    val frames = t.type == TrackType.OVERLAY && t.playsSound
                     t.clips.mapNotNull {
                         (it as? AudioClip)?.playedMedia ?: (it as? OverlayClip)?.takeIf { f -> frames && f.soundLufs == null }?.media
                     }

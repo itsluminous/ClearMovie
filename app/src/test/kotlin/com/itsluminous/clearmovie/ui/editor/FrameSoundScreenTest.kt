@@ -39,9 +39,9 @@ import org.robolectric.annotation.Config
 /**
  * A frame with sound (cm-frame-audio): selected, it has Volume and Lower
  * for talk on its bar, as a music item does, and its row has Lower for talk;
- * a frame without sound, and the preset's frame (its sound is the music
- * row), have neither. The popups set the frame's volume and its row's
- * level in one undo step each.
+ * a frame without sound has neither. The preset's frame plays its own sound
+ * too (cm-frame-item-controls). The popups set the frame's volume and its
+ * row's level in one undo step each.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w1300dp-h1300dp-xxhdpi")
@@ -90,11 +90,18 @@ class FrameSoundScreenTest {
         compose.waitForIdle()
     }
 
-    private fun barHas(action: EditAction): Boolean =
-        compose
+    /** Whether the bar has [action], scrolled to it first: a frame's bar is longer than the screen (cm-frame-item-controls). */
+    private fun barHas(action: EditAction): Boolean {
+        runCatching {
+            compose
+                .onNode(hasScrollToNodeAction() and hasAnyAncestor(hasTestTag(BAR_TAG)))
+                .performScrollToNode(hasTestTag(barActionTag(action)))
+        }
+        return compose
             .onAllNodes(hasTestTag(barActionTag(action)))
             .fetchSemanticsNodes()
             .isNotEmpty()
+    }
 
     private fun hasProgressBarRangeInfo() =
         androidx.compose.ui.test.SemanticsMatcher
@@ -116,11 +123,11 @@ class FrameSoundScreenTest {
         select(h, ClipId("quiet"))
         assertThat(barHas(EditAction.VOLUME)).isFalse()
         assertThat(barHas(EditAction.LOWER_MUSIC)).isFalse()
-        // The preset's frame: its sound is the music row's, which has its own Lower for talk.
+        // The preset's frame plays its own sound too (cm-frame-item-controls): its file has sound here.
         val presetFrame = project.tracks.single { it.presetRole == PresetRole.FRAME }
         select(h, presetFrame.clips.single().id)
-        assertThat(barHas(EditAction.VOLUME)).isFalse()
-        assertThat(barHas(EditAction.LOWER_MUSIC)).isFalse()
+        assertThat(barHas(EditAction.VOLUME)).isTrue()
+        assertThat(barHas(EditAction.LOWER_MUSIC)).isTrue()
     }
 
     @Test
@@ -137,14 +144,14 @@ class FrameSoundScreenTest {
         compose.waitForIdle()
         assertThat(barHas(EditAction.LOWER_MUSIC)).isFalse()
         assertThat(barHas(EditAction.MUTE_ROW)).isFalse()
-        // The preset's frame row: its sound is the music row's.
+        // The preset's frame row: its frame plays its own sound too (cm-frame-item-controls).
         compose.runOnIdle {
             h.framesWithSound = setOf(MediaRef.Preset(PresetSlot.FRAME))
             h.state!!.selectedRow = project.tracks.single { it.presetRole == PresetRole.FRAME }.id
         }
         compose.waitForIdle()
-        assertThat(barHas(EditAction.LOWER_MUSIC)).isFalse()
-        assertThat(barHas(EditAction.MUTE_ROW)).isFalse()
+        assertThat(barHas(EditAction.LOWER_MUSIC)).isTrue()
+        assertThat(barHas(EditAction.MUTE_ROW)).isTrue()
     }
 
     @Test

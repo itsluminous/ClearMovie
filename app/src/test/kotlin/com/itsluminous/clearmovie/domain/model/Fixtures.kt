@@ -59,15 +59,47 @@ object Fixtures {
     val videoEndingPreset: Preset = preset.copy(ending = EndingSpec(EndingKind.VIDEO))
 
     /**
-     * The preset project: Text, Frame, MAIN (the intro), Music, Closing (the
-     * spoken ending, pinned to the end of the video).
+     * The preset project: Text, Frame (which plays its own sound,
+     * cm-frame-item-controls), MAIN (the intro), Closing (the spoken ending,
+     * pinned to the end of the video).
      * Track ids are t1.., clip ids c1.. (see [ids]).
      */
     fun presetProject(ids: IdSource = SequentialIds("x")): Project = ProjectFactory.fromPreset(PROJECT_ID, preset, presetMedia, ids)
 
-    /** The project of [videoEndingPreset]: Text, Frame, MAIN (intro, ending), Music. */
+    /** The project of [videoEndingPreset]: Text, Frame, MAIN (intro, ending). */
     fun videoEndingProject(ids: IdSource = SequentialIds("x")): Project =
         ProjectFactory.fromPreset(PROJECT_ID, videoEndingPreset, presetMedia, ids)
+
+    /**
+     * [presetProject] as 0.0.7 to 0.0.10 made it (cm-frame-item-controls): the preset frame's sound as a frame music
+     * row of its own, just before the closing message, following the frame's span. As an older project reads when
+     * its row could not move onto the frame, the frame row is muted, so the sound plays once.
+     */
+    fun legacyPresetProject(ids: IdSource = SequentialIds("x")): Project = presetProject(ids).withFrameMusicRow()
+
+    /** [this] with a frame music row playing its preset frame's sound, as before cm-frame-item-controls (see [legacyPresetProject]). */
+    fun Project.withFrameMusicRow(
+        rowId: String = "frame-music",
+        clipId: String = "frame-music-1",
+    ): Project {
+        val frameRow = tracks.single { it.presetRole == PresetRole.FRAME }
+        val frame = frameRow.clips.single() as OverlayClip
+        val music =
+            AudioClip(
+                ClipId(clipId),
+                frame.media,
+                frame.startMs,
+                frame.durationMs,
+                frame.sourceDurationMs,
+                repeat = frame.repeat,
+                volumeDb = FrameMusic.DEFAULT_GAIN_DB,
+                anchor = frame.anchor,
+            )
+        val row = Track(TrackId(rowId), TrackType.AUDIO, listOf(music), audioRole = AudioRole.MUSIC, presetRole = PresetRole.FRAME_MUSIC)
+        val at = tracks.indexOfFirst { it.presetRole == PresetRole.CLOSING_MESSAGE }.takeIf { it >= 0 } ?: tracks.size
+        val screen = tracks.map { if (it.id == frameRow.id) it.copy(muted = true) else it }.toMutableList().apply { add(at, row) }
+        return copy(tracks = screen).normalized().assertValid()
+    }
 
     /** A blank project (Text row and MAIN) with [clips] on MAIN. */
     fun blankWith(
@@ -90,27 +122,49 @@ object Fixtures {
     }
 
     /**
-     * The ids the factory handed out before cm-ending-audio, when a spoken
-     * ending also put a held frame on MAIN, which took the second id: so an
-     * older golden file, read the new way, is [richProject] built with these.
+     * The ids [SequentialIds] gives with the numbers in [skip] left out: the
+     * factory once asked for ids it no longer does, so an older golden file,
+     * read the new way, is [richProject] built with the ids it handed out
+     * then.
      */
-    fun legacyIds(prefix: String): IdSource {
+    fun skippingIds(
+        prefix: String,
+        skip: Set<Int>,
+    ): IdSource {
         val inner = SequentialIds(prefix)
         var n = 0
         return IdSource {
-            if (++n == 2) inner.next()
+            while (++n in skip) inner.next()
             inner.next()
         }
     }
 
     /**
+     * The ids of the golden files from before cm-ending-audio (schemas 1 to
+     * 9): a spoken ending also put a held frame on MAIN, which took the
+     * second id, and the frame music row took the seventh and eighth (its
+     * item and the row) until cm-frame-item-controls.
+     */
+    fun legacyIds(prefix: String): IdSource = skippingIds(prefix, setOf(2, 7, 8))
+
+    /** The ids of the schema 10 golden file: its frame music row took the sixth and seventh (cm-frame-item-controls). */
+    fun v10Ids(prefix: String): IdSource = skippingIds(prefix, setOf(6, 7))
+
+    /**
      * A project that uses every clip kind, media reference, anchor and
      * optional field at least once: the source of the golden fixture
-     * `fixtures/project/rich-v10.json`. With [legacy] its ids are the ones
-     * the older golden files have ([legacyIds]).
+     * `fixtures/project/rich-v11.json`. With [legacy] its ids are the ones
+     * the golden files of schemas 1 to 9 have ([legacyIds]); [ids] gives
+     * others (the schema 10 file's, [v10Ids]). With [frameControls] (only
+     * the current schema has them, cm-frame-item-controls) the user's frame
+     * is trimmed, sped up, turned, given fades and split, so the second part
+     * starts part way into its repeat.
      */
-    fun richProject(legacy: Boolean = false): Project {
-        val ids = if (legacy) legacyIds("g") else SequentialIds("g")
+    fun richProject(
+        legacy: Boolean = false,
+        ids: IdSource = if (legacy) legacyIds("g") else SequentialIds("g"),
+        frameControls: Boolean = !legacy,
+    ): Project {
         val pipRow = TrackId("pip")
         val overlayRow = TrackId("overlay")
         val voiceRow = TrackId("voice")
@@ -154,7 +208,19 @@ object Fixtures {
             .addToTrack(voiceRow, AudioClip(ClipId("hello"), media("hello"), 0, 2000, 2500, fadeInMs = 200, fadeOutMs = 300), 9000, ids)
             .sendBackward(pipRow)
             .moveRow(voiceRow, 0)
-            .assertValid()
+            .let { p ->
+                if (!frameControls) {
+                    p
+                } else {
+                    val sparkle = ClipId("sparkle")
+                    p
+                        .trimFrame(sparkle, 100, 1400)
+                        .setFrameSpeed(sparkle, Speed.X2)
+                        .rotate(sparkle)
+                        .setAudioFades(sparkle, 200, 300)
+                        .splitClip(sparkle, 1000, ClipId("sparkle2"))
+                }
+            }.assertValid()
     }
 
     /**

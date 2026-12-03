@@ -198,16 +198,48 @@ class RowGeometryTest {
             assertThat(gone.take(2)).containsExactly(EditAction.REPLACE, EditAction.DELETE).inOrder()
             assertThat(gone.drop(2)).isEqualTo(shown - EditAction.REPLACE - EditAction.DELETE)
         }
-        assertThat(ClipActions.forTimed(SelectionKind.OVERLAY, facts).map { it.action }).doesNotContain(EditAction.REPLACE)
-        // cm-frame-area: a frame's Screen colour and Picture area follow Show frame, and lead an added frame's bar.
-        val frame = ClipActions.forTimed(SelectionKind.FRAME, facts.copy(frameOn = false))
+        // cm-frame-area: a frame's Screen colour and Picture area follow Show frame, and lead an added frame's bar;
+        // cm-frame-item-controls: then a video's controls, without those that place a picture among the photos.
+        val frame = ClipActions.forTimed(SelectionKind.FRAME, facts.copy(frameOn = false, split = true, loop = false))
         assertThat(frame.map { it.action })
-            .containsExactly(EditAction.FRAME_ON, EditAction.KEY_COLOUR, EditAction.PICTURE_AREA)
-            .inOrder()
+            .containsExactly(
+                EditAction.FRAME_ON,
+                EditAction.KEY_COLOUR,
+                EditAction.PICTURE_AREA,
+                EditAction.TRIM,
+                EditAction.SPLIT,
+                EditAction.ROTATE,
+                EditAction.SPEED,
+                EditAction.LOOP,
+                EditAction.REPLACE,
+                EditAction.DUPLICATE,
+                EditAction.MOVE_EARLIER,
+                EditAction.MOVE_LATER,
+                EditAction.DELETE,
+            ).inOrder()
         assertThat(frame.first().checked).isFalse()
-        val overlay = ClipActions.forTimed(SelectionKind.OVERLAY, facts).map { it.action }
+        assertThat(frame.single { it.action == EditAction.LOOP }.checked).isFalse()
+        val sounding = ClipActions.forTimed(SelectionKind.FRAME, facts.copy(hasSound = true)).map { it.action }
+        assertThat(sounding).containsAtLeast(EditAction.ROTATE, EditAction.VOLUME, EditAction.FADE, EditAction.SPEED).inOrder()
+        assertThat(sounding).containsAtLeast(EditAction.DUPLICATE, EditAction.LOWER_MUSIC, EditAction.MOVE_EARLIER).inOrder()
+        val overlay = ClipActions.forTimed(SelectionKind.OVERLAY, facts.copy(canDuplicate = false)).map { it.action }
         assertThat(overlay.take(2)).containsExactly(EditAction.KEY_COLOUR, EditAction.PICTURE_AREA).inOrder()
-        assertThat(overlay).contains(EditAction.MOVE_TO_ROW)
+        assertThat(overlay).containsAtLeast(EditAction.DUPLICATE, EditAction.MOVE_TO_ROW, EditAction.DELETE).inOrder()
+        assertThat(
+            ClipActions
+                .forTimed(SelectionKind.OVERLAY, facts.copy(canDuplicate = false))
+                .single {
+                    it.action == EditAction.DUPLICATE
+                }.enabled,
+        ).isFalse()
+        for (kind in listOf(SelectionKind.FRAME, SelectionKind.OVERLAY)) {
+            val bar = ClipActions.forTimed(kind, facts.copy(hasSound = true)).map { it.action }
+            assertThat(bar).containsNoneOf(EditAction.ADD_CAPTION, EditAction.FIT, EditAction.TRANSITION, EditAction.ANIMATION)
+            assertThat(bar).containsNoDuplicates()
+            // A frame whose file is gone: Replace and Delete first.
+            val gone = ClipActions.forTimed(kind, facts.copy(missing = true)).map { it.action }
+            assertThat(gone.take(2)).containsExactly(EditAction.REPLACE, EditAction.DELETE).inOrder()
+        }
     }
 
     // ---------------------------------------------------------------- handles (cm-timeline-handles)

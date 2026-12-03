@@ -313,9 +313,11 @@ class PresetParserTest {
         assertThat(p.ducking.musicUnderClipDb).isEqualTo(-10.0)
         assertThat(p.effectDefaults).isEqualTo(preset.effects)
         assertThat(p.presetId).isEqualTo(preset.id)
-        val music = p.tracks.single { it.presetRole == PresetRole.FRAME_MUSIC }
-        assertThat(music.muted).isTrue()
-        assertThat((music.clips.single() as AudioClip).volumeDb).isEqualTo(-12.0)
+        // The frame plays its own sound (cm-frame-item-controls): muted when the preset turns its music off, at its level.
+        val frame = p.tracks.single { it.presetRole == PresetRole.FRAME }
+        assertThat(p.tracks.none { it.presetRole == PresetRole.FRAME_MUSIC }).isTrue()
+        assertThat(frame.muted).isTrue()
+        assertThat((frame.clips.single() as OverlayClip).volumeDb).isEqualTo(-12.0)
         // Files that are not bound leave their part out.
         val noFrame = ProjectFactory.fromPreset(Fixtures.PROJECT_ID, preset, PresetMedia(introMs = 1000, endingMs = 2000), SequentialIds())
         assertThat(noFrame.tracks.none { it.presetRole == PresetRole.FRAME || it.presetRole == PresetRole.FRAME_MUSIC }).isTrue()

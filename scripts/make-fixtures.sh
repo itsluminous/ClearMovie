@@ -149,6 +149,23 @@ done
   -filter_complex "${chain}concat=n=10:v=1:a=0[v]" \
   -map "[v]" -map 10:a "${x264[@]}" "${aac[@]}" -t 10 "$out/seconds.mp4"
 
+# frame_seconds.mp4 (cm-frame-item-controls): 6 s, 1280x720, a green-screen
+# frame whose picture and sound both tell which second of the file plays, so
+# a check can see that a frame's picture and sound stay together after trim,
+# split, speed and loop. The #00D922 window is at x 64-1215, y 40-599; the
+# strip below it takes one of SECOND_COLOURS (as seconds.mp4) per second, and
+# the sound is a tone of 400 + 100 x the second Hz (400 Hz in second 0, 900
+# Hz in second 5) at -20 dBFS.
+inputs=(); chain=""
+for i in 0 1 2 3 4 5; do
+  inputs+=(-f lavfi -i "color=c=${cols[$i]}:s=1280x720:r=30:d=1")
+  chain="$chain[$i:v]"
+done
+"${ff[@]}" "${inputs[@]}" \
+  -f lavfi -i "aevalsrc=0.1*sin(2*PI*(400+100*floor(t))*t)|0.1*sin(2*PI*(400+100*floor(t))*t):s=44100:d=6" \
+  -filter_complex "${chain}concat=n=6:v=1:a=0,drawbox=x=64:y=40:w=1152:h=560:color=0x00D922:t=fill[v]" \
+  -map "[v]" -map 6:a "${x264[@]}" "${aac[@]}" -t 6 "$out/frame_seconds.mp4"
+
 for f in "$out"/*; do
   size=$(wc -c < "$f")
   if [ "$size" -ge 307200 ]; then

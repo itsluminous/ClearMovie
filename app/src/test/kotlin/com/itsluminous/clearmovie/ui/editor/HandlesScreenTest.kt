@@ -21,6 +21,7 @@ import com.itsluminous.clearmovie.domain.model.AudioRole
 import com.itsluminous.clearmovie.domain.model.CaptionAttachment
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.Fixtures
+import com.itsluminous.clearmovie.domain.model.Fixtures.withFrameMusicRow
 import com.itsluminous.clearmovie.domain.model.PresetRole
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
@@ -60,10 +61,14 @@ class HandlesScreenTest {
 
     private val ids = SequentialIds("k")
 
-    /** The preset project with three items on MAIN, a caption on v2 (3.5..7.5 s after the intro) and a voice clip. */
+    /**
+     * The preset project with three items on MAIN, a caption on v2 (3.5..7.5 s after the intro) and a voice clip, as
+     * an older project with its frame music row (cm-frame-item-controls), whose music item has these controls.
+     */
     private val project: Project =
         ProjectFactory
             .fromPreset(Fixtures.PROJECT_ID, Fixtures.preset, Fixtures.presetMedia, SequentialIds("e"))
+            .withFrameMusicRow()
             .addToMain(listOf(Fixtures.photo("p1"), Fixtures.video("v2", 4000), Fixtures.photo("p3")))
             .addCaptionFor(ClipId("v2"), "on v2", ids, ClipId("cap"))
             .addTimedClip(Fixtures.audio("voice", 10_000, 3000), AudioRole.VOICE, ids)

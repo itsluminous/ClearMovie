@@ -245,8 +245,8 @@ class HandlesTest {
     }
 
     @Test
-    fun `a preset frame that does not repeat keeps where its start was dragged, as an ordinary frame`() {
-        // A frame file shorter than the video: capped at its file, its end can't follow the video, so the drag decides.
+    fun `a preset frame that does not repeat keeps where its start was dragged, its file cut there`() {
+        // A frame file shorter than the video, played once: the drag decides where it starts.
         var p = Fixtures.presetProject(ids).addToMain(listOf(Fixtures.photo("p1", 3000)), ids = ids)
         val row = p.byRole(PresetRole.FRAME)
         val f = row.clips.single() as OverlayClip
@@ -258,7 +258,9 @@ class HandlesTest {
                             if (it.id ==
                                 row.id
                             ) {
-                                it.copy(clips = listOf(f.copy(repeat = false, sourceDurationMs = 2000, durationMs = 2000)))
+                                it.copy(
+                                    clips = listOf(f.copy(repeat = false, sourceDurationMs = 2000, trimEndMs = 2000, durationMs = 2000)),
+                                )
                             } else {
                                 it
                             }
@@ -268,7 +270,11 @@ class HandlesTest {
         p = p.resizeClip(f.id, ResizeEdge.START, before.startMs + 500).assertValid()
         val after = p.requireClip(f.id) as OverlayClip
         assertThat(after.startMs to after.endMs).isEqualTo(before.startMs + 500 to before.endMs)
-        assertThat(after.anchor).isNull()
+        // Played once, it loses file at that side, as a video does, so what shows stays where it was in time
+        // (cm-frame-item-controls); so it still ends where its file does, and keeps its start held from the span's.
+        assertThat(after.trimStartMs to after.trimEndMs).isEqualTo(500L to 2000L)
+        assertThat(after.detachedStartOffsetMs).isEqualTo(500L)
+        assertThat(after.anchor).isNotNull()
     }
 
     @Test
@@ -434,7 +440,7 @@ class HandlesTest {
 
     @Test
     fun `the frame's music keeps following on its other side too`() {
-        var p = Fixtures.presetProject(ids).addToMain(listOf(Fixtures.photo("p1", 3000)), ids = ids).assertValid()
+        var p = Fixtures.legacyPresetProject(ids).addToMain(listOf(Fixtures.photo("p1", 3000)), ids = ids).assertValid()
         val music = p.byRole(PresetRole.FRAME_MUSIC).clips.single()
         p = p.resizeClip(music.id, ResizeEdge.END, music.endMs - 1000).assertValid()
         val start = p.requireClip(music.id).startMs
@@ -477,7 +483,7 @@ class HandlesTest {
 
     @Test
     fun `a talk level is only for music rows and only from silent to unchanged`() {
-        val p = Fixtures.presetProject(ids)
+        val p = Fixtures.legacyPresetProject(ids)
         val music = p.byRole(PresetRole.FRAME_MUSIC).id
         assertThat(p.setTalkLowering(music, true, -12.0).byRole(PresetRole.FRAME_MUSIC).lowerToDb).isEqualTo(-12.0)
         assertThrows(IllegalArgumentException::class.java) { p.setTalkLowering(music, true, 3.0) }

@@ -424,27 +424,36 @@ data class TextClip(
 }
 
 /**
- * A frame or overlay video on an OVERLAY row. With [repeat] the source is
- * repeated to fill [durationMs] and the last copy is cut; [key] keys out its
- * green window (null draws it as it is). While it has an [anchor], a side
- * dragged by its handle keeps its distance [detachedStartOffsetMs] from the
- * span's start, or [detachedEndOffsetMs] from its end, and the other side
- * keeps following the span (see [CaptionAttachment]).
+ * A frame or overlay video on an OVERLAY row: the preset's frame, or one the
+ * user added. It plays [trimStartMs]..[trimEndMs] of its file at [speed],
+ * turned by [rotation] (cm-frame-item-controls); with [repeat] (Loop) that
+ * part repeats to fill [durationMs] and the last copy is cut, otherwise
+ * [durationMs] is at most what is left of it once ([onceMs]). A frame starts
+ * [phaseMs] (file ms) into its part, so the second half of a split carries
+ * on where the first stopped; repeating, every copy after the first plays the
+ * whole part again, so turning Loop off and on again changes nothing else.
+ * [key] keys out its green window (null draws it as it is). While it has an
+ * [anchor], a side dragged by its handle keeps its distance
+ * [detachedStartOffsetMs] from the span's start, or [detachedEndOffsetMs]
+ * from its end, and the other side keeps following the span (see
+ * [CaptionAttachment]).
  *
  * [area] (cm-frame-area) is where photos and videos go while this frame is
- * shown, in units of the frame's own picture (0..1, y down): the part the
- * frame leaves free. Null for a frame the user added and never set one for
- * (photos then fill the canvas); on the preset frame, null means the
- * preset's own window.
+ * shown, in units of the frame's own picture before it is turned (0..1, y
+ * down): the part the frame leaves free. Null for a frame the user added and
+ * never set one for (photos then fill the canvas); on the preset frame, null
+ * means the preset's own window.
  *
- * [volumeDb] (cm-frame-audio) is the level of the frame video's own sound,
- * which plays under the video like music, lowered while people talk as its
- * row's Lower for talk says. A frame the user added starts at the preset
- * frame music's level ([FrameMusic.DEFAULT_GAIN_DB]). The preset's frame
- * plays its sound as the frame music row instead, so its own [volumeDb] is
- * not used. [soundLufs] is its sound's measured loudness, kept once measured
- * so the preview and the export play it at one level; null until then, and
- * for a file without sound.
+ * Its sound is the frame video's own (cm-frame-audio): it plays under the
+ * video like music, at [volumeDb], with [fadeInMs] and [fadeOutMs], in step
+ * with its picture, lowered while people talk as its row's Lower for talk
+ * says, and silent while its row is muted. The preset's frame plays its sound
+ * this way too since cm-frame-item-controls (before, it was a frame music
+ * row of its own), starting at the preset's frame music level, and a frame
+ * the user added at [FrameMusic.DEFAULT_GAIN_DB]. [soundLufs] is its sound's
+ * measured loudness, kept once measured so the preview and the export play it
+ * at one level; null until then, and for a file without sound (the preset's
+ * own frame is measured when it is bound).
  */
 @Serializable
 @SerialName("overlay")
@@ -463,7 +472,26 @@ data class OverlayClip(
     val area: NormRect? = null,
     val volumeDb: Double = FrameMusic.DEFAULT_GAIN_DB,
     val soundLufs: Double? = null,
+    val trimStartMs: Long = 0,
+    val trimEndMs: Long = sourceDurationMs,
+    val speed: Speed = Speed.X1,
+    val phaseMs: Long = 0,
+    val rotation: Rotation = Rotation.R0,
+    val fadeInMs: Long = 0,
+    val fadeOutMs: Long = 0,
 ) : Clip {
+    /** The part of its file it plays, in file ms. */
+    val partMs: Long get() = trimEndMs - trimStartMs
+
+    /** One pass of its part on the timeline, at its speed. */
+    val passMs: Long get() = speed.timelineMs(partMs)
+
+    /** Its part played once from where it starts in it ([phaseMs]), on the timeline. */
+    val onceMs: Long get() = speed.timelineMs(partMs - phaseMs)
+
+    /** The longest it can be: its part once from where it starts, or without end while it repeats. */
+    val longestMs: Long get() = if (repeat) Limits.MAX_MEDIA_MS else onceMs
+
     override fun withStartMs(ms: Long) = copy(startMs = ms)
 
     override fun withAnimations(animations: Animations) = copy(animations = animations)

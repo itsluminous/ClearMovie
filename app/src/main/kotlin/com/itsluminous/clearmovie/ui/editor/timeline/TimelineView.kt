@@ -194,6 +194,8 @@ data class TimelineRow(
     val number: Int? = null,
     val stack: StackPlace? = null,
     val fixed: Boolean = false,
+    /** Whether its sound is heard: not muted, and on, or the preset frame's row (cm-frame-item-controls). */
+    val heard: Boolean = enabled && !muted,
 )
 
 /** A picture for an item's thumbnail strip: the [MainClip] at [sourceMs] of its file. */
@@ -2397,8 +2399,9 @@ private fun TimedRowContent(
                         itemXDp = x,
                         boxLeftDp = left,
                         msPerDp = zoom.msPerDp,
-                        // Faint on a row that is off or muted: nothing of it is heard.
-                        color = on.copy(alpha = if (row.enabled && !row.muted) WAVE_ALPHA else WAVE_ALPHA * DISABLED_ALPHA),
+                        // Faint on a row that is off or muted: nothing of it is heard. The preset frame's row switched
+                        // off still plays its sound (cm-frame-item-controls).
+                        color = on.copy(alpha = if (row.heard) WAVE_ALPHA else WAVE_ALPHA * DISABLED_ALPHA),
                     )
                 }
                 // On the selected item the handles take its edges: its icon and words sit between them.

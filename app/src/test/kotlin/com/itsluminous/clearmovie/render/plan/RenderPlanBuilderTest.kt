@@ -504,7 +504,7 @@ class RenderPlanBuilderTest {
     @Test
     fun `lower music when people talk off keeps only the closing-message duck`() {
         val project = duckingProject()
-        val music = project.tracks.single { it.presetRole == PresetRole.FRAME_MUSIC }.id
+        val music = project.tracks.single { it.presetRole == PresetRole.FRAME }.id
         val plan = RenderPlanBuilder(preset).build(project.setLowerWhenTalking(music, false))
         val base = preset.frame!!.music.gainDb
         assertThat(plan.musicGainAt(6_500_000)).isWithin(1e-6).of(base)
@@ -521,7 +521,7 @@ class RenderPlanBuilderTest {
                 role = AudioRole.VOICE,
                 ids = ids,
             )
-        val music = project.tracks.single { it.presetRole == PresetRole.FRAME_MUSIC }.id
+        val music = project.tracks.single { it.presetRole == PresetRole.FRAME }.id
         val base = preset.frame!!.music.gainDb
         for (level in listOf(-6.0, -30.0)) {
             val plan = RenderPlanBuilder(preset).build(project.setTalkLowering(music, lower = true, levelDb = level))
@@ -561,7 +561,7 @@ class RenderPlanBuilderTest {
     @Test
     fun `a muted music row is left out`() {
         val project = duckingProject()
-        val music = project.tracks.single { it.presetRole == PresetRole.FRAME_MUSIC }.id
+        val music = project.tracks.single { it.presetRole == PresetRole.FRAME }.id
         assertThat(RenderPlanBuilder(preset).build(project.setTrackMuted(music, true)).audioOf(AudioLayerRole.MUSIC)).isEmpty()
     }
 

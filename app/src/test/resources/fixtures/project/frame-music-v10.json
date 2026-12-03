@@ -1,0 +1,207 @@
+{
+    "schemaVersion": 10,
+    "id": "efc81023-890b-4456-8eae-df0d953bc7cc",
+    "tracks": [
+        {
+            "id": "920e4e80-e4ec-4b61-a3ee-7ebe690d2ca0",
+            "type": "text",
+            "clips": [],
+            "muted": false,
+            "enabled": true,
+            "lowerWhenTalking": true
+        },
+        {
+            "id": "85bbcaa0-8aa7-42e5-9a1b-cfeef2e701a8",
+            "type": "overlay",
+            "clips": [
+                {
+                    "type": "overlay",
+                    "id": "d379cd59-35d3-462a-8e4d-0d93af62dabe",
+                    "media": {
+                        "type": "preset",
+                        "slot": "frame"
+                    },
+                    "startMs": 1400,
+                    "durationMs": 14800,
+                    "sourceDurationMs": 6000,
+                    "key": {
+                        "color": "#00D922",
+                        "tolerance": 0.18,
+                        "softness": 0.08
+                    },
+                    "repeat": true,
+                    "anchor": {
+                        "type": "frame",
+                        "startAfterIntro": true,
+                        "coverEnding": false
+                    },
+                    "animations": {},
+                    "volumeDb": -8.0
+                }
+            ],
+            "muted": false,
+            "enabled": true,
+            "presetRole": "frame",
+            "lowerWhenTalking": true
+        },
+        {
+            "id": "1d0a51e3-6f95-43c8-8dee-46e16fbf0903",
+            "type": "main",
+            "clips": [
+                {
+                    "type": "intro",
+                    "id": "0729024d-deda-44dd-89ae-e0e4bfc41cc5",
+                    "durationMs": 2000,
+                    "startMs": 0,
+                    "transitionToNext": {
+                        "kind": "crossfade",
+                        "durationMs": 600
+                    },
+                    "animations": {},
+                    "media": {
+                        "type": "preset",
+                        "slot": "intro"
+                    }
+                },
+                {
+                    "type": "video",
+                    "id": "f081175e-71d7-492a-9f20-8145fdc67d37",
+                    "media": {
+                        "type": "store",
+                        "uri": "content://media/external/video/media/292"
+                    },
+                    "sourceDurationMs": 3000,
+                    "trimStartMs": 0,
+                    "trimEndMs": 3000,
+                    "speed": "1",
+                    "loops": 1,
+                    "volumeDb": 0.0,
+                    "startMs": 0,
+                    "rotation": "0",
+                    "fit": "fillCrop",
+                    "transitionToNext": {
+                        "kind": "crossfade",
+                        "durationMs": 600
+                    },
+                    "animations": {},
+                    "hasSound": true
+                },
+                {
+                    "type": "photo",
+                    "id": "9fac87af-656d-4d19-aceb-1a2efff56947",
+                    "media": {
+                        "type": "store",
+                        "uri": "content://media/external/images/media/295"
+                    },
+                    "durationMs": 3000,
+                    "startMs": 0,
+                    "rotation": "0",
+                    "fit": "fillCrop",
+                    "transitionToNext": {
+                        "kind": "crossfade",
+                        "durationMs": 600
+                    },
+                    "animations": {
+                        "during": {
+                            "kind": "gentleZoomIn",
+                            "durationMs": 500,
+                            "seed": 760802903
+                        }
+                    }
+                },
+                {
+                    "type": "video",
+                    "id": "1524e848-624a-47e0-8bd3-e041235f1340",
+                    "media": {
+                        "type": "store",
+                        "uri": "content://media/external/video/media/294"
+                    },
+                    "sourceDurationMs": 10000,
+                    "trimStartMs": 0,
+                    "trimEndMs": 10000,
+                    "speed": "1",
+                    "loops": 1,
+                    "volumeDb": 0.0,
+                    "startMs": 0,
+                    "rotation": "0",
+                    "fit": "fillCrop",
+                    "animations": {},
+                    "hasSound": true
+                }
+            ],
+            "muted": false,
+            "enabled": true,
+            "lowerWhenTalking": true
+        },
+        {
+            "id": "e0d96467-686f-483a-9d48-96142172a981",
+            "type": "audio",
+            "clips": [
+                {
+                    "type": "audio",
+                    "id": "58390a6f-9cfe-4d89-bdfa-8e352a7ee44e",
+                    "media": {
+                        "type": "preset",
+                        "slot": "frame"
+                    },
+                    "startMs": 1400,
+                    "durationMs": 14800,
+                    "sourceDurationMs": 6000,
+                    "trimStartMs": 0,
+                    "trimEndMs": 6000,
+                    "repeat": true,
+                    "volumeDb": -6.020599913279624,
+                    "fadeInMs": 1100,
+                    "fadeOutMs": 800,
+                    "anchor": {
+                        "type": "frame",
+                        "startAfterIntro": true,
+                        "coverEnding": false
+                    }
+                }
+            ],
+            "muted": false,
+            "enabled": true,
+            "audioRole": "music",
+            "presetRole": "frameMusic",
+            "lowerWhenTalking": true
+        }
+    ],
+    "stacking": [
+        "1d0a51e3-6f95-43c8-8dee-46e16fbf0903",
+        "85bbcaa0-8aa7-42e5-9a1b-cfeef2e701a8",
+        "920e4e80-e4ec-4b61-a3ee-7ebe690d2ca0"
+    ],
+    "presetId": "my-14f2d434",
+    "captionDefaults": {
+        "box": {
+            "x": 0.15,
+            "y": 0.7981,
+            "w": 0.83,
+            "h": 0.1222
+        },
+        "align": "center",
+        "font": "noto_sans_devanagari_bold",
+        "sizePx": 60,
+        "color": "#FFFFFF"
+    },
+    "photoDurationMs": 3000,
+    "defaultFit": "fillCrop",
+    "effectDefaults": {
+        "photoDuring": "gentleZoomIn",
+        "mainTransition": {
+            "kind": "crossfade",
+            "durationMs": 600
+        },
+        "textStart": "fadeIn"
+    },
+    "ducking": {
+        "musicUnderClipDb": -12.0,
+        "musicUnderVoiceDb": -20.0,
+        "speechDuckDb": -20.0,
+        "attackMs": 300,
+        "releaseMs": 300
+    },
+    "shape": "landscape",
+    "askShape": false
+}

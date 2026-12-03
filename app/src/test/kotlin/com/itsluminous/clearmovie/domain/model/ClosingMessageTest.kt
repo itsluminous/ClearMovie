@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.domain.model.Fixtures.assertValid
 import com.itsluminous.clearmovie.domain.model.Fixtures.byRole
 import com.itsluminous.clearmovie.domain.model.Fixtures.trackOfType
+import com.itsluminous.clearmovie.domain.model.Fixtures.withFrameMusicRow
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -58,13 +59,8 @@ class ClosingMessageTest {
                 .single()
                 .endMs,
         ).isEqualTo(16_500)
-        assertThat(
-            base
-                .byRole(PresetRole.FRAME_MUSIC)
-                .clips
-                .single()
-                .endMs,
-        ).isEqualTo(16_500)
+        // The frame plays its own sound: there is no frame music row (cm-frame-item-controls).
+        assertThat(base.tracks.none { it.presetRole == PresetRole.FRAME_MUSIC }).isTrue()
         // A video ending stays on MAIN, after the last item, with no closing message.
         val video = Fixtures.videoEndingProject()
         assertThat(video.mainClips.last()).isInstanceOf(EndingClip::class.java)
@@ -218,12 +214,13 @@ class ClosingMessageTest {
         return text.replace("\"schemaVersion\": ${ProjectMigrations.CURRENT_VERSION}", "\"schemaVersion\": 8")
     }
 
-    /** The project [legacy] stores. */
+    /** The project [legacy] stores: with its frame's sound as a frame music row too, as 0.0.7 had it (cm-frame-item-controls). */
     private fun legacyProject(
-        p: Project,
+        project: Project,
         closing: (AudioClip, Long) -> AudioClip = { c, start -> c.copy(startMs = start) },
         more: (Project) -> Project = { it },
     ): Project {
+        val p = if (project.tracks.any { it.presetRole == PresetRole.FRAME }) project.withFrameMusicRow() else project
         val total = p.totalDurationMs()
         val held = EndingClip(ClipId("held"), p.closing.sourceDurationMs, EndingKind.AUDIO)
         val lastTransition = Transition(TransitionKind.CROSSFADE, 600)
@@ -413,18 +410,25 @@ class ClosingMessageTest {
     fun `a 0_0_7 held ending whose speech was deleted leaves MAIN too, and a video ending is read as it was`() {
         val noSpeech = base.deleteClip(base.closing.id)
         val held = EndingClip(ClipId("held"), 6000, EndingKind.AUDIO)
+        // As 0.0.7 stored them, with a frame music row (cm-frame-item-controls), which reading moves onto the frame.
+        val olderNoSpeech = noSpeech.withFrameMusicRow()
         val stored =
             ProjectCodec()
-                .encode(noSpeech.withTrackClips(noSpeech.main.id, noSpeech.main.clips + held))
+                .encode(olderNoSpeech.withTrackClips(olderNoSpeech.main.id, olderNoSpeech.main.clips + held))
                 .replace("\"schemaVersion\": ${ProjectMigrations.CURRENT_VERSION}", "\"schemaVersion\": 9")
         val result = read(stored)
         assertThat(result.repaired).isTrue()
         assertThat(result.project).isEqualTo(noSpeech)
         // A video ending is MAIN's last item before and after.
         val video = Fixtures.videoEndingProject().addToMain(listOf(Fixtures.photo("a")), ids = ids)
-        val old = ProjectCodec().encode(video).replace("\"schemaVersion\": ${ProjectMigrations.CURRENT_VERSION}", "\"schemaVersion\": 9")
+        val old =
+            ProjectCodec()
+                .encode(
+                    video.withFrameMusicRow(),
+                ).replace("\"schemaVersion\": ${ProjectMigrations.CURRENT_VERSION}", "\"schemaVersion\": 9")
         val readVideo = read(old)
-        assertThat(readVideo.repaired).isFalse()
+        // Its frame music row moved onto the frame, so it is saved back; MAIN is as it was.
+        assertThat(readVideo.repaired).isTrue()
         assertThat(readVideo.project).isEqualTo(video)
         // The conversion changes nothing it does not need to.
         assertThat(base.withSpokenEndingPinned()).isSameInstanceAs(base)

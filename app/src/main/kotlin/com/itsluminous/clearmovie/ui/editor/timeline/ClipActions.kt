@@ -156,6 +156,10 @@ data class TimedFacts(
      * offered (a preset's own item), false greyed out where the item is too short to cut.
      */
     val split: Boolean? = null,
+    /** A frame's Loop (cm-frame-item-controls): whether it repeats to fill its time. */
+    val loop: Boolean = true,
+    /** A frame's Duplicate: false, greyed, where its row has no room right after it. */
+    val canDuplicate: Boolean = true,
 )
 
 /**
@@ -170,9 +174,10 @@ data class TimedFacts(
  * buttons (at 1.3x text and larger the buttons widen and it is half shown);
  * a video's Fill or fit, after Add caption, is the half-shown fifth. Music,
  * sounds and voice items have Split right after Trim too, except the
- * preset's own (its frame music and closing message) and a repeating sound. The preset's intro and ending and a frame
- * have none: they are the preset's own pictures, not the user's photos and
- * videos. A video's Lower for talk (its row's, under
+ * preset's own (an older project's frame music, the closing message) and a repeating sound. The preset's intro and
+ * ending have none of a video's controls: they are the preset's own pictures, not the user's photos and videos. A
+ * frame has a video's controls after its own (cm-frame-item-controls), but none of those that place a picture among
+ * the photos and videos. A video's Lower for talk (its row's, under
  * voices; null [lowerWhenTalking] when its row has no video that may sound)
  * comes after its other changes, before the moves. Transition (into the next item) is greyed out on an item with
  * nothing after it ([hasNext]). A MAIN item's "Move to another row" is left
@@ -322,8 +327,14 @@ object ClipActions {
                         (if (facts.fixed) emptyList() else replace) + moves + delete
                 }
 
+                // The preset's frame: its Show frame switch and look, then a video's controls (cm-frame-item-controls).
                 SelectionKind.FRAME -> {
-                    listOf(BarAction(EditAction.FRAME_ON, checked = facts.frameOn)) + frameLook
+                    listOf(BarAction(EditAction.FRAME_ON, checked = facts.frameOn)) + frameLook + frameControls(facts) +
+                        listOf(
+                            BarAction(EditAction.MOVE_EARLIER, facts.canMoveEarlier),
+                            BarAction(EditAction.MOVE_LATER, facts.canMoveLater),
+                        ) +
+                        delete
                 }
 
                 // A spoken ending, the closing message (cm-ending-audio): the ending's Play, Replace and Skip with the
@@ -335,11 +346,9 @@ object ClipActions {
                     (if (facts.missing) listOf(EditAction.REPLACE) + (all - EditAction.REPLACE) else all).map(::BarAction)
                 }
 
-                // A frame with sound has the sound's controls of a music item, after its look (cm-frame-audio).
+                // A frame the user added: its look, then a video's controls (cm-frame-item-controls), then the moves.
                 SelectionKind.OVERLAY -> {
-                    val sound =
-                        if (facts.hasSound) listOf(BarAction(EditAction.VOLUME), lowerMusic(facts.lowerWhenTalking)) else emptyList()
-                    frameLook + sound + moves + delete
+                    frameLook + frameControls(facts) + moves + delete
                 }
 
                 else -> {
@@ -352,7 +361,28 @@ object ClipActions {
         return first.sortedBy { it.action != EditAction.REPLACE } + (list - first.toSet())
     }
 
-    private val REPLACED_FIRST = setOf(SelectionKind.SOUND, SelectionKind.PIP_PHOTO, SelectionKind.PIP_VIDEO)
+    private val REPLACED_FIRST =
+        setOf(SelectionKind.SOUND, SelectionKind.PIP_PHOTO, SelectionKind.PIP_VIDEO, SelectionKind.FRAME, SelectionKind.OVERLAY)
+
+    /**
+     * A frame's controls after its look, as a video's (cm-frame-item-controls): Trim, Split, Rotate, then its sound's
+     * Volume and Fade where its video has sound, Speed, Loop (a switch: on, it repeats to
+     * fill its time), Replace and Duplicate, then its row's Lower for talk where it has sound. No Add caption, Fill or
+     * fit, Transition or Animation: a frame is drawn over the photos and videos, not one of them.
+     */
+    private fun frameControls(facts: TimedFacts): List<BarAction> =
+        listOf(BarAction(EditAction.TRIM), BarAction(EditAction.SPLIT, facts.split == true), BarAction(EditAction.ROTATE)) +
+            listOfNotNull(
+                BarAction(EditAction.VOLUME).takeIf { facts.hasSound },
+                BarAction(EditAction.FADE).takeIf { facts.hasSound },
+            ) +
+            listOf(
+                BarAction(EditAction.SPEED),
+                BarAction(EditAction.LOOP, checked = facts.loop),
+                BarAction(EditAction.REPLACE),
+                BarAction(EditAction.DUPLICATE, facts.canDuplicate),
+            ) +
+            listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.hasSound })
 
     /** Lower for talk: shows whether it is on, and opens its popup. */
     private fun lowerMusic(on: Boolean) = BarAction(EditAction.LOWER_MUSIC, checked = on, opensPanel = true)

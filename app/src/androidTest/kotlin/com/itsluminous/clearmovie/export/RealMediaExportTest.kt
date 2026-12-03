@@ -155,7 +155,8 @@ class RealMediaExportTest {
             }
         val voiceAt = base.attachSpan(items[0].id)!!.first + 1000
         val voice = AudioClip(ClipId("voice"), MediaRef.Store(speech.toString()), voiceAt, voiceMs, sourceDurationMs = voiceMs)
-        val music = base.tracks.single { it.presetRole == PresetRole.FRAME_MUSIC }.id
+        // The preset frame's row: its frame plays its own sound (cm-frame-item-controls).
+        val music = base.tracks.single { it.presetRole == PresetRole.FRAME }.id
         val runs = mutableListOf("handles-text-before" to text, "handles-text-after" to trimmed)
         for (percent in listOf(50, 5)) {
             val level = percentToDb(percent.toFloat())

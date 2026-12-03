@@ -81,7 +81,7 @@ fun Project.addFrameFrom(
             detachedStartOffsetMs = detachedStart,
             detachedEndOffsetMs = detachedEnd,
         )
-    // The preset's frame row holds only its own frame (it can be switched off, and deleting there switches it off): a
-    // frame taken over from it goes on the highest free frame row of the user's, or a new one.
+    // The preset's frame row holds only its own frame and its parts (it can be switched off, so the user's items stay
+    // off it): a frame taken over from it goes on the highest free frame row of the user's, or a new one.
     return if (track.presetRole != null) p.addTimedClip(made, ids = ids) else p.addToTrack(trackId, made, start, ids)
 }

@@ -52,11 +52,11 @@ object ProjectFactory {
      * | Text 1 (empty)     | TEXT          | top          |
      * | Frame              | OVERLAY       | over MAIN    |
      * | Photos and videos  | MAIN          | bottom       |
-     * | Music (frame's)    | AUDIO, MUSIC  | (mixed)      |
      * | Closing message    | AUDIO, VOICE  | (mixed)      |
      *
-     * MAIN starts with the intro and a video ending. The frame and its music
-     * follow the frame span (after the intro, to the end, or to a video ending
+     * MAIN starts with the intro and a video ending. The frame, which plays
+     * its own sound (the preset's frame music, cm-frame-item-controls),
+     * follows the frame span (after the intro, to the end, or to a video ending
      * when the frame does not cover it); a spoken ending is the closing
      * message, pinned to the end of the video over the last items. The
      * preset's shape, caption style, photo length, fit, effects, ducking and
@@ -88,6 +88,8 @@ object ProjectFactory {
         if (frame != null) {
             val frameMs = media.frameMs!!
             val anchor = SpanAnchor.Frame(frame.startAfterIntro, frame.coverEnding.resolve(ending?.kind))
+            // The frame plays its own sound (cm-frame-item-controls), at the preset's frame music level, and is muted
+            // when the preset turns its music off.
             val overlay =
                 OverlayClip(
                     id = ids.clipId(),
@@ -98,30 +100,18 @@ object ProjectFactory {
                     key = frame.key,
                     repeat = frame.repeat,
                     anchor = anchor,
-                )
-            val frameRow = Track(ids.trackId(), TrackType.OVERLAY, clips = listOf(overlay), presetRole = PresetRole.FRAME)
-            screen.add(1, frameRow)
-            stacking += frameRow.id
-            val music =
-                AudioClip(
-                    id = ids.clipId(),
-                    media = media.frame,
-                    startMs = 0,
-                    durationMs = 0,
-                    sourceDurationMs = frameMs,
-                    repeat = frame.repeat,
                     volumeDb = frame.music.gainDb,
-                    anchor = anchor,
                 )
-            screen +=
+            val frameRow =
                 Track(
                     ids.trackId(),
-                    TrackType.AUDIO,
-                    clips = listOf(music),
+                    TrackType.OVERLAY,
+                    clips = listOf(overlay),
                     muted = !frame.music.enabled,
-                    audioRole = AudioRole.MUSIC,
-                    presetRole = PresetRole.FRAME_MUSIC,
+                    presetRole = PresetRole.FRAME,
                 )
+            screen.add(1, frameRow)
+            stacking += frameRow.id
         }
         if (ending?.kind == EndingKind.AUDIO) {
             val speech =

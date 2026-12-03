@@ -9,9 +9,10 @@ import org.junit.Test
 class ValidationTest {
     private val ids = SequentialIds("val")
 
+    /** With an older project's frame music row (cm-frame-item-controls), so the rules for that row are checked too. */
     private fun good(): Project =
         Fixtures
-            .presetProject(ids)
+            .legacyPresetProject(ids)
             .addToMain(listOf(Fixtures.photo("a"), Fixtures.video("v")), ids = ids)
             .addText("x", 7000, 2000, ids)
 
@@ -177,6 +178,19 @@ class ValidationTest {
         assertThat(p.over { it.copy(key = it.key!!.copy(tolerance = 2.0)) }.rules()).contains(Rule.RANGE)
         assertThat(p.over { it.copy(sourceDurationMs = 0) }.rules()).contains(Rule.RANGE)
         assertThat(p.over { it.copy(durationMs = -1) }.rules()).contains(Rule.RANGE)
+        // A frame's video controls (cm-frame-item-controls): its part, speed, place in its part and fades.
+        assertThat(p.over { it.copy(trimStartMs = -1) }.rules()).contains(Rule.RANGE)
+        assertThat(p.over { it.copy(trimEndMs = it.sourceDurationMs + 1) }.rules()).contains(Rule.RANGE)
+        assertThat(p.over { it.copy(trimStartMs = 1000, trimEndMs = 1050) }.rules()).contains(Rule.RANGE)
+        assertThat(p.over { it.copy(phaseMs = it.partMs) }.rules()).contains(Rule.RANGE)
+        assertThat(p.over { it.copy(phaseMs = -1) }.rules()).contains(Rule.RANGE)
+        assertThat(
+            p.over { it.copy(repeat = false, anchor = null, phaseMs = it.partMs - 500, durationMs = 1000) }.rules(),
+        ).contains(Rule.RANGE)
+        assertThat(p.over { it.copy(repeat = false, speed = Speed.X4, durationMs = it.sourceDurationMs) }.rules()).contains(Rule.RANGE)
+        assertThat(p.over { it.copy(fadeInMs = -1) }.rules()).contains(Rule.RANGE)
+        assertThat(p.over { it.copy(fadeInMs = it.durationMs, fadeOutMs = 1) }.rules()).contains(Rule.RANGE)
+        assertThat(p.over { it.copy(phaseMs = 1000, speed = Speed.X0_5, rotation = Rotation.R270, fadeInMs = 500) }.rules()).isEmpty()
 
         val pip = p.addRow(TrackType.VISUAL, id = TrackId("pip"))
         val bad = Fixtures.photo("pz", pip = PipPlacement(scale = 5.0))

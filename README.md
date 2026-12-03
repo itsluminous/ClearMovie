@@ -103,7 +103,8 @@ What ClearMovie on `main` does:
   recordings (with Change voice on), each of which can still be changed in the editor.
 - **Set up the frame** - tap the frame's screen colour (like a green screen) to remove it, and
   drag the picture area to where your photos and videos should show. A frame item on the
-  timeline has Colour and Area buttons to change them for one video.
+  timeline has Colour and Area buttons to change them for one video, and the frame's own
+  sound is part of the item, with no row of its own.
 - **Video shapes** - landscape, portrait or square. A preset has its shape; without a preset,
   ClearMovie asks once, and More options > Video shape changes it later.
 - **Share from your gallery** - select photos and videos in the gallery, tap Share, and
@@ -114,8 +115,8 @@ What ClearMovie on `main` does:
   the start, with about 10 seconds across a phone held upright, so a 3-second photo shows as
   one whole picture. Pinch to zoom, or use the zoom buttons, and Fit all shows the whole
   video. Each row, the frame row too, has a "+" at its right end to add to it. Every music,
-  sound and voice item shows a waveform of what it plays, with its trim, volume and fades,
-  or a warning sign when its file can't be opened.
+  sound and voice item, and every frame with sound, shows a waveform of what it plays, with
+  its trim, volume and fades, or a warning sign when its file can't be opened.
   A selected photo or video has a "+" before and after it to add something right there, and
   a selected item has a handle at each end to trim it. With the video stopped, tap a photo,
   video, caption, frame or picture-in-picture item to see that moment in the preview. While
@@ -126,18 +127,25 @@ What ClearMovie on `main` does:
   (trim, split, rotate, fill or fit, speed, loop, photo duration, volume, text, transition,
   animation, replace, delete). It scrolls sideways when there are more. A video's toolbar
   starts with Trim, Split, Add caption, Rotate and Fill or fit, and a photo's with Duration,
-  Fill or fit, Add caption and Rotate.
-- **Replace** - on music, a sound or a picture-in-picture photo or video, Replace picks
-  another file and keeps the item's start, row and most of its settings, such as its volume,
-  fades or fill or fit. A sound or a video keeps its trim too when the new file is long
-  enough, and the item never runs past its old end. Photos and videos on the photos and
+  Fill or fit, Add caption and Rotate. A frame's toolbar has its own buttons first (Show
+  frame on the preset's frame, then Colour and Area), then Trim, Split, Rotate, Speed,
+  Loop, Replace, Duplicate, Earlier, Later and Delete. A frame with sound also has Volume,
+  Fade and Lower for talk. Loop is a switch: on, the frame
+  repeats to fill its time, and off, it plays once. Duplicate puts a copy right after the
+  frame, and is greyed out when the frame already runs to the end of the video.
+- **Replace** - on music, a sound, a picture-in-picture photo or video, or a frame, Replace
+  picks another file and keeps the item's start, row and most of its settings, such as its
+  volume, fades or fill or fit. A frame keeps its colour, picture area, turn and Loop, and
+  asks for its colour again. A sound, a video or a frame keeps its trim too when the new file
+  is long enough, and the item never runs past its old end. Photos and videos on the photos and
   videos row have their own Replace. Music or a sound whose file can't be opened shows a
   warning sign, and any of these items whose file can't be opened has Replace and Delete
   first in its buttons.
 - **Split and rotate** - Split cuts a video (on the photos and videos row or in picture in
-  picture), music, a sound or a voice item in two, and the two parts play what the one did.
-  Rotate turns a photo or video a quarter turn clockwise with each tap, picture-in-picture
-  ones too.
+  picture), music, a sound, a voice item or a frame in two, and the two parts play what the
+  one did. Rotate turns a photo, a video or a frame a quarter turn clockwise with each tap,
+  picture-in-picture ones too. A frame turned on its side shows whole at its new shape, and
+  its picture area turns with it.
 - **Fill or fit** - on every photo and video, picture-in-picture ones too:
   fill the frame, fit over a blurred copy of itself, or fit with black bars. A video's
   blurred copy moves with it, in the preview and in the saved video. A preset can set which
@@ -148,13 +156,17 @@ What ClearMovie on `main` does:
   included.
 - **Transitions and animations** - crossfades, fades, wipes, slides and zooms between
   items, and gentle zooms or fade-ins on single items, each with a live preview.
-- **Background music and ducking** - the frame's music plays under the whole video.
-  Sound is lowered automatically, one layer under another: a frame's sound (the
-  frame's music too) under your music, music under your videos' own sound, and all of
+- **Background music and ducking** - the frame's own music plays under the whole video,
+  in step with the frame through trim, split, speed and Loop. Show frame hides only the
+  frame's picture, and its music plays on. Sound is lowered automatically, one layer under
+  another: a frame's sound under your music, music under your videos' own sound, and all of
   them under a recorded voice;
   everything is lowered for the closing voice. Lower for talk on a row sets how low it
-  goes, or turns it off. A frame you add with its own sound plays it too, with Volume
-  and Lower for talk.
+  goes, or turns it off. A frame you add with its own sound plays it too. Every frame with
+  sound has Volume and Lower for talk. A video made with an earlier version opens with the
+  frame's music row moved into the frame, with its volume and fades, when the two played in
+  step. If you changed that row by itself, it stays a row of its own, so the video sounds as
+  it did.
 - **Record voice** - add a voice row, tap its "+" and choose Record voice to speak while the
   video plays, lined up with the picture. Pause voice turns the microphone off while the
   video plays on, and Resume voice starts a new voice item. Pause both stops the microphone
@@ -251,17 +263,18 @@ What has shipped, and what is still to come:
 - [x] Timeline that opens with about 10 seconds across a phone held upright, with pinch to zoom, zoom buttons and Fit all
 - [x] Tap an item on the timeline to go to that moment
 - [x] Transitions between items and animations on items
-- [x] Trim, split (videos, music, sounds and voice items), join, speed (0.25x-4x), loop
-- [x] Rotate on every photo and video, picture in picture too
+- [x] Trim, split (videos, music, sounds, voice items and frames), join, speed (0.25x-4x), loop
+- [x] Rotate on every photo, video and frame, picture in picture too
+- [x] A frame has a video's controls: trim, split, rotate, volume, speed, loop, replace, duplicate, earlier, later and delete, with its own sound in the frame item
 - [x] Photo duration
 - [x] Fill or fit on every photo and video (picture in picture too): fill the frame window (default), fit with a blurred background, or fit with black bars
 - [x] Audio overlay with volume, fade and automatic ducking
 - [x] Lower for talk: choose how low music, a frame's sound or your videos' sound goes under the layers above it
 - [x] Trim handles at both ends of a selected item
-- [x] Replace on music, sounds and picture-in-picture photos and videos, keeping most of their settings
+- [x] Replace on music, sounds, picture-in-picture photos and videos, and frames, keeping most of their settings
 - [x] Record voice: speak over the video as it plays, lined up with the picture, with Pause voice and Pause both
 - [x] Record from another app: a video's, music's or the browser's sound, with a floating Record button you can move and Record, Stop and End in the notification
-- [x] A waveform on every music, sound and voice item, or a warning sign when its file can't be opened
+- [x] A waveform on every music, sound and voice item and every frame with sound, or a warning sign when its file can't be opened
 - [x] Change voice in Settings: off keeps your own voice and hides the voice list
 - [x] Voice in the video: say a voice item in another voice, spoken or typed, in English or Hindi
 - [x] The phone's own offline voices

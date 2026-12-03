@@ -174,14 +174,12 @@ class TransitionsTest {
     fun `the frame follows the intro and the closing message ends with the video`() {
         val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a", 3000), Fixtures.photo("b", 3000)), ids = ids).assertValid()
         val frame = p.byRole(PresetRole.FRAME).clips.single()
-        val music = p.byRole(PresetRole.FRAME_MUSIC).clips.single()
         val speech = p.byRole(PresetRole.CLOSING_MESSAGE).clips.single()
         // Intro 6.5 s and two photos: 12.5 s. The 6 s spoken ending adds no time: it is over the last items.
         assertThat(p.totalDurationMs()).isEqualTo(12_500)
         assertThat(p.mainClips.none { it is EndingClip }).isTrue()
         assertThat(frame.startMs).isEqualTo(6500)
         assertThat(frame.endMs).isEqualTo(12_500)
-        assertThat(music.startMs to music.endMs).isEqualTo(frame.startMs to frame.endMs)
         assertThat(speech.startMs to speech.endMs).isEqualTo(6500L to 12_500L)
 
         // A transition before the last photo makes the video shorter: the closing message still ends with it.

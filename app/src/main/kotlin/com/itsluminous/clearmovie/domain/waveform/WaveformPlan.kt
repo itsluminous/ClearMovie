@@ -1,12 +1,15 @@
 package com.itsluminous.clearmovie.domain.waveform
 
+import com.itsluminous.clearmovie.domain.model.Speed
 import kotlin.math.log10
 
 /**
  * What a sound item plays, for its waveform (cm-audio-waveform): the part of
  * its file ([trimStartMs] to [trimEndMs], repeated with [repeat]) and the
  * item's own [volumeDb] and fades, as the export applies them. The file is
- * the one that plays (the voice made for a voice item, when it has one).
+ * the one that plays (the voice made for a voice item, when it has one). A
+ * frame's sound (cm-frame-item-controls) also has its [speed] and, repeating,
+ * where in its part it starts ([phaseMs], file ms).
  */
 data class SoundShape(
     val trimStartMs: Long,
@@ -15,7 +18,12 @@ data class SoundShape(
     val volumeDb: Double,
     val fadeInMs: Long,
     val fadeOutMs: Long,
+    val speed: Speed = Speed.X1,
+    val phaseMs: Long = 0,
 )
+
+/** File ms played per ms of the item, at its speed. */
+private val SoundShape.rate: Double get() = speed.numerator.toDouble() / speed.denominator
 
 /**
  * The level of each bar of a sound item's waveform (cm-audio-waveform). A
@@ -75,7 +83,7 @@ object WaveformPlan {
         if (shape.repeat || shownStartMs == startMs) {
             shape
         } else {
-            shape.copy(trimStartMs = (shape.trimStartMs + (shownStartMs - startMs)).coerceAtLeast(0))
+            shape.copy(trimStartMs = (shape.trimStartMs + ((shownStartMs - startMs) * shape.rate).toLong()).coerceAtLeast(0))
         }
 
     /** The height for a heard level [db] (dBFS). */
@@ -89,14 +97,17 @@ object WaveformPlan {
         o2: Double,
     ): Double {
         val trim = shape.trimStartMs.toDouble()
+        // Item time as file time from the part's start, at its speed (and where a repeating frame starts in its part).
+        val f1 = shape.phaseMs + o1 * shape.rate
+        val f2 = shape.phaseMs + o2 * shape.rate
         // Played straight through: the item's length decides how much (a handle being dragged past the old end too).
-        if (!shape.repeat) return peaks.maxDb(us(trim + o1), us(trim + o2))
+        if (!shape.repeat) return peaks.maxDb(us(trim + f1), us(trim + f2))
         val range = (shape.trimEndMs - shape.trimStartMs).toDouble()
         if (range <= 0) return Peaks.SILENT_DB
         // A repeated range: the bar may cross a join, so it reads the end of one copy and the start of the next.
-        if (o2 - o1 >= range) return peaks.maxDb(us(trim), us(trim + range))
-        val s1 = o1 % range
-        val s2 = s1 + (o2 - o1)
+        if (f2 - f1 >= range) return peaks.maxDb(us(trim), us(trim + range))
+        val s1 = f1 % range
+        val s2 = s1 + (f2 - f1)
         return if (s2 <= range) {
             peaks.maxDb(us(trim + s1), us(trim + s2))
         } else {
@@ -117,13 +128,15 @@ object WaveformPlan {
         val fadeOut = minOf(shape.fadeOutMs.toDouble(), lengthMs)
         if (fadeIn > 0 && atMs < fadeIn) amp *= (atMs / fadeIn).coerceIn(0.0, 1.0)
         if (fadeOut > 0 && atMs > lengthMs - fadeOut) amp *= ((lengthMs - atMs) / fadeOut).coerceIn(0.0, 1.0)
-        // A repeated range dips to silence at each join, out and back in, as the export plays it.
-        val range = (shape.trimEndMs - shape.trimStartMs).toDouble()
-        if (shape.repeat && range > 0 && range < lengthMs) {
-            val half = minOf(REPEAT_DIP_MS, range / 4)
-            val k = Math.round(atMs / range)
-            val join = k * range
-            if (k >= 1 && join < lengthMs && half > 0) {
+        // A repeated range dips to silence at each join, out and back in, as the export plays it: the first join where
+        // the part first ends (sooner when it starts part way in), then one each pass.
+        val pass = (shape.trimEndMs - shape.trimStartMs) / shape.rate
+        val first = (shape.trimEndMs - shape.trimStartMs - shape.phaseMs) / shape.rate
+        if (shape.repeat && pass > 0 && first < lengthMs) {
+            val half = minOf(REPEAT_DIP_MS, pass / 4)
+            val k = Math.round((atMs - first) / pass)
+            val join = first + k * pass
+            if (k >= 0 && join < lengthMs && half > 0) {
                 val far = maxOf(kotlin.math.abs(dipFrom - join), kotlin.math.abs(dipTo - join))
                 amp *= (far / half).coerceIn(0.0, 1.0)
             }

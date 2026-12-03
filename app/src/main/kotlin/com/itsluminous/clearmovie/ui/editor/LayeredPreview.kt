@@ -673,8 +673,11 @@ private fun OverlayLayer(
         val pip = placement as? Placement.Pip
         val size = state.overlaySizes.getOrNull(index)
         val aspect = if (size != null && size.height > 0) size.width * size.pixelWidthHeightRatio / size.height else null
-        // A preset frame made for another shape sits at its own shape in its box; others cover the canvas.
-        val rect = pip?.rect ?: (placement as? Placement.Box)?.rect
+        // A preset frame made for another shape sits at its own shape in its box, as a frame turned a quarter does at
+        // its turned shape (cm-frame-item-controls); others cover the canvas.
+        val box = placement as? Placement.Box
+        val rect = pip?.rect ?: box?.rect
+        val turn = pip?.rotation ?: box?.rotation
         var surfaceView by remember { mutableStateOf<TextureView?>(null) }
         PlacedBox(rect, w, h, framed = pip != null && visible, tagged = pip != null) { winW, winH ->
             val laid =
@@ -683,7 +686,7 @@ private fun OverlayLayer(
                 ) {
                     surfaceFit(aspect, pip.rotation, winW, winH, pip.fit)
                 } else {
-                    unknownFit(pip?.rotation, winW, winH)
+                    unknownFit(turn, winW, winH)
                 }
             // A fitted picture-in-picture video (cm-fit-type): black, or its own blurred picture, around it in its box.
             if (pip != null && visible && playing != null) {
@@ -715,7 +718,7 @@ private fun OverlayLayer(
                         .graphicsLayer {
                             val sized = pip == null || pip.fit == Fit.FILL_CROP || aspect != null
                             alpha = if (visible && sized) 1f else HIDDEN_ALPHA
-                            rotationZ = (pip?.rotation ?: Rotation.R0).degrees.toFloat()
+                            rotationZ = (turn ?: Rotation.R0).degrees.toFloat()
                             scaleX = laid.scale
                             scaleY = laid.scale
                         },

@@ -74,6 +74,7 @@ import com.itsluminous.clearmovie.domain.model.chooseShape
 import com.itsluminous.clearmovie.domain.model.closingMessage
 import com.itsluminous.clearmovie.domain.model.insertAt
 import com.itsluminous.clearmovie.domain.model.mainLayout
+import com.itsluminous.clearmovie.domain.model.replaceFrame
 import com.itsluminous.clearmovie.domain.model.replaceMainItem
 import com.itsluminous.clearmovie.domain.model.replacePipItem
 import com.itsluminous.clearmovie.domain.model.replacePresetPart
@@ -591,13 +592,18 @@ class EditorViewModel
          */
         private val frameHasSound = mutableMapOf<MediaRef, Boolean>()
 
+        /** The preset's frame files that could not be read this visit: looked at again on [refresh] only. */
+        private val presetSoundUnread = mutableSetOf<MediaRef>()
+
         /**
          * Whether each video that would lower music has a sound track, by file ([SoundTracks], the export's
          * own reading): one without lowers no music or frame sound. Unknown (not read yet, or unreadable) lowers
          * them as before; an unreadable file is not kept, so it is read again. Declared before `init`.
          */
         private var videoHasSound: Map<MediaRef, Boolean> = emptyMap()
-        private val soundPresence = SoundPresence { videoHasSound[it] }
+
+        /** What the editor knows of each file's sound: its videos', and its frames' (cm-frame-item-controls). */
+        private val soundPresence = SoundPresence { videoHasSound[it] ?: frameHasSound[it] }
         private val frameLoudness = mutableMapOf<MediaRef, Double>()
         private var measuring: Job? = null
 
@@ -668,6 +674,7 @@ class EditorViewModel
             this.access = access
             // A frame that looked silent may be readable now (access granted, a file put back): look again.
             frameHasSound.entries.removeAll { !it.value }
+            presetSoundUnread.clear()
             // A preset part may have been bound to another file (the repair screen): read it again.
             videoHasSound = videoHasSound.filterKeys { it !is MediaRef.Preset }
             // Links picked before a process death are taken in again, once.
@@ -1070,6 +1077,17 @@ class EditorViewModel
                 if (edit { replaceSound(clipId, ref, ms) }) eventChannel.send(EditorEvent.Inserted(clipId))
                 return
             }
+            if (clip is OverlayClip) {
+                // A frame takes another video (cm-frame-item-controls), keeping its settings ([replaceFrame]).
+                val facts = ref?.let { probe.probe(projectId, it, item.info?.mime) }
+                val ms = facts?.durationMs?.takeIf { facts.hasVideo && !facts.isImage && it in Limits.MIN_CLIP_MS..Limits.MAX_MEDIA_MS }
+                if (ref == null || ms == null) {
+                    eventChannel.send(EditorEvent.WrongFile(WantedFile.OVERLAY))
+                    return
+                }
+                if (edit { replaceFrame(clipId, ref, ms) }) eventChannel.send(EditorEvent.Inserted(clipId))
+                return
+            }
             if (clip !is MediaClip) return
             val made = newMainItems(projectId, listOfNotNull(item), project.photoDurationMs, project.defaultFit, probe)
             val replacement = made.clips.firstOrNull() as? MediaClip
@@ -1153,10 +1171,10 @@ class EditorViewModel
         /** The preset's loudness table, with the frames measured here. */
         private fun loudnessFor(set: ProjectMediaSet) = LoudnessTable { set.loudness.lufs(it) ?: frameLoudness[it] }
 
-        /** The frames on the user's frame rows (the preset's frame plays its sound as the music row). */
+        /** Every frame, the preset's too: each plays its own sound (cm-frame-audio, cm-frame-item-controls). */
         private fun userFrames(project: Project): List<OverlayClip> =
             project.tracks
-                .filter { it.type == TrackType.OVERLAY && it.presetRole != PresetRole.FRAME }
+                .filter { it.type == TrackType.OVERLAY }
                 .flatMap { it.clips.filterIsInstance<OverlayClip>() }
 
         /**
@@ -1182,17 +1200,56 @@ class EditorViewModel
             if (!voice.active) session.settle { withVideoSound(videoHasSound) }?.let(::write)
         }
 
-        /** Looks, quickly, whether each frame's file has a sound track; and returns the frames that have one. */
-        private suspend fun framesWithSound(project: Project): Set<MediaRef> {
+        /**
+         * Looks, quickly, whether each frame's file has a sound track; and returns the frames that have one. The
+         * preset's own frame file has sound when its loudness was measured as it was bound, else it is looked at
+         * through the resolver, as the intro is (cm-frame-item-controls). An older project that keeps its frame music
+         * row plays the preset frame's sound there, so the preset frame's own sound controls stay hidden.
+         */
+        private suspend fun framesWithSound(
+            project: Project,
+            set: ProjectMediaSet,
+        ): Set<MediaRef> {
             val frames = userFrames(project)
             for (ref in frames.filter { it.soundLufs == null }.map { it.media }.distinct()) {
                 if (ref in frameHasSound || ref in frameLoudness) continue
+                if (ref is MediaRef.Preset) {
+                    if (ref in presetSoundUnread) continue
+                    // A read that fails is not kept as an answer: it is tried again on refresh.
+                    val known = if (set.loudness.lufs(ref) != null) true else presetFrameHasSound(ref, set)
+                    if (known == null) {
+                        presetSoundUnread += ref
+                        continue
+                    }
+                    frameHasSound[ref] = known
+                    continue
+                }
                 probe.probe(projectId, ref, null)?.let { frameHasSound[ref] = it.hasAudio }
             }
+            // The file an older project's frame music row still plays: its frame's own sound stays off.
+            val musicFiles =
+                project.tracks
+                    .filter { it.presetRole == PresetRole.FRAME_MUSIC }
+                    .flatMap { t -> t.clips.filterIsInstance<AudioClip>().map { it.media } }
+                    .toSet()
             return frames
                 .filter { it.soundLufs != null || it.media in frameLoudness || frameHasSound[it.media] == true }
                 .mapTo(mutableSetOf()) { it.media }
+                .apply { removeAll(musicFiles) }
         }
+
+        /** Whether the preset's bound frame file has a sound track; null when it can't be read now. */
+        private suspend fun presetFrameHasSound(
+            ref: MediaRef,
+            set: ProjectMediaSet,
+        ): Boolean? =
+            try {
+                soundTracks.read(listOf(ref), set.resolver, emptyMap())[ref]
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
 
         /**
          * Measures, off the main thread, the loudness of each frame with sound that has none yet, and keeps it
@@ -1210,8 +1267,9 @@ class EditorViewModel
                         val ref =
                             userFrames(project)
                                 .firstOrNull {
+                                    // The preset's own frame was measured when it was bound: never again here.
                                     it.soundLufs == null && it.media !in frameLoudness && it.media !in tried &&
-                                        frameHasSound[it.media] == true
+                                        set.loudness.lufs(it.media) == null && frameHasSound[it.media] == true
                                 }?.media ?: return@launch
                         tried += ref
                         val uri = runCatching { set.resolver.resolve(ref) }.getOrNull() ?: continue
@@ -1256,7 +1314,7 @@ class EditorViewModel
             media = set
             resolver = set.resolver
             loadedResolver.value = set.resolver
-            val withSound = framesWithSound(project)
+            val withSound = framesWithSound(project, set)
             lookAtVideos(project, set)
             val table = loudnessFor(set)
             val schedule =

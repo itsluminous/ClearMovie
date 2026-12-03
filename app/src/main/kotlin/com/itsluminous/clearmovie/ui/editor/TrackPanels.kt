@@ -354,20 +354,23 @@ internal fun SoundTrimPanel(
     )
 }
 
-/** Fade in and out for a sound: each up to half its length, and never more than [MAX_FADE_MS]. */
+/** Fade in and out for a sound, or a frame's sound: each up to half its length, and never more than [MAX_FADE_MS]. */
 @Composable
 internal fun FadePanel(
-    clip: AudioClip,
+    id: ClipId,
+    durationMs: Long,
+    fadeInMs: Long,
+    fadeOutMs: Long,
     callbacks: EditorCallbacks,
     close: () -> Unit,
 ) {
-    val top = minOf(MAX_FADE_MS, clip.durationMs / 2).toFloat().coerceAtLeast(0f)
-    var fadeIn by rememberSaveable(clip.id.value) { mutableFloatStateOf(clip.fadeInMs.toFloat().coerceAtMost(top)) }
-    var fadeOut by rememberSaveable(clip.id.value) { mutableFloatStateOf(clip.fadeOutMs.toFloat().coerceAtMost(top)) }
+    val top = minOf(MAX_FADE_MS, durationMs / 2).toFloat().coerceAtLeast(0f)
+    var fadeIn by rememberSaveable(id.value) { mutableFloatStateOf(fadeInMs.toFloat().coerceAtMost(top)) }
+    var fadeOut by rememberSaveable(id.value) { mutableFloatStateOf(fadeOutMs.toFloat().coerceAtMost(top)) }
     PanelTitle(
         stringResource(R.string.fade_title),
         onDone = {
-            callbacks.edit { setAudioFades(clip.id, fadeIn.roundToLong(), fadeOut.roundToLong()) }
+            callbacks.edit { setAudioFades(id, fadeIn.roundToLong(), fadeOut.roundToLong()) }
             close()
         },
         onCancel = close,

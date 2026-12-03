@@ -27,8 +27,9 @@ import org.junit.Test
  * A frame video's own sound (cm-frame-audio): a frame the user put on a
  * frame row plays its file's sound under the video like music, at its own
  * volume, in step with its picture, and lowered for talk as its row says;
- * the preset's frame keeps playing its sound as the frame music row only.
- * Only a frame with a measured loudness plays: one without sound has none.
+ * the preset's frame plays its sound the same way (cm-frame-item-controls).
+ * Only a frame the user added with a measured loudness plays: one without
+ * sound has none.
  */
 class FrameSoundPlanTest {
     private val ids = SequentialIds("f")
@@ -136,7 +137,7 @@ class FrameSoundPlanTest {
     }
 
     @Test
-    fun `the preset's frame plays its sound once, as the frame music row`() {
+    fun `the preset's frame plays its sound itself, on its own row`() {
         // A long photo after the intro, so the video runs past the user's frame.
         val p =
             Fixtures
@@ -144,12 +145,16 @@ class FrameSoundPlanTest {
                 .addToMain(listOf(Fixtures.photo("long", 9000)), ids = SequentialIds("l"))
                 .let { it.addTimedClip(frame(start = 8000, ms = 3000), ids = SequentialIds("u")) }
         val plan = RenderPlanBuilder(Fixtures.preset, measured).build(p)
+        // cm-frame-item-controls: no frame music row; the preset's frame row has the sound layer, once.
         val presetFrame = p.tracks.single { it.presetRole == PresetRole.FRAME }.id
-        assertThat(plan.audio.none { it.trackId == presetFrame }).isTrue()
         val music = plan.audio.filter { it.role == AudioLayerRole.MUSIC }
         val userRow = p.tracks.single { it.type == TrackType.OVERLAY && it.presetRole == null }.id
-        assertThat(music.map { it.trackId })
-            .containsExactly(p.tracks.single { it.presetRole == PresetRole.FRAME_MUSIC }.id, userRow)
+        assertThat(music.map { it.trackId }).containsExactly(presetFrame, userRow)
+        // An older project that keeps its frame music row has its frame row muted: the sound still plays once.
+        val older = Fixtures.legacyPresetProject().addToMain(listOf(Fixtures.photo("long", 9000)), ids = SequentialIds("l"))
+        val olderPlan = RenderPlanBuilder(Fixtures.preset, measured).build(older)
+        assertThat(olderPlan.audio.filter { it.role == AudioLayerRole.MUSIC }.map { it.trackId })
+            .containsExactly(older.tracks.single { it.presetRole == PresetRole.FRAME_MUSIC }.id)
     }
 
     @Test

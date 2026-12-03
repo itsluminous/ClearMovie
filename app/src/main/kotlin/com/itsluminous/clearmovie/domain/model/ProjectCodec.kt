@@ -51,9 +51,13 @@ class ProjectMigrations(
          * (`phone:...`), Piper's (`piper_...`, cm-voice-piper) or Gemini's
          * (`gemini_...`, cm-voice-gemini). 10 (cm-ending-audio): a spoken
          * ending is the closing message alone, pinned to the end of the
-         * video, with no held last frame on MAIN.
+         * video, with no held last frame on MAIN. 11
+         * (cm-frame-item-controls): a frame has a video's controls (its
+         * `trimStartMs`, `trimEndMs`, `speed`, `phaseMs`, `rotation`, and
+         * its sound's `fadeInMs` and `fadeOutMs`), and the preset frame plays
+         * its own sound, with no frame music row.
          */
-        const val CURRENT_VERSION = 10
+        const val CURRENT_VERSION = 11
 
         /**
          * 1 to 2: nothing to rewrite. A version 1 caption has no `attachedTo`,
@@ -104,6 +108,14 @@ class ProjectMigrations(
          * pinned to the end of the video (`withSpokenEndingPinned`), since
          * that needs the model. An older app refuses a version 10 file rather
          * than play the closing message over a video with no time left for it.
+         *
+         * 10 to 11: nothing to rewrite in the JSON. An older frame has no
+         * trim, speed, turn or fades, so it reads at the defaults and plays
+         * all of its file as before. After reading, the frame music row's
+         * sound moves onto the preset frame where that plays the same
+         * (`withFrameSoundFolded`), since that needs the model. An older app
+         * refuses a version 11 file rather than drop a frame's trim, speed,
+         * turn or sound without a word.
          */
         val APP_STEPS: Map<Int, (JsonObject) -> JsonObject> =
             mapOf(
@@ -116,6 +128,7 @@ class ProjectMigrations(
                 7 to { old -> old },
                 8 to { old -> old },
                 9 to { old -> old },
+                10 to { old -> old },
             )
     }
 }
@@ -270,11 +283,13 @@ class ProjectCodec(
         // Before schema 10 a spoken ending held the last frame on MAIN; it is now the closing message alone. The
         // user's items over that frame move with the speech, unless that leaves the project unreadable: then they
         // stay where they were, as they would without the move, rather than the video being refused.
-        if (version >= SPOKEN_ENDING_PINNED) return settle(read, read, version)
-        val moved = read.withSpokenEndingPinned(moveTail = true)
+        // Before schema 11 the preset frame's sound was a frame music row; the frame plays it now, where it can.
+        val folded = if (version < FRAME_SOUND_FOLDED) read.withFrameSoundFolded() else read
+        if (version >= SPOKEN_ENDING_PINNED) return settle(folded, read, version)
+        val moved = folded.withSpokenEndingPinned(moveTail = true)
         val first = settle(moved, read, version)
         if (first is ProjectDecodeResult.Ok) return first
-        val unmoved = read.withSpokenEndingPinned(moveTail = false)
+        val unmoved = folded.withSpokenEndingPinned(moveTail = false)
         // Refused without the move too: the reason is the file's own, not one the move made.
         return if (unmoved == moved) first else settle(unmoved, read, version)
     }
@@ -323,6 +338,9 @@ class ProjectCodec(
 
         /** The first schema in which a spoken ending is the closing message alone (cm-ending-audio). */
         private const val SPOKEN_ENDING_PINNED = 10
+
+        /** The first schema in which the preset frame plays its own sound, with no frame music row (cm-frame-item-controls). */
+        private const val FRAME_SOUND_FOLDED = 11
 
         internal val json =
             Json {

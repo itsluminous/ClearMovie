@@ -207,7 +207,7 @@ private fun Project.checkTrack(
 
     track.clips.filterNot { track.accepts(it) }.forEach { fail(Violation.Rule.CLIP_KIND, "$where: ${it.id.value} does not belong here") }
     // A row the preset manages holds only the preset's clip (see Track.takes).
-    track.clips.filterNot { track.takes(it) }.forEach { fail(Violation.Rule.CLIP_KIND, "$where: ${it.id.value} is not the preset's") }
+    track.clips.filterNot { track.mayHold(it) }.forEach { fail(Violation.Rule.CLIP_KIND, "$where: ${it.id.value} is not the preset's") }
 
     if (track.type == TrackType.MAIN) {
         checkMain(track, fail)
@@ -321,7 +321,13 @@ private fun Project.checkClipRanges(
 
         is OverlayClip -> {
             if (!inRange(clip.sourceDurationMs)) bad("media length")
-            if (!clip.repeat && clip.durationMs > clip.sourceDurationMs) bad("longer than its media")
+            if (clip.trimStartMs < 0 || clip.trimEndMs > clip.sourceDurationMs || clip.partMs < Limits.MIN_CLIP_MS) bad("trim")
+            if (clip.phaseMs < 0 || clip.phaseMs >= maxOf(clip.partMs, 1)) bad("phase")
+            if (clip.passMs < 1 || clip.onceMs < 1) bad("trim")
+            if (!clip.repeat && clip.durationMs > clip.onceMs) bad("longer than its media")
+            if (clip.fadeInMs < 0 || clip.fadeOutMs < 0 || (clip.durationMs > 0 && clip.fadeInMs + clip.fadeOutMs > clip.durationMs)) {
+                bad("fades")
+            }
             clip.key?.let { if (!(it.tolerance in 0.0..1.0 && it.softness in 0.0..1.0)) bad("key") }
             clip.area?.let { if (!KeyMath.isUsableArea(it)) bad("picture area") }
             if (!clip.volumeDb.isFinite() || clip.volumeDb !in Limits.MIN_VOLUME_DB..Limits.MAX_VOLUME_DB) bad("volume")

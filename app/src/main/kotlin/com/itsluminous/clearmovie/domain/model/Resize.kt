@@ -106,7 +106,13 @@ private fun rangeOf(
             }
 
             is OverlayClip -> {
-                if (clip.repeat) Limits.MAX_MEDIA_MS to Limits.MAX_MEDIA_MS else clip.sourceDurationMs to clip.sourceDurationMs
+                // Played once, it goes back through its file only as far as its beginning, and on to its end.
+                if (clip.repeat) {
+                    Limits.MAX_MEDIA_MS to Limits.MAX_MEDIA_MS
+                } else {
+                    val from = clip.trimStartMs + clip.phaseMs
+                    clip.durationMs + clip.speed.timelineMs(from) to clip.speed.timelineMs(clip.sourceDurationMs - from)
+                }
             }
 
             else -> {
@@ -153,7 +159,7 @@ fun Project.resizeClip(
             is PhotoClip -> clip.copy(startMs = start, durationMs = end - start)
             is VideoClip -> resizedVideo(clip, edge, end - start)
             is AudioClip -> keptWhereDragged(heldOn(resizedSound(clip, edge, start, end), edge, start, end))
-            is OverlayClip -> keptWhereDragged(heldOn(clip.copy(startMs = start, durationMs = end - start), edge, start, end))
+            is OverlayClip -> keptWhereDragged(heldOn(resizedFrame(clip, edge, start, end), edge, start, end))
             else -> throw IllegalArgumentException("This item has no handles")
         }
     return withTrackClips(track.id, track.clips.map { if (it.id == clipId) changed else it }.sortedBy { it.startMs }).normalized()
@@ -205,6 +211,35 @@ private fun resizedVideo(
         }
     // The rounded length decides the start, so the end stays exactly where it was.
     return if (edge == ResizeEdge.START) trimmed.copy(startMs = (clip.endMs - trimmed.durationMs).coerceAtLeast(0L)) else trimmed
+}
+
+/**
+ * A frame lengthened or shortened at [edge] (cm-frame-item-controls): a repeating one only changes its times (it
+ * starts its part again at a new start); one played once loses or gains file at that side, as a video does, so what
+ * shows stays where it was in time.
+ */
+private fun resizedFrame(
+    clip: OverlayClip,
+    edge: ResizeEdge,
+    start: Long,
+    end: Long,
+): OverlayClip {
+    if (clip.repeat) return clip.copy(startMs = start, durationMs = end - start)
+    // Played once from part way into its part, and perhaps cut short of its end: the stretch of file it shows now.
+    val shownEnd = minOf(clip.trimEndMs, clip.trimStartMs + clip.phaseMs + clip.speed.sourceMs(clip.durationMs))
+    val from = clip.copy(trimStartMs = clip.trimStartMs + clip.phaseMs, phaseMs = 0)
+    val part = from.speed.sourceMs(end - start).coerceAtLeast(Limits.MIN_CLIP_MS)
+    return if (edge == ResizeEdge.START) {
+        // The file it shows at its end stays there; the rest of its trimmed part is kept for Loop or a later drag.
+        val wanted = minOf(from.speed.timelineMs(shownEnd - (shownEnd - part).coerceAtLeast(0L)), from.endMs)
+        // Its file starts as far before the shown end as its length takes, so the end shows the same picture.
+        val trimStart = (shownEnd - from.speed.sourceMs(wanted)).coerceAtLeast(0L)
+        val length = minOf(wanted, from.speed.timelineMs(shownEnd - trimStart))
+        from.copy(trimStartMs = trimStart, startMs = from.endMs - length, durationMs = length)
+    } else {
+        val trimmed = from.copy(trimEndMs = (from.trimStartMs + part).coerceAtMost(from.sourceDurationMs))
+        trimmed.copy(durationMs = minOf(end - start, trimmed.passMs))
+    }
 }
 
 private fun resizedSound(

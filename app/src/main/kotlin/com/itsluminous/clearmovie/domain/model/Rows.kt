@@ -91,8 +91,17 @@ internal fun Project.candidateTracks(
 internal fun Track.takes(clip: Clip): Boolean =
     presetRole == null || clip.isPresetManaged ||
         // The preset's frame cut where a new frame takes over (cm-plus-position) keeps fixed times, and its row still
-        // holds it alone; nothing new is ever placed there.
+        // holds it (with the parts Split and Duplicate make, `mayHold`); nothing new is ever placed there.
         (presetRole == PresetRole.FRAME && clip is OverlayClip && clips.size == 1 && clips.single().id == clip.id)
+
+/**
+ * Whether row [this] may hold [clip] at all ([validate]): what [takes] lets the
+ * app place there, and on the preset frame row any frame, since the preset
+ * frame's own parts stay on its row when it is split, duplicated or moved
+ * (cm-frame-item-controls), whatever file they play. New items never land
+ * there: [placeTimed] still asks [takes].
+ */
+internal fun Track.mayHold(clip: Clip): Boolean = takes(clip) || (presetRole == PresetRole.FRAME && clip is OverlayClip)
 
 /**
  * A clip the preset put in: one that plays a preset file or follows a span.

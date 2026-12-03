@@ -106,6 +106,7 @@ import com.itsluminous.clearmovie.domain.model.mainSlot
 import com.itsluminous.clearmovie.domain.model.setCardColor
 import com.itsluminous.clearmovie.domain.model.setFit
 import com.itsluminous.clearmovie.domain.model.setFrameLook
+import com.itsluminous.clearmovie.domain.model.setFrameSpeed
 import com.itsluminous.clearmovie.domain.model.setLoops
 import com.itsluminous.clearmovie.domain.model.setPhotoDuration
 import com.itsluminous.clearmovie.domain.model.setSpeed
@@ -113,6 +114,7 @@ import com.itsluminous.clearmovie.domain.model.setText
 import com.itsluminous.clearmovie.domain.model.setVolume
 import com.itsluminous.clearmovie.domain.model.splitClip
 import com.itsluminous.clearmovie.domain.model.splitRange
+import com.itsluminous.clearmovie.domain.model.trimFrame
 import com.itsluminous.clearmovie.domain.model.trimVideo
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
 import com.itsluminous.clearmovie.ui.components.FitGlyph
@@ -315,7 +317,14 @@ fun EditPanel(
             ) {
                 when (open.panel) {
                     Panel.TRIM -> {
-                        (clip as? VideoClip)?.let { TrimPanel(it, thumbnail, callbacks, close) }
+                        when (clip) {
+                            is VideoClip -> TrimPanel(clip, thumbnail, callbacks, close)
+
+                            // A frame's Trim is a video's (cm-frame-item-controls): which part of its file it plays.
+                            is OverlayClip -> TrimPanel(clip.asVideo(), thumbnail, callbacks, close) { s, e -> trimFrame(clip.id, s, e) }
+
+                            else -> Unit
+                        }
                     }
 
                     Panel.DURATION -> {
@@ -327,7 +336,11 @@ fun EditPanel(
                     }
 
                     Panel.SPEED -> {
-                        (clip as? VideoClip)?.let { SpeedPanel(it, callbacks, close) }
+                        when (clip) {
+                            is VideoClip -> SpeedPanel(clip.id, clip.speed, callbacks, close) { setSpeed(clip.id, it) }
+                            is OverlayClip -> SpeedPanel(clip.id, clip.speed, callbacks, close) { setFrameSpeed(clip.id, it) }
+                            else -> Unit
+                        }
                     }
 
                     Panel.LOOP -> {
@@ -430,7 +443,11 @@ fun EditPanel(
                     }
 
                     Panel.FADE -> {
-                        (clip as? AudioClip)?.let { FadePanel(it, callbacks, close) }
+                        when (clip) {
+                            is AudioClip -> FadePanel(clip.id, clip.durationMs, clip.fadeInMs, clip.fadeOutMs, callbacks, close)
+                            is OverlayClip -> FadePanel(clip.id, clip.durationMs, clip.fadeInMs, clip.fadeOutMs, callbacks, close)
+                            else -> Unit
+                        }
                     }
 
                     Panel.TALK_LOWER -> {
@@ -644,12 +661,20 @@ private fun FramePreview(
     }
 }
 
+/**
+ * A frame as a video, for the panels it shares with one (cm-frame-item-controls): its file, part and speed, and its
+ * pictures from its file. Never put in a project.
+ */
+internal fun OverlayClip.asVideo(): VideoClip =
+    VideoClip(id, media, sourceDurationMs, trimStartMs = trimStartMs, trimEndMs = trimEndMs, speed = speed, rotation = rotation)
+
 @Composable
 private fun TrimPanel(
     clip: VideoClip,
     thumbnail: ThumbSource,
     callbacks: EditorCallbacks,
     close: () -> Unit,
+    trim: Project.(Long, Long) -> Project = { s, e -> trimVideo(clip.id, s, e) },
 ) {
     var start by rememberSaveable(clip.id.value) { mutableFloatStateOf(clip.trimStartMs.toFloat()) }
     var end by rememberSaveable(clip.id.value) { mutableFloatStateOf(clip.trimEndMs.toFloat()) }
@@ -659,7 +684,7 @@ private fun TrimPanel(
     PanelTitle(
         stringResource(R.string.trim_title),
         onDone = {
-            callbacks.edit { trimVideo(clip.id, start.roundToLong(), end.roundToLong()) }
+            callbacks.edit { trim(start.roundToLong(), end.roundToLong()) }
             close()
         },
         onCancel = close,
@@ -817,6 +842,10 @@ private fun SplitPanel(
             thumbnail,
             listOf(cutAt),
         )
+    } else if (clip is OverlayClip) {
+        // A frame shows its picture at the cut too, where in its part it is then (it may repeat).
+        val inPart = (clip.phaseMs + clip.speed.sourceMs(at.roundToLong())) % clip.partMs.coerceAtLeast(1)
+        PreviewBeside(clip.asVideo(), clip.trimStartMs + inPart, thumbnail, listOf(cutAt))
     } else {
         AutoSizeLabel(cutAt, style = MaterialTheme.typography.bodyLarge)
     }
@@ -839,9 +868,11 @@ private fun SplitPanel(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SpeedPanel(
-    clip: VideoClip,
+    id: ClipId,
+    current: Speed,
     callbacks: EditorCallbacks,
     close: () -> Unit,
+    pick: Project.(Speed) -> Project,
 ) {
     PanelTitle(stringResource(R.string.speed_title), onDone = close, onCancel = null)
     // Two even rows of three, so no speed is left alone on a line.
@@ -854,8 +885,8 @@ private fun SpeedPanel(
         for (speed in Speed.entries) {
             val text = stringResource(R.string.speed_value, speedNumber(speed))
             FilterChip(
-                selected = clip.speed == speed,
-                onClick = { callbacks.edit { setSpeed(clip.id, speed) } },
+                selected = current == speed,
+                onClick = { callbacks.edit { pick(speed) } },
                 label = {
                     // Shrinks to fit a third of the width (large text on a narrow phone) instead of being cut.
                     AutoSizeLabel(

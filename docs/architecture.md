@@ -109,17 +109,37 @@ Android types, so all of it is tested on the JVM.
 - **Edits** (`Edits.kt`) are pure functions such as `insertAt`, `addText`,
   `moveClip`, `splitClip`, `setTransition` and `bringForward`. Each returns a
   normalised project (`normalized()`): transitions and animations refitted,
-  and the preset frame, its music and the closing message re-spanned to follow
+  and the preset frame and the closing message re-spanned to follow
   MAIN (once a new frame takes over part of the preset frame, `addFrameFrom`,
   the preset frame keeps fixed times and the new frame follows the video's
   end from the cut). Inserting on MAIN shifts later clips; on any other row the clip goes at
   the item's edge, or onto the highest free row of that type, or a new row,
-  when it would overlap. The rows a preset manages (its frame, the frame's
-  music, the closing message) hold only the clip the preset put there, which
-  moves only in time on its own row, so the user's items always get rows of
-  their own. A row emptied by a delete or move is removed in the same step,
-  except MAIN and the preset frame row; deleting the preset frame switches
-  its row off and keeps the frame.
+  when it would overlap. The rows a preset manages (its frame, the closing
+  message, and an older project's frame music row) hold only what the preset
+  put there, which moves only in time on its own row, so the user's items
+  always get rows of their own; the preset frame row also holds the parts of
+  its frame that Split and Duplicate make (`Track.mayHold`). A row emptied by a
+  delete or move is removed in the same step, except MAIN; deleting the preset
+  frame's last part removes its row too, and Show frame is the switch that only
+  hides it (cm-frame-item-controls).
+- **A frame's controls** (cm-frame-item-controls, `FrameItemEdits.kt`). A
+  frame, the preset's or one the user added, has a video's controls: Trim
+  (`trimFrame`: the part of its file it plays, `trimStartMs`..`trimEndMs`),
+  Split, Rotate, Volume, Speed (`setFrameSpeed`), Loop (`setFrameLoop`, its
+  `repeat`: on, the part repeats to fill its time; off, it plays once and is
+  at most one pass, `passMs`), Replace (`replaceFrame`: another video,
+  keeping its colour, picture area, turn, volume, fades and Loop, and its trim
+  and speed when the new file holds the part), Duplicate (`duplicateFrame`: a
+  copy right after it on its row, greyed where there is no room before the
+  next item or the end of the video, as for the preset frame until it is
+  trimmed or split), Earlier, Later and Delete; no Add caption, Fill or fit,
+  Transition or Animation. A repeating frame's part starts `phaseMs` in, so
+  the second half of a split carries on where the first stopped. A frame that
+  follows the video keeps following it through Trim, Speed, Loop, Rotate and
+  Replace; split, its first part keeps its times and the second still runs to
+  the video's end, its start held where the cut is; moved by hand, it keeps
+  its times. Its handles, played once, take file at that side as a video's
+  do. Its Trim and Speed panels are a video's (`OverlayClip.asVideo`).
 - **The closing message** (cm-ending-audio, `ClosingMessage.kt`). A
   preset's spoken ending is one voice item on its own voice row (the preset's
   Closing message row), and nothing on MAIN: it is pinned to the end of the
@@ -140,9 +160,10 @@ Android types, so all of it is tested on the JVM.
   together play what the one did. `splitRange` gives where it may cut (each
   part at least 0.1 s, in the file too at another speed, and a sound's cut
   outside its fades, which cannot start or end part way up) and is null for
-  a looped video, a sound that repeats or follows the video (`anchor`, the
-  preset's frame music and closing message, wherever that sits) and any item
-  on a row the preset manages; the bar greys Split where an item can't be
+  a looped video, a sound that repeats or follows the video (`anchor`, an
+  older project's frame music and the closing message, wherever that sits) and
+  any other item on a row the preset manages; a frame splits whether it repeats
+  or not (`frameSplitRange`); the bar greys Split where an item can't be
   cut (and on a voice item while words are found or a voice made) and
   leaves it out on the preset's own sounds. Video halves share a split group (Join, on
   MAIN), the start animation stays on the first and the end one goes to the
@@ -181,13 +202,14 @@ Android types, so all of it is tested on the JVM.
   `resizeRange` gives each handle's limits (neighbours on its row, the
   video's start and end, 0.5 s or 0.3 s for video and sound, and its file
   for media that does not repeat) and `resizeClip` applies one. The preset's
-  frame, its music and the closing message keep following the video on the
+  frame and the closing message keep following the video on the
   side that was not dragged, and the dragged side keeps its distance from
   that edge of the span (`detachedStartOffsetMs` / `detachedEndOffsetMs` on
   the clip, next to its `anchor`).
 - **Lower for talk.** Sound is lowered on one ladder (`SoundRank`, on
-  `Track`): frame sound is lowest (a frame row's own sound, and the preset
-  frame's, its frame music row), then music rows, then the sound of
+  `Track`): frame sound is lowest (every frame row's own sound, the preset
+  frame's among them, and an older project's frame music row), then music
+  rows, then the sound of
   photo-and-video rows (MAIN and picture in picture), then voice rows. While
   a row's sound plays, every row below it with Lower for talk on
   (`lowerWhenTalking`) goes down to its `lowerToDb`, or without one to the
@@ -228,7 +250,15 @@ Android types, so all of it is tested on the JVM.
   voice item plays its recording; schema 9 lets a voice be the phone's own
   or Piper's (whose ids now read as the Indian voices, cm-voice-trim); schema 10 makes a spoken ending the closing message alone,
   and its step rewrites nothing in the JSON: reading pins it after decoding,
-  above, and flags the project to be saved back). Golden files under `app/src/test/resources/fixtures/project/` must
+  above, and flags the project to be saved back; schema 11 gives a frame a
+  video's controls (its trim, speed, `phaseMs`, rotation and its sound's
+  fades) and has the preset frame play its own sound, and its step rewrites
+  nothing in the JSON either: reading moves an older frame music row onto the
+  preset frame where that plays the same, its one item playing all of the
+  frame's file at the frame's times as the frame repeats, keeping its volume,
+  fades, Mute row and Lower for talk (`withFrameSoundFolded`); any other such
+  row stays, with the frame row muted, so the video sounds as it did, and a
+  preset frame whose music row was deleted is muted too). Golden files under `app/src/test/resources/fixtures/project/` must
   round-trip byte for byte.
 
 ## Rendering
@@ -266,20 +296,26 @@ Rendering has two layers, both under `render`:
   preset's parts the editor and the export read it with one function
   (`readSoundTracks`, `METADATA_KEY_HAS_AUDIO` through `UriGuard`), only
   when a music or frame row would be lowered, and the editor keeps it on
-  the videos. A file that can't be read lowers music as before. A frame on a frame row of the user's plays its video's
-  own sound as a music layer of its row (cm-frame-audio): at the frame's
-  `volumeDb` (the frame music's -8 dB to start) after the music's loudness
-  normalisation, each copy of a repeating frame from its file's start with
-  its picture and a dip at each join, and lowered by its row's Lower for
-  talk. Only a frame with a measured loudness plays, so one without sound
-  gets no sound layer. The editor offers a frame's Volume and Lower for talk
+  the videos. A file that can't be read lowers music as before. A frame plays its video's
+  own sound as a music layer of its row (cm-frame-audio, and the preset's
+  frame since cm-frame-item-controls): at the frame's `volumeDb` (a frame the
+  user adds starts at -8 dB, the preset's at its frame music level) with its
+  fades, after the music's loudness normalisation, from the same copies of its
+  part as its picture (so trim, split, speed and Loop keep them together), a
+  dip at each join, and lowered by its row's Lower for talk. A frame the user
+  added plays only with a measured loudness, so one without sound gets no
+  sound layer; the preset's frame plays unnormalised when its loudness is not
+  known, as its frame music row did, and plays on while Show frame is off
+  (`Track.playsSound`). A frame turned a quarter (`rotation`) is drawn whole at
+  its turned shape, centred (`frameRect`, `Placement.Box` with its rotation),
+  and its picture area turns with it (`frameAreaOnCanvas`). The editor offers a frame's Volume and Lower for talk
   as soon as a quick look finds a sound track in its file, measures its
   loudness in the background with the export's own meter (`SoundLoudness`)
   and keeps it on the frame (`OverlayClip.soundLufs`, no undo step), so a
   frame is measured once and the preview and the export play it at one
   level; an export of a frame not measured yet measures it itself. The
-  preset's frame is left out there: its sound is the frame music row
-  already. `RenderPlan.slice` cuts a plan to a part of the video
+  preset's own frame file was measured when it was bound. `RenderPlan.slice`
+  cuts a plan to a part of the video
   (render tests use it).
 - **`render.media3`** maps a plan to one Media3 `Composition` for Transformer
   (`CompositionFactory`, `RenderExporter`). Media3's compositor draws the
@@ -363,9 +399,10 @@ lays it out for players:
 - **Frame rows** each play in a muted ExoPlayer with the export's
   `ChromaKeyEffect` (plus `PremultiplyEffect`, since a TextureView blends
   premultiplied colour) on a non-opaque TextureView over MAIN, in stacking order.
-- **Sound rows** (the frame's music, the closing message, and a user frame
-  row's own sound) each play in an audio-only player; the frame's keyed
-  picture player stays muted. Every player's volume follows the plan's gain envelopes,
+- **Sound rows** (the closing message, each frame row's own sound, and an
+  older project's frame music row) each play in an audio-only player; the
+  frame's keyed picture player stays muted. A follower plays each entry at its
+  speed (a frame's, cm-frame-item-controls). Every player's volume follows the plan's gain envelopes,
   so every row ducks as it will in the export: while playing, the volumes are
   set every 20 ms (`VOLUME_TICK_MS`) between the 100 ms syncs, so a 300 ms
   ramp plays in steps of about 1.3 dB (the export ramps sample by sample).

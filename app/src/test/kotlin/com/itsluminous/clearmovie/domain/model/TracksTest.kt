@@ -131,12 +131,14 @@ class TracksTest {
         assertThrows(IllegalArgumentException::class.java) { p.removeRow(p.main.id) }
         assertThrows(IllegalArgumentException::class.java) { p.removeRow(frame.id) }
 
-        // Deleting the frame switches the row off and keeps the frame, so On brings it back.
-        val noFrame = p.deleteClip(frame.clips.single().id).assertValid()
+        // Deleting the frame deletes it and its row (cm-frame-item-controls): Undo brings them back, and Show frame is
+        // the switch that only hides it.
+        val deleted = p.deleteClip(frame.clips.single().id).assertValid()
+        assertThat(deleted.track(frame.id)).isNull()
+        assertThat(deleted.stacking).doesNotContain(frame.id)
+        val noFrame = p.setTrackEnabled(frame.id, false).assertValid()
         val kept = noFrame.requireTrack(frame.id)
         assertThat(kept.clips).isEqualTo(frame.clips)
-        assertThat(kept.enabled).isFalse()
-        assertThat(noFrame.stacking).contains(frame.id)
         assertThat(noFrame.setTrackEnabled(frame.id, true)).isEqualTo(p)
         // The frame never leaves its row, so the row can't be left empty.
         val other = TrackId("other")
@@ -162,9 +164,9 @@ class TracksTest {
         val p = Fixtures.presetProject()
         val frame = p.byRole(PresetRole.FRAME)
         assertThat(p.setTrackEnabled(frame.id, false).requireTrack(frame.id).enabled).isFalse()
-        val music = p.byRole(PresetRole.FRAME_MUSIC)
-        assertThat(p.setTrackMuted(music.id, true).requireTrack(music.id).muted).isTrue()
-        assertThat(p.setLowerWhenTalking(music.id, false).requireTrack(music.id).lowerWhenTalking).isFalse()
+        // The frame's own sound (cm-frame-item-controls): its row is muted, and lowered for talk, as a music row is.
+        assertThat(p.setTrackMuted(frame.id, true).requireTrack(frame.id).muted).isTrue()
+        assertThat(p.setLowerWhenTalking(frame.id, false).requireTrack(frame.id).lowerWhenTalking).isFalse()
         val voice = p.byRole(PresetRole.CLOSING_MESSAGE)
         assertThrows(IllegalArgumentException::class.java) { p.setLowerWhenTalking(voice.id, false) }
         assertThrows(IllegalArgumentException::class.java) { p.setTrackMuted(TrackId("nope"), true) }
@@ -182,13 +184,12 @@ class TracksTest {
     @Test
     fun `new rows go directly above the rows of their type on screen`() {
         var p = Fixtures.presetProject()
-        // Default screen order: Text, Frame, MAIN, Music, Closing message.
+        // Default screen order: Text, Frame (with its own sound, cm-frame-item-controls), MAIN, Closing message.
         assertThat(p.tracks.map { it.type })
             .containsExactly(
                 TrackType.TEXT,
                 TrackType.OVERLAY,
                 TrackType.MAIN,
-                TrackType.AUDIO,
                 TrackType.AUDIO,
             ).inOrder()
         p = p.addRow(TrackType.VISUAL, id = TrackId("pip"))

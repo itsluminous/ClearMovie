@@ -13,11 +13,11 @@ class EdgeCasesTest {
     private val crossfade = Transition(TransitionKind.CROSSFADE, 1000)
 
     @Test
-    fun `the frame music's fades shrink with it when the video gets shorter`() {
+    fun `the frame's sound's fades shrink with it when the video gets shorter`() {
         val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("a", 3000), Fixtures.photo("b", 6000)), ids = ids)
         val music =
             p
-                .byRole(PresetRole.FRAME_MUSIC)
+                .byRole(PresetRole.FRAME)
                 .clips
                 .single()
                 .id
@@ -25,7 +25,7 @@ class EdgeCasesTest {
         val faded = p.setAudioFades(music, 4500, 4500).assertValid()
         val editor = ProjectEditor(faded, ids)
         assertThat(editor.edit { deleteClip(ClipId("b")) }).isEqualTo(EditResult.Applied)
-        val clip = editor.project.requireClip(music) as AudioClip
+        val clip = editor.project.requireClip(music) as OverlayClip
         assertThat(clip.durationMs).isEqualTo(3000)
         assertThat(clip.fadeInMs + clip.fadeOutMs).isAtMost(clip.durationMs)
         assertThat(clip.fadeInMs).isEqualTo(1500)
@@ -233,11 +233,12 @@ class EdgeCasesTest {
         val replaced = (row.clips.single() as OverlayClip).copy(media = MediaRef.Copied("my_frame.mp4"))
         val q = p.copy(tracks = p.tracks.map { if (it.id == row.id) it.copy(clips = listOf(replaced)) else it }).assertValid()
         assertThat(q.requireTrack(row.id).takes(replaced)).isTrue()
-        val off = q.deleteClip(replaced.id).assertValid()
-        assertThat(off.requireTrack(row.id).clips).containsExactly(replaced)
-        assertThat(off.requireTrack(row.id).enabled).isFalse()
+        // Deleting it deletes it, and with it its row (cm-frame-item-controls); Show frame is what only hides it.
+        val gone = q.deleteClip(replaced.id).assertValid()
+        assertThat(gone.track(row.id)).isNull()
         assertThat(q.requireTrack(row.id).takes(Fixtures.overlay("user", 0))).isFalse()
-        // A stored project with a user's overlay on the frame row is not valid.
+        // The frame row holds any frame, as the preset frame's parts stay on it when it is split or duplicated, but
+        // nothing new is placed there: a frame the user adds goes on a row of its own (the next test).
         val crafted =
             p.copy(
                 tracks =
@@ -251,7 +252,7 @@ class EdgeCasesTest {
                         }
                     },
             )
-        assertThat(crafted.validate().map { it.rule }).contains(Violation.Rule.CLIP_KIND)
+        assertThat(crafted.validate()).isEmpty()
     }
 
     @Test
@@ -275,12 +276,13 @@ class EdgeCasesTest {
         assertThat(landed.type).isEqualTo(TrackType.OVERLAY)
         assertThat(before.requireClip(ClipId("ov")).endMs).isEqualTo(frame.startMs)
         // So switching the frame off never hides them.
-        val off = before.deleteClip(frame.id).assertValid()
+        val off = before.setTrackEnabled(frameRow.id, false).assertValid()
         assertThat(off.requireTrack(frameRow.id).enabled).isFalse()
         assertThat(off.trackOf(ClipId("ov"))!!.enabled).isTrue()
-        // The same for sound next to the frame music.
-        val music = p.byRole(PresetRole.FRAME_MUSIC)
-        val withSound = p.addToTrack(music.id, Fixtures.audio("s", 0, 1000), 0, ids).assertValid()
+        // The same for sound next to an older project's frame music row (cm-frame-item-controls).
+        val older = Fixtures.legacyPresetProject(SequentialIds("pp"))
+        val music = older.byRole(PresetRole.FRAME_MUSIC)
+        val withSound = older.addToTrack(music.id, Fixtures.audio("s", 0, 1000), 0, ids).assertValid()
         assertThat(withSound.trackOf(ClipId("s"))!!.id).isNotEqualTo(music.id)
         assertThat(withSound.trackOf(ClipId("s"))!!.audioRole).isEqualTo(AudioRole.MUSIC)
     }

@@ -203,9 +203,13 @@ sealed interface Placement {
         val fit: Fit = Fit.FILL_CROP,
     ) : Placement
 
-    /** Stretched into [rect]: a caption bitmap drawn at its box size. */
+    /**
+     * Stretched into [rect]: a caption bitmap drawn at its box size, or a frame at its own shape; a frame turned by
+     * [rotation] (cm-frame-item-controls) is turned first, then stretched into [rect].
+     */
     data class Box(
         val rect: NormRect,
+        val rotation: Rotation = Rotation.R0,
     ) : Placement
 }
 

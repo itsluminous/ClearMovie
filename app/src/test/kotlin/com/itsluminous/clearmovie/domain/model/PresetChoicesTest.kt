@@ -32,14 +32,15 @@ class PresetChoicesTest {
     }
 
     @Test
-    fun `a replaced frame changes the overlay and its music together, and keeps the preset's key`() {
+    fun `a replaced frame plays the user's file, picture and sound together, and keeps the preset's key`() {
         val p = build(PresetChoices(frame = PartChoice.Replace(mine, 60_000))).assertValid()
         val overlay = p.byRole(PresetRole.FRAME).clips.single() as OverlayClip
-        val music = p.byRole(PresetRole.FRAME_MUSIC).clips.single() as AudioClip
         assertThat(overlay.media).isEqualTo(mine)
         assertThat(overlay.sourceDurationMs).isEqualTo(60_000)
         assertThat(overlay.key).isEqualTo(preset.frame!!.key)
-        assertThat(music.media).isEqualTo(mine)
+        // Its sound is the frame's own (cm-frame-item-controls): no frame music row.
+        assertThat(p.tracks.none { it.presetRole == PresetRole.FRAME_MUSIC }).isTrue()
+        assertThat(overlay.volumeDb).isEqualTo(preset.frame!!.music.gainDb)
     }
 
     @Test

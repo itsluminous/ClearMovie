@@ -175,13 +175,14 @@ class ClipEditsTest {
     fun `volume and fades`() {
         val p = Fixtures.presetProject().addToMain(listOf(Fixtures.video("v")), ids = ids)
         assertThat((p.setVolume(v, -6.0).requireClip(v) as VideoClip).volumeDb).isEqualTo(-6.0)
+        // The preset frame's own sound (cm-frame-item-controls).
         val music =
             p
-                .byRole(PresetRole.FRAME_MUSIC)
+                .byRole(PresetRole.FRAME)
                 .clips
                 .single()
                 .id
-        assertThat((p.setVolume(music, -20.0).requireClip(music) as AudioClip).volumeDb).isEqualTo(-20.0)
+        assertThat((p.setVolume(music, -20.0).requireClip(music) as OverlayClip).volumeDb).isEqualTo(-20.0)
         assertThrows(IllegalArgumentException::class.java) { p.setVolume(v, Double.NaN) }
         assertThrows(IllegalArgumentException::class.java) { p.setVolume(v, 30.0) }
         assertThrows(IllegalArgumentException::class.java) {
@@ -192,7 +193,7 @@ class ClipEditsTest {
                 0.0,
             )
         }
-        val faded = p.setAudioFades(music, 2000, 2000).assertValid().requireClip(music) as AudioClip
+        val faded = p.setAudioFades(music, 2000, 2000).assertValid().requireClip(music) as OverlayClip
         assertThat(faded.fadeInMs to faded.fadeOutMs).isEqualTo(2000L to 2000L)
         assertThrows(IllegalArgumentException::class.java) { p.setAudioFades(music, 999_999, 0) }
         assertThrows(IllegalArgumentException::class.java) { p.setAudioFades(music, -1, 0) }
@@ -200,7 +201,7 @@ class ClipEditsTest {
 
     @Test
     fun `trimming a sound by hand detaches it from the frame, and the closing message stays at the end`() {
-        val p = Fixtures.presetProject().addToMain(listOf(Fixtures.photo("long", 9000)), ids = ids)
+        val p = Fixtures.legacyPresetProject().addToMain(listOf(Fixtures.photo("long", 9000)), ids = ids)
         val music = p.byRole(PresetRole.FRAME_MUSIC).clips.single() as AudioClip
         assertThat(music.anchor).isNotNull()
         val trimmed = p.trimAudio(music.id, 1000, 5000).assertValid().requireClip(music.id) as AudioClip
@@ -304,7 +305,7 @@ class ClipEditsTest {
     fun `moving the frame by hand detaches it, and sound moves only between rows of its role`() {
         val p =
             Fixtures
-                .presetProject()
+                .legacyPresetProject()
                 .addToMain(listOf(Fixtures.photo("long", 9000)), ids = ids)
                 .addRow(TrackType.AUDIO, AudioRole.VOICE, id = TrackId("voice2"))
         val frame = p.byRole(PresetRole.FRAME)
@@ -366,13 +367,13 @@ class ClipEditsTest {
         // Sounds have no animations.
         val music =
             Fixtures
-                .presetProject()
+                .legacyPresetProject()
                 .byRole(PresetRole.FRAME_MUSIC)
                 .clips
                 .single()
                 .id
         assertThrows(IllegalArgumentException::class.java) {
-            Fixtures.presetProject().setAnimation(music, AnimSlot.START, Anim(AnimKind.FADE_IN))
+            Fixtures.legacyPresetProject().setAnimation(music, AnimSlot.START, Anim(AnimKind.FADE_IN))
         }
         // Clearing.
         val set = p.setAnimation(a, AnimSlot.START, Anim(AnimKind.FADE_IN))

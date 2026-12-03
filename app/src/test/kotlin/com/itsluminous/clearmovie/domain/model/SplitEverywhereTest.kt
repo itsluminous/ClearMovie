@@ -251,7 +251,7 @@ class SplitEverywhereTest {
     fun `items too short, the preset's own sounds and repeating sounds have no cut`() {
         val p =
             Fixtures
-                .presetProject(ids)
+                .legacyPresetProject(ids)
                 .addToMain(listOf(Fixtures.photo("a", 20_000)), ids = ids)
                 .addRow(TrackType.AUDIO, AudioRole.MUSIC, id = musicRow)
                 .addToTrack(musicRow, Fixtures.audio("short", 0, 150), 1_000, ids)

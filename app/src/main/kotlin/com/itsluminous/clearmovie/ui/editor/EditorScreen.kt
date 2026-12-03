@@ -270,7 +270,7 @@ fun EditorScreen(
     // timeline brings the selected row (or MAIN) back into view.
     val rowScroll = rememberScrollState()
     // Worked out once per project, not per playhead tick (it holds every item's handle limits).
-    val rows = remember(project) { project?.let { timelineRows(it) }.orEmpty() }
+    val rows = remember(project, ui.framesWithSound) { project?.let { timelineRows(it, ui.framesWithSound) }.orEmpty() }
     val missing = ui.missing.filterValues { it != MediaStatus.AVAILABLE }.keys
     // The voice item whose words are being found or whose voice is being made (cm-voice-progress).
     val voices = actions.voices

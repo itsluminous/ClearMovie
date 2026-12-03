@@ -191,25 +191,24 @@ fun Project.addToTrack(
 
 /**
  * Deletes a clip. A row left empty is removed in the same step, except MAIN
- * and the preset frame row (section 6.1). Deleting the preset frame itself
- * switches its row off and keeps the frame, so switching it on again brings
- * it back. Deleting the intro or ending skips it for this video; for a
- * spoken ending that is deleting the closing message (Skip on it).
+ * (section 6.1). Deleting the preset frame, or a part of it, deletes that
+ * frame, and its row with its last one (cm-frame-item-controls; Undo brings
+ * them back, and Show frame is the switch that only hides it). Deleting the
+ * intro or ending skips it for this video; for a spoken ending that is
+ * deleting the closing message (Skip on it).
  */
 fun Project.deleteClip(clipId: ClipId): Project {
     val track = requireNotNull(trackOf(clipId)) { "No such clip" }
     val clip = requireClip(clipId)
-    if (track.presetRole == PresetRole.FRAME) {
-        // The frame row holds only the frame (see Track.takes).
-        return setTrackEnabled(track.id, false)
-    }
+    // The preset's frame (or a part of it) goes; with its last part, its row (cm-frame-item-controls).
+    if (track.presetRole == PresetRole.FRAME) return withoutPresetFrame(track, clipId)
     // A photo's or video's captions go with it, in the same step (undo brings both back).
     val captioned = if (clip is MediaClip) withoutCaptionsOf(setOf(clipId)) else this
     val home = captioned.requireTrack(track.id)
     return captioned.withTrackClips(home.id, home.clips.filterNot { it.id == clipId }).afterRemovingFrom(home.id).normalized()
 }
 
-/** Removes row [trackId] if an edit just emptied it (or switches the preset frame off). */
+/** Removes row [trackId] if an edit just emptied it (the preset frame row too); never MAIN. */
 private fun Project.afterRemovingFrom(trackId: TrackId): Project {
     val track = track(trackId) ?: return this
     if (track.clips.isNotEmpty() || track.type == TrackType.MAIN) return this
@@ -358,7 +357,10 @@ fun Project.addRow(
     return withNewTrack(Track(id = id, type = type, audioRole = role))
 }
 
-/** "Remove row", with its clips. MAIN and the preset frame row can't be removed; the frame is switched off instead. */
+/**
+ * "Remove row", with its clips. MAIN and the preset frame row can't be removed this way (Show frame switches the
+ * preset frame off; deleting its last part removes its row, cm-frame-item-controls).
+ */
 fun Project.removeRow(trackId: TrackId): Project {
     val track = requireTrack(trackId)
     require(track.isRemovable) { "This row can't be removed" }
@@ -571,8 +573,15 @@ fun Project.setPhotoDuration(
     }
 }
 
-/** A quarter turn clockwise. */
-fun Project.rotate(clipId: ClipId): Project = updateTyped<MediaClip>(clipId, "photos and videos") { it.withRotation(it.rotation.next()) }
+/** A quarter turn clockwise: a photo, a video or a frame (cm-frame-item-controls). */
+fun Project.rotate(clipId: ClipId): Project =
+    updateClip(clipId) {
+        when (it) {
+            is MediaClip -> it.withRotation(it.rotation.next())
+            is OverlayClip -> it.copy(rotation = it.rotation.next())
+            else -> throw IllegalArgumentException("Only photos, videos and frames turn")
+        }
+    }
 
 /** Fill and crop, fit with a blurred background, or fit with bars (R11). */
 fun Project.setFit(
@@ -684,15 +693,19 @@ fun Project.setFrameLook(
     return updateTyped<OverlayClip>(clipId, "frames") { it.copy(key = key, area = area) }
 }
 
-/** Fade in and out on a sound clip; together they fit inside it. */
+/** Fade in and out on a sound clip, or on a frame's sound (cm-frame-item-controls); together they fit inside it. */
 fun Project.setAudioFades(
     clipId: ClipId,
     fadeInMs: Long,
     fadeOutMs: Long,
 ): Project =
-    updateTyped<AudioClip>(clipId, "sounds") {
+    updateClip(clipId) {
         require(fadeInMs >= 0 && fadeOutMs >= 0 && fadeInMs + fadeOutMs <= it.durationMs) { "Fades don't fit" }
-        it.copy(fadeInMs = fadeInMs, fadeOutMs = fadeOutMs)
+        when (it) {
+            is AudioClip -> it.copy(fadeInMs = fadeInMs, fadeOutMs = fadeOutMs)
+            is OverlayClip -> it.copy(fadeInMs = fadeInMs, fadeOutMs = fadeOutMs)
+            else -> throw IllegalArgumentException("Only sounds and frames have fades")
+        }
     }
 
 /** Changes a caption's or card's text. */
@@ -754,9 +767,10 @@ fun Project.rename(name: String?): Project {
  * animation, the second the end one, and both the during one. A sound's
  * first part keeps its fade-in and the second its fade-out (a cut never falls
  * inside a fade, so each plays as it did); both parts of a voice item keep its
- * voice and the file made for it. Refused where [splitRange] has no cut: a
- * looped video, a repeating or anchored sound, an item on a row the preset
- * manages, or a cut too close to an edge or inside a fade.
+ * voice and the file made for it. A frame splits as [splitFrame] says
+ * (cm-frame-item-controls). Refused where [splitRange] has no cut: a looped
+ * video, a repeating or anchored sound, an item on a row the preset manages
+ * other than a frame, or a cut too close to an edge or inside a fade.
  */
 fun Project.splitClip(
     clipId: ClipId,
@@ -766,7 +780,7 @@ fun Project.splitClip(
     val track = requireNotNull(trackOf(clipId)) { "No such clip" }
     val clip = requireClip(clipId)
     require(!clip.isPinnedToEnd) { "The closing message stays whole at the end of the video" }
-    require(clip is VideoClip || clip is AudioClip) { "Only videos and sounds can be split" }
+    require(clip is VideoClip || clip is AudioClip || clip is OverlayClip) { "Only videos, sounds and frames can be split" }
     require(clip !is VideoClip || clip.loops == 1) { "Turn loop off before splitting" }
     require(clip(newId) == null) { "Clip id already used" }
     val range = requireNotNull(splitRange(clipId)) { "This item can't be split" }
@@ -775,6 +789,7 @@ fun Project.splitClip(
         when (clip) {
             is VideoClip -> splitVideo(clip, atMs, newId, track.type.isTimed)
             is AudioClip -> splitSound(clip, atMs, newId)
+            is OverlayClip -> splitFrame(clip, atMs, newId)
             else -> error("unreachable")
         }
     val index = track.clips.indexOfFirst { it.id == clipId }
@@ -788,17 +803,21 @@ fun Project.splitClip(
 
 /**
  * Where [clipId] can be cut, in timeline ms from its start, or null when it
- * can't be split: only videos and sounds split, each part at least
+ * can't be split: only videos, sounds and frames split, each part at least
  * [Limits.MIN_CLIP_MS] long (in the file too, for a video at another speed),
  * and a sound's cut outside its fades, which have no way to start or end
- * part way up. A looped video, a sound that repeats or follows the video (the
- * preset's frame music, its closing message) and any item on a row the
- * preset manages have none.
+ * part way up. A looped video, a sound that repeats or follows the video (an
+ * older project's frame music, the closing message) and any other item on a
+ * row the preset manages have none; a frame, the preset's too, has one
+ * whether it repeats or not ([frameSplitRange], cm-frame-item-controls).
  */
 fun Project.splitRange(clipId: ClipId): LongRange? {
     val track = trackOf(clipId) ?: return null
+    val clip = clip(clipId)
+    // A frame splits on any frame row, the preset's too (cm-frame-item-controls).
+    if (clip is OverlayClip) return clip.frameSplitRange()
     if (track.presetRole != null) return null
-    return when (val clip = clip(clipId)) {
+    return when (clip) {
         is VideoClip -> {
             if (clip.loops != 1) return null
             // A cut is a whole step of the speed fraction in the file, so the first cut is that far in.

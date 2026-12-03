@@ -456,6 +456,12 @@ fun EditorRoute(
                             }
                         }
 
+                        // A frame (cm-frame-item-controls): another video, keeping the frame's settings.
+                        // From Files, as a frame is added.
+                        is OverlayClip -> {
+                            return pick(IntakePurpose.ReplaceTimed(clipId)) { pickSound.launch(arrayOf("video/*")) }
+                        }
+
                         else -> {
                             Unit
                         }

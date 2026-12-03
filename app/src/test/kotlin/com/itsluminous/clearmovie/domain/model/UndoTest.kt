@@ -23,7 +23,10 @@ class UndoTest {
 
     private fun Project.textId() = tracks.flatMap { it.clips }.first { it is TextClip }.id
 
-    private fun Project.music() = byRole(PresetRole.FRAME_MUSIC)
+    /** The preset frame's row, whose frame plays its own sound (cm-frame-item-controls). */
+    private fun Project.music() = byRole(PresetRole.FRAME)
+
+    private fun Project.frame() = byRole(PresetRole.FRAME).clips.single().id
 
     private val a = ClipId("a")
     private val v = ClipId("v")
@@ -51,7 +54,15 @@ class UndoTest {
             "sendBackward" to { sendBackward(pipRow) },
             "sendToBottom" to { sendToBottom(pipRow) },
             "trimVideo" to { trimVideo(v, 1000, 5000) },
-            "trimAudio" to { trimAudio(music().clips.single().id, 0, 60_000) },
+            "trimAudio" to { addTimedClip(Fixtures.audio("ta", 0, 5000), AudioRole.MUSIC, it).trimAudio(ClipId("ta"), 0, 3000) },
+            "trimFrame" to { trimFrame(frame(), 0, 60_000) },
+            "setFrameSpeed" to { setFrameSpeed(frame(), Speed.X2) },
+            "setFrameLoop" to { setFrameLoop(frame(), false) },
+            "rotate frame" to { rotate(frame()) },
+            "splitClip frame" to { splitClip(frame(), 2000, it.clipId()) },
+            "duplicateFrame" to { trimFrame(frame(), 0, 1000).setFrameLoop(frame(), false).duplicateFrame(frame(), it.clipId()) },
+            "replaceFrame" to { replaceFrame(frame(), MediaRef.Copied("other_frame.mp4"), 8000) },
+            "delete frame" to { deleteClip(frame()) },
             "setSpeed" to { setSpeed(v, Speed.X2) },
             "setLoops" to { setLoops(v, 2) },
             "setPhotoDuration" to { setPhotoDuration(a, 5000) },
@@ -59,7 +70,7 @@ class UndoTest {
             "setFit" to { setFit(a, Fit.FIT_BARS) },
             "setPip" to { setPip(ClipId("pp"), PipPlacement(Corner.TOP_LEFT, 0.5)) },
             "setVolume" to { setVolume(v, -3.0) },
-            "setAudioFades" to { setAudioFades(music().clips.single().id, 1000, 1000) },
+            "setAudioFades" to { setAudioFades(frame(), 1000, 1000) },
             "setText" to { setText(textId(), "changed") },
             "setTextTiming" to { setTextTiming(textId(), 7000, 1500) },
             "setCaptionStyle" to { setCaptionStyle(textId(), CaptionStyleOverride(sizePx = 90)) },

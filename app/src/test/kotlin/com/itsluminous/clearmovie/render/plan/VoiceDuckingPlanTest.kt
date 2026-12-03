@@ -259,14 +259,22 @@ class VoiceDuckingPlanTest {
     }
 
     @Test
-    fun `the preset's frame music is frame sound, under the user's music, and the closing message still lowers everything`() {
+    fun `the preset frame's sound is frame sound, under the user's music, and the closing message still lowers everything`() {
         val presetIds = SequentialIds("vp")
         val base =
             Fixtures
                 .presetProject(presetIds)
                 .addToMain(listOf(Fixtures.photo("pp", 15_000)), ids = presetIds)
-        val frameMusic = base.tracks.single { it.presetRole == PresetRole.FRAME_MUSIC }
+        // The preset frame plays its own sound (cm-frame-item-controls); an older project's frame music row ranks the same.
+        val frameMusic = base.tracks.single { it.presetRole == PresetRole.FRAME }
         assertThat(frameMusic.soundRank).isEqualTo(SoundRank.FRAME)
+        assertThat(
+            Fixtures
+                .legacyPresetProject()
+                .tracks
+                .single { it.presetRole == PresetRole.FRAME_MUSIC }
+                .soundRank,
+        ).isEqualTo(SoundRank.FRAME)
         val p =
             base
                 .setTrackMuted(frameMusic.id, false)
@@ -278,8 +286,8 @@ class VoiceDuckingPlanTest {
                     role = AudioRole.MUSIC,
                     ids = presetIds,
                 )
-        val musicDb = (frameMusic.clips.single() as AudioClip).volumeDb
-        val fm = (frameMusic.clips.single() as AudioClip).media
+        val musicDb = (frameMusic.clips.single() as OverlayClip).volumeDb
+        val fm = (frameMusic.clips.single() as OverlayClip).media
         val plan = RenderPlanBuilder(Fixtures.preset, measured).build(p)
         // The intro (0..6.5 s) has sound; the photo is 6.5..21.5 s, the closing message over its last 6 s (15.5..21.5 s).
         // The user's frame (7..10 s) and the frame music are both frame sound: neither lowers the other.
@@ -469,7 +477,8 @@ class VoiceDuckingPlanTest {
     fun `the ladder ranks every kind of row`() {
         val p = Fixtures.presetProject()
         assertThat(p.main.soundRank).isEqualTo(SoundRank.VIDEO)
-        assertThat(p.tracks.single { it.presetRole == PresetRole.FRAME }.soundRank).isNull()
+        // The preset's frame plays its own sound, as frame sound (cm-frame-item-controls).
+        assertThat(p.tracks.single { it.presetRole == PresetRole.FRAME }.soundRank).isEqualTo(SoundRank.FRAME)
         assertThat(p.tracks.single { it.presetRole == PresetRole.CLOSING_MESSAGE }.soundRank).isEqualTo(SoundRank.VOICE)
         assertThat(p.tracks.first { it.type == TrackType.TEXT }.soundRank).isNull()
         assertThat(p.main.isLoweredForTalk).isTrue()

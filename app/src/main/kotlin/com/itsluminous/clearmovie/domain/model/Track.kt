@@ -50,11 +50,18 @@ enum class AudioRole {
 /** Rows a preset creates and the model keeps in step with the video. */
 @Serializable
 enum class PresetRole {
-    /** The preset frame. Never removed: it is switched off instead. */
+    /**
+     * The preset frame. Remove row does not remove it (Show frame switches it off); deleting its last part does, in
+     * one undo step (cm-frame-item-controls).
+     */
     @SerialName("frame")
     FRAME,
 
-    /** The frame video's own music, as background music. */
+    /**
+     * The frame video's own music, as a music row of its own: how projects stored before schema 11
+     * (cm-frame-item-controls) played the preset frame's sound. A new project has none, as the frame plays its own
+     * sound; reading an older one moves this row's sound onto the frame when it still played in step with it.
+     */
     @SerialName("frameMusic")
     FRAME_MUSIC,
 
@@ -66,11 +73,11 @@ enum class PresetRole {
 /**
  * Where a row's sound sits in the ducking ladder (cm-voice-ducking): while
  * a row's sound plays, every row of a lower rank with Lower for talk on is
- * lowered under it. Frame sound is lowest (a frame row's own sound, and the
- * preset frame's sound, its frame music row), then music rows, then the
- * sound of photo-and-video rows, then voice rows. The closing message
- * lowers every other row (`DuckingSpec.speechDuckDb`, or a row's own level),
- * as it always has.
+ * lowered under it. Frame sound is lowest (every frame row's own sound, the
+ * preset frame's among them, and an older project's frame music row), then
+ * music rows, then the sound of photo-and-video rows, then voice rows. The
+ * closing message lowers every other row (`DuckingSpec.speechDuckDb`, or a
+ * row's own level), as it always has.
  */
 enum class SoundRank {
     FRAME,
@@ -106,9 +113,9 @@ data class Track(
 ) {
     /**
      * This row's place in the ducking ladder, or null for a row whose sound
-     * neither lowers nor is lowered by it (text, the preset frame, whose
-     * sound is the frame music row, and sound effects). The frame music row
-     * is frame sound, below the user's own music.
+     * neither lowers nor is lowered by it (text and sound effects). Every
+     * frame row, the preset's too, and an older project's frame music row
+     * are frame sound, below the user's own music.
      */
     val soundRank: SoundRank?
         get() =
@@ -118,7 +125,7 @@ data class Track(
                 }
 
                 TrackType.OVERLAY -> {
-                    if (presetRole == PresetRole.FRAME) null else SoundRank.FRAME
+                    SoundRank.FRAME
                 }
 
                 TrackType.TEXT -> {
@@ -134,9 +141,16 @@ data class Track(
                 }
             }
 
-    /** A row that something else can lower (music, a frame row of the user's, photos and videos): Lower for talk applies to it. */
+    /** A row that something else can lower (music, a frame row, photos and videos): Lower for talk applies to it. */
     val isLoweredForTalk: Boolean
         get() = soundRank.let { it != null && it < SoundRank.VOICE }
+
+    /**
+     * Whether this row's sound is heard: it is not muted, and it is switched on, or it is the preset frame row,
+     * whose Show frame switch (and the shape's) hides only its picture, as it did while its sound was a frame music
+     * row of its own (cm-frame-item-controls).
+     */
+    val playsSound: Boolean get() = !muted && (enabled || presetRole == PresetRole.FRAME)
 
     /** MAIN and the preset frame row can't be removed. */
     val isRemovable: Boolean get() = type != TrackType.MAIN && presetRole != PresetRole.FRAME

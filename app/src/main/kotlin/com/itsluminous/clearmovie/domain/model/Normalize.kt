@@ -156,7 +156,7 @@ internal fun Clip.respanned(
 ): Clip {
     val span = end - start
     return when (this) {
-        is OverlayClip -> copy(startMs = start, durationMs = if (repeat) span else minOf(span, sourceDurationMs))
+        is OverlayClip -> copy(startMs = start, durationMs = if (repeat) span else minOf(span, onceMs))
         is AudioClip -> copy(startMs = start, durationMs = if (repeat) span else minOf(span, trimEndMs - trimStartMs))
         else -> this
     }
@@ -248,10 +248,20 @@ internal fun Clip.withFittedAnimations(): Clip {
     return if (fitted == a) this else withAnimations(fitted)
 }
 
-/** A sound's fades shortened, in proportion, to fit inside it together. */
+/** A sound's fades (a frame's sound's too) shortened, in proportion, to fit inside it together. */
 internal fun Clip.withFittedFades(): Clip {
-    if (this !is AudioClip || durationMs <= 0 || fadeInMs + fadeOutMs <= durationMs) return this
+    val (fadeInMs, fadeOutMs) =
+        when (this) {
+            is AudioClip -> fadeInMs to fadeOutMs
+            is OverlayClip -> fadeInMs to fadeOutMs
+            else -> return this
+        }
+    if (durationMs <= 0 || fadeInMs + fadeOutMs <= durationMs) return this
     val total = fadeInMs + fadeOutMs
     val fadeIn = fadeInMs * durationMs / total
-    return copy(fadeInMs = fadeIn, fadeOutMs = minOf(fadeOutMs, durationMs - fadeIn))
+    val fadeOut = minOf(fadeOutMs, durationMs - fadeIn)
+    return when (this) {
+        is AudioClip -> copy(fadeInMs = fadeIn, fadeOutMs = fadeOut)
+        is OverlayClip -> copy(fadeInMs = fadeIn, fadeOutMs = fadeOut)
+    }
 }

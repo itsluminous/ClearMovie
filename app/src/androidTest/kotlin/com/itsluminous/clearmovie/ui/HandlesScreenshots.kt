@@ -166,7 +166,8 @@ class HandlesScreenshots {
                 .clips
                 .single()
                 .id
-        val musicRow = project.tracks.single { it.presetRole == PresetRole.FRAME_MUSIC }
+        // The frame's own sound is its row's (cm-frame-item-controls): the frame row has the music's popup.
+        val musicRow = project.tracks.single { it.presetRole == PresetRole.FRAME }
         val music = musicRow.clips.single().id
         val talk = OpenPanel(Panel.TALK_LOWER, music, trackId = musicRow.id)
         val sideways = DpSize(891.dp, 411.dp)

@@ -49,14 +49,16 @@ class FrameSoundModelTest {
         assertThat(set.track(row)!!.lowerWhenTalking).isFalse()
         assertThat(set.track(row)!!.lowerToDb).isEqualTo(-24.0)
         assertThat(project.setLowerWhenTalking(row, false).track(row)!!.lowerWhenTalking).isFalse()
-        // Other rows still refuse it, the preset's frame row too (its sound is the frame music row's).
+        // The preset's frame row takes it too, as its frame plays its own sound (cm-frame-item-controls).
         val presetFrame =
             Fixtures
                 .presetProject()
                 .tracks
                 .single { it.presetRole == PresetRole.FRAME }
                 .id
-        assertThrows(IllegalArgumentException::class.java) { Fixtures.presetProject().setTalkLowering(presetFrame, true, -10.0) }
+        val lowered = Fixtures.presetProject().setTalkLowering(presetFrame, true, -10.0).assertValid()
+        assertThat(lowered.track(presetFrame)!!.lowerToDb).isEqualTo(-10.0)
+        // Other rows still refuse it.
         val text = project.tracks.single { it.type == TrackType.TEXT }.id
         assertThrows(IllegalArgumentException::class.java) { project.setTalkLowering(text, true, -10.0) }
         val badLevel = project.copy(tracks = project.tracks.map { if (it.id == text) it.copy(lowerToDb = -10.0) else it })

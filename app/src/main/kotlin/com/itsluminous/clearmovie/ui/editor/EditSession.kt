@@ -3,6 +3,7 @@ package com.itsluminous.clearmovie.ui.editor
 import com.itsluminous.clearmovie.domain.model.EditResult
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.UndoStack
+import com.itsluminous.clearmovie.domain.model.growsFrameRowPastLimit
 import com.itsluminous.clearmovie.domain.model.normalized
 import com.itsluminous.clearmovie.domain.model.validate
 
@@ -64,6 +65,8 @@ class EditSession(
                 return EditResult.Refused(e.message.orEmpty())
             }
         if (next == now) return EditResult.Unchanged
+        // A frame row the export could not build (cm-frame-item-controls): refused, unless it was so already.
+        if (next.growsFrameRowPastLimit(now)) return EditResult.Refused("a frame row needs too many pieces")
         val problems = next.validate()
         if (problems.isNotEmpty()) return EditResult.Refused("the result breaks an invariant", problems)
         val joins = mergeKey != null && mergeKey == this.mergeKey && history.canUndo
@@ -86,7 +89,7 @@ class EditSession(
             } catch (e: IllegalArgumentException) {
                 return null
             }
-        if (next == now || next.validate().isNotEmpty()) return null
+        if (next == now || next.growsFrameRowPastLimit(now) || next.validate().isNotEmpty()) return null
         mergeKey = null
         current = next
         return next

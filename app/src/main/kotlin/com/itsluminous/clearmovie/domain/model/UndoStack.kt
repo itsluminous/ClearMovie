@@ -109,6 +109,7 @@ class ProjectEditor(
                 return EditResult.Refused(e.message.orEmpty())
             }
         if (next == project) return EditResult.Unchanged
+        if (next.growsFrameRowPastLimit(project)) return EditResult.Refused("a frame row needs too many pieces")
         val problems = next.validate()
         if (problems.isNotEmpty()) return EditResult.Refused("the result breaks an invariant", problems)
         history.push(project)
