@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,11 +18,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,8 +39,9 @@ import com.itsluminous.clearmovie.ui.components.MoreBelow
  * request (ARCHITECTURE section 9), and again after a refusal. What it says
  * follows [state]: before asking, it explains and offers Continue; after a
  * refusal, Try again; when Android will not ask again, Open Settings.
- * [MediaAccessState.Full] and [MediaAccessState.Partial] show nothing here
- * (partial access has [PartialAccessBanner]).
+ * [MediaAccessState.Full] and [MediaAccessState.Partial] show nothing here:
+ * under partial access the Photo Picker still offers every photo and video,
+ * and the copy question ([CopyBudgetDialog]) offers Allow all photos.
  */
 @Composable
 fun MediaAccessExplainer(
@@ -139,35 +136,3 @@ fun MediaAccessExplainer(
 
 /** Below this height the explainer leaves out its picture. */
 private val SHORT_WINDOW = 520.dp
-
-/** Shown under partial access ("Select photos" on Android 14+), with the way to full access. */
-@Composable
-fun PartialAccessBanner(
-    onAllowAll: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_info),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(end = 12.dp).size(24.dp),
-                )
-                Text(
-                    text = stringResource(R.string.media_access_partial),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            OutlinedButton(onClick = onAllowAll, modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.media_access_allow_all))
-            }
-        }
-    }
-}

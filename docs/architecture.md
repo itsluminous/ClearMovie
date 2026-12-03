@@ -35,7 +35,7 @@ their imports.
 | `ui.home`, `ui.preset`, `ui.pick`, `ui.share`, `ui.editor`, `ui.export`, `ui.settings` | The screens and their view models; `AppLanguage` (the in-app language picker) | |
 | `ui.editor.timeline` | The editor timeline (`TimelineView`) and the pure pieces it runs on: `TimelineZoom`, `TimelineGeometry`, `TimelineGestureArbiter`, `PreviewLayoutReducer`, `ClipActions`, `TrimMath`, `ThumbPlan`, `TapSeek` | |
 | `ui.help` | The in-app help (cm-tut-in-app-help): `HelpPages` (the help's address on GitHub Pages and which addresses belong to it, pure Kotlin), `HelpBrowser` (its web view, the only `ui` code that uses the network), `HelpRoute` / `HelpScreen` | |
-| `ui.media`, `ui.components` | The photo-access explainer, the copy dialogs and `MediaIntake`, the missing-clip tile; progress and play-a-file dialogs | |
+| `ui.media`, `ui.components` | The photo-access explainer, the copy dialogs and `MediaIntake`; progress and play-a-file dialogs | |
 
 `ClearMovieApplication` (`@HiltAndroidApp`), `MainActivity` and the share entry `ShareActivity` sit at the root.
 
@@ -1242,7 +1242,12 @@ free. `MediaCopier` writes `<name>.part`, syncs and renames, and a cancelled
 or failed copy leaves no file. Names on disk come from `SafeFileName` (a
 random prefix, an ASCII stem, an extension from the MIME type) and every path
 is checked to stay in its folder. `MediaAccess.check` marks clips whose media
-is gone (`MISSING`) or unreadable (`NO_ACCESS`).
+is gone (`MISSING`) or unreadable (`NO_ACCESS`); the timeline draws either as a
+pale red item with no picture, whose bar starts with Replace and Delete, and
+an export waits until it is replaced or taken out. Under partial access
+(Android 14+) the Photo Picker still offers every photo and video, and what is
+picked is kept by a persisted grant, so the app shows no banner for it; the
+copy question offers Allow all photos when a big copy is needed.
 
 **Files.** `filesDir/projects/<id>/media/` (copies), `filesDir/presets/<id>/`
 (preset files), `cacheDir/thumbs/`. Deleting a project removes its row, its own

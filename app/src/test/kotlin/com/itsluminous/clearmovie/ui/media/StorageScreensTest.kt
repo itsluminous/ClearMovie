@@ -1,7 +1,6 @@
 package com.itsluminous.clearmovie.ui.media
 
 import android.content.Context
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -21,7 +20,6 @@ import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.media.CopyBudget
 import com.itsluminous.clearmovie.data.media.MediaAccessState
-import com.itsluminous.clearmovie.data.media.MediaStatus
 import com.itsluminous.clearmovie.data.preset.PresetBinding
 import com.itsluminous.clearmovie.data.preset.PresetStatus
 import com.itsluminous.clearmovie.data.preset.SlotStatus
@@ -100,18 +98,15 @@ class StorageScreensTest {
     }
 
     @Test
-    fun `full and partial access show no explainer, and partial access offers Allow all photos`() {
-        var allowed = false
+    fun `full and partial access show no explainer`() {
         val rule =
             show(ScreenSize.COMPACT) {
                 MediaAccessExplainer(MediaAccessState.Full, {}, {}, {})
                 MediaAccessExplainer(MediaAccessState.Partial, {}, {}, {})
-                PartialAccessBanner(onAllowAll = { allowed = true })
             }
         rule.onAllNodesWithText(s(R.string.media_access_title)).assertCountEquals(0)
-        rule.onNodeWithText(s(R.string.media_access_partial)).assertIsDisplayed()
-        rule.onNodeWithText(s(R.string.media_access_allow_all)).performClick()
-        assertThat(allowed).isTrue()
+        rule.onAllNodesWithText(s(R.string.media_access_denied_title)).assertCountEquals(0)
+        rule.onAllNodesWithText(s(R.string.media_access_continue)).assertCountEquals(0)
     }
 
     @Test
@@ -144,24 +139,6 @@ class StorageScreensTest {
         rule.onAllNodesWithText(s(R.string.preset_repair_title)).assertCountEquals(0)
         rule.onNodeWithText(s(R.string.preset_slot_frame_adjusted)).performScrollTo().assertIsDisplayed()
         rule.onAllNodesWithText(s(R.string.preset_slot_ending)).assertCountEquals(0)
-    }
-
-    @Test
-    fun `a missing clip tile explains and offers Replace`() {
-        var replaced = 0
-        val rule =
-            show(ScreenSize.COMPACT, 2f) {
-                Column(scrollable()) {
-                    MissingMediaTile(MediaStatus.MISSING, onReplace = { replaced++ })
-                    MissingMediaTile(MediaStatus.NO_ACCESS, onReplace = { replaced++ })
-                    MissingMediaTile(MediaStatus.AVAILABLE, onReplace = { replaced++ })
-                }
-            }
-        rule.onNodeWithText(s(R.string.media_missing_body)).performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText(s(R.string.media_no_access_body)).performScrollTo().assertIsDisplayed()
-        rule.onAllNodesWithText(s(R.string.action_replace)).assertCountEquals(2)
-        rule.onAllNodesWithText(s(R.string.action_replace))[0].performClick()
-        assertThat(replaced).isEqualTo(1)
     }
 
     @Test

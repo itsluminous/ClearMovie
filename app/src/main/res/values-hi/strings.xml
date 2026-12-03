@@ -49,7 +49,6 @@
     <string name="media_access_try_again">फिर से कोशिश करें</string>
     <string name="media_access_blocked_body">Android अब दोबारा नहीं पूछेगा। सेटिंग्स खोलें, अनुमतियाँ पर टैप करें, फिर फ़ोटो और वीडियो में सभी की अनुमति दें।</string>
     <string name="media_access_open_settings">सेटिंग्स खोलें</string>
-    <string name="media_access_partial">ClearMovie सिर्फ़ आपकी चुनी हुई फ़ोटो देख सकता है। बाकी जो फ़ोटो और वीडियो आप जोड़ेंगे, उनकी कॉपी बनेगी, जिससे ज़्यादा जगह लगेगी।</string>
     <string name="media_access_allow_all">सभी फ़ोटो की अनुमति दें</string>
 
     <string name="copy_budget_title">इन फ़ोटो और वीडियो की कॉपी बनाएँ?</string>
@@ -80,10 +79,6 @@
     <string name="preset_slot_frame_adjusted">फ़्रेम इस फ़ाइल के हिसाब से ठीक किया गया</string>
     <string name="preset_choose_file">फ़ाइल चुनें</string>
     <string name="preset_choose_file_for">%1$s के लिए फ़ाइल चुनें</string>
-
-    <string name="media_missing_label">नहीं मिली</string>
-    <string name="media_missing_body">यह फ़ोटो या वीडियो हटा दी गई या कहीं और चली गई। इसे फिर से चुनने के लिए बदलें पर टैप करें।</string>
-    <string name="media_no_access_body">ClearMovie यह फ़ोटो या वीडियो नहीं खोल सकता। फ़ोटो और वीडियो की अनुमति दें, या बदलें पर टैप करें।</string>
 
     <!-- cm-flow: home, preset setup and review, the photo and video step, the editor shell, Settings. -->
     <string name="action_ok">ठीक है</string>

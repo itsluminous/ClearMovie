@@ -61,7 +61,6 @@ import com.itsluminous.clearmovie.ShareActivity
 import com.itsluminous.clearmovie.data.media.CopyBudget
 import com.itsluminous.clearmovie.data.media.MediaAccessState
 import com.itsluminous.clearmovie.data.media.MediaPermissions
-import com.itsluminous.clearmovie.data.media.MediaStatus
 import com.itsluminous.clearmovie.data.preset.SlotStatus
 import com.itsluminous.clearmovie.domain.export.ExportQuality
 import com.itsluminous.clearmovie.domain.model.ArgbColor
@@ -112,9 +111,7 @@ import com.itsluminous.clearmovie.ui.home.HOME_LIST_TAG
 import com.itsluminous.clearmovie.ui.media.CopyBudgetDialog
 import com.itsluminous.clearmovie.ui.media.CopyProgressDialog
 import com.itsluminous.clearmovie.ui.media.MediaAccessExplainer
-import com.itsluminous.clearmovie.ui.media.MissingMediaTile
 import com.itsluminous.clearmovie.ui.media.NotEnoughSpaceDialog
-import com.itsluminous.clearmovie.ui.media.PartialAccessBanner
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_LIST_TAG
 import com.itsluminous.clearmovie.ui.theme.ClearMovieTheme
 import com.itsluminous.clearmovie.work.ExportFailure
@@ -782,14 +779,6 @@ class UxTour {
                     "Photo access denied for good",
                     { MediaAccessExplainer(MediaAccessState.DeniedForGood, {}, {}, {}) },
                 ),
-                Triple("missing-item", "A missing photo and the partial-access banner", {
-                    page {
-                        androidx.compose.foundation.layout.Column {
-                            MissingMediaTile(MediaStatus.MISSING, onReplace = {})
-                            Box(Modifier.padding(top = 16.dp)) { PartialAccessBanner(onAllowAll = {}) }
-                        }
-                    }
-                }),
                 Triple("copy-budget", "Copy question before a big copy", {
                     page {}
                     CopyBudgetDialog(

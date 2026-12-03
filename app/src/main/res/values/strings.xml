@@ -62,7 +62,6 @@
     <!-- "Permissions" and "Photos and videos" are the names Android's own settings screen shows. -->
     <string name="media_access_blocked_body">Android won\'t ask again. Open Settings, tap Permissions, then Photos and videos, and allow all.</string>
     <string name="media_access_open_settings">Open Settings</string>
-    <string name="media_access_partial">ClearMovie can see only the photos you chose. Other photos and videos you add are copied, which uses more space.</string>
     <string name="media_access_allow_all">Allow all photos</string>
 
     <!-- The copy budget: asked before copying more than 1 GB, or when the phone would be nearly full. -->
@@ -100,11 +99,6 @@
     <string name="preset_choose_file">Choose file</string>
     <!-- For screen readers. %1$s is a part of the preset, such as "Intro". -->
     <string name="preset_choose_file_for">Choose the file for %1$s</string>
-
-    <!-- A clip whose photo or video can't be opened. -->
-    <string name="media_missing_label">Missing</string>
-    <string name="media_missing_body">This photo or video was moved or deleted. Tap Replace to choose it again.</string>
-    <string name="media_no_access_body">ClearMovie can\'t open this photo or video. Allow access to photos and videos, or tap Replace.</string>
 
     <!-- cm-flow: home, preset setup and review, the photo and video step, the editor shell, Settings. -->
     <string name="action_ok">OK</string>

@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -24,7 +23,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.itsluminous.clearmovie.data.media.CopyBudget
 import com.itsluminous.clearmovie.data.media.MediaAccessState
-import com.itsluminous.clearmovie.data.media.MediaStatus
 import com.itsluminous.clearmovie.data.preset.PresetBinding
 import com.itsluminous.clearmovie.data.preset.PresetStatus
 import com.itsluminous.clearmovie.data.preset.SlotStatus
@@ -35,8 +33,6 @@ import com.itsluminous.clearmovie.domain.model.ThemeMode
 import com.itsluminous.clearmovie.ui.media.CopyBudgetDialog
 import com.itsluminous.clearmovie.ui.media.CopyProgressDialog
 import com.itsluminous.clearmovie.ui.media.MediaAccessExplainer
-import com.itsluminous.clearmovie.ui.media.MissingMediaTile
-import com.itsluminous.clearmovie.ui.media.PartialAccessBanner
 import com.itsluminous.clearmovie.ui.preset.PresetSlotList
 import com.itsluminous.clearmovie.ui.theme.ClearMovieTheme
 import org.junit.Assume.assumeTrue
@@ -110,14 +106,6 @@ class StorageScreenshots {
                 "access-blocked" to { MediaAccessExplainer(MediaAccessState.DeniedForGood, {}, {}, {}) },
                 "preset-repair" to { Page { PresetSlotList(repair, onChoose = {}) } },
                 "preset-frame-adjusted" to { Page { PresetSlotList(adjusted, onChoose = {}) } },
-                "missing-clip" to {
-                    Page {
-                        Column {
-                            MissingMediaTile(MediaStatus.MISSING, onReplace = {})
-                            Box(Modifier.padding(top = 16.dp)) { PartialAccessBanner(onAllowAll = {}) }
-                        }
-                    }
-                },
                 "copy-budget" to {
                     Page {}
                     CopyBudgetDialog(
