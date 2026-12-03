@@ -281,7 +281,7 @@ class HindiHdPackTest {
         val added = s.addDownloaded(listed(hdVoices), listOf(write("voices-hindi-hd.zip")))
         assertThat(added.added).isEmpty()
         assertThat(s.root.resolve("tts-hd").exists()).isFalse()
-        // The app's own manifest leaves it out altogether; the folder keeps it for older versions.
+        // The app's own manifest leaves it out altogether; released versions reach it at their pinned commit.
         assertThat((base + addOn.withoutRetiredVoices()).files.map { it.file }).doesNotContain("voices-hindi-hd.zip")
         assertThat(addOn.withoutRetiredVoices().files.map { it.file }).containsExactly("speech-hindi-hd.zip", "speech-hindi-hd-rescore.zip")
     }

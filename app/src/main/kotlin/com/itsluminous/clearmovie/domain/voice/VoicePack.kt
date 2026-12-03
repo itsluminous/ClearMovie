@@ -77,7 +77,8 @@ data class VoicePackManifest(
     /**
      * This manifest without Hindi HD's voices file (cm-voice-trim): it held the six voices of the
      * pack's own voices file and the two second Indian voices, which the app no longer offers, so
-     * Hindi HD is its speech recognition alone. The folder keeps the file for older versions.
+     * Hindi HD is its speech recognition alone. The repository's manifest no longer lists the file,
+     * and released versions reach it at their pinned commit.
      */
     fun withoutRetiredVoices(): VoicePackManifest = copy(files = files.filter { it.part != VoicePackFile.VOICES_HI_HD })
 
@@ -183,7 +184,7 @@ data class VoicePackFile(
         /**
          * Hindi HD (cm-hindi-voices): the voices file with two more Indian voices, the big Hindi
          * recognizer, and its rescoring files. The voices file is no longer taken (cm-voice-trim):
-         * its part is kept so its manifest still reads, and so what earlier versions added is cleared.
+         * its part is kept so what earlier versions added is cleared.
          */
         const val VOICES_HI_HD = "voices-hi-hd"
         const val SPEECH_HI_HD = "speech-hi-hd"

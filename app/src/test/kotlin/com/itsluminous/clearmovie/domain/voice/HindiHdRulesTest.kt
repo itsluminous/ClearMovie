@@ -104,7 +104,7 @@ class HindiHdRulesTest {
         val m = requireNotNull(VoicePackManifest.parse(inRepo.readText()))
         assertThat(m.folderName).isEqualTo("hindi-hd-v1")
         assertThat(m.files.map { it.part })
-            .containsExactly(VoicePackFile.VOICES_HI_HD, VoicePackFile.SPEECH_HI_HD, VoicePackFile.SPEECH_HI_HD_RESCORE)
+            .containsExactly(VoicePackFile.SPEECH_HI_HD, VoicePackFile.SPEECH_HI_HD_RESCORE)
         val folder =
             inRepo.parentFile
                 .listFiles()
@@ -121,7 +121,7 @@ class HindiHdRulesTest {
         }
         // With the pack it adds to, as the app loads them.
         val base = requireNotNull(VoicePackManifest.parse(repoFile("voice-packs/v1/manifest.json").readText()))
-        // Its voices file is never taken (cm-voice-trim): Hindi HD is its speech recognition alone.
+        // Hindi HD is its speech recognition alone (cm-voice-trim).
         assertThat((base + m).hindiSpeech(HindiModel.FULL).map { it.part })
             .containsExactly(VoicePackFile.SPEECH_HI_HD, VoicePackFile.SPEECH_HI_HD_RESCORE)
         assertThat(

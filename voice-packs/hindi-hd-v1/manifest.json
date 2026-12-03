@@ -4,14 +4,6 @@
   "folder": "hindi-hd-v1",
   "files": [
     {
-      "file": "voices-hindi-hd.zip",
-      "part": "voices-hi-hd",
-      "bytes": 3867440,
-      "unpackedBytes": 28212541,
-      "entries": 3,
-      "sha256": "6d865fc775cb9210c23151f706d6c94afbf7adad4a631b9b619408824e8050ae"
-    },
-    {
       "file": "speech-hindi-hd.zip",
       "part": "speech-hi-hd",
       "bytes": 347223004,

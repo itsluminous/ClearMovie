@@ -52,7 +52,7 @@ import java.io.File
 /**
  * Hindi HD on a device (cm-hindi-voices), by hand only, because it needs the
  * pack's files (about 1.6 GB, never in the repo's tests): put the v1 zips and
- * Hindi HD's zip and pieces under the app's external files in `hdpack/`, and
+ * Hindi HD's pieces under the app's external files in `hdpack/`, and
  * people's Hindi recordings in `hdtest/` with `refs.tsv` (file, then the
  * words), then run with `-e cm.hindihd true`. The small recognizer goes in
  * first and finds each recording's words (before); Hindi HD goes in through

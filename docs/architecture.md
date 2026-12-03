@@ -903,11 +903,14 @@ the screen; the playhead is saved by `EditorViewModel`.
   with its own manifest (`assets/voice-pack/manifest-hindi-hd-v1.json`,
   checked equal by a unit test), merged into the v1 manifest at start-up
   with each file marked by its folder, so its files unpack into the same
-  `filesDir/voice-pack/v1/` and one Remove takes everything. Its parts:
-  `voices-hi-hd` (a voices.bin with Kokoro hf_beta and hm_psi beside the
-  six of v1, for the second Indian voices, which the app no longer offers:
-  `withoutRetiredVoices` drops it from the merged manifest and `fitsPhone`
-  refuses it, cm-voice-trim, and the folder keeps it for older versions),
+  `filesDir/voice-pack/v1/` and one Remove takes everything. It had a
+  third part, `voices-hi-hd` (a voices.bin with Kokoro hf_beta and hm_psi
+  beside the six of v1, for the second Indian voices, which the app no
+  longer offers, cm-voice-trim). The folder and both copies of its manifest
+  no longer hold it, and older versions reach it at their pinned commit.
+  The part name stays as a guard (`fitsPhone` refuses it and
+  `withoutRetiredVoices` drops it, should a manifest list it), in
+  `HINDI_HD_PARTS`, and for `clearRetired`. Its parts now:
   `speech-hi-hd` (Vosk `vosk-model-hi-0.22` without rescoring: am, conf,
   graph, ivector) and `speech-hi-hd-rescore` (its rescore and rnnlm
   folders), both into the one model folder `asr/hi-hd`. A zip over 100 MB
@@ -1029,9 +1032,15 @@ the screen; the playhead is saved by `EditorViewModel`.
   earlier versions added for them inside the pack's folder
   (`VoicePackStore.clearRetired`: `tts-piper/`, `tts-hd/`, their markers,
   downloads and staging folders), so nobody has to find and remove them.
-  The `voice-packs/piper-hindi-v1/` and `voice-packs/hindi-hd-v1/` folders
-  stay in the repository, since released versions download them at their
-  pinned commits.
+  Their zips are no longer in the repository's folders
+  (`voice-packs/piper-hindi-v1/` is gone, and `voice-packs/hindi-hd-v1/`
+  keeps only its speech recognition). The released versions that took them
+  download them at their pinned commits, which keep them: 0.0.8 takes
+  Piper's at a15b8fb9, and 0.0.6 to 0.0.8 take Hindi HD's voices file at
+  4ffa7dae. Their licence notes are in the folders' READMEs as they were
+  before the removal
+  ([piper-hindi-v1](https://github.com/itsluminous/ClearMovie/blob/a85317b97c214de9a29654f517f7785a8b1f0372/voice-packs/piper-hindi-v1/README.md),
+  [hindi-hd-v1](https://github.com/itsluminous/ClearMovie/blob/a85317b97c214de9a29654f517f7785a8b1f0372/voice-packs/hindi-hd-v1/README.md)).
 - **Gemini voices** (cm-voice-gemini). `GeminiVoice` (`Source.GEMINI`,
   stored as `gemini_charon`, `gemini_kore`, `gemini_orus` and
   `gemini_aoede`, in schema 9) is four of the Gemini API's prebuilt voices,

@@ -506,7 +506,8 @@ class VoicePackStore(
 
         /**
          * The zips of voices earlier versions offered (cm-voice-trim): Hindi HD's voices file and Piper's
-         * Hindi voices, as their manifests in `voice-packs/hindi-hd-v1/` and `voice-packs/piper-hindi-v1/` list them.
+         * Hindi voices, as the manifests of `voice-packs/hindi-hd-v1/` and `voice-packs/piper-hindi-v1/` listed
+         * them. The zips are no longer in those folders; released versions reach them at their pinned commits.
          */
         internal val RETIRED: List<Retired> =
             listOf(
