@@ -1,0 +1,28 @@
+{
+  "source": "sound-trim",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[trim_title]]: where the song starts and ends, a bar with a handle at each end, and [[action_done]] ringed, with the number 3.",
+    "hi": "[[trim_title]] वाला डिब्बा: गाना कहाँ शुरू और कहाँ ख़त्म, दोनों सिरों पर हैंडल वाली पट्टी, और [[action_done]] पर नंबर 3 के साथ घेरा।",
+    "hi-Latn": "[[trim_title]] wala dabba: gaana kahan shuru aur kahan khatam, dono siron par handle wali patti, aur [[action_done]] par number 3 ke saath ghera."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "action_done"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.77,
+    "bottom": 0.975
+  },
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "2b150f4924527b3f"
+  }
+}

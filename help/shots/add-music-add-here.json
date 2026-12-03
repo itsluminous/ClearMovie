@@ -1,0 +1,24 @@
+{
+  "source": "sound-music-row",
+  "display": "screen",
+  "alt": {
+    "en": "A new music row, chosen. At the bottom, [[bar_add_here]] is ringed, with the number 4.",
+    "hi": "संगीत की नई पंक्ति, चुनी हुई। नीचे [[bar_add_here]] पर घेरा है, साथ में नंबर 4।",
+    "hi-Latn": "Music ki nayi row, chuni hui. Neeche [[bar_add_here]] par ghera hai, saath me number 4."
+  },
+  "marks": [
+    {
+      "n": 4,
+      "target": {
+        "string": "bar_add_here"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "39c69d8bad377472"
+  }
+}

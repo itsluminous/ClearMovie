@@ -1,0 +1,88 @@
+{
+  "id": "lower-for-talk",
+  "title": {
+    "en": "Lower the music when people talk",
+    "hi": "लोग बोलें तो संगीत धीमा कीजिए",
+    "hi-Latn": "Log bolein toh music dheema kariye"
+  },
+  "summary": {
+    "en": "While a recorded voice speaks, or a video plays its own sound, ClearMovie makes the music softer by itself, so the words are heard. Here you choose how soft, or turn it off.",
+    "hi": "जब रिकॉर्ड की हुई आवाज़ बोलती है, या कोई वीडियो अपनी आवाज़ चलाता है, ClearMovie संगीत को अपने आप धीमा कर देता है, ताकि बातें सुनाई दें। यहाँ आप चुनते हैं कि कितना धीमा हो, या इसे बंद कर सकते हैं।",
+    "hi-Latn": "Jab record ki hui awaaz bolti hai, ya koi video apni awaaz chalata hai, ClearMovie music ko apne aap dheema kar deta hai, taaki baatein sunai dein. Yahan aap chunte hain ki kitna dheema ho, ya ise band kar sakte hain."
+  },
+  "keywords": {
+    "en": "duck ducking lower music voice talk speech quiet under background level",
+    "hi": "संगीत धीमा आवाज़ बात बोलना पीछे लेवल",
+    "hi-Latn": "music dheema awaaz baat bolna peeche level duck"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the song on the music row.",
+            "hi": "संगीत वाली पंक्ति पर गाने को दबाइए।",
+            "hi-Latn": "Music wali row par gaane ko dabaiye."
+          },
+          "result": {
+            "en": "Its buttons show at the bottom.",
+            "hi": "नीचे उसके बटन दिखेंगे।",
+            "hi-Latn": "Neeche uske buttons dikhenge."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[bar_lower_music]].",
+            "hi": "नीचे [[bar_lower_music]] दबाइए।",
+            "hi-Latn": "Neeche [[bar_lower_music]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[bar_lower_music]], with a switch and a slider.",
+            "hi": "एक डिब्बा खुलेगा: [[bar_lower_music]], जिसमें एक स्विच और एक स्लाइडर है।",
+            "hi-Latn": "Ek dabba khulega: [[bar_lower_music]], jisme ek switch aur ek slider hai."
+          },
+          "image": "lower-for-talk-button"
+        },
+        {
+          "text": {
+            "en": "Leave the switch [[action_lower_music]] on to make the music softer while people talk. Tap it to turn it off if the music should stay as loud all through.",
+            "hi": "लोगों के बोलते समय संगीत धीमा रखना है, तो [[action_lower_music]] का स्विच चालू रहने दीजिए। संगीत पूरे समय उतना ही तेज़ रखना हो, तो स्विच दबाकर बंद कीजिए।",
+            "hi-Latn": "Logon ke bolte time music dheema rakhna hai, toh [[action_lower_music]] ka switch chalu rehne dijiye. Music poore time utna hi tez rakhna ho, toh switch daba kar band kariye."
+          },
+          "image": "lower-for-talk-panel"
+        },
+        {
+          "text": {
+            "en": "Slide the knob under [[talk_level]] to choose how soft the music goes. At 0% it goes silent, at 100% it is not lowered at all.",
+            "hi": "[[talk_level]] के नीचे वाले गोल बटन को खिसकाकर चुनिए कि संगीत कितना धीमा हो। 0% पर बिल्कुल चुप, 100% पर बिल्कुल धीमा नहीं।",
+            "hi-Latn": "[[talk_level]] ke neeche wale gol button ko khiska kar chuniye ki music kitna dheema ho. 0% par bilkul chup, 100% par bilkul dheema nahi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To hear it, tap [[action_play]] [[icon:play]] below the big picture and listen where someone speaks.",
+        "hi": "सुनकर देखने के लिए बड़ी तस्वीर के नीचे [[action_play]] [[icon:play]] दबाइए और वहाँ सुनिए जहाँ कोई बोलता है।",
+        "hi-Latn": "Sun kar dekhne ke liye badi tasveer ke neeche [[action_play]] [[icon:play]] dabaiye aur wahan suniye jahan koi bolta hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "When your videos have sound of their own, the row of photos and videos has a [[bar_lower_music]] too: tap the row's icon at its left, then [[bar_lower_music]]. There it lowers your videos' own sound while a recorded voice speaks.",
+        "hi": "जब आपके वीडियो में अपनी आवाज़ हो, तो फ़ोटो और वीडियो वाली पंक्ति में भी [[bar_lower_music]] होता है: पंक्ति के बाईं ओर उसके निशान को दबाइए, फिर [[bar_lower_music]]। वहाँ यह रिकॉर्ड की हुई आवाज़ बोलते समय आपके वीडियो की अपनी आवाज़ धीमी करता है।",
+        "hi-Latn": "Jab aapke videos me apni awaaz ho, toh photos aur videos wali row me bhi [[bar_lower_music]] hota hai: row ke left side uske nishaan ko dabaiye, phir [[bar_lower_music]]. Wahan yeh record ki hui awaaz bolte time aapke videos ki apni awaaz dheemi karta hai."
+      }
+    }
+  ]
+}

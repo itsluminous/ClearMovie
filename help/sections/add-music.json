@@ -1,0 +1,113 @@
+{
+  "id": "add-music",
+  "title": {
+    "en": "Add music",
+    "hi": "संगीत जोड़िए",
+    "hi-Latn": "Music jodiye"
+  },
+  "summary": {
+    "en": "Put a song under your photos and videos. It goes on a row of its own, so you can make it softer or fade it later.",
+    "hi": "अपनी फ़ोटो और वीडियो के नीचे कोई गाना लगाइए। यह अपनी अलग पंक्ति पर जाता है, ताकि बाद में आप उसे धीमा कर सकें या धीरे-धीरे बंद कर सकें।",
+    "hi-Latn": "Apni photos aur videos ke neeche koi gaana lagaiye. Yeh apni alag line par jaata hai, taaki baad me aap use dheema kar sakein ya dheere-dheere band kar sakein."
+  },
+  "keywords": {
+    "en": "music song background sound audio add row file",
+    "hi": "संगीत गाना म्यूज़िक बैकग्राउंड आवाज़ फ़ाइल पंक्ति",
+    "hi-Latn": "music gaana song background awaaz sound file row"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Open your video. The music will start where the upright golden line across the rows is. To start it at the beginning, keep the line at 0:00, as it is when the video opens.",
+            "hi": "अपना वीडियो खोलिए। संगीत वहीं से शुरू होगा जहाँ पंक्तियों के आर-पार खड़ी सुनहरी लाइन है। शुरू से बजाना हो, तो लाइन 0:00 पर रहने दीजिए, जैसे वीडियो खोलते समय होती है।",
+            "hi-Latn": "Apna video kholiye. Music wahin se shuru hoga jahan rows ke aar-paar khadi sunehri line hai. Shuru se bajana ho, toh line 0:00 par rehne dijiye, jaise video kholte time hoti hai."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_add_row]]. If you can't see it, slide the buttons at the bottom to the left.",
+            "hi": "नीचे [[action_add_row]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं ओर खिसकाइए।",
+            "hi-Latn": "Neeche [[action_add_row]] dabaiye. Na dikhe, toh neeche ke buttons ko left side khiskaiye."
+          },
+          "result": {
+            "en": "A box opens: [[add_row_title]].",
+            "hi": "एक डिब्बा खुलेगा: [[add_row_title]]।",
+            "hi-Latn": "Ek dabba khulega: [[add_row_title]]."
+          },
+          "image": "add-music-add-row"
+        },
+        {
+          "text": {
+            "en": "Slide the list up, then tap [[timeline_row_music]].",
+            "hi": "सूची को ऊपर खिसकाइए, फिर [[timeline_row_music]] दबाइए।",
+            "hi-Latn": "List ko upar khiskaiye, phir [[timeline_row_music]] dabaiye."
+          },
+          "result": {
+            "en": "A new row with a music note shows under your photos and videos. It is chosen, so it has a dark border.",
+            "hi": "आपकी फ़ोटो और वीडियो के नीचे संगीत के निशान वाली एक नई पंक्ति दिखेगी। वह चुनी हुई है, इसलिए उसके चारों ओर गहरी लाइन है।",
+            "hi-Latn": "Aapki photos aur videos ke neeche music ke nishaan wali ek nayi row dikhegi. Woh chuni hui hai, isliye uske chaaron taraf gehri line hai."
+          },
+          "image": "add-music-row-kind"
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[bar_add_here]].",
+            "hi": "नीचे [[bar_add_here]] दबाइए।",
+            "hi-Latn": "Neeche [[bar_add_here]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens at the bottom with [[insert_sound]].",
+            "hi": "नीचे एक डिब्बा खुलेगा, उसमें [[insert_sound]] होगा।",
+            "hi-Latn": "Neeche ek dabba khulega, usme [[insert_sound]] hoga."
+          },
+          "image": "add-music-add-here"
+        },
+        {
+          "text": {
+            "en": "Tap [[insert_sound]].",
+            "hi": "[[insert_sound]] दबाइए।",
+            "hi-Latn": "[[insert_sound]] dabaiye."
+          },
+          "result": {
+            "en": "The phone's list of files opens, with your songs and sound files.",
+            "hi": "फ़ोन की फ़ाइलों की सूची खुलेगी, जिसमें आपके गाने और आवाज़ की फ़ाइलें हैं।",
+            "hi-Latn": "Phone ki files ki list khulegi, jisme aapke gaane aur sound files hain."
+          },
+          "image": "add-music-sound"
+        },
+        {
+          "text": {
+            "en": "Find the song and tap it. If you don't see it, tap the three lines at the top left and choose another place, such as [[\"Downloads\"]] or [[\"Audio\"]].",
+            "hi": "गाना ढूँढिए और उसे दबाइए। न दिखे, तो ऊपर बाईं तरफ़ तीन लाइनों को दबाइए और कोई दूसरी जगह चुनिए, जैसे [[\"Downloads\"]] या [[\"Audio\"]]।",
+            "hi-Latn": "Gaana dhoondhiye aur use dabaiye. Na dikhe, toh upar left side me teen lines ko dabaiye aur koi doosri jagah chuniye, jaise [[\"Downloads\"]] ya [[\"Audio\"]]."
+          },
+          "result": {
+            "en": "ClearMovie comes back. The song is on the music row, as a green bar with a wavy line of its sound. It is chosen, with its own buttons at the bottom.",
+            "hi": "ClearMovie वापस आएगा। गाना संगीत वाली पंक्ति पर एक हरी पट्टी की तरह दिखेगा, जिस पर उसकी आवाज़ की लहर जैसी लाइन है। वह चुना हुआ है, और नीचे उसके अपने बटन हैं।",
+            "hi-Latn": "ClearMovie wapas aayega. Gaana music wali row par ek hari patti ki tarah dikhega, jis par uski awaaz ki lehar jaisi line hai. Woh chuna hua hai, aur neeche uske apne buttons hain."
+          },
+          "image": "add-music-added"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To add another song later, you don't need a new row: tap the + [[icon:add]] at the right end of the music row, then [[insert_sound]].",
+        "hi": "बाद में दूसरा गाना जोड़ना हो, तो नई पंक्ति की ज़रूरत नहीं: संगीत वाली पंक्ति के दाएँ सिरे पर + [[icon:add]] दबाइए, फिर [[insert_sound]]।",
+        "hi-Latn": "Baad me doosra gaana jodna ho, toh nayi row ki zaroorat nahi: music wali row ke right end par + [[icon:add]] dabaiye, phir [[insert_sound]]."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "While a voice speaks, or a video's own sound plays, ClearMovie makes the music softer by itself. To change how soft, see Lower the music when people talk.",
+        "hi": "जब कोई आवाज़ बोलती है, या किसी वीडियो की अपनी आवाज़ चलती है, ClearMovie संगीत को अपने आप धीमा कर देता है। कितना धीमा हो, यह बदलने के लिए \"लोग बोलें तो संगीत धीमा कीजिए\" देखिए।",
+        "hi-Latn": "Jab koi awaaz bolti hai, ya kisi video ki apni awaaz chalti hai, ClearMovie music ko apne aap dheema kar deta hai. Kitna dheema ho, yeh badalne ke liye \"Log bolein toh music dheema kariye\" dekhiye."
+      }
+    }
+  ]
+}

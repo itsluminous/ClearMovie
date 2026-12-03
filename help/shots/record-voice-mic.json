@@ -1,0 +1,23 @@
+{
+  "source": "sound-mic",
+  "display": "screen",
+  "alt": {
+    "en": "The box [[mic_title]], saying the recording stays on the phone. [[action_continue]] is ringed.",
+    "hi": "[[mic_title]] वाला डिब्बा, जो बताता है कि रिकॉर्डिंग फ़ोन पर ही रहती है। [[action_continue]] पर घेरा है।",
+    "hi-Latn": "[[mic_title]] wala dabba, jo batata hai ki recording phone par hi rehti hai. [[action_continue]] par ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "action_continue"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "629520107fe7eeed"
+  }
+}

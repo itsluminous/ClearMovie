@@ -1,0 +1,16 @@
+{
+  "source": "sound-music-added",
+  "display": "screen",
+  "alt": {
+    "en": "The song on the music row: a green bar with a wavy line, chosen, with its buttons at the bottom.",
+    "hi": "संगीत वाली पंक्ति पर गाना: लहर जैसी लाइन वाली हरी पट्टी, चुनी हुई, नीचे उसके बटन।",
+    "hi-Latn": "Music wali row par gaana: lehar jaisi line wali hari patti, chuni hui, neeche uske buttons."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "ffcb9c29b5205864"
+  }
+}

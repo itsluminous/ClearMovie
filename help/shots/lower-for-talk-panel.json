@@ -1,0 +1,33 @@
+{
+  "source": "sound-talk",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[bar_lower_music]]: the switch [[action_lower_music]], on and ringed; [[talk_level]] at 10%, with a slider; and [[action_done]] ringed.",
+    "hi": "[[bar_lower_music]] वाला डिब्बा: [[action_lower_music]] का स्विच चालू है, उस पर घेरा है; [[talk_level]] 10% पर, स्लाइडर के साथ; और [[action_done]] पर घेरा।",
+    "hi-Latn": "[[bar_lower_music]] wala dabba: [[action_lower_music]] ka switch chalu hai, us par ghera hai; [[talk_level]] 10% par, slider ke saath; aur [[action_done]] par ghera."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "action_lower_music"
+      },
+      "box": true
+    },
+    {
+      "target": {
+        "string": "action_done"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.705,
+    "bottom": 0.975
+  },
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "d9ee7a2ed191a901"
+  }
+}

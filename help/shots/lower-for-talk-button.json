@@ -1,0 +1,24 @@
+{
+  "source": "sound-talk-button",
+  "display": "screen",
+  "alt": {
+    "en": "The song chosen. At the bottom, [[bar_lower_music]] is ringed, with the number 2.",
+    "hi": "गाना चुना हुआ। नीचे [[bar_lower_music]] पर घेरा है, साथ में नंबर 2।",
+    "hi-Latn": "Gaana chuna hua. Neeche [[bar_lower_music]] par ghera hai, saath me number 2."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "bar_lower_music"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "111d6d6052b62a41"
+  }
+}

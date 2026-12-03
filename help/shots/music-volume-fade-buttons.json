@@ -1,0 +1,35 @@
+{
+  "source": "sound-music-bar",
+  "display": "screen",
+  "alt": {
+    "en": "The song chosen. At the bottom, [[action_trim]], [[action_volume]] and [[action_fade]] are ringed.",
+    "hi": "गाना चुना हुआ। नीचे [[action_trim]], [[action_volume]] और [[action_fade]] पर घेरे हैं।",
+    "hi-Latn": "Gaana chuna hua. Neeche [[action_trim]], [[action_volume]] aur [[action_fade]] par ghere hain."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "action_trim"
+      },
+      "box": true
+    },
+    {
+      "target": {
+        "string": "action_volume"
+      },
+      "box": true
+    },
+    {
+      "target": {
+        "string": "action_fade"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "28727226be35c8bf"
+  }
+}

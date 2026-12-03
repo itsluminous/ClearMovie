@@ -1,0 +1,24 @@
+{
+  "source": "sound-editor",
+  "display": "screen",
+  "alt": {
+    "en": "The editor with photos and videos. At the bottom, [[action_add_row]] is ringed, with the number 2.",
+    "hi": "फ़ोटो और वीडियो के साथ एडिटर। नीचे [[action_add_row]] पर घेरा है, साथ में नंबर 2।",
+    "hi-Latn": "Photos aur videos ke saath editor. Neeche [[action_add_row]] par ghera hai, saath me number 2."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "action_add_row"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "de50e162c79e9abd"
+  }
+}

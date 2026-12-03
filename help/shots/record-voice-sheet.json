@@ -1,0 +1,23 @@
+{
+  "source": "sound-voice-sheet",
+  "display": "screen",
+  "alt": {
+    "en": "The box at the bottom: [[insert_sound]], [[record_voice]] and [[other_app_record]]. [[record_voice]] is ringed.",
+    "hi": "नीचे का डिब्बा: [[insert_sound]], [[record_voice]] और [[other_app_record]]। [[record_voice]] पर घेरा है।",
+    "hi-Latn": "Neeche ka dabba: [[insert_sound]], [[record_voice]] aur [[other_app_record]]. [[record_voice]] par ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "record_voice"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "780c779436fb56ac"
+  }
+}

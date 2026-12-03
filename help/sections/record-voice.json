@@ -1,0 +1,144 @@
+{
+  "id": "record-voice",
+  "title": {
+    "en": "Record your voice",
+    "hi": "अपनी आवाज़ रिकॉर्ड कीजिए",
+    "hi-Latn": "Apni awaaz record kariye"
+  },
+  "summary": {
+    "en": "Speak while your video plays, as if you were telling the story. Your words go on a voice row, at the right moment of the video.",
+    "hi": "वीडियो चलते समय बोलिए, जैसे आप कहानी सुना रहे हों। आपकी बातें आवाज़ वाली पंक्ति पर, वीडियो के सही पल पर जाती हैं।",
+    "hi-Latn": "Video chalte time boliye, jaise aap kahani suna rahe hon. Aapki baatein voice wali row par, video ke sahi pal par jaati hain."
+  },
+  "keywords": {
+    "en": "record voice microphone mic speak talk narrate commentary words",
+    "hi": "रिकॉर्ड आवाज़ माइक माइक्रोफ़ोन बोलना बात",
+    "hi-Latn": "record awaaz voice mic microphone bolna baat"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Find the moment where you want to start speaking: put your finger on the rows and slide them sideways until the upright golden line is at that moment. To start at the beginning, keep the line at 0:00.",
+            "hi": "वह पल ढूँढिए जहाँ से बोलना शुरू करना है: पंक्तियों पर उँगली रखकर उन्हें दाएँ-बाएँ खिसकाइए, जब तक खड़ी सुनहरी लाइन उस पल पर न आ जाए। शुरू से बोलना हो, तो लाइन 0:00 पर रहने दीजिए।",
+            "hi-Latn": "Woh pal dhoondhiye jahan se bolna shuru karna hai: rows par ungli rakh kar unhe right-left khiskaiye, jab tak khadi sunehri line us pal par na aa jaaye. Shuru se bolna ho, toh line 0:00 par rehne dijiye."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_add_row]]. If you can't see it, slide the buttons at the bottom to the left.",
+            "hi": "नीचे [[action_add_row]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं ओर खिसकाइए।",
+            "hi-Latn": "Neeche [[action_add_row]] dabaiye. Na dikhe, toh neeche ke buttons ko left side khiskaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Slide the list up, then tap [[timeline_row_voice]].",
+            "hi": "सूची को ऊपर खिसकाइए, फिर [[timeline_row_voice]] दबाइए।",
+            "hi-Latn": "List ko upar khiskaiye, phir [[timeline_row_voice]] dabaiye."
+          },
+          "result": {
+            "en": "A new row with a microphone [[icon:mic]] shows. It is chosen, so it has a dark border.",
+            "hi": "माइक्रोफ़ोन [[icon:mic]] वाली एक नई पंक्ति दिखेगी। वह चुनी हुई है, इसलिए उसके चारों ओर गहरी लाइन है।",
+            "hi-Latn": "Microphone [[icon:mic]] wali ek nayi row dikhegi. Woh chuni hui hai, isliye uske chaaron taraf gehri line hai."
+          },
+          "image": "record-voice-add-here"
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[bar_add_here]].",
+            "hi": "नीचे [[bar_add_here]] दबाइए।",
+            "hi-Latn": "Neeche [[bar_add_here]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens at the bottom, with [[record_voice]] in it.",
+            "hi": "नीचे एक डिब्बा खुलेगा, उसमें [[record_voice]] होगा।",
+            "hi-Latn": "Neeche ek dabba khulega, usme [[record_voice]] hoga."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[record_voice]].",
+            "hi": "[[record_voice]] दबाइए।",
+            "hi-Latn": "[[record_voice]] dabaiye."
+          },
+          "result": {
+            "en": "The first time, ClearMovie asks [[mic_title]] and says what the microphone is used for.",
+            "hi": "पहली बार ClearMovie पूछेगा [[mic_title]] और बताएगा कि माइक्रोफ़ोन किस काम आता है।",
+            "hi-Latn": "Pehli baar ClearMovie poochhega [[mic_title]] aur batayega ki microphone kis kaam aata hai."
+          },
+          "image": "record-voice-sheet"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_continue]]. Android then asks too: tap [[\"While using the app\"]].",
+            "hi": "[[action_continue]] दबाइए। फिर Android भी पूछेगा: [[\"While using the app\"]] दबाइए।",
+            "hi-Latn": "[[action_continue]] dabaiye. Phir Android bhi poochhega: [[\"While using the app\"]] dabaiye."
+          },
+          "result": {
+            "en": "A box at the bottom says [[record_get_ready]] and counts down from 3.",
+            "hi": "नीचे एक डिब्बे में [[record_get_ready]] लिखा आएगा और 3 से उल्टी गिनती होगी।",
+            "hi-Latn": "Neeche ek dabbe me [[record_get_ready]] likha aayega aur 3 se ulti ginti hogi."
+          },
+          "image": "record-voice-mic"
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Wait 3 seconds for the countdown. When it says [[record_recording]], with a red dot, start speaking. The video plays meanwhile, without its own sound, so you can see what you are talking about.",
+            "hi": "उल्टी गिनती के 3 सेकंड इंतज़ार कीजिए। जब लाल बिंदु के साथ [[record_recording]] लिखा आए, बोलना शुरू कीजिए। इस बीच वीडियो बिना अपनी आवाज़ के चलता है, ताकि आप देख सकें कि किस बारे में बोल रहे हैं।",
+            "hi-Latn": "Ulti ginti ke 3 second intezaar kariye. Jab laal bindu ke saath [[record_recording]] likha aaye, bolna shuru kariye. Is beech video bina apni awaaz ke chalta hai, taaki aap dekh sakein ki kis baare me bol rahe hain."
+          },
+          "image": "record-voice-countdown"
+        },
+        {
+          "text": {
+            "en": "When you have finished, tap the red [[record_stop]].",
+            "hi": "बोल लेने के बाद लाल [[record_stop]] दबाइए।",
+            "hi-Latn": "Bol lene ke baad laal [[record_stop]] dabaiye."
+          },
+          "result": {
+            "en": "ClearMovie says [[record_kept]] Your words are on the voice row, as a green bar with a microphone.",
+            "hi": "ClearMovie बताएगा [[record_kept]] आपकी बातें आवाज़ वाली पंक्ति पर, माइक्रोफ़ोन वाली हरी पट्टी की तरह दिखेंगी।",
+            "hi-Latn": "ClearMovie batayega [[record_kept]] Aapki baatein voice wali row par, microphone wali hari patti ki tarah dikhengi."
+          },
+          "image": "record-voice-recording"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Recording also stops by itself at the end of the video. [[action_cancel]] throws the recording away; after a few seconds of speaking it asks [[record_discard_title]] first.",
+        "hi": "वीडियो ख़त्म होने पर रिकॉर्डिंग अपने आप भी रुक जाती है। [[action_cancel]] से रिकॉर्डिंग हट जाती है; कुछ सेकंड बोलने के बाद वह पहले पूछता है [[record_discard_title]]",
+        "hi-Latn": "Video khatam hone par recording apne aap bhi ruk jaati hai. [[action_cancel]] se recording hat jaati hai; kuch second bolne ke baad woh pehle poochhta hai [[record_discard_title]]"
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Next time the voice row is already there: tap the + [[icon:add]] at the right end of the voice row, then [[record_voice]].",
+        "hi": "अगली बार आवाज़ वाली पंक्ति पहले से होगी: उस पंक्ति के दाएँ सिरे पर + [[icon:add]] दबाइए, फिर [[record_voice]]।",
+        "hi-Latn": "Agli baar voice wali row pehle se hogi: us row ke right end par + [[icon:add]] dabaiye, phir [[record_voice]]."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If [[settings_voice_change]] is on in Settings, a box asks for a language and a voice first. To keep your own voice, leave [[voice_in_video]] at [[voice_none]] and tap [[action_continue]].",
+        "hi": "अगर सेटिंग्स में [[settings_voice_change]] चालू है, तो पहले एक डिब्बा भाषा और आवाज़ पूछेगा। अपनी ही आवाज़ रखनी हो, तो [[voice_in_video]] को [[voice_none]] पर रहने दीजिए और [[action_continue]] दबाइए।",
+        "hi-Latn": "Agar Settings me [[settings_voice_change]] chalu hai, toh pehle ek dabba bhasha aur awaaz poochhega. Apni hi awaaz rakhni ho, toh [[voice_in_video]] ko [[voice_none]] par rehne dijiye aur [[action_continue]] dabaiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Your recording stays inside ClearMovie on this phone. If ClearMovie says [[mic_off_title]], tap [[media_access_open_settings]] in that box, then [[\"Permissions\"]], then [[\"Microphone\"]], and choose [[\"Allow only while using the app\"]].",
+        "hi": "आपकी रिकॉर्डिंग इसी फ़ोन पर ClearMovie के अंदर रहती है। अगर ClearMovie कहे [[mic_off_title]], तो उसी डिब्बे में [[media_access_open_settings]] दबाइए, फिर [[\"Permissions\"]], फिर [[\"Microphone\"]] दबाइए, और [[\"Allow only while using the app\"]] चुनिए।",
+        "hi-Latn": "Aapki recording isi phone par ClearMovie ke andar rehti hai. Agar ClearMovie kahe [[mic_off_title]], toh usi dabbe me [[media_access_open_settings]] dabaiye, phir [[\"Permissions\"]], phir [[\"Microphone\"]] dabaiye, aur [[\"Allow only while using the app\"]] chuniye."
+      }
+    }
+  ]
+}

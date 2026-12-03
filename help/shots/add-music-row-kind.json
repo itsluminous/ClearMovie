@@ -1,0 +1,23 @@
+{
+  "source": "sound-add-row",
+  "display": "screen",
+  "alt": {
+    "en": "The list of rows in the box, slid up to [[timeline_row_music]] and [[timeline_row_voice]]. [[timeline_row_music]] is ringed.",
+    "hi": "डिब्बे में पंक्तियों की सूची, [[timeline_row_music]] और [[timeline_row_voice]] तक ऊपर खिसकी हुई। [[timeline_row_music]] पर घेरा है।",
+    "hi-Latn": "Dabbe me rows ki list, [[timeline_row_music]] aur [[timeline_row_voice]] tak upar khiski hui. [[timeline_row_music]] par ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "timeline_row_music"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "44a5c6723c1ec972"
+  }
+}

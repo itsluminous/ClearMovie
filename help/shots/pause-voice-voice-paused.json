@@ -1,0 +1,28 @@
+{
+  "source": "sound-voice-paused",
+  "display": "detail",
+  "alt": {
+    "en": "[[record_voice_paused]]: the microphone is off. [[record_resume_voice]] is ringed, with the number 2.",
+    "hi": "[[record_voice_paused]]: माइक्रोफ़ोन बंद है। [[record_resume_voice]] पर घेरा है, साथ में नंबर 2।",
+    "hi-Latn": "[[record_voice_paused]]: microphone band hai. [[record_resume_voice]] par ghera hai, saath me number 2."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "record_resume_voice"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.65,
+    "bottom": 0.975
+  },
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "c6ffb59215461edc"
+  }
+}

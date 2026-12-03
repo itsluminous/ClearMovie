@@ -1,0 +1,20 @@
+{
+  "source": "sound-floating-recording",
+  "display": "detail",
+  "alt": {
+    "en": "The small button while it records: red, with a square and the time, and a back arrow.",
+    "hi": "रिकॉर्ड करते समय छोटा बटन: लाल, चौकोर निशान और समय के साथ, और पीछे वाला तीर।",
+    "hi-Latn": "Record karte time chhota button: laal, chaukor nishaan aur time ke saath, aur peeche wala teer."
+  },
+  "marks": [],
+  "crop": {
+    "top": 0.28,
+    "bottom": 0.42
+  },
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "609427c376a6d073"
+  }
+}

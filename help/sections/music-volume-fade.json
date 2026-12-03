@@ -1,0 +1,184 @@
+{
+  "id": "music-volume-fade",
+  "title": {
+    "en": "Make the music louder, softer or fade",
+    "hi": "संगीत तेज़, धीमा कीजिए या धीरे-धीरे लाइए",
+    "hi-Latn": "Music tez, dheema kariye ya dheere-dheere laiye"
+  },
+  "summary": {
+    "en": "Change how loud the song is, let it come in and go out gently, or play only part of it.",
+    "hi": "गाने की आवाज़ कम-ज़्यादा कीजिए, उसे धीरे से शुरू और धीरे से बंद होने दीजिए, या उसका सिर्फ़ एक हिस्सा बजाइए।",
+    "hi-Latn": "Gaane ki awaaz kam-zyada kariye, use dheere se shuru aur dheere se band hone dijiye, ya uska sirf ek hissa bajaiye."
+  },
+  "keywords": {
+    "en": "volume loud quiet soft mute fade in fade out trim cut song music",
+    "hi": "आवाज़ वॉल्यूम तेज़ धीमा म्यूट फ़ेड ट्रिम काटना गाना संगीत",
+    "hi-Latn": "volume awaaz tez dheema mute fade trim kaatna gaana music"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the song on the music row (the green bar with a wavy line).",
+            "hi": "संगीत वाली पंक्ति पर गाने को दबाइए (लहर जैसी लाइन वाली हरी पट्टी)।",
+            "hi-Latn": "Music wali row par gaane ko dabaiye (lehar jaisi line wali hari patti)."
+          },
+          "result": {
+            "en": "The song gets a dark border, and its buttons show at the bottom: [[action_trim]], [[action_volume]], [[action_fade]] and more.",
+            "hi": "गाने के चारों ओर गहरी लाइन आएगी, और नीचे उसके बटन दिखेंगे: [[action_trim]], [[action_volume]], [[action_fade]] और भी।",
+            "hi-Latn": "Gaane ke chaaron taraf gehri line aayegi, aur neeche uske buttons dikhenge: [[action_trim]], [[action_volume]], [[action_fade]] aur bhi."
+          },
+          "image": "music-volume-fade-buttons"
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "music-louder-softer",
+      "title": {
+        "en": "Louder or softer",
+        "hi": "तेज़ या धीमा",
+        "hi-Latn": "Tez ya dheema"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_volume]].",
+            "hi": "नीचे [[action_volume]] दबाइए।",
+            "hi-Latn": "Neeche [[action_volume]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[volume_title]], with 100% (the song as it is) and a slider.",
+            "hi": "एक डिब्बा खुलेगा: [[volume_title]], जिसमें 100% (गाना जैसा है वैसा) और एक स्लाइडर है।",
+            "hi-Latn": "Ek dabba khulega: [[volume_title]], jisme 100% (gaana jaisa hai waisa) aur ek slider hai."
+          },
+          "image": "music-volume-fade-volume"
+        },
+        {
+          "text": {
+            "en": "Put your finger on the round knob of the slider and slide it. To the left the song is softer, to the right louder, up to 200%. [[volume_mute]] makes it silent.",
+            "hi": "स्लाइडर के गोल बटन पर उँगली रखकर खिसकाइए। बाईं ओर गाना धीमा होगा, दाईं ओर तेज़, 200% तक। [[volume_mute]] से बिल्कुल चुप हो जाएगा।",
+            "hi-Latn": "Slider ke gol button par ungli rakh kar khiskaiye. Left side gaana dheema hoga, right side tez, 200% tak. [[volume_mute]] se bilkul chup ho jaayega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "music-fade",
+      "title": {
+        "en": "Let it come in and go out gently",
+        "hi": "धीरे से शुरू और धीरे से बंद",
+        "hi-Latn": "Dheere se shuru aur dheere se band"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "With the song chosen, tap [[action_fade]] at the bottom.",
+            "hi": "गाना चुना हुआ हो, तब नीचे [[action_fade]] दबाइए।",
+            "hi-Latn": "Gaana chuna hua ho, tab neeche [[action_fade]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[fade_title]], with two sliders, one for the start and one for the end.",
+            "hi": "एक डिब्बा खुलेगा: [[fade_title]], जिसमें दो स्लाइडर हैं, एक शुरुआत के लिए और एक अंत के लिए।",
+            "hi-Latn": "Ek dabba khulega: [[fade_title]], jisme do slider hain, ek shuruaat ke liye aur ek end ke liye."
+          },
+          "image": "music-volume-fade-fade"
+        },
+        {
+          "text": {
+            "en": "Slide the first slider to the right. The song then starts quiet and grows to its full sound over that many seconds.",
+            "hi": "पहले स्लाइडर को दाईं ओर खिसकाइए। तब गाना धीमे से शुरू होगा और उतने सेकंड में पूरी आवाज़ तक पहुँचेगा।",
+            "hi-Latn": "Pehle slider ko right side khiskaiye. Tab gaana dheeme se shuru hoga aur utne second me poori awaaz tak pahunchega."
+          }
+        },
+        {
+          "text": {
+            "en": "Slide the second slider to the right. The song then goes quiet bit by bit before it ends.",
+            "hi": "दूसरे स्लाइडर को दाईं ओर खिसकाइए। तब गाना ख़त्म होने से पहले धीरे-धीरे चुप होगा।",
+            "hi-Latn": "Doosre slider ko right side khiskaiye. Tab gaana khatam hone se pehle dheere-dheere chup hoga."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]].",
+            "hi": "[[action_done]] दबाइए।",
+            "hi-Latn": "[[action_done]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Each fade can be up to 10 seconds long, or half the song when the song is shorter than 20 seconds.",
+        "hi": "हर फ़ेड ज़्यादा से ज़्यादा 10 सेकंड का हो सकता है, या गाना 20 सेकंड से छोटा हो तो उसका आधा।",
+        "hi-Latn": "Har fade zyada se zyada 10 second ka ho sakta hai, ya gaana 20 second se chhota ho toh uska aadha."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "music-trim",
+      "title": {
+        "en": "Play only part of the song",
+        "hi": "गाने का सिर्फ़ एक हिस्सा बजाइए",
+        "hi-Latn": "Gaane ka sirf ek hissa bajaiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "With the song chosen, tap [[action_trim]] at the bottom.",
+            "hi": "गाना चुना हुआ हो, तब नीचे [[action_trim]] दबाइए।",
+            "hi-Latn": "Gaana chuna hua ho, tab neeche [[action_trim]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[trim_title]]. It says where the song starts and ends, and has a bar with a handle at each end.",
+            "hi": "एक डिब्बा खुलेगा: [[trim_title]]। उसमें लिखा है कि गाना कहाँ से शुरू और कहाँ ख़त्म होता है, और एक पट्टी है जिसके दोनों सिरों पर पकड़ने का हैंडल है।",
+            "hi-Latn": "Ek dabba khulega: [[trim_title]]. Usme likha hai ki gaana kahan se shuru aur kahan khatam hota hai, aur ek patti hai jiske dono siron par pakadne ka handle hai."
+          },
+          "image": "music-volume-fade-trim"
+        },
+        {
+          "text": {
+            "en": "Slide the left handle to the right to skip the start of the song. Slide the right handle to the left to stop it earlier.",
+            "hi": "गाने की शुरुआत छोड़नी हो, तो बाएँ हैंडल को दाईं ओर खिसकाइए। गाना पहले रोकना हो, तो दाएँ हैंडल को बाईं ओर खिसकाइए।",
+            "hi-Latn": "Gaane ki shuruaat chhodni ho, toh left handle ko right side khiskaiye. Gaana pehle rokna ho, toh right handle ko left side khiskaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]].",
+            "hi": "[[action_done]] दबाइए।",
+            "hi-Latn": "[[action_done]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Made a change you don't want? Tap [[action_undo]] [[icon:undo]] at the top.",
+        "hi": "कोई बदलाव नहीं चाहिए? ऊपर [[action_undo]] [[icon:undo]] दबाइए।",
+        "hi-Latn": "Koi badlaav nahi chahiye? Upar [[action_undo]] [[icon:undo]] dabaiye."
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "source": "sound-other-explain",
+  "display": "screen",
+  "alt": {
+    "en": "The box [[other_app_title]]: ClearMovie records only the sound. [[other_app_start]] is ringed.",
+    "hi": "[[other_app_title]] वाला डिब्बा: ClearMovie सिर्फ़ आवाज़ रिकॉर्ड करता है। [[other_app_start]] पर घेरा है।",
+    "hi-Latn": "[[other_app_title]] wala dabba: ClearMovie sirf awaaz record karta hai. [[other_app_start]] par ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "other_app_start"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "2f78b31b8f2973d6"
+  }
+}

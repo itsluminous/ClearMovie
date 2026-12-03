@@ -1,0 +1,27 @@
+{
+  "source": "sound-fade",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[fade_title]], with a slider for the start and one for the end, and [[action_done]] ringed.",
+    "hi": "[[fade_title]] वाला डिब्बा, शुरुआत और अंत के लिए एक-एक स्लाइडर, और [[action_done]] पर घेरा।",
+    "hi-Latn": "[[fade_title]] wala dabba, shuruaat aur end ke liye ek-ek slider, aur [[action_done]] par ghera."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "action_done"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.74,
+    "bottom": 0.975
+  },
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "72278e8b70cbe511"
+  }
+}

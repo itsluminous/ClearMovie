@@ -1,0 +1,20 @@
+{
+  "source": "sound-countdown",
+  "display": "detail",
+  "alt": {
+    "en": "The box at the bottom: [[record_get_ready]] and a big 3. The pause buttons and [[record_stop]] are grey until recording starts; [[action_cancel]] works.",
+    "hi": "नीचे का डिब्बा: [[record_get_ready]] और बड़ा 3। रुकने के बटन और [[record_stop]] रिकॉर्डिंग शुरू होने तक धुंधले हैं; [[action_cancel]] काम करता है।",
+    "hi-Latn": "Neeche ka dabba: [[record_get_ready]] aur bada 3. Rukne ke buttons aur [[record_stop]] recording shuru hone tak dhundhle hain; [[action_cancel]] kaam karta hai."
+  },
+  "marks": [],
+  "crop": {
+    "top": 0.65,
+    "bottom": 0.975
+  },
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "f7b3c7bedf4ee0fe"
+  }
+}

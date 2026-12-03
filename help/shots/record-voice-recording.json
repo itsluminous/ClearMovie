@@ -1,0 +1,27 @@
+{
+  "source": "sound-recording",
+  "display": "detail",
+  "alt": {
+    "en": "[[record_recording]], with a red dot and the time said so far. The red [[record_stop]] is ringed.",
+    "hi": "[[record_recording]], लाल बिंदु और अब तक बोले गए समय के साथ। लाल [[record_stop]] पर घेरा है।",
+    "hi-Latn": "[[record_recording]], laal bindu aur ab tak bole gaye time ke saath. Laal [[record_stop]] par ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "record_stop"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.65,
+    "bottom": 0.975
+  },
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "9f3aff25481c0192"
+  }
+}

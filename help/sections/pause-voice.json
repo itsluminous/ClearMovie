@@ -1,0 +1,97 @@
+{
+  "id": "pause-voice",
+  "title": {
+    "en": "Pause while you record",
+    "hi": "रिकॉर्ड करते समय रुकिए",
+    "hi-Latn": "Record karte time rukiye"
+  },
+  "summary": {
+    "en": "Two pauses while you record your voice: one turns off the microphone while the video plays on, the other stops the video too, so you can take a breath.",
+    "hi": "आवाज़ रिकॉर्ड करते समय दो तरह से रुक सकते हैं: एक में माइक्रोफ़ोन बंद होता है और वीडियो चलता रहता है, दूसरे में वीडियो भी रुक जाता है, ताकि आप साँस ले सकें।",
+    "hi-Latn": "Awaaz record karte time do tarah se ruk sakte hain: ek me microphone band hota hai aur video chalta rehta hai, doosre me video bhi ruk jaata hai, taaki aap saans le sakein."
+  },
+  "keywords": {
+    "en": "pause resume stop break microphone off silence record voice",
+    "hi": "रोकना फिर से चालू माइक बंद चुप रिकॉर्ड आवाज़",
+    "hi-Latn": "pause resume rokna phir se chalu mic band chup record awaaz"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "While ClearMovie says [[record_recording]], tap [[record_pause_voice]] when there is a part of the video you don't want to talk over.",
+            "hi": "जब ClearMovie पर [[record_recording]] लिखा हो, और वीडियो का कोई हिस्सा बिना बोले रखना हो, तब [[record_pause_voice]] दबाइए।",
+            "hi-Latn": "Jab ClearMovie par [[record_recording]] likha ho, aur video ka koi hissa bina bole rakhna ho, tab [[record_pause_voice]] dabaiye."
+          },
+          "result": {
+            "en": "It says [[record_voice_paused]]. The microphone is off and the video plays on.",
+            "hi": "[[record_voice_paused]] लिखा आएगा। माइक्रोफ़ोन बंद है और वीडियो चलता रहता है।",
+            "hi-Latn": "[[record_voice_paused]] likha aayega. Microphone band hai aur video chalta rehta hai."
+          },
+          "image": "pause-voice-voice-paused"
+        },
+        {
+          "text": {
+            "en": "To speak again, tap [[record_resume_voice]] where you want to carry on.",
+            "hi": "फिर से बोलना हो, तो जहाँ से आगे बोलना है वहाँ [[record_resume_voice]] दबाइए।",
+            "hi-Latn": "Phir se bolna ho, toh jahan se aage bolna hai wahan [[record_resume_voice]] dabaiye."
+          },
+          "result": {
+            "en": "It says [[record_recording]] again. What you say now goes on the voice row as a new piece, at this moment of the video.",
+            "hi": "फिर से [[record_recording]] लिखा आएगा। अब जो बोलेंगे, वह आवाज़ वाली पंक्ति पर एक नए टुकड़े की तरह, वीडियो के इसी पल पर जाएगा।",
+            "hi-Latn": "Phir se [[record_recording]] likha aayega. Ab jo bolenge, woh voice wali row par ek naye tukde ki tarah, video ke isi pal par jaayega."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "pause-both",
+      "title": {
+        "en": "Stop the video too, to take a breath",
+        "hi": "साँस लेने के लिए वीडियो भी रोकिए",
+        "hi-Latn": "Saans lene ke liye video bhi rokiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "While recording, tap [[record_pause_both]].",
+            "hi": "रिकॉर्ड करते समय [[record_pause_both]] दबाइए।",
+            "hi-Latn": "Record karte time [[record_pause_both]] dabaiye."
+          },
+          "result": {
+            "en": "It says [[record_paused]]. The video stops where it is, and nothing is recorded.",
+            "hi": "[[record_paused]] लिखा आएगा। वीडियो जहाँ है वहीं रुक जाता है, और कुछ रिकॉर्ड नहीं होता।",
+            "hi-Latn": "[[record_paused]] likha aayega. Video jahan hai wahin ruk jaata hai, aur kuch record nahi hota."
+          },
+          "image": "pause-voice-both-paused"
+        },
+        {
+          "text": {
+            "en": "When you are ready, tap [[record_resume]].",
+            "hi": "तैयार हों, तो [[record_resume]] दबाइए।",
+            "hi-Latn": "Taiyaar hon, toh [[record_resume]] dabaiye."
+          },
+          "result": {
+            "en": "The video carries on from where it stopped. If your voice was on, it records again, in the same piece.",
+            "hi": "वीडियो वहीं से आगे चलेगा जहाँ रुका था। अगर आपकी आवाज़ चालू थी, तो वह फिर से रिकॉर्ड होगी, उसी टुकड़े में।",
+            "hi-Latn": "Video wahin se aage chalega jahan ruka tha. Agar aapki awaaz chalu thi, toh woh phir se record hogi, usi tukde me."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "When you have finished, tap the red [[record_stop]], as in Record your voice. Everything you said is kept.",
+        "hi": "बोल लेने के बाद लाल [[record_stop]] दबाइए, जैसे \"अपनी आवाज़ रिकॉर्ड कीजिए\" में। आपने जो भी कहा, वह सब रखा जाता है।",
+        "hi-Latn": "Bol lene ke baad laal [[record_stop]] dabaiye, jaise \"Apni awaaz record kariye\" me. Aapne jo bhi kaha, woh sab rakha jaata hai."
+      }
+    }
+  ]
+}

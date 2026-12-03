@@ -1,0 +1,23 @@
+{
+  "source": "sound-voice-sheet",
+  "display": "screen",
+  "alt": {
+    "en": "The voice row's box. [[other_app_record]] is ringed.",
+    "hi": "आवाज़ वाली पंक्ति का डिब्बा। [[other_app_record]] पर घेरा है।",
+    "hi-Latn": "Voice wali row ka dabba. [[other_app_record]] par ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "other_app_record"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "1be94796744f987d0596e41d63d361eb24d0dfa5",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:23Z",
+    "inputs": "d519f505ad28104a"
+  }
+}
