@@ -56,6 +56,7 @@ class StartSettingsShots {
     private val app = ApplicationProvider.getApplicationContext<ClearMovieApplication>()
     private val args = InstrumentationRegistry.getArguments()
     private val config: String? = args.getString("uxtour")
+    private val dynamic = args.getString("uxdyn") == "true"
     private val only: Set<String>? = args.getString("uxonly")?.split(',')?.toSet()
     private val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
     private val manifest = mutableListOf<String>()
@@ -64,6 +65,8 @@ class StartSettingsShots {
     private fun prepare(): Boolean {
         if (config == null) return false
         out = File(checkNotNull(context.getExternalFilesDir(null)), "ux/$config").apply { mkdirs() }
+        // The pictures use the app's own colours unless asked (-e uxdyn true), as UxTour's do.
+        runBlocking { app.settingsRepository.setDynamicColor(dynamic) }
         return true
     }
 
