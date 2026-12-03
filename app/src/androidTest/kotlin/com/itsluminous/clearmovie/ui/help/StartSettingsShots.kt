@@ -21,7 +21,9 @@ import com.itsluminous.clearmovie.MainActivity
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.ui.ScreenNodes
 import com.itsluminous.clearmovie.ui.editor.EDITOR_TIMELINE_TAG
+import com.itsluminous.clearmovie.ui.home.BLANK_TAG
 import com.itsluminous.clearmovie.ui.home.HOME_LIST_TAG
+import com.itsluminous.clearmovie.ui.home.NEW_PRESET_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_LIST_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_VERSION_TAG
 import kotlinx.coroutines.runBlocking
@@ -43,8 +45,9 @@ import java.io.File
  * `UX_TESTS="help.StartSettingsShots#tour UxTour#tour UxTour#stateless help.StartSettingsShots#settings"`:
  * [tour] first, right after `scripts/ux-screens.sh` has cleared the app's data,
  * so the app is as a new install leaves it, and [settings] last, when UxTour
- * has left a preset and a video, so Storage shows real sizes. It adds and
- * deletes nothing: when the app already has a preset or a video, the new
+ * has left a preset and a video, so Storage lists its preset's files. It adds
+ * and deletes no video, preset or media (it only sets Colours from wallpaper
+ * as `-e uxdyn` asks): when the app already has a preset or a video, the new
  * install picture is not taken and the manifest says why.
  */
 @RunWith(AndroidJUnit4::class)
@@ -72,7 +75,7 @@ class StartSettingsShots {
 
     @After
     fun tearDown() {
-        if (config == null) return
+        if (config == null || manifest.isEmpty()) return
         File(out, "manifest.txt").appendText(manifest.joinToString("\n", postfix = "\n"))
     }
 
@@ -126,7 +129,9 @@ class StartSettingsShots {
             state("start-home-new", "Home on a new install: no presets, no videos") {
                 check(fresh) { "the app already has a preset or a video: run it right after its data is cleared" }
                 compose.waitUntil(TIMEOUT_MS) {
-                    exists(hasTestTag(HOME_LIST_TAG)) && exists(hasText(context.getString(R.string.home_empty_title)))
+                    // The cards show only once the presets are read: until then a moving bar.
+                    exists(hasTestTag(HOME_LIST_TAG)) && exists(hasText(context.getString(R.string.home_empty_title))) &&
+                        exists(hasTestTag(NEW_PRESET_TAG)) && exists(hasTestTag(BLANK_TAG))
                 }
             }
         }
