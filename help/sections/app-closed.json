@@ -45,9 +45,9 @@
       "type": "sub",
       "id": "app-closed-crash",
       "title": {
-        "en": "If ClearMovie crashed",
-        "hi": "अगर ClearMovie क्रैश हुआ",
-        "hi-Latn": "Agar ClearMovie crash hua"
+        "en": "If it opens at Home instead",
+        "hi": "अगर यह होम पर खुले",
+        "hi-Latn": "Agar yeh Home par khule"
       }
     },
     {
@@ -55,9 +55,9 @@
       "steps": [
         {
           "text": {
-            "en": "After a crash, ClearMovie opens at Home instead, so that the same trouble does not close it again. Your video is under [[home_my_videos]], with your changes: tap it to carry on.",
-            "hi": "क्रैश के बाद ClearMovie होम पर खुलता है, ताकि वही गड़बड़ उसे फिर से बंद न कर दे। आपका वीडियो आपके बदलावों के साथ [[home_my_videos]] में है: आगे काम करने के लिए उसे दबाइए।",
-            "hi-Latn": "Crash ke baad ClearMovie Home par khulta hai, taaki wahi gadbad use phir se band na kar de. Aapka video aapke badlaavon ke saath [[home_my_videos]] me hai: aage kaam karne ke liye use dabaiye."
+            "en": "That means ClearMovie crashed. It opens at Home, so that the same trouble does not close it again. Your video is under [[home_my_videos]], with your changes: tap it to carry on.",
+            "hi": "इसका मतलब है कि ClearMovie क्रैश हुआ था। वह होम पर खुलता है, ताकि वही गड़बड़ उसे फिर से बंद न कर दे। आपका वीडियो आपके बदलावों के साथ [[home_my_videos]] में है: आगे काम करने के लिए उसे दबाइए।",
+            "hi-Latn": "Iska matlab hai ki ClearMovie crash hua tha. Woh Home par khulta hai, taaki wahi gadbad use phir se band na kar de. Aapka video aapke badlaavon ke saath [[home_my_videos]] me hai: aage kaam karne ke liye use dabaiye."
           }
         },
         {

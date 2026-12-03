@@ -21,9 +21,9 @@
     "bottom": 0.7
   },
   "takenFrom": {
-    "commit": "11b5b750af06ade16a033c89fec1ce464f456ae0",
-    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
-    "taken": "2026-12-03T14:15Z",
-    "inputs": "762d1ff2e6236c54"
+    "commit": "eff48d92223d4942e5892df62099da054cb586a2",
+    "main": "da3cffbdc8c12b8a614077e6bef030834551b53f",
+    "taken": "2026-12-03T14:33Z",
+    "inputs": "8387af75f34a2278"
   }
 }

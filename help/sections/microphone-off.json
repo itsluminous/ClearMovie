@@ -120,9 +120,9 @@
     {
       "type": "note",
       "text": {
-        "en": "Android asks twice at most: after you refuse twice, it stops asking (on Android 10, once you tick [[\"Don't ask again\"]]). Then only its Settings can allow the microphone. Android shows its own buttons in the phone's language.",
-        "hi": "Android ज़्यादा से ज़्यादा दो बार पूछता है: दो बार मना करने के बाद वह पूछना बंद कर देता है (Android 10 पर, [[\"Don't ask again\"]] चुनने के बाद)। तब माइक्रोफ़ोन की अनुमति सिर्फ़ उसकी सेटिंग्स से दी जा सकती है। Android अपने बटन फ़ोन की भाषा में दिखाता है।",
-        "hi-Latn": "Android zyada se zyada do baar poochta hai: do baar mana karne ke baad woh poochna band kar deta hai (Android 10 par, [[\"Don't ask again\"]] chunne ke baad). Tab microphone ki permission sirf uski Settings se di ja sakti hai. Android apne buttons phone ki bhasha me dikhata hai."
+        "en": "Android asks twice at most: after you refuse twice, it stops asking (on Android 10, once you tap [[\"Deny & don't ask again\"]]). Then only its Settings can allow the microphone. Android shows its own buttons in the phone's language.",
+        "hi": "Android ज़्यादा से ज़्यादा दो बार पूछता है: दो बार मना करने के बाद वह पूछना बंद कर देता है (Android 10 पर, [[\"Deny & don't ask again\"]] दबाने के बाद)। तब माइक्रोफ़ोन की अनुमति सिर्फ़ उसकी सेटिंग्स से दी जा सकती है। Android अपने बटन फ़ोन की भाषा में दिखाता है।",
+        "hi-Latn": "Android zyada se zyada do baar poochta hai: do baar mana karne ke baad woh poochna band kar deta hai (Android 10 par, [[\"Deny & don't ask again\"]] dabane ke baad). Tab microphone ki permission sirf uski Settings se di ja sakti hai. Android apne buttons phone ki bhasha me dikhata hai."
       }
     },
     {

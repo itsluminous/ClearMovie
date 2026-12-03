@@ -94,9 +94,9 @@
       "steps": [
         {
           "text": {
-            "en": "If ClearMovie says [[copy_no_space_title]], the photos and videos you chose need copying and don't fit. Tap [[copy_budget_choose_fewer]], and choose fewer of them, or free up space first and add them again.",
-            "hi": "अगर ClearMovie बताए: [[copy_no_space_title]], तो आपकी चुनी फ़ोटो और वीडियो की कॉपी बननी है और वे समा नहीं रहीं। [[copy_budget_choose_fewer]] दबाइए और उनमें से कम चुनिए, या पहले जगह खाली करके उन्हें फिर से जोड़िए।",
-            "hi-Latn": "Agar ClearMovie bataye: [[copy_no_space_title]], toh aapki chuni photos aur videos ki copy banni hai aur woh sama nahi rahi. [[copy_budget_choose_fewer]] dabaiye aur unme se kam chuniye, ya pehle jagah khaali karke unhe phir se add kariye."
+            "en": "If ClearMovie says [[copy_no_space_title]], the photos and videos you chose need copying and don't fit. Tap [[copy_budget_choose_fewer]]: nothing is added. Then add fewer of them, or free up space first and add them again.",
+            "hi": "अगर ClearMovie बताए: [[copy_no_space_title]], तो आपकी चुनी फ़ोटो और वीडियो की कॉपी बननी है और वे समा नहीं रहीं। [[copy_budget_choose_fewer]] दबाइए: कुछ नहीं जुड़ेगा। फिर उनमें से कम जोड़िए, या पहले जगह खाली करके उन्हें फिर से जोड़िए।",
+            "hi-Latn": "Agar ClearMovie bataye: [[copy_no_space_title]], toh aapki chuni photos aur videos ki copy banni hai aur woh sama nahi rahi. [[copy_budget_choose_fewer]] dabaiye: kuch add nahi hoga. Phir unme se kam add kariye, ya pehle jagah khaali karke unhe phir se add kariye."
           },
           "image": "phone-full-copy"
         }
