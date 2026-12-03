@@ -24,7 +24,9 @@ import com.itsluminous.clearmovie.ui.editor.EDITOR_TIMELINE_TAG
 import com.itsluminous.clearmovie.ui.home.BLANK_TAG
 import com.itsluminous.clearmovie.ui.home.HOME_LIST_TAG
 import com.itsluminous.clearmovie.ui.home.NEW_PRESET_TAG
+import com.itsluminous.clearmovie.ui.settings.SETTINGS_CRASH_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_LIST_TAG
+import com.itsluminous.clearmovie.ui.settings.SETTINGS_REMOVE_PACK_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_VERSION_TAG
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -42,7 +44,7 @@ import java.io.File
  * to Storage and About (help/sections/storage.json, about.json).
  *
  * Runs only when asked, as UxTour does: `-e uxtour <config>`, the folder the
- * pictures go to (`files/ux/<config>/`). `scripts/help-shots.sh` runs it with
+ * pictures go to (`files/ux/<config>/`). Run `scripts/help-shots.sh` with
  * `UX_TESTS="help.StartSettingsShots#tour UxTour#tour UxTour#stateless help.StartSettingsShots#settings"`:
  * [tour] first, right after `scripts/ux-screens.sh` has cleared the app's data,
  * so the app is as a new install leaves it, and [settings] last, when UxTour
@@ -145,23 +147,29 @@ class StartSettingsShots {
         val names = listOf("start-home", "start-settings-about").filter { name -> only == null || only.any { name.startsWith(it) } }
         if (names.isEmpty()) return
         // On a busy host a launch can lose its window focus for a while: start again from a new launch, a few times.
+        val taken = mutableSetOf<String>()
         var failure: Throwable? = null
         for (attempt in 1..SETTINGS_TRIES) {
             val reached =
                 runCatching {
                     ActivityScenario.launch(MainActivity::class.java).use {
                         goHome(settingsButton)
-                        if ("start-home" in names) shot("start-home", "Home with a preset ready and a video, at the top")
+                        if ("start-home" in names && "start-home" !in taken) {
+                            shot("start-home", "Home with a preset ready and a video, at the top")
+                            taken += "start-home"
+                        }
                         if ("start-settings-about" in names) {
                             openSettingsAtAbout(settingsButton)
                             shot("start-settings-about", "Settings scrolled to Storage and About")
+                            taken += "start-settings-about"
                         }
                     }
                 }
             failure = reached.exceptionOrNull() ?: return
             Log.w(TAG, "try $attempt of the Home and Settings pictures failed", failure)
         }
-        manifest += "start-home.png\tFAILED: ${failure?.javaClass?.simpleName}: ${failure?.message?.lineSequence()?.firstOrNull()}"
+        val why = "${failure?.javaClass?.simpleName}: ${failure?.message?.lineSequence()?.firstOrNull()}"
+        (names - taken).forEach { manifest += "$it.png\tFAILED: $why" }
     }
 
     /** From a launch to Home, its cards shown. */
@@ -176,7 +184,8 @@ class StartSettingsShots {
         }
         compose.waitUntil(LONG_TIMEOUT_MS) {
             exists(settingsButton) && exists(hasTestTag(HOME_LIST_TAG)) && exists(hasTestTag(BLANK_TAG)) &&
-                exists(hasText(context.getString(R.string.preset_event_frame_name)))
+                exists(hasText(context.getString(R.string.preset_event_frame_name))) &&
+                exists(hasText(context.getString(R.string.home_preset_ready)))
         }
     }
 
@@ -187,6 +196,9 @@ class StartSettingsShots {
         // Storage waits for its sizes: the version row, at the very end, comes after them.
         compose.waitUntil(TIMEOUT_MS) { exists(hasText(context.getString(R.string.settings_storage_presets))) }
         compose.onNodeWithTag(SETTINGS_VERSION_TAG).performScrollTo()
+        // The pictures' crops expect About with the version first and Storage without the voice pack's rows.
+        check(!exists(hasTestTag(SETTINGS_CRASH_TAG))) { "a crash is kept: About shows its row above the version" }
+        check(!exists(hasTestTag(SETTINGS_REMOVE_PACK_TAG))) { "the voice pack is on the phone: Storage has more rows" }
     }
 
     private fun exists(matcher: SemanticsMatcher) = compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()

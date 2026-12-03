@@ -62,9 +62,16 @@
       "steps": [
         {
           "text": {
-            "en": "If ClearMovie closed unexpectedly, [[settings_section_about]] shows [[settings_crash_share]] first, with the day and time it happened. Tap [[settings_crash_share]].",
-            "hi": "अगर ClearMovie अचानक बंद हुआ था, तो [[settings_section_about]] में सबसे पहले [[settings_crash_share]] दिखेगा, साथ में वह दिन और समय जब ऐसा हुआ। [[settings_crash_share]] दबाइए।",
-            "hi-Latn": "Agar ClearMovie achanak band hua tha, toh [[settings_section_about]] me sabse pehle [[settings_crash_share]] dikhega, saath me woh din aur samay jab aisa hua. [[settings_crash_share]] dabaiye."
+            "en": "If ClearMovie closed unexpectedly, [[settings_section_about]] shows [[settings_crash_share]] first, with the day and time it happened.",
+            "hi": "अगर ClearMovie अचानक बंद हुआ था, तो [[settings_section_about]] में सबसे पहले [[settings_crash_share]] दिखेगा, साथ में वह दिन और समय जब ऐसा हुआ।",
+            "hi-Latn": "Agar ClearMovie achanak band hua tha, toh [[settings_section_about]] me sabse pehle [[settings_crash_share]] dikhega, saath me woh din aur samay jab aisa hua."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[settings_crash_share]].",
+            "hi": "[[settings_crash_share]] दबाइए।",
+            "hi-Latn": "[[settings_crash_share]] dabaiye."
           },
           "result": {
             "en": "A list of apps opens.",
@@ -84,9 +91,9 @@
     {
       "type": "note",
       "text": {
-        "en": "The details are a technical report for the person who fixes ClearMovie: the ClearMovie and Android versions, the phone's model, and what ClearMovie was doing when it closed. Your photos and videos are not in it. Nothing is sent unless you share it yourself. Once ClearMovie is updated to a new version, the line no longer shows.",
-        "hi": "यह जानकारी ClearMovie ठीक करने वाले के लिए एक तकनीकी रिपोर्ट है: ClearMovie और Android के वर्शन, फ़ोन का मॉडल, और बंद होते समय ClearMovie क्या कर रहा था। आपकी फ़ोटो और वीडियो इसमें नहीं होते। जब तक आप ख़ुद शेयर न करें, कुछ नहीं भेजा जाता। ClearMovie का नया वर्शन आने पर यह लाइन नहीं दिखती।",
-        "hi-Latn": "Yeh jaankari ClearMovie theek karne wale ke liye ek technical report hai: ClearMovie aur Android ke version, phone ka model, aur band hote samay ClearMovie kya kar raha tha. Aapki photos aur videos isme nahi hote. Jab tak aap khud share na karein, kuch nahi bheja jaata. ClearMovie ka naya version aane par yeh line nahi dikhti."
+        "en": "The details are a technical report for the person who fixes ClearMovie: the ClearMovie and Android versions, the phone's model, and what ClearMovie was doing when it closed. Your photos and videos are not in it, but it may hold a file's name or words from your video. Nothing is sent unless you share it yourself. Once ClearMovie is updated to a new version, the line no longer shows.",
+        "hi": "यह जानकारी ClearMovie ठीक करने वाले के लिए एक तकनीकी रिपोर्ट है: ClearMovie और Android के वर्शन, फ़ोन का मॉडल, और बंद होते समय ClearMovie क्या कर रहा था। आपकी फ़ोटो और वीडियो इसमें नहीं होते, पर इसमें किसी फ़ाइल का नाम या आपके वीडियो के कुछ शब्द हो सकते हैं। जब तक आप ख़ुद शेयर न करें, कुछ नहीं भेजा जाता। ClearMovie का नया वर्शन आने पर यह लाइन नहीं दिखती।",
+        "hi-Latn": "Yeh jaankari ClearMovie theek karne wale ke liye ek technical report hai: ClearMovie aur Android ke version, phone ka model, aur band hote samay ClearMovie kya kar raha tha. Aapki photos aur videos isme nahi hote, par isme kisi file ka naam ya aapke video ke kuch shabd ho sakte hain. Jab tak aap khud share na karein, kuch nahi bheja jaata. ClearMovie ka naya version aane par yeh line nahi dikhti."
       }
     }
   ]

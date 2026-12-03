@@ -6,9 +6,9 @@
     "hi-Latn": "Dekhiye ClearMovie kitni jagah leta hai, aur jagah khaali kariye"
   },
   "summary": {
-    "en": "Settings shows how much of your phone's space ClearMovie's own files take, and lets you remove the ones you no longer need.",
-    "hi": "सेटिंग्स दिखाती है कि ClearMovie की अपनी फ़ाइलें आपके फ़ोन में कितनी जगह लेती हैं, और जिनकी अब ज़रूरत नहीं, उन्हें हटाने देती है।",
-    "hi-Latn": "Settings dikhati hai ki ClearMovie ki apni files aapke phone me kitni jagah leti hain, aur jinki ab zaroorat nahi, unhe hatane deti hai."
+    "en": "Settings shows how much of your phone's space ClearMovie's own files take, and lets you remove the voice pack when you no longer need it.",
+    "hi": "सेटिंग्स दिखाती है कि ClearMovie की अपनी फ़ाइलें आपके फ़ोन में कितनी जगह लेती हैं, और जब ज़रूरत न हो, तो आवाज़ पैक हटाने देती है।",
+    "hi-Latn": "Settings dikhati hai ki ClearMovie ki apni files aapke phone me kitni jagah leti hain, aur jab zaroorat na ho, toh awaaz pack hatane deti hai."
   },
   "keywords": {
     "en": "storage space full memory free up remove delete size voice pack copies",
@@ -71,9 +71,16 @@
       "steps": [
         {
           "text": {
-            "en": "If you downloaded the voice pack and no longer change voices, find [[settings_storage_voice_pack]] under [[settings_section_storage]] and tap [[settings_remove_voice_pack]] beside it.",
-            "hi": "अगर आपने आवाज़ पैक डाउनलोड किया था और अब आवाज़ नहीं बदलते, तो [[settings_section_storage]] के नीचे [[settings_storage_voice_pack]] ढूँढिए और उसके पास [[settings_remove_voice_pack]] दबाइए।",
-            "hi-Latn": "Agar aapne awaaz pack download kiya tha aur ab awaaz nahi badalte, toh [[settings_section_storage]] ke neeche [[settings_storage_voice_pack]] dhoondhiye aur uske paas [[settings_remove_voice_pack]] dabaiye."
+            "en": "If you downloaded the voice pack and no longer change voices, find [[settings_storage_voice_pack]] under [[settings_section_storage]].",
+            "hi": "अगर आपने आवाज़ पैक डाउनलोड किया था और अब आवाज़ नहीं बदलते, तो [[settings_section_storage]] के नीचे [[settings_storage_voice_pack]] ढूँढिए।",
+            "hi-Latn": "Agar aapne awaaz pack download kiya tha aur ab awaaz nahi badalte, toh [[settings_section_storage]] ke neeche [[settings_storage_voice_pack]] dhoondhiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[settings_remove_voice_pack]] beside it.",
+            "hi": "उसके पास [[settings_remove_voice_pack]] दबाइए।",
+            "hi-Latn": "Uske paas [[settings_remove_voice_pack]] dabaiye."
           },
           "result": {
             "en": "A box asks [[settings_remove_voice_pack_title]], with how much space it frees.",
@@ -88,9 +95,9 @@
             "hi-Latn": "[[action_remove]] dabaiye."
           },
           "result": {
-            "en": "The voice pack is gone from the phone, with the Hindi speech recognition it includes. Voices you already made stay in your videos. To change a voice again later, ClearMovie downloads the pack again (about 150 MB).",
-            "hi": "आवाज़ पैक फ़ोन से हट जाएगा, उसमें शामिल हिंदी शब्दों की पहचान के साथ। जो आवाज़ें आप बना चुके हैं, वे आपके वीडियो में बनी रहेंगी। बाद में फिर आवाज़ बदलनी हो, तो ClearMovie पैक दोबारा डाउनलोड करेगा (करीब 150 MB)।",
-            "hi-Latn": "Awaaz pack phone se hat jayega, usme shaamil Hindi shabdon ki pehchaan ke saath. Jo awaazein aap bana chuke hain, woh aapke videos me bani rahengi. Baad me phir awaaz badalni ho, toh ClearMovie pack dobara download karega (kareeb 150 MB)."
+            "en": "The voice pack is gone from the phone, with the Hindi speech recognition it includes. Voices you already made stay in your videos. If a voice needs the pack again later, ClearMovie offers to download it again.",
+            "hi": "आवाज़ पैक फ़ोन से हट जाएगा, उसमें शामिल हिंदी शब्दों की पहचान के साथ। जो आवाज़ें आप बना चुके हैं, वे आपके वीडियो में बनी रहेंगी। बाद में किसी आवाज़ को फिर पैक चाहिए, तो ClearMovie उसे दोबारा डाउनलोड करने को कहेगा।",
+            "hi-Latn": "Awaaz pack phone se hat jayega, usme shaamil Hindi shabdon ki pehchaan ke saath. Jo awaazein aap bana chuke hain, woh aapke videos me bani rahengi. Baad me kisi awaaz ko phir pack chahiye, toh ClearMovie use dobara download karne ko kahega."
           }
         }
       ]
@@ -113,71 +120,11 @@
       }
     },
     {
-      "type": "steps",
-      "steps": [
-        {
-          "text": {
-            "en": "Go back to Home: tap the back arrow [[icon:back]] at the top left.",
-            "hi": "होम पर वापस जाइए: ऊपर बाईं तरफ़ पीछे वाला तीर [[icon:back]] दबाइए।",
-            "hi-Latn": "Home par wapas jaaiye: upar left side me peeche wala teer [[icon:back]] dabaiye."
-          }
-        },
-        {
-          "text": {
-            "en": "Under [[home_my_videos]], tap a video you no longer need.",
-            "hi": "[[home_my_videos]] के नीचे वह वीडियो दबाइए जिसकी अब ज़रूरत नहीं।",
-            "hi-Latn": "[[home_my_videos]] ke neeche woh video dabaiye jiski ab zaroorat nahi."
-          },
-          "result": {
-            "en": "The video opens.",
-            "hi": "वीडियो खुलेगा।",
-            "hi-Latn": "Video khulega."
-          }
-        },
-        {
-          "text": {
-            "en": "Tap the three dots [[icon:more]] at the top right.",
-            "hi": "ऊपर दाईं तरफ़ तीन बिंदु [[icon:more]] दबाइए।",
-            "hi-Latn": "Upar right side me teen dots [[icon:more]] dabaiye."
-          },
-          "result": {
-            "en": "A list opens.",
-            "hi": "एक सूची खुलेगी।",
-            "hi-Latn": "Ek list khulegi."
-          }
-        },
-        {
-          "text": {
-            "en": "Tap [[editor_menu_delete]].",
-            "hi": "[[editor_menu_delete]] दबाइए।",
-            "hi-Latn": "[[editor_menu_delete]] dabaiye."
-          },
-          "result": {
-            "en": "A box asks [[editor_delete_title]]",
-            "hi": "एक डिब्बा पूछेगा [[editor_delete_title]]",
-            "hi-Latn": "Ek dabba poochega [[editor_delete_title]]"
-          }
-        },
-        {
-          "text": {
-            "en": "Tap [[action_delete]].",
-            "hi": "[[action_delete]] दबाइए।",
-            "hi-Latn": "[[action_delete]] dabaiye."
-          },
-          "result": {
-            "en": "You are back on Home. The video is gone from [[home_my_videos]], with the copies ClearMovie made for it and the voices you recorded in it. Videos you saved to the gallery from it stay there, and so do your own photos and videos.",
-            "hi": "आप होम पर वापस आ जाएँगे। वीडियो [[home_my_videos]] से हट जाएगा, साथ में उसके लिए ClearMovie की बनाई कॉपी और उसमें रिकॉर्ड की गई आपकी आवाज़ें भी। उससे गैलरी में सेव किए वीडियो वहीं रहेंगे, और आपकी अपनी फ़ोटो और वीडियो भी।",
-            "hi-Latn": "Aap Home par wapas aa jayenge. Video [[home_my_videos]] se hat jayega, saath me uske liye ClearMovie ki banayi copies aur usme record ki gayi aapki awaazein bhi. Usse gallery me save kiye videos wahin rahenge, aur aapki apni photos aur videos bhi."
-          }
-        }
-      ]
-    },
-    {
       "type": "note",
       "text": {
-        "en": "A deleted video can't be brought back. A preset you delete (see the chapter “Presets”) frees its files' space once no video of yours uses it any more.",
-        "hi": "हटाया गया वीडियो वापस नहीं आता। जिस प्रीसेट को आप हटाते हैं (“प्रीसेट” अध्याय देखिए), उसकी फ़ाइलों की जगह तब खाली होती है जब आपका कोई वीडियो उसे इस्तेमाल नहीं करता।",
-        "hi-Latn": "Hataya gaya video wapas nahi aata. Jis preset ko aap hatate hain (“Presets” chapter dekhiye), uski files ki jagah tab khaali hoti hai jab aapka koi video use use nahi karta."
+        "en": "A video you no longer need also takes space. Deleting it frees its copies and the voices you recorded in it, and can't be undone: “Delete a video”, in “Open, rename or delete a video you made”, shows how. A preset you delete (“Delete a preset”, in the chapter “Presets”) frees the files it kept a copy of, once no video of yours uses it any more.",
+        "hi": "जिस वीडियो की अब ज़रूरत नहीं, वह भी जगह लेता है। उसे हटाने से उसकी कॉपी और उसमें रिकॉर्ड की गई आवाज़ें भी हट जाती हैं, और यह वापस नहीं होता: कैसे हटाएँ, यह “बनाया हुआ वीडियो खोलिए, उसका नाम बदलिए या उसे हटाइए” के “वीडियो हटाइए” में बताया गया है। जिस प्रीसेट को आप हटाते हैं (“प्रीसेट” अध्याय का “प्रीसेट हटाइए”), उसकी रखी हुई कॉपी वाली फ़ाइलों की जगह तब खाली होती है जब आपका कोई वीडियो उसे इस्तेमाल नहीं करता।",
+        "hi-Latn": "Jis video ki ab zaroorat nahi, woh bhi jagah leta hai. Use hatane se uski copies aur usme record ki gayi awaazein bhi hat jaati hain, aur yeh wapas nahi hota: kaise hatayein, yeh “Banaya hua video kholiye, uska naam badaliye ya use hataiye” ke “Video hataiye” me bataya gaya hai. Jis preset ko aap hatate hain (“Presets” chapter ka “Preset hataiye”), uski rakhi hui copy wali files ki jagah tab khaali hoti hai jab aapka koi video use use nahi karta."
       }
     }
   ]

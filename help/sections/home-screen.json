@@ -21,9 +21,9 @@
       "steps": [
         {
           "text": {
-            "en": "At the top right is the gear [[icon:settings]], for [[action_settings]]. Tap it to change ClearMovie's language or colours, to turn on Change voice, or to see how much space ClearMovie uses.",
-            "hi": "ऊपर दाईं तरफ़ सेटिंग्स का निशान [[icon:settings]] है, [[action_settings]] के लिए। ClearMovie की भाषा या रंग बदलने, आवाज़ बदलना चालू करने, या यह देखने के लिए कि ClearMovie कितनी जगह लेता है, इसे दबाइए।",
-            "hi-Latn": "Upar right side me Settings ka nishaan [[icon:settings]] hai, [[action_settings]] ke liye. ClearMovie ki bhasha ya colours badalne, awaaz badalna on karne, ya yeh dekhne ke liye ki ClearMovie kitni jagah leta hai, ise dabaiye."
+            "en": "At the top right is the gear [[icon:settings]], for [[action_settings]]. It is where you change ClearMovie's language or colours, turn on [[settings_voice_change]], or see how much space ClearMovie uses. When you tap it, the back arrow [[icon:back]] at the top left brings you back here.",
+            "hi": "ऊपर दाईं तरफ़ सेटिंग्स का निशान [[icon:settings]] है, [[action_settings]] के लिए। वहाँ आप ClearMovie की भाषा या रंग बदलते हैं, [[settings_voice_change]] चालू करते हैं, या देखते हैं कि ClearMovie कितनी जगह लेता है। इसे दबाने के बाद ऊपर बाईं तरफ़ पीछे वाला तीर [[icon:back]] आपको यहीं वापस लाता है।",
+            "hi-Latn": "Upar right side me Settings ka nishaan [[icon:settings]] hai, [[action_settings]] ke liye. Wahan aap ClearMovie ki bhasha ya colours badalte hain, [[settings_voice_change]] on karte hain, ya dekhte hain ki ClearMovie kitni jagah leta hai. Ise dabane ke baad upar left side me peeche wala teer [[icon:back]] aapko yahin wapas laata hai."
           },
           "image": "home-screen-top"
         },
@@ -40,7 +40,12 @@
             "hi": "प्रीसेट बदलने के लिए उसके कार्ड पर दाईं तरफ़ पेंसिल वाला बटन दबाइए।",
             "hi-Latn": "Preset badalne ke liye uske card par right side me pencil wala button dabaiye."
           },
-          "image": "home-screen-edit"
+          "image": "home-screen-edit",
+          "result": {
+            "en": "[[preset_edit]] opens. “Change a preset”, in the chapter “Presets”, says what you can change there.",
+            "hi": "[[preset_edit]] खुलेगा। वहाँ क्या-क्या बदल सकते हैं, यह “प्रीसेट” अध्याय के “प्रीसेट बदलिए” में बताया गया है।",
+            "hi-Latn": "[[preset_edit]] khulega. Wahan kya-kya badal sakte hain, yeh “Presets” chapter ke “Preset badaliye” me bataya gaya hai."
+          }
         },
         {
           "text": {
