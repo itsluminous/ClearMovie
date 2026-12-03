@@ -26,12 +26,12 @@
     {
       "n": 7,
       "target": {
-        "string": "voice_make",
-        "area": "text"
+        "at": [
+          0.8,
+          0.93875
+        ]
       },
-      "side": {
-        "all": "right"
-      }
+      "side": "right"
     }
   ],
   "takenFrom": {

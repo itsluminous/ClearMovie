@@ -2,41 +2,15 @@
   "source": "voices-gemini-key",
   "display": "screen",
   "alt": {
-    "en": "[[settings_gemini_title]] is on, with the empty box [[settings_gemini_key_label]] under it. [[settings_gemini_get_key]] is ringed with the number 4, the box with the number 5, and [[settings_gemini_key_save]] with the number 6.",
-    "hi": "[[settings_gemini_title]] चालू है, उसके नीचे [[settings_gemini_key_label]] का खाली खाना। [[settings_gemini_get_key]] पर नंबर 4, खाने पर नंबर 5, और [[settings_gemini_key_save]] पर नंबर 6 के साथ घेरा है।",
-    "hi-Latn": "[[settings_gemini_title]] chalu hai, uske neeche [[settings_gemini_key_label]] ka khaali khaana. [[settings_gemini_get_key]] par number 4, khaane par number 5, aur [[settings_gemini_key_save]] par number 6 ke saath ghera hai."
+    "en": "[[settings_gemini_title]] is on, with the empty box [[settings_gemini_key_label]] under it, and [[settings_gemini_key_save]] greyed out. [[settings_gemini_get_key]] is ringed, with the number 4.",
+    "hi": "[[settings_gemini_title]] चालू है, उसके नीचे [[settings_gemini_key_label]] का खाली खाना, और [[settings_gemini_key_save]] धुंधला है। [[settings_gemini_get_key]] पर नंबर 4 के साथ घेरा है।",
+    "hi-Latn": "[[settings_gemini_title]] chalu hai, uske neeche [[settings_gemini_key_label]] ka khaali khaana, aur [[settings_gemini_key_save]] dhundhla hai. [[settings_gemini_get_key]] par number 4 ke saath ghera hai."
   },
   "marks": [
     {
       "n": 4,
       "target": {
         "string": "settings_gemini_get_key"
-      },
-      "box": true,
-      "side": {
-        "all": "below"
-      }
-    },
-    {
-      "target": {
-        "string": "settings_gemini_key_label"
-      },
-      "box": true
-    },
-    {
-      "n": 5,
-      "target": {
-        "string": "settings_gemini_key_label",
-        "area": "text"
-      },
-      "side": {
-        "all": "right"
-      }
-    },
-    {
-      "n": 6,
-      "target": {
-        "string": "settings_gemini_key_save"
       },
       "box": true,
       "side": {
