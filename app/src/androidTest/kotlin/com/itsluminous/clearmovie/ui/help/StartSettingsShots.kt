@@ -140,25 +140,41 @@ class StartSettingsShots {
     @Test
     fun settings() {
         assumeTrue("the help's pictures are taken only when asked", prepare())
-        ActivityScenario.launch(MainActivity::class.java).use {
-            val settingsButton = hasContentDescription(context.getString(R.string.action_settings))
-            state("start-settings-about", "Settings scrolled to Storage and About") {
-                // The editor may reopen at launch (the last video was open), even after Home showed: go back to Home.
-                repeat(LAUNCH_TRIES) {
-                    compose.waitUntil(LONG_TIMEOUT_MS) { exists(settingsButton) || exists(hasTestTag(EDITOR_TIMELINE_TAG)) }
-                    if (exists(hasTestTag(EDITOR_TIMELINE_TAG))) {
-                        Espresso.pressBackUnconditionally()
-                        compose.waitForIdle()
+        val settingsButton = hasContentDescription(context.getString(R.string.action_settings))
+        // On a busy host a launch can lose its window focus for a while: start again from a new launch, a few times.
+        val name = "start-settings-about"
+        if (only != null && only.none { name.startsWith(it) }) return
+        var failure: Throwable? = null
+        for (attempt in 1..SETTINGS_TRIES) {
+            val reached =
+                runCatching {
+                    ActivityScenario.launch(MainActivity::class.java).use {
+                        openSettingsAtAbout(settingsButton)
+                        shot(name, "Settings scrolled to Storage and About")
                     }
                 }
-                compose.waitUntil(LONG_TIMEOUT_MS) { exists(settingsButton) && exists(hasTestTag(HOME_LIST_TAG)) }
-                compose.onNode(settingsButton).performClick()
-                compose.waitUntil(TIMEOUT_MS) { exists(hasTestTag(SETTINGS_LIST_TAG)) }
-                // Storage waits for its sizes: the version row, at the very end, comes after them.
-                compose.waitUntil(TIMEOUT_MS) { exists(hasText(context.getString(R.string.settings_storage_presets))) }
-                compose.onNodeWithTag(SETTINGS_VERSION_TAG).performScrollTo()
+            failure = reached.exceptionOrNull() ?: return
+            Log.w(TAG, "try $attempt of $name failed", failure)
+        }
+        manifest += "$name.png\tFAILED: ${failure?.javaClass?.simpleName}: ${failure?.message?.lineSequence()?.firstOrNull()}"
+    }
+
+    /** From a launch to Settings scrolled to its end: Storage and About. */
+    private fun openSettingsAtAbout(settingsButton: SemanticsMatcher) {
+        // The editor may reopen at launch (the last video was open), even after Home showed: go back to Home.
+        repeat(LAUNCH_TRIES) {
+            compose.waitUntil(LONG_TIMEOUT_MS) { exists(settingsButton) || exists(hasTestTag(EDITOR_TIMELINE_TAG)) }
+            if (exists(hasTestTag(EDITOR_TIMELINE_TAG))) {
+                Espresso.pressBackUnconditionally()
+                compose.waitForIdle()
             }
         }
+        compose.waitUntil(LONG_TIMEOUT_MS) { exists(settingsButton) && exists(hasTestTag(HOME_LIST_TAG)) }
+        compose.onNode(settingsButton).performClick()
+        compose.waitUntil(TIMEOUT_MS) { exists(hasTestTag(SETTINGS_LIST_TAG)) }
+        // Storage waits for its sizes: the version row, at the very end, comes after them.
+        compose.waitUntil(TIMEOUT_MS) { exists(hasText(context.getString(R.string.settings_storage_presets))) }
+        compose.onNodeWithTag(SETTINGS_VERSION_TAG).performScrollTo()
     }
 
     private fun exists(matcher: SemanticsMatcher) = compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
@@ -169,6 +185,7 @@ class StartSettingsShots {
         const val LONG_TIMEOUT_MS = 20_000L
         const val LAUNCH_TRIES = 2
         const val SHOT_TRIES = 5
+        const val SETTINGS_TRIES = 3
         const val SETTLE_MS = 700L
     }
 }
