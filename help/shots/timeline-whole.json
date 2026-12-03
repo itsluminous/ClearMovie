@@ -2,9 +2,9 @@
   "source": "arrange-undone",
   "display": "detail",
   "alt": {
-    "en": "The rows after [[zoom_fit_all]]: the times from 0:00 to 0:25 above, and all six photos, videos and the card in one row.",
-    "hi": "[[zoom_fit_all]] के बाद पंक्तियाँ: ऊपर 0:00 से 0:25 तक का समय, और सभी छह फ़ोटो, वीडियो और कार्ड एक पंक्ति में।",
-    "hi-Latn": "[[zoom_fit_all]] ke baad rows: upar 0:00 se 0:25 tak ka time, aur saari chhe photos, videos aur card ek row me."
+    "en": "The rows after [[zoom_fit_all]]: the times from 0:00 to 0:25 above, and every item in one row: four photos and videos, the text card and the last photo.",
+    "hi": "[[zoom_fit_all]] के बाद पंक्तियाँ: ऊपर 0:00 से 0:25 तक का समय, और हर चीज़ एक पंक्ति में: चार फ़ोटो और वीडियो, लिखावट वाला कार्ड और आख़िरी फ़ोटो।",
+    "hi-Latn": "[[zoom_fit_all]] ke baad rows: upar 0:00 se 0:25 tak ka time, aur har cheez ek row me: chaar photos aur videos, text card aur aakhri photo."
   },
   "marks": [],
   "crop": {
