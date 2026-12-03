@@ -119,9 +119,9 @@
     {
       "type": "note",
       "text": {
-        "en": "Next time the voice row is already there: tap the + [[icon:add]] at the right end of the voice row, then [[record_voice]].",
-        "hi": "अगली बार आवाज़ वाली पंक्ति पहले से होगी: उस पंक्ति के दाएँ सिरे पर + [[icon:add]] दबाइए, फिर [[record_voice]]।",
-        "hi-Latn": "Agli baar voice wali row pehle se hogi: us row ke right end par + [[icon:add]] dabaiye, phir [[record_voice]]."
+        "en": "Next time the voice row is already there: tap the plus [[icon:add]] at the right end of the voice row, then [[record_voice]].",
+        "hi": "अगली बार आवाज़ वाली पंक्ति पहले से होगी: उस पंक्ति के दाएँ सिरे पर प्लस [[icon:add]] दबाइए, फिर [[record_voice]]।",
+        "hi-Latn": "Agli baar voice wali row pehle se hogi: us row ke right end par plus [[icon:add]] dabaiye, phir [[record_voice]]."
       }
     },
     {

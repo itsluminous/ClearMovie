@@ -96,9 +96,9 @@
     {
       "type": "note",
       "text": {
-        "en": "To add another song later, you don't need a new row: tap the + [[icon:add]] at the right end of the music row, then [[insert_sound]].",
-        "hi": "बाद में दूसरा गाना जोड़ना हो, तो नई पंक्ति की ज़रूरत नहीं: संगीत वाली पंक्ति के दाएँ सिरे पर + [[icon:add]] दबाइए, फिर [[insert_sound]]।",
-        "hi-Latn": "Baad me doosra gaana jodna ho, toh nayi row ki zaroorat nahi: music wali row ke right end par + [[icon:add]] dabaiye, phir [[insert_sound]]."
+        "en": "To add another song later, you don't need a new row: tap the plus [[icon:add]] at the right end of the music row, then [[insert_sound]].",
+        "hi": "बाद में दूसरा गाना जोड़ना हो, तो नई पंक्ति की ज़रूरत नहीं: संगीत वाली पंक्ति के दाएँ सिरे पर प्लस [[icon:add]] दबाइए, फिर [[insert_sound]]।",
+        "hi-Latn": "Baad me doosra gaana jodna ho, toh nayi row ki zaroorat nahi: music wali row ke right end par plus [[icon:add]] dabaiye, phir [[insert_sound]]."
       }
     },
     {

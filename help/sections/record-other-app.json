@@ -28,9 +28,9 @@
         },
         {
           "text": {
-            "en": "Tap the + [[icon:add]] at the right end of the voice row, the row with a microphone [[icon:mic]]. If there is no voice row, add one first, as in Record your voice.",
-            "hi": "आवाज़ वाली पंक्ति, यानी माइक्रोफ़ोन [[icon:mic]] वाली पंक्ति, के दाएँ सिरे पर + [[icon:add]] दबाइए। आवाज़ वाली पंक्ति न हो, तो पहले जोड़िए, जैसे \"अपनी आवाज़ रिकॉर्ड कीजिए\" में।",
-            "hi-Latn": "Voice wali row, yaani microphone [[icon:mic]] wali row, ke right end par + [[icon:add]] dabaiye. Voice wali row na ho, toh pehle jodiye, jaise \"Apni awaaz record kariye\" me."
+            "en": "Tap the plus [[icon:add]] at the right end of the voice row, the row with a microphone [[icon:mic]]. If there is no voice row, add one first, as in Record your voice.",
+            "hi": "आवाज़ वाली पंक्ति, यानी माइक्रोफ़ोन [[icon:mic]] वाली पंक्ति, के दाएँ सिरे पर प्लस [[icon:add]] दबाइए। आवाज़ वाली पंक्ति न हो, तो पहले जोड़िए, जैसे \"अपनी आवाज़ रिकॉर्ड कीजिए\" में।",
+            "hi-Latn": "Voice wali row, yaani microphone [[icon:mic]] wali row, ke right end par plus [[icon:add]] dabaiye. Voice wali row na ho, toh pehle jodiye, jaise \"Apni awaaz record kariye\" me."
           },
           "result": {
             "en": "A box opens at the bottom, with [[other_app_record]] in it.",
