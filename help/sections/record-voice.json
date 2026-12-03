@@ -50,8 +50,7 @@
             "en": "A new row with a microphone [[icon:mic]] shows. It is chosen, so it has a dark border.",
             "hi": "माइक्रोफ़ोन [[icon:mic]] वाली एक नई पंक्ति दिखेगी। वह चुनी हुई है, इसलिए उसके चारों ओर गहरी लाइन है।",
             "hi-Latn": "Microphone [[icon:mic]] wali ek nayi row dikhegi. Woh chuni hui hai, isliye uske chaaron taraf gehri line hai."
-          },
-          "image": "record-voice-add-here"
+          }
         },
         {
           "text": {
@@ -63,7 +62,8 @@
             "en": "A box opens at the bottom, with [[record_voice]] in it.",
             "hi": "नीचे एक डिब्बा खुलेगा, उसमें [[record_voice]] होगा।",
             "hi-Latn": "Neeche ek dabba khulega, usme [[record_voice]] hoga."
-          }
+          },
+          "image": "record-voice-add-here"
         },
         {
           "text": {

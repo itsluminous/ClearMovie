@@ -29,8 +29,7 @@
             "en": "It says [[record_voice_paused]]. The microphone is off and the video plays on.",
             "hi": "[[record_voice_paused]] लिखा आएगा। माइक्रोफ़ोन बंद है और वीडियो चलता रहता है।",
             "hi-Latn": "[[record_voice_paused]] likha aayega. Microphone band hai aur video chalta rehta hai."
-          },
-          "image": "pause-voice-voice-paused"
+          }
         },
         {
           "text": {
@@ -42,7 +41,8 @@
             "en": "[[record_starting]] shows for a moment, then [[record_recording]] again. What you say now goes on the voice row as a new piece, at this moment of the video.",
             "hi": "एक पल के लिए [[record_starting]] दिखेगा, फिर से [[record_recording]]। अब जो बोलेंगे, वह [[timeline_row_voice]] वाली पंक्ति पर एक नए टुकड़े की तरह, वीडियो के इसी पल पर जाएगा।",
             "hi-Latn": "Ek pal ke liye [[record_starting]] dikhega, phir se [[record_recording]]. Ab jo bolenge, woh voice wali row par ek naye tukde ki tarah, video ke isi pal par jaayega."
-          }
+          },
+          "image": "pause-voice-voice-paused"
         }
       ]
     },
@@ -68,8 +68,7 @@
             "en": "It says [[record_paused]]. The video stops where it is, and nothing is recorded.",
             "hi": "[[record_paused]] लिखा आएगा। वीडियो जहाँ है वहीं रुक जाता है, और कुछ रिकॉर्ड नहीं होता।",
             "hi-Latn": "[[record_paused]] likha aayega. Video jahan hai wahin ruk jaata hai, aur kuch record nahi hota."
-          },
-          "image": "pause-voice-both-paused"
+          }
         },
         {
           "text": {
@@ -81,7 +80,8 @@
             "en": "The video carries on from where it stopped. If your voice was on, it records again, in the same piece; if it was paused, it stays paused.",
             "hi": "वीडियो वहीं से आगे चलेगा जहाँ रुका था। अगर आपकी आवाज़ चालू थी, तो वह फिर से रिकॉर्ड होगी, उसी टुकड़े में; अगर रुकी थी, तो रुकी रहेगी।",
             "hi-Latn": "Video wahin se aage chalega jahan ruka tha. Agar aapki awaaz chalu thi, toh woh phir se record hogi, usi tukde me; agar ruki thi, toh ruki rahegi."
-          }
+          },
+          "image": "pause-voice-both-paused"
         }
       ]
     },

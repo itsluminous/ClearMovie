@@ -89,6 +89,7 @@ import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.clipTag
 import com.itsluminous.clearmovie.ui.editor.timeline.rowHeaderTag
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.hamcrest.Matchers.not
 import org.junit.After
@@ -132,6 +133,8 @@ class SoundShots {
     private val only: Set<String>? = args.getString("uxonly")?.split(',')?.toSet()
     private val manifest = mutableListOf<String>()
     private var floating: FloatingRecordButton? = null
+    private var overlayBefore = "default"
+    private var voiceChangeBefore: Boolean? = null
     private lateinit var out: File
 
     private fun s(id: Int) = context.getString(id)
@@ -145,12 +148,18 @@ class SoundShots {
     @After
     fun tearDown() {
         if (config == null) return
-        File(out, "manifest.txt").appendText(manifest.joinToString("\n", postfix = "\n"))
-        instrumentation.runOnMainSync { floating?.hide() }
-        runCatching { Intents.release() }
-        RecordModule.testMics = null
-        shell("appops set ${context.packageName} SYSTEM_ALERT_WINDOW default")
-        h.cleanUp()
+        // Each step on its own, so one that fails never leaves the fixtures in the gallery.
+        try {
+            runCatching { File(out, "manifest.txt").appendText(manifest.joinToString("\n", postfix = "\n")) }
+            runCatching { instrumentation.runOnMainSync { floating?.hide() } }
+            runCatching { Intents.release() }
+            RecordModule.testMics = null
+            runCatching { shell("appops set ${context.packageName} SYSTEM_ALERT_WINDOW $overlayBefore") }
+            runCatching { runBlocking { voiceChangeBefore?.let { h.app.voiceChange.set(it) } } }
+        } finally {
+            // The permissions granted stay until scripts/ux-screens.sh clears the app's data, as UxTour's do.
+            h.cleanUp()
+        }
     }
 
     // ---- pictures, as UxTour takes them ------------------------------------------------------------
@@ -189,6 +198,9 @@ class SoundShots {
     }
 
     // ---- helpers -----------------------------------------------------------------------------------
+
+    private fun shellOut(command: String): String =
+        ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { it.readBytes().decodeToString() }
 
     private fun shell(command: String) {
         ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { it.readBytes() }
@@ -280,6 +292,16 @@ class SoundShots {
         assumeTrue("the help's pictures are taken only when asked", prepare())
         MediaPermissions.toRequest(Build.VERSION.SDK_INT).forEach { automation.grantRuntimePermission(context.packageName, it) }
         if (Build.VERSION.SDK_INT >= 33) automation.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        overlayBefore = shellOut("appops get ${context.packageName} SYSTEM_ALERT_WINDOW")
+            .substringAfter(": ")
+            .substringBefore(";")
+            .trim()
+            .takeIf { it in setOf("allow", "ignore", "deny", "default", "foreground") } ?: "default"
+        voiceChangeBefore =
+            runBlocking {
+                h.app.voiceChange.on
+                    .first()
+            }
         runBlocking {
             h.app.settingsRepository.setMediaAccessAsked()
             h.app.settingsRepository.setThemeMode(ThemeMode.SYSTEM)
@@ -299,9 +321,9 @@ class SoundShots {
                 .blank(ProjectId(RandomIds.next()))
                 .addToMain(
                     listOf(
-                        h.photo(4_000),
+                        h.photo(PHOTO_MS),
                         h.video("fixtures/clip_light.mp4"),
-                        h.photo(4_000, "fixtures/photo_blue.png"),
+                        h.photo(PHOTO_MS, "fixtures/photo_blue.png"),
                         h.video("fixtures/clip_dark.mp4"),
                     ),
                 )
@@ -433,6 +455,9 @@ class SoundShots {
                 Thread.sleep(1_500)
             }
 
+            // What the editor behind the other-app questions holds: the voice items just recorded.
+            manifest += "voice-items\t${clipsOn(id, AudioRole.VOICE).size} on the Voice row before Record from another app"
+
             // ---- record from another app ---------------------------------------------------------------
             state("sound-other-explain", "Record from another app? (what happens)") {
                 openVoiceSheet()
@@ -517,6 +542,7 @@ class SoundShots {
 
     private companion object {
         const val TUNE_SECONDS = 12
+        const val PHOTO_MS = 6_000L
         const val TAG = "SoundShots"
         const val TIMEOUT_MS = 10_000L
         const val RECORD_TIMEOUT_MS = 30_000L

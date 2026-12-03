@@ -36,8 +36,7 @@
             "en": "A box opens at the bottom, with [[other_app_record]] in it.",
             "hi": "नीचे एक डिब्बा खुलेगा, उसमें [[other_app_record]] होगा।",
             "hi-Latn": "Neeche ek dabba khulega, usme [[other_app_record]] hoga."
-          },
-          "image": "record-other-app-sheet"
+          }
         },
         {
           "text": {
@@ -50,7 +49,7 @@
             "hi": "एक डिब्बा पूछेगा [[other_app_title]] और बताएगा कि क्या होगा।",
             "hi-Latn": "Ek dabba poochhega [[other_app_title]] aur batayega ki kya hoga."
           },
-          "image": "record-other-app-explain"
+          "image": "record-other-app-sheet"
         },
         {
           "text": {
@@ -62,7 +61,8 @@
             "en": "The first time, some questions come first: see \"The first time\" below. After that, Android asks to share your screen: see \"Record the sound\".",
             "hi": "पहली बार पहले कुछ सवाल आएँगे: नीचे \"पहली बार\" देखिए। उसके बाद Android स्क्रीन शेयर करने के बारे में पूछेगा: \"आवाज़ रिकॉर्ड कीजिए\" देखिए।",
             "hi-Latn": "Pehli baar pehle kuch sawaal aayenge: neeche \"Pehli baar\" dekhiye. Uske baad Android screen share karne ke baare me poochhega: \"Awaaz record kariye\" dekhiye."
-          }
+          },
+          "image": "record-other-app-explain"
         }
       ]
     },

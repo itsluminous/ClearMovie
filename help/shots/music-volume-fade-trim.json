@@ -2,13 +2,12 @@
   "source": "sound-trim",
   "display": "detail",
   "alt": {
-    "en": "The box [[trim_title]]: where the song starts and ends, a bar with a handle at each end, and [[action_done]] ringed, with the number 4.",
-    "hi": "[[trim_title]] वाला डिब्बा: गाना कहाँ शुरू और कहाँ ख़त्म, दोनों सिरों पर हैंडल वाली पट्टी, और [[action_done]] पर नंबर 4 के साथ घेरा।",
-    "hi-Latn": "[[trim_title]] wala dabba: gaana kahan shuru aur kahan khatam, dono siron par handle wali patti, aur [[action_done]] par number 4 ke saath ghera."
+    "en": "The box [[trim_title]]: where the song starts and ends, a bar with a handle at each end, and [[action_done]] ringed.",
+    "hi": "[[trim_title]] वाला डिब्बा: गाना कहाँ शुरू और कहाँ ख़त्म, दोनों सिरों पर हैंडल वाली पट्टी, और [[action_done]] पर घेरा।",
+    "hi-Latn": "[[trim_title]] wala dabba: gaana kahan shuru aur kahan khatam, dono siron par handle wali patti, aur [[action_done]] par ghera."
   },
   "marks": [
     {
-      "n": 4,
       "target": {
         "string": "action_done"
       },
