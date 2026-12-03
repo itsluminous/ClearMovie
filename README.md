@@ -51,9 +51,8 @@ the entry and clear it.
 ### Help
 
 The [ClearMovie help](https://itsluminous.github.io/ClearMovie/help/) explains each part
-of the app step by step, with pictures, in English, Hindi and Hinglish. In ClearMovie on
-`main`, the question mark on Home opens the same pages, and so does Help in the editor's
-More options.
+of the app step by step, with pictures, in English, Hindi and Hinglish. In ClearMovie, the
+question mark on Home opens the same pages, and so does Help in the editor's More options.
 
 ## Screenshots
 
@@ -78,7 +77,7 @@ clips with a preset called Spasht Dhaara and its caption.
 
 | Record voice | Choose a shape | More options | Settings |
 | :---: | :---: | :---: | :---: |
-| ![Add to a voice row: Music or sound, Record voice while the video plays, or Record from another app](site/screenshots/record-voice.webp) | ![What shape should your video be? Landscape, Portrait or Square](site/screenshots/shape-first.webp) | ![The editor's More options menu: Rename video, Video shape, Settings and Delete video](site/screenshots/editor-menu.webp) | ![Settings, scrolled to Voice: Change voice on and Gemini voices off, then Storage with a row each for Hindi HD and Standard Hindi, both with Download](site/screenshots/settings.webp) |
+| ![Add to a voice row: Music or sound, Record voice while the video plays, or Record from another app](site/screenshots/record-voice.webp) | ![What shape should your video be? Landscape, Portrait or Square](site/screenshots/shape-first.webp) | ![The editor's More options menu as it was before Help came: Rename video, Video shape, Settings and Delete video. Help now comes right after Video shape](site/screenshots/editor-menu.webp) | ![Settings, scrolled to Voice: Change voice on and Gemini voices off, then Storage with a row each for Hindi HD and Standard Hindi, both with Download](site/screenshots/settings.webp) |
 
 <table>
   <tr><th>Dark theme</th><th>In Hindi</th><th colspan="2">Sideways too</th></tr>
@@ -232,6 +231,10 @@ What ClearMovie on `main` does:
   wait. If Google refuses the key or stays busy, if the day's
   limit or the prepaid credit is used up, or if there is no connection, ClearMovie says so
   and offers Try again. For the day's limit, it also says when the limit resets.
+- **Help in the app** - the question mark on Home and Help in the editor's More options open
+  the help, with its pictures, inside ClearMovie and in the app's language. Help in the
+  editor opens the chapter on arranging photos and videos. Without the internet, ClearMovie
+  says it can't open the help and offers Try again.
 - **Light and dark, with your colours** - follows your phone's dark mode, takes its
   colours from your wallpaper on Android 12+, and has a themed icon.
 - **Portrait and landscape** - in the editor, landscape puts the preview on the left and the
@@ -306,6 +309,7 @@ What has shipped, and what is still to come:
 - [ ] Portrait and landscape on every screen; tablets and foldables
 - [x] Light and dark themes, wallpaper colours (Android 12+), themed icon
 - [x] English, Hindi and Hinglish, with an in-app language picker
+- [x] Help with pictures in English, Hindi and Hinglish, opened from Home's question mark or the editor's More options
 
 ## Privacy Principles
 
