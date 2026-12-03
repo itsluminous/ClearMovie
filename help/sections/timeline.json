@@ -1,0 +1,90 @@
+{
+  "id": "timeline",
+  "title": {
+    "en": "Move along your video",
+    "hi": "अपने वीडियो में आगे-पीछे जाइए",
+    "hi-Latn": "Apne video me aage-peeche jaaiye"
+  },
+  "summary": {
+    "en": "Below the big picture, your photos and videos stand in a row, one after another, with the times above them. A long video does not fit on the screen at once: slide the row, or make it smaller.",
+    "hi": "बड़ी तस्वीर के नीचे आपकी फ़ोटो और वीडियो एक के बाद एक पंक्ति में हैं, ऊपर उनका समय लिखा है। लंबा वीडियो एक बार में स्क्रीन पर नहीं आता: पंक्ति को खिसकाइए, या उसे छोटा करके देखिए।",
+    "hi-Latn": "Badi tasveer ke neeche aapki photos aur videos ek ke baad ek row me hain, upar unka time likha hai. Lamba video ek baar me screen par nahi aata: row ko khiskaiye, ya use chhota karke dekhiye."
+  },
+  "keywords": {
+    "en": "timeline scroll zoom fit all pinch row times ruler",
+    "hi": "टाइमलाइन खिसकाना ज़ूम पूरा दिखाएँ पंक्ति समय",
+    "hi-Latn": "timeline scroll zoom sab dekhein row time khiskana"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Put your finger on the row of photos and videos and slide it to the left.",
+            "hi": "उँगली फ़ोटो और वीडियो की पंक्ति पर रखिए और बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Ungli photos aur videos ki row par rakhiye aur left side ko khiskaiye."
+          },
+          "result": {
+            "en": "The later parts of your video come into view. Slide to the right to go back.",
+            "hi": "वीडियो के बाद वाले हिस्से दिखने लगेंगे। वापस जाने के लिए दाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Video ke baad wale hisse dikhne lagenge. Wapas jaane ke liye right side ko khiskaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "To see more at once, first tap the empty space below the rows, so that no photo or video is chosen. Then, at the bottom, tap [[zoom_out]].",
+            "hi": "एक साथ ज़्यादा देखने के लिए, पहले पंक्तियों के नीचे की ख़ाली जगह दबाइए, ताकि कोई फ़ोटो या वीडियो चुना न रहे। फिर नीचे [[zoom_out]] दबाइए।",
+            "hi-Latn": "Ek saath zyada dekhne ke liye, pehle rows ke neeche ki khaali jagah dabaiye, taaki koi photo ya video chuna na rahe. Phir neeche [[zoom_out]] dabaiye."
+          },
+          "result": {
+            "en": "The photos and videos get narrower, so more of them fit.",
+            "hi": "फ़ोटो और वीडियो पतले हो जाएँगे, ताकि ज़्यादा दिखें।",
+            "hi-Latn": "Photos aur videos patle ho jaayenge, taaki zyada dikhein."
+          },
+          "image": "timeline-zoom"
+        },
+        {
+          "text": {
+            "en": "Tap [[zoom_in]] to make them wider again, to see them better.",
+            "hi": "उन्हें फिर चौड़ा करके अच्छे से देखने के लिए [[zoom_in]] दबाइए।",
+            "hi-Latn": "Unhe phir chauda karke achhe se dekhne ke liye [[zoom_in]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[zoom_fit_all]] to see the whole video at once.",
+            "hi": "पूरा वीडियो एक साथ देखने के लिए [[zoom_fit_all]] दबाइए।",
+            "hi-Latn": "Poora video ek saath dekhne ke liye [[zoom_fit_all]] dabaiye."
+          },
+          "result": {
+            "en": "Every photo and video fits in the row, from the start to the end.",
+            "hi": "हर फ़ोटो और वीडियो, शुरू से आख़िर तक, पंक्ति में आ जाएगा।",
+            "hi-Latn": "Har photo aur video, shuru se aakhir tak, row me aa jaayega."
+          },
+          "image": "timeline-whole"
+        },
+        {
+          "text": {
+            "en": "To go to a moment, tap the times above the rows, or slide your finger along them.",
+            "hi": "किसी पल पर जाने के लिए, पंक्तियों के ऊपर लिखे समय पर दबाइए, या उन पर उँगली खिसकाइए।",
+            "hi-Latn": "Kisi pal par jaane ke liye, rows ke upar likhe time par dabaiye, ya un par ungli khiskaiye."
+          },
+          "result": {
+            "en": "The upright line across the rows moves there, and the big picture shows that moment.",
+            "hi": "पंक्तियों पर खड़ी लकीर वहाँ आ जाएगी, और बड़ी तस्वीर में वह पल दिखेगा।",
+            "hi-Latn": "Rows par khadi lakeer wahan aa jaayegi, aur badi tasveer me woh pal dikhega."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "You can also zoom with two fingers: put them on the rows and move them apart to make the photos wider, or together to make them narrower.",
+        "hi": "आप दो उँगलियों से भी ज़ूम कर सकते हैं: उन्हें पंक्तियों पर रखकर दूर ले जाइए तो फ़ोटो चौड़ी होंगी, पास लाइए तो पतली।",
+        "hi-Latn": "Aap do ungliyon se bhi zoom kar sakte hain: unhe rows par rakh kar door le jaaiye toh photos chaudi hongi, paas laaiye toh patli."
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "split-video",
+  "title": {
+    "en": "Cut a video in two",
+    "hi": "वीडियो के दो हिस्से कीजिए",
+    "hi-Latn": "Video ke do hisse kariye"
+  },
+  "summary": {
+    "en": "Cut one video into two parts, for example to put a photo between them or to take out a part in the middle.",
+    "hi": "एक वीडियो के दो हिस्से कीजिए, जैसे उनके बीच कोई फ़ोटो डालने के लिए, या बीच का कोई हिस्सा निकालने के लिए।",
+    "hi-Latn": "Ek video ke do hisse kariye, jaise unke beech koi photo daalne ke liye, ya beech ka koi hissa nikalne ke liye."
+  },
+  "keywords": {
+    "en": "split cut two parts middle divide join",
+    "hi": "दो हिस्से बाँटना काटना बीच",
+    "hi-Latn": "split do hisse baantna kaatna beech join"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the video.",
+            "hi": "वीडियो दबाइए।",
+            "hi-Latn": "Video dabaiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap the second button, [[action_split]].",
+            "hi": "नीचे दूसरा बटन, [[action_split]], दबाइए।",
+            "hi-Latn": "Neeche doosra button, [[action_split]], dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[split_title]]. It shows a picture from where the cut will be, and its time.",
+            "hi": "एक डिब्बा खुलेगा: [[split_title]]। उसमें उस जगह की तस्वीर है जहाँ वीडियो कटेगा, और उसका समय।",
+            "hi-Latn": "Ek dabba khulega: [[split_title]]. Usme us jagah ki tasveer hai jahan video katega, aur uska time."
+          },
+          "image": "split-video-button"
+        },
+        {
+          "text": {
+            "en": "On the line at the bottom of the box, slide the mark to where the video should be cut.",
+            "hi": "डिब्बे में नीचे की लकीर पर, निशान को वहाँ खिसकाइए जहाँ वीडियो काटना है।",
+            "hi-Latn": "Dabbe me neeche ki lakeer par, nishaan ko wahan khiskaiye jahan video kaatna hai."
+          },
+          "result": {
+            "en": "The picture shows the moment of the cut.",
+            "hi": "तस्वीर में काटने वाला पल दिखेगा।",
+            "hi-Latn": "Tasveer me kaatne wala pal dikhega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[split_here]].",
+            "hi": "[[split_here]] दबाइए।",
+            "hi-Latn": "[[split_here]] dabaiye."
+          },
+          "result": {
+            "en": "The video becomes two videos side by side in the row. Together they play just as the one did.",
+            "hi": "पंक्ति में वह वीडियो दो वीडियो बन जाएगा, एक के बगल में एक। दोनों मिलकर वैसे ही चलते हैं जैसे पहले एक चलता था।",
+            "hi-Latn": "Row me woh video do videos ban jaayega, ek ke bagal me ek. Dono milkar waise hi chalte hain jaise pehle ek chalta tha."
+          },
+          "image": "split-video-panel"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If the upright line across the rows is inside the video when you tap [[action_split]], the cut starts there. Otherwise it starts in the middle of the video.",
+        "hi": "जब आप [[action_split]] दबाते हैं, तब अगर पंक्तियों पर खड़ी लकीर वीडियो के अंदर हो, तो कट वहीं से शुरू होता है। नहीं तो वीडियो के बीच से।",
+        "hi-Latn": "Jab aap [[action_split]] dabaate hain, tab agar rows par khadi lakeer video ke andar ho, toh cut wahin se shuru hota hai. Nahi toh video ke beech se."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To make the two parts one video again, tap one of them, slide the buttons at the bottom to the left and tap [[action_join]]. A video that plays more than once cannot be cut: set [[action_loop]] back to 1 time first.",
+        "hi": "दोनों हिस्सों को फिर एक वीडियो बनाने के लिए, उनमें से एक दबाइए, नीचे के बटन बाईं तरफ़ खिसकाइए और [[action_join]] दबाइए। जो वीडियो एक से ज़्यादा बार चलता है, वह काटा नहीं जा सकता: पहले [[action_loop]] को फिर 1 बार पर कीजिए।",
+        "hi-Latn": "Dono hisson ko phir ek video banane ke liye, unme se ek dabaiye, neeche ke buttons left side ko khiskaiye aur [[action_join]] dabaiye. Jo video ek se zyada baar chalta hai, woh kaata nahi ja sakta: pehle [[action_loop]] ko phir 1 baar par kariye."
+      }
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "id": "text-card",
+  "title": {
+    "en": "Add a text card or a colour card",
+    "hi": "लिखावट वाला कार्ड या रंग वाला कार्ड जोड़िए",
+    "hi-Latn": "Text card ya colour card jodiye"
+  },
+  "summary": {
+    "en": "A text card shows big words on a plain colour, such as a title or a thank you, between your photos and videos. A colour card is a plain colour, for a pause.",
+    "hi": "लिखावट वाला कार्ड आपकी फ़ोटो और वीडियो के बीच सादे रंग पर बड़े अक्षर दिखाता है, जैसे कोई शीर्षक या धन्यवाद। रंग वाला कार्ड सिर्फ़ सादा रंग है, थोड़ा रुकने के लिए।",
+    "hi-Latn": "Text card aapki photos aur videos ke beech saade colour par bade akshar dikhata hai, jaise koi title ya thank you. Colour card sirf saada colour hai, thoda rukne ke liye."
+  },
+  "keywords": {
+    "en": "text card title words colour card plain background thank you",
+    "hi": "कार्ड लिखावट शब्द शीर्षक रंग सादा धन्यवाद",
+    "hi-Latn": "text card title shabd colour card saada thank you"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the row of photos and videos, tap the one that the card should come after.",
+            "hi": "फ़ोटो और वीडियो की पंक्ति में वह दबाइए जिसके बाद कार्ड आना चाहिए।",
+            "hi-Latn": "Photos aur videos ki row me woh dabaiye jiske baad card aana chahiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, with a plus [[icon:add]] on each side of it.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और उसके दोनों तरफ़ एक प्लस [[icon:add]] दिखेगा।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur uske dono taraf ek plus [[icon:add]] dikhega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the plus [[icon:add]] on its right.",
+            "hi": "उसकी दाईं तरफ़ वाला प्लस [[icon:add]] दबाइए।",
+            "hi-Latn": "Uski right side wala plus [[icon:add]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens with three choices.",
+            "hi": "तीन विकल्पों वाला एक डिब्बा खुलेगा।",
+            "hi-Latn": "Teen options wala ek dabba khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[insert_text_card]].",
+            "hi": "[[insert_text_card]] दबाइए।",
+            "hi-Latn": "[[insert_text_card]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[card_text_title]].",
+            "hi": "एक डिब्बा खुलेगा: [[card_text_title]]।",
+            "hi-Latn": "Ek dabba khulega: [[card_text_title]]."
+          },
+          "image": "text-card-choose"
+        },
+        {
+          "text": {
+            "en": "Tap the long box under the title, and type the words for the card.",
+            "hi": "शीर्षक के नीचे वाले लंबे खाने को दबाइए, और कार्ड के लिए शब्द लिखिए।",
+            "hi-Latn": "Title ke neeche wale lambe khaane ko dabaiye, aur card ke liye shabd likhiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[card_add]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[card_add]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[card_add]] dabaiye."
+          },
+          "result": {
+            "en": "The card comes into the row. It shows your words on black for 3 seconds.",
+            "hi": "कार्ड पंक्ति में आ जाएगा। वह 3 सेकंड तक काले रंग पर आपके शब्द दिखाएगा।",
+            "hi-Latn": "Card row me aa jaayega. Woh 3 second tak kaale colour par aapke shabd dikhayega."
+          },
+          "image": "text-card-words"
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "card-colour",
+      "title": {
+        "en": "Change the card's colour",
+        "hi": "कार्ड का रंग बदलिए",
+        "hi-Latn": "Card ka colour badaliye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the card in the row.",
+            "hi": "पंक्ति में कार्ड दबाइए।",
+            "hi-Latn": "Row me card dabaiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, and the buttons at the bottom are now for the card.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और नीचे के बटन अब कार्ड के लिए हैं।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur neeche ke buttons ab card ke liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_colour]].",
+            "hi": "नीचे [[action_colour]] दबाइए।",
+            "hi-Latn": "Neeche [[action_colour]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[card_colour_title]]. The colour in use has a thick ring.",
+            "hi": "एक डिब्बा खुलेगा: [[card_colour_title]]। जो रंग अभी लगा है, उसके चारों ओर मोटा घेरा है।",
+            "hi-Latn": "Ek dabba khulega: [[card_colour_title]]. Jo colour abhi laga hai, uske chaaron taraf mota ghera hai."
+          },
+          "image": "text-card-selected"
+        },
+        {
+          "text": {
+            "en": "Tap a colour.",
+            "hi": "कोई रंग दबाइए।",
+            "hi-Latn": "Koi colour dabaiye."
+          },
+          "result": {
+            "en": "The card takes that colour, and the box closes.",
+            "hi": "कार्ड का रंग बदल जाएगा, और डिब्बा बंद हो जाएगा।",
+            "hi-Latn": "Card ka colour badal jaayega, aur dabba band ho jaayega."
+          },
+          "image": "text-card-colour"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To change the words later, tap the card, then [[action_edit_text]]. To show it for longer, use [[action_duration]], as for a photo.",
+        "hi": "बाद में शब्द बदलने के लिए, कार्ड दबाइए, फिर [[action_edit_text]]। उसे ज़्यादा देर दिखाने के लिए, फ़ोटो की तरह [[action_duration]] इस्तेमाल कीजिए।",
+        "hi-Latn": "Baad me shabd badalne ke liye, card dabaiye, phir [[action_edit_text]]. Use zyada der dikhane ke liye, photo ki tarah [[action_duration]] use kariye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "For a colour card, tap [[insert_colour_card]] instead of [[insert_text_card]] in step 3, then tap a colour. It goes in at once.",
+        "hi": "रंग वाले कार्ड के लिए, तीसरे क़दम में [[insert_text_card]] की जगह [[insert_colour_card]] दबाइए, फिर कोई रंग। वह तुरंत जुड़ जाएगा।",
+        "hi-Latn": "Colour card ke liye, teesre step me [[insert_text_card]] ki jagah [[insert_colour_card]] dabaiye, phir koi colour. Woh turant jud jaayega."
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "source": "arrange-video-bar",
+  "display": "detail",
+  "alt": {
+    "en": "A video's buttons, slid to the left. [[action_volume]], [[action_speed]] and [[action_loop]] are ringed.",
+    "hi": "वीडियो के बटन, बाईं तरफ़ खिसकाए हुए। [[action_volume]], [[action_speed]] और [[action_loop]] पर घेरे हैं।",
+    "hi-Latn": "Video ke buttons, left side ko khiskaye hue. [[action_volume]], [[action_speed]] aur [[action_loop]] par ghere hain."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "action_volume"
+      },
+      "box": true
+    },
+    {
+      "target": {
+        "string": "action_speed"
+      },
+      "box": true
+    },
+    {
+      "target": {
+        "string": "action_loop"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.8,
+    "bottom": 0.98
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "1f534c15fda90103"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "rotate",
+  "title": {
+    "en": "Turn a photo or video the right way up",
+    "hi": "फ़ोटो या वीडियो को सीधा कीजिए",
+    "hi-Latn": "Photo ya video ko seedha kariye"
+  },
+  "summary": {
+    "en": "A photo or video that shows on its side or upside down can be turned, a quarter turn at a time.",
+    "hi": "जो फ़ोटो या वीडियो टेढ़ा या उल्टा दिखे, उसे घुमाया जा सकता है, हर बार एक चौथाई चक्कर।",
+    "hi-Latn": "Jo photo ya video tedha ya ulta dikhe, use ghumaya ja sakta hai, har baar ek chauthai chakkar."
+  },
+  "keywords": {
+    "en": "rotate turn sideways upside down straight",
+    "hi": "घुमाना टेढ़ा उल्टा सीधा",
+    "hi-Latn": "rotate ghumana tedha ulta seedha"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the photo or video.",
+            "hi": "फ़ोटो या वीडियो दबाइए।",
+            "hi-Latn": "Photo ya video dabaiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, and the buttons at the bottom are now for it.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और नीचे के बटन अब उसी के लिए हैं।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur neeche ke buttons ab usi ke liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_rotate]], the fourth button.",
+            "hi": "नीचे चौथा बटन, [[action_rotate]], दबाइए।",
+            "hi-Latn": "Neeche chautha button, [[action_rotate]], dabaiye."
+          },
+          "result": {
+            "en": "It turns a quarter turn to the right, the way a clock's hands go. The big picture shows it turned.",
+            "hi": "वह एक चौथाई चक्कर दाईं ओर घूमेगा, घड़ी की सुइयों की तरह। बड़ी तस्वीर में वह घूमा हुआ दिखेगा।",
+            "hi-Latn": "Woh ek chauthai chakkar right ki taraf ghoomega, ghadi ki suiyon ki tarah. Badi tasveer me woh ghooma hua dikhega."
+          },
+          "image": "rotate-button"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_rotate]] again until it is the right way up.",
+            "hi": "जब तक वह सीधा न हो जाए, [[action_rotate]] फिर से दबाइए।",
+            "hi-Latn": "Jab tak woh seedha na ho jaaye, [[action_rotate]] phir se dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Four taps bring it back to how it was. To see the photo in the big picture, tap it in the row while the video is stopped.",
+        "hi": "चार बार दबाने पर वह फिर पहले जैसा हो जाता है। बड़ी तस्वीर में वह फ़ोटो देखने के लिए, वीडियो रुका हो तब पंक्ति में उसे दबाइए।",
+        "hi-Latn": "Chaar baar dabane par woh phir pehle jaisa ho jaata hai. Badi tasveer me woh photo dekhne ke liye, video ruka ho tab row me use dabaiye."
+      }
+    }
+  ]
+}

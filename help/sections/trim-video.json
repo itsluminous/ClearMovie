@@ -1,0 +1,131 @@
+{
+  "id": "trim-video",
+  "title": {
+    "en": "Cut off the start or end of a video",
+    "hi": "वीडियो का शुरू या आख़िर का हिस्सा काटिए",
+    "hi-Latn": "Video ka shuru ya aakhir ka hissa kaatiye"
+  },
+  "summary": {
+    "en": "Keep only the good part of a video: drop a shaky start or a long end. The video in your gallery stays whole.",
+    "hi": "वीडियो का सिर्फ़ अच्छा हिस्सा रखिए: हिलती हुई शुरुआत या लंबा आख़िरी हिस्सा हटाइए। गैलरी वाला वीडियो पूरा रहता है।",
+    "hi-Latn": "Video ka sirf achha hissa rakhiye: hilti hui shuruaat ya lamba aakhri hissa hataiye. Gallery wala video poora rehta hai."
+  },
+  "keywords": {
+    "en": "trim cut shorten start end beginning video",
+    "hi": "छोटा करें काटना शुरू आख़िर ट्रिम वीडियो",
+    "hi-Latn": "trim kaatna chhota shuru aakhir video"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the video.",
+            "hi": "वीडियो दबाइए।",
+            "hi-Latn": "Video dabaiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, and the buttons at the bottom are now for this video.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और नीचे के बटन अब इसी वीडियो के लिए हैं।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur neeche ke buttons ab isi video ke liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap the first button, [[action_trim]].",
+            "hi": "नीचे पहला बटन, [[action_trim]], दबाइए।",
+            "hi-Latn": "Neeche pehla button, [[action_trim]], dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[trim_title]]. It shows a picture from the video and the times where it starts and ends.",
+            "hi": "एक डिब्बा खुलेगा: [[trim_title]]। उसमें वीडियो की एक तस्वीर है, और वह समय जहाँ वीडियो शुरू और ख़त्म होता है।",
+            "hi-Latn": "Ek dabba khulega: [[trim_title]]. Usme video ki ek tasveer hai, aur woh time jahan video shuru aur khatam hota hai."
+          },
+          "image": "trim-video-button"
+        },
+        {
+          "text": {
+            "en": "On the line at the bottom of the box, put your finger on the mark at the left end and slide it to the right, to where the video should start.",
+            "hi": "डिब्बे में नीचे की लकीर पर, बाएँ सिरे वाले निशान पर उँगली रखिए और उसे दाईं तरफ़ वहाँ तक खिसकाइए जहाँ से वीडियो शुरू होना चाहिए।",
+            "hi-Latn": "Dabbe me neeche ki lakeer par, left sire wale nishaan par ungli rakhiye aur use right side ko wahan tak khiskaiye jahan se video shuru hona chahiye."
+          },
+          "result": {
+            "en": "The picture shows the new start, and the start time changes.",
+            "hi": "तस्वीर में नई शुरुआत दिखेगी, और शुरू होने का समय बदल जाएगा।",
+            "hi-Latn": "Tasveer me nayi shuruaat dikhegi, aur shuru hone ka time badal jaayega."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the mark at the right end and slide it to the left, to where the video should end.",
+            "hi": "दाएँ सिरे वाले निशान पर उँगली रखिए और उसे बाईं तरफ़ वहाँ तक खिसकाइए जहाँ वीडियो ख़त्म होना चाहिए।",
+            "hi-Latn": "Right sire wale nishaan par ungli rakhiye aur use left side ko wahan tak khiskaiye jahan video khatam hona chahiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]].",
+            "hi": "[[action_done]] दबाइए।",
+            "hi-Latn": "[[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "Your video plays only the part between the two marks, and it gets narrower in the row.",
+            "hi": "आपका वीडियो अब सिर्फ़ दोनों निशानों के बीच का हिस्सा चलाएगा, और पंक्ति में पतला हो जाएगा।",
+            "hi-Latn": "Aapka video ab sirf dono nishaanon ke beech ka hissa chalayega, aur row me patla ho jaayega."
+          },
+          "image": "trim-video-panel"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Nothing is lost: the video in your phone's gallery stays whole. To get a part back, open [[trim_title]] again and slide the mark back.",
+        "hi": "कुछ नहीं खोता: फ़ोन की गैलरी में वीडियो पूरा रहता है। कोई हिस्सा वापस चाहिए, तो [[trim_title]] फिर से खोलिए और निशान वापस खिसकाइए।",
+        "hi-Latn": "Kuch nahi khota: phone ki gallery me video poora rehta hai. Koi hissa wapas chahiye, toh [[trim_title]] phir se kholiye aur nishaan wapas khiskaiye."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "trim-in-the-row",
+      "title": {
+        "en": "Cut it in the row itself",
+        "hi": "पंक्ति में ही काटिए",
+        "hi-Latn": "Row me hi kaatiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the video. Inside each end of its border is a short white bar.",
+            "hi": "वीडियो दबाइए। उसके किनारे के दोनों सिरों के अंदर एक छोटी सफ़ेद पट्टी है।",
+            "hi-Latn": "Video dabaiye. Uske kinaare ke dono siron ke andar ek chhoti safed patti hai."
+          },
+          "image": "trim-video-handles"
+        },
+        {
+          "text": {
+            "en": "Put your finger on the bar at the left end and slide it to the right, to start the video later.",
+            "hi": "वीडियो देर से शुरू करने के लिए, बाएँ सिरे वाली पट्टी पर उँगली रखिए और उसे दाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Video der se shuru karne ke liye, left sire wali patti par ungli rakhiye aur use right side ko khiskaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the bar at the right end and slide it to the left, to end the video sooner.",
+            "hi": "वीडियो जल्दी ख़त्म करने के लिए, दाएँ सिरे वाली पट्टी पर उँगली रखिए और उसे बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Video jaldi khatam karne ke liye, right sire wali patti par ungli rakhiye aur use left side ko khiskaiye."
+          },
+          "result": {
+            "en": "The video gets shorter as you slide. Lift your finger when it is right.",
+            "hi": "खिसकाते ही वीडियो छोटा होता जाएगा। ठीक लगे तो उँगली उठा लीजिए।",
+            "hi-Latn": "Khiskate hi video chhota hota jaayega. Theek lage toh ungli utha lijiye."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "source": "arrange-video",
+  "display": "detail",
+  "alt": {
+    "en": "A long video chosen in the row, with a thick border and a short white bar inside each end.",
+    "hi": "पंक्ति में एक लंबा वीडियो चुना हुआ, मोटे किनारे के साथ, दोनों सिरों के अंदर छोटी सफ़ेद पट्टी।",
+    "hi-Latn": "Row me ek lamba video chuna hua, mote kinaare ke saath, dono siron ke andar chhoti safed patti."
+  },
+  "marks": [],
+  "crop": {
+    "top": 0.4,
+    "bottom": 0.6
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "055a236756fcce91"
+  }
+}

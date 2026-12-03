@@ -1,0 +1,78 @@
+{
+  "id": "fill-or-fit",
+  "title": {
+    "en": "Fill the picture, or show all of the photo",
+    "hi": "पूरी तस्वीर भरिए, या पूरी फ़ोटो दिखाइए",
+    "hi-Latn": "Poori tasveer bhariye, ya poori photo dikhaiye"
+  },
+  "summary": {
+    "en": "When a photo or video is a different shape from your video, for example a tall photo in a wide video, choose whether it fills the picture or shows whole.",
+    "hi": "जब कोई फ़ोटो या वीडियो आपके वीडियो से अलग आकार का हो, जैसे चौड़े वीडियो में लंबी फ़ोटो, तो चुनिए कि वह पूरी तस्वीर भरे या पूरा दिखे।",
+    "hi-Latn": "Jab koi photo ya video aapke video se alag shape ka ho, jaise chaude video me lambi photo, toh chuniye ki woh poori tasveer bhare ya poora dikhe."
+  },
+  "keywords": {
+    "en": "fill fit crop black bars blur blurred background edges cut off",
+    "hi": "भरें फ़िट काली पट्टियाँ धुंधला किनारे कटना",
+    "hi-Latn": "fill fit bharein kaali pattiyan dhundhla crop kinaare"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the photo or video.",
+            "hi": "फ़ोटो या वीडियो दबाइए।",
+            "hi-Latn": "Photo ya video dabaiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, and the buttons at the bottom are now for it.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और नीचे के बटन अब उसी के लिए हैं।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur neeche ke buttons ab usi ke liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_fit]]. On a photo it is the second button, on a video the fifth.",
+            "hi": "नीचे [[action_fit]] दबाइए। फ़ोटो पर यह दूसरा बटन है, वीडियो पर पाँचवाँ।",
+            "hi-Latn": "Neeche [[action_fit]] dabaiye. Photo par yeh doosra button hai, video par paanchwa."
+          },
+          "result": {
+            "en": "A box opens with three choices. The one in use has a coloured border.",
+            "hi": "तीन विकल्पों वाला एक डिब्बा खुलेगा। जो अभी लगा है, उसके चारों ओर रंगीन किनारा है।",
+            "hi-Latn": "Teen options wala ek dabba khulega. Jo abhi laga hai, uske chaaron taraf rangeen kinaara hai."
+          },
+          "image": "fill-or-fit-button"
+        },
+        {
+          "text": {
+            "en": "Tap the one you want: [[fit_fill]] fills the whole picture, but its edges may be cut off. [[fit_blur]] shows all of it, over a blurred copy of itself. [[fit_bars]] shows all of it, with black around it.",
+            "hi": "जो चाहिए वह दबाइए: [[fit_fill]] पूरी तस्वीर भर देता है, पर किनारे कट सकते हैं। [[fit_blur]] पूरा दिखाता है, पीछे उसी की धुंधली तस्वीर के साथ। [[fit_bars]] पूरा दिखाता है, आसपास काले रंग के साथ।",
+            "hi-Latn": "Jo chahiye woh dabaiye: [[fit_fill]] poori tasveer bhar deta hai, par kinaare kat sakte hain. [[fit_blur]] poora dikhata hai, peeche usi ki dhundhli tasveer ke saath. [[fit_bars]] poora dikhata hai, aaspaas kaale rang ke saath."
+          },
+          "result": {
+            "en": "The big picture changes at once, so you can try each one.",
+            "hi": "बड़ी तस्वीर तुरंत बदल जाती है, ताकि आप हर एक को आज़मा सकें।",
+            "hi-Latn": "Badi tasveer turant badal jaati hai, taaki aap har ek ko aazma sakein."
+          },
+          "image": "fill-or-fit-choices"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If the last choice is cut off at the bottom of the box, slide the box up with your finger to see it.",
+        "hi": "अगर डिब्बे में नीचे आख़िरी विकल्प कटा हुआ दिखे, तो उँगली से डिब्बे को ऊपर खिसकाइए।",
+        "hi-Latn": "Agar dabbe me neeche aakhri option kata hua dikhe, toh ungli se dabbe ko upar khiskaiye."
+      }
+    }
+  ]
+}

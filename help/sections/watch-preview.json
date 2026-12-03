@@ -1,0 +1,70 @@
+{
+  "id": "watch-preview",
+  "title": {
+    "en": "Watch your video before saving it",
+    "hi": "सेव करने से पहले अपना वीडियो देखिए",
+    "hi-Latn": "Save karne se pehle apna video dekhiye"
+  },
+  "summary": {
+    "en": "The big picture at the top plays your video as it will look when saved, so you can check it as you go.",
+    "hi": "ऊपर की बड़ी तस्वीर में आपका वीडियो वैसे ही चलता है जैसा वह सेव होने पर दिखेगा, ताकि आप बनाते-बनाते उसे देख सकें।",
+    "hi-Latn": "Upar ki badi tasveer me aapka video waise hi chalta hai jaisa woh save hone par dikhega, taaki aap banate-banate use dekh sakein."
+  },
+  "keywords": {
+    "en": "play pause preview watch check stop",
+    "hi": "चलाना रोकना देखना प्रीव्यू प्ले",
+    "hi-Latn": "play pause chalana rokna dekhna preview"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Below the big picture, on the left, tap [[action_play]] [[icon:play]].",
+            "hi": "बड़ी तस्वीर के नीचे, बाईं तरफ़, [[action_play]] [[icon:play]] दबाइए।",
+            "hi-Latn": "Badi tasveer ke neeche, left side me, [[action_play]] [[icon:play]] dabaiye."
+          },
+          "result": {
+            "en": "Your video plays in the big picture, with its sound. The time in the middle counts up.",
+            "hi": "आपका वीडियो बड़ी तस्वीर में आवाज़ के साथ चलेगा। बीच में लिखा समय आगे बढ़ेगा।",
+            "hi-Latn": "Aapka video badi tasveer me awaaz ke saath chalega. Beech me likha time aage badhega."
+          },
+          "image": "watch-preview-play"
+        },
+        {
+          "text": {
+            "en": "To stop it, tap [[action_pause]] in the same place.",
+            "hi": "रोकने के लिए उसी जगह [[action_pause]] दबाइए।",
+            "hi-Latn": "Rokne ke liye usi jagah [[action_pause]] dabaiye."
+          },
+          "result": {
+            "en": "The video stops where it is. [[action_play]] carries on from there.",
+            "hi": "वीडियो वहीं रुक जाएगा। [[action_play]] वहीं से आगे चलाता है।",
+            "hi-Latn": "Video wahin ruk jaayega. [[action_play]] wahin se aage chalata hai."
+          }
+        },
+        {
+          "text": {
+            "en": "To look at another part, tap that photo or video in the row below the big picture.",
+            "hi": "कोई और हिस्सा देखने के लिए, बड़ी तस्वीर के नीचे वाली पंक्ति में वह फ़ोटो या वीडियो दबाइए।",
+            "hi-Latn": "Koi aur hissa dekhne ke liye, badi tasveer ke neeche wali row me woh photo ya video dabaiye."
+          },
+          "result": {
+            "en": "The big picture shows the moment you tapped. If the video was playing, it plays on from there.",
+            "hi": "बड़ी तस्वीर में वही पल दिखेगा जहाँ आपने दबाया। अगर वीडियो चल रहा था, तो वहीं से आगे चलेगा।",
+            "hi-Latn": "Badi tasveer me wahi pal dikhega jahan aapne dabaya. Agar video chal raha tha, toh wahin se aage chalega."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Watching changes nothing. Your video reaches the phone's gallery only when you save it.",
+        "hi": "देखने से कुछ नहीं बदलता। आपका वीडियो फ़ोन की गैलरी में तभी जाता है जब आप उसे सेव करते हैं।",
+        "hi-Latn": "Dekhne se kuch nahi badalta. Aapka video phone ki gallery me tabhi jaata hai jab aap use save karte hain."
+      }
+    }
+  ]
+}

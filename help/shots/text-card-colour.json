@@ -1,0 +1,20 @@
+{
+  "source": "arrange-card-colour",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[card_colour_title]] with eight colours. Blue has a thick ring because it is in use.",
+    "hi": "डिब्बा [[card_colour_title]], आठ रंगों के साथ। नीले के चारों ओर मोटा घेरा है क्योंकि वही लगा है।",
+    "hi-Latn": "Dabba [[card_colour_title]], aath colours ke saath. Neele ke chaaron taraf mota ghera hai kyunki wahi laga hai."
+  },
+  "marks": [],
+  "crop": {
+    "top": 0.74,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "ef29d5be2bbe73cc"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "source": "arrange-deleted",
+  "display": "detail",
+  "alt": {
+    "en": "At the bottom, the message [[editor_deleted]]. [[action_undo]] in it is ringed, with the number 1.",
+    "hi": "नीचे संदेश [[editor_deleted]]। उसमें [[action_undo]] पर घेरा है, साथ में नंबर 1।",
+    "hi-Latn": "Neeche message [[editor_deleted]]. Usme [[action_undo]] par ghera hai, saath me number 1."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "action_undo",
+        "nth": 1
+      },
+      "box": true,
+      "side": "above"
+    }
+  ],
+  "crop": {
+    "top": 0.78,
+    "bottom": 0.98
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "7857a3010ab0a103"
+  }
+}

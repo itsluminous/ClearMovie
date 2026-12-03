@@ -1,0 +1,27 @@
+{
+  "source": "arrange-insert",
+  "display": "detail",
+  "alt": {
+    "en": "The box with three choices. [[insert_text_card]] is ringed.",
+    "hi": "तीन विकल्पों वाला डिब्बा। [[insert_text_card]] पर घेरा है।",
+    "hi-Latn": "Teen options wala dabba. [[insert_text_card]] par ghera hai."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "insert_text_card"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.65,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "5ba5bfb443052180"
+  }
+}

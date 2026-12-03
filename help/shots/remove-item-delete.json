@@ -1,0 +1,30 @@
+{
+  "source": "arrange-photo-bar-end",
+  "display": "detail",
+  "alt": {
+    "en": "A photo's buttons, slid to the end. The word [[bar_delete]] under the last button is ringed.",
+    "hi": "फ़ोटो के बटन, आख़िर तक खिसकाए हुए। आख़िरी बटन के नीचे लिखे [[bar_delete]] पर घेरा है।",
+    "hi-Latn": "Photo ke buttons, aakhir tak khiskaye hue. Aakhri button ke neeche likhe [[bar_delete]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "bar_delete",
+        "area": "text"
+      },
+      "box": true,
+      "side": "none"
+    }
+  ],
+  "crop": {
+    "top": 0.8,
+    "bottom": 0.98
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "aec4108703b0ccc1"
+  }
+}

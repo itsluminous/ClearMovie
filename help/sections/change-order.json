@@ -1,0 +1,117 @@
+{
+  "id": "change-order",
+  "title": {
+    "en": "Change the order",
+    "hi": "क्रम बदलिए",
+    "hi-Latn": "Order badaliye"
+  },
+  "summary": {
+    "en": "Your video plays the photos and videos from left to right. Move one to another place to change when it shows.",
+    "hi": "आपका वीडियो फ़ोटो और वीडियो बाएँ से दाएँ चलाता है। किसी को दूसरी जगह ले जाइए, तो वह दूसरे समय पर दिखेगा।",
+    "hi-Latn": "Aapka video photos aur videos left se right chalata hai. Kisi ko doosri jagah le jaaiye, toh woh doosre time par dikhega."
+  },
+  "keywords": {
+    "en": "order move drag reorder earlier later left right",
+    "hi": "क्रम आगे पीछे खिसकाना जगह बदलना",
+    "hi-Latn": "order move aage peeche jagah badalna drag"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Put your finger on the photo or video you want to move, and keep it still for about half a second.",
+            "hi": "जिस फ़ोटो या वीडियो को दूसरी जगह ले जाना है, उस पर उँगली रखिए और करीब आधा सेकंड बिना हिलाए रखिए।",
+            "hi-Latn": "Jis photo ya video ko doosri jagah le jaana hai, us par ungli rakhiye aur kareeb aadha second bina hilaye rakhiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Without lifting your finger, slide it left or right to where it should go.",
+            "hi": "उँगली उठाए बिना, उसे बाएँ या दाएँ वहाँ तक खिसकाइए जहाँ उसे जाना है।",
+            "hi-Latn": "Ungli uthaye bina, use left ya right wahan tak khiskaiye jahan use jaana hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Lift your finger.",
+            "hi": "उँगली उठा लीजिए।",
+            "hi-Latn": "Ungli utha lijiye."
+          },
+          "result": {
+            "en": "It stays in its new place, and your video plays it there.",
+            "hi": "वह नई जगह पर रहेगा, और आपका वीडियो उसे वहीं चलाएगा।",
+            "hi-Latn": "Woh nayi jagah par rahega, aur aapka video use wahin chalayega."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If you lift your finger without sliding, a box opens instead, with [[menu_add_before]], [[menu_add_after]], [[action_duplicate]] and [[action_delete]]. Tap [[action_cancel]] at its top right to close it.",
+        "hi": "अगर आप बिना खिसकाए उँगली उठा लें, तो इसकी जगह एक डिब्बा खुलेगा, जिसमें [[menu_add_before]], [[menu_add_after]], [[action_duplicate]] और [[action_delete]] होंगे। उसे बंद करने के लिए ऊपर दाईं तरफ़ [[action_cancel]] दबाइए।",
+        "hi-Latn": "Agar aap bina khiskaye ungli utha lein, toh iski jagah ek dabba khulega, jisme [[menu_add_before]], [[menu_add_after]], [[action_duplicate]] aur [[action_delete]] honge. Use band karne ke liye upar right side me [[action_cancel]] dabaiye."
+      }
+    },
+    {
+      "type": "image",
+      "image": "change-order-menu"
+    },
+    {
+      "type": "sub",
+      "id": "move-with-buttons",
+      "title": {
+        "en": "Move it with buttons",
+        "hi": "बटन से खिसकाइए",
+        "hi-Latn": "Button se khiskaiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the photo or video you want to move.",
+            "hi": "जिस फ़ोटो या वीडियो को खिसकाना है, उसे दबाइए।",
+            "hi-Latn": "Jis photo ya video ko khiskana hai, use dabaiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, and the buttons at the bottom are now for it.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और नीचे के बटन अब उसी के लिए हैं।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur neeche ke buttons ab usi ke liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the buttons at the bottom and slide them to the left, until you reach the end.",
+            "hi": "नीचे के बटनों पर उँगली रखिए और उन्हें बाईं तरफ़ खिसकाइए, जब तक आख़िर न आ जाए।",
+            "hi-Latn": "Neeche ke buttons par ungli rakhiye aur unhe left side ko khiskaiye, jab tak aakhir na aa jaaye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[bar_move_left]] to move it one place earlier, or [[bar_move_right]] to move it one place later.",
+            "hi": "एक जगह पहले ले जाने के लिए [[bar_move_left]] दबाइए, या एक जगह बाद में ले जाने के लिए [[bar_move_right]]।",
+            "hi-Latn": "Ek jagah pehle le jaane ke liye [[bar_move_left]] dabaiye, ya ek jagah baad me le jaane ke liye [[bar_move_right]]."
+          },
+          "result": {
+            "en": "It swaps places with the one beside it. Tap again to move it further.",
+            "hi": "वह अपने बगल वाले से जगह बदल लेगा। और आगे ले जाने के लिए फिर से दबाइए।",
+            "hi-Latn": "Woh apne bagal wale se jagah badal lega. Aur aage le jaane ke liye phir se dabaiye."
+          },
+          "image": "change-order-buttons"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "On the first one, [[bar_move_left]] is pale and does nothing, because nothing comes before it. On the last one, the same goes for [[bar_move_right]].",
+        "hi": "पहले वाले पर [[bar_move_left]] हल्का दिखता है और कुछ नहीं करता, क्योंकि उससे पहले कुछ नहीं है। आख़िरी वाले पर [[bar_move_right]] के साथ भी ऐसा ही है।",
+        "hi-Latn": "Pehle wale par [[bar_move_left]] halka dikhta hai aur kuch nahi karta, kyunki usse pehle kuch nahi hai. Aakhri wale par [[bar_move_right]] ke saath bhi aisa hi hai."
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "source": "arrange-editor",
+  "display": "screen",
+  "alt": {
+    "en": "The editor: the big picture at the top, the row of photos and videos below it. [[action_play]] under the big picture is ringed, with the number 1.",
+    "hi": "एडिटर: ऊपर बड़ी तस्वीर, उसके नीचे फ़ोटो और वीडियो की पंक्ति। बड़ी तस्वीर के नीचे [[action_play]] पर घेरा है, साथ में नंबर 1।",
+    "hi-Latn": "Editor: upar badi tasveer, uske neeche photos aur videos ki row. Badi tasveer ke neeche [[action_play]] par ghera hai."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "action_play"
+      },
+      "box": true,
+      "side": {
+        "all": "auto",
+        "hi-Latn": "none"
+      }
+    }
+  ],
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "f4618d921e87a52f"
+  }
+}

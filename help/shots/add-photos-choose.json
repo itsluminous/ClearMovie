@@ -1,0 +1,36 @@
+{
+  "source": "arrange-insert",
+  "display": "detail",
+  "alt": {
+    "en": "The box with three choices: [[insert_gallery]], [[insert_text_card]] and [[insert_colour_card]]. [[insert_gallery]] is ringed, with the number 3.",
+    "hi": "तीन विकल्पों वाला डिब्बा: [[insert_gallery]], [[insert_text_card]] और [[insert_colour_card]]। [[insert_gallery]] पर घेरा है, साथ में नंबर 3।",
+    "hi-Latn": "Teen options wala dabba: [[insert_gallery]], [[insert_text_card]] aur [[insert_colour_card]]. [[insert_gallery]] par ghera hai, saath me number 3."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "insert_gallery"
+      },
+      "box": true
+    },
+    {
+      "n": 3,
+      "target": {
+        "string": "insert_gallery",
+        "area": "text"
+      },
+      "box": false,
+      "side": "right"
+    }
+  ],
+  "crop": {
+    "top": 0.65,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "fb6143a833efe4f7"
+  }
+}

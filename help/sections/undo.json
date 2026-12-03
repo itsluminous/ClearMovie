@@ -1,0 +1,58 @@
+{
+  "id": "undo",
+  "title": {
+    "en": "Undo a mistake",
+    "hi": "ग़लती वापस लीजिए",
+    "hi-Latn": "Galti wapas lijiye"
+  },
+  "summary": {
+    "en": "Every change you make in a video can be taken back, one at a time, and put back again.",
+    "hi": "वीडियो में किया हर बदलाव, एक-एक करके, वापस लिया जा सकता है, और फिर से किया जा सकता है।",
+    "hi-Latn": "Video me kiya har badlav, ek-ek karke, wapas liya ja sakta hai, aur phir se kiya ja sakta hai."
+  },
+  "keywords": {
+    "en": "undo redo mistake back wrong change",
+    "hi": "वापस लें फिर से करें ग़लती",
+    "hi-Latn": "undo redo galti wapas"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "At the top right, tap the arrow that bends to the left [[icon:undo]], [[action_undo]].",
+            "hi": "ऊपर दाईं तरफ़, बाईं ओर मुड़ा तीर [[icon:undo]], [[action_undo]], दबाइए।",
+            "hi-Latn": "Upar right side me, left ki taraf muda teer [[icon:undo]], [[action_undo]], dabaiye."
+          },
+          "result": {
+            "en": "Your last change is taken back. Tap it again to take back the change before that.",
+            "hi": "आपका आख़िरी बदलाव वापस हो जाएगा। उससे पहले वाला बदलाव वापस लेने के लिए फिर से दबाइए।",
+            "hi-Latn": "Aapka aakhri badlav wapas ho jaayega. Usse pehle wala badlav wapas lene ke liye phir se dabaiye."
+          },
+          "image": "undo-buttons"
+        },
+        {
+          "text": {
+            "en": "Took back too much? Tap the arrow beside it that bends to the right, [[action_redo]].",
+            "hi": "ज़्यादा वापस हो गया? उसके बगल में दाईं ओर मुड़ा तीर, [[action_redo]], दबाइए।",
+            "hi-Latn": "Zyada wapas ho gaya? Uske bagal me right ki taraf muda teer, [[action_redo]], dabaiye."
+          },
+          "result": {
+            "en": "The change you took back is made again.",
+            "hi": "जो बदलाव वापस लिया था, वह फिर से हो जाएगा।",
+            "hi-Latn": "Jo badlav wapas liya tha, woh phir se ho jaayega."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "An arrow looks pale when there is nothing to take back, or nothing to put back.",
+        "hi": "जब वापस लेने या फिर से करने को कुछ न हो, तो तीर हल्का दिखता है।",
+        "hi-Latn": "Jab wapas lene ya phir se karne ko kuch na ho, toh teer halka dikhta hai."
+      }
+    }
+  ]
+}

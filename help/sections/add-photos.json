@@ -1,0 +1,137 @@
+{
+  "id": "add-photos",
+  "title": {
+    "en": "Add more photos and videos",
+    "hi": "और फ़ोटो और वीडियो जोड़िए",
+    "hi-Latn": "Aur photos aur videos jodiye"
+  },
+  "summary": {
+    "en": "Put more photos and videos from your gallery into your video, right after one you choose, or at the end.",
+    "hi": "अपनी गैलरी से और फ़ोटो और वीडियो अपने वीडियो में डालिए, किसी चुनी हुई फ़ोटो के ठीक बाद, या आख़िर में।",
+    "hi-Latn": "Apni gallery se aur photos aur videos apne video me daaliye, kisi chuni hui photo ke theek baad, ya aakhir me."
+  },
+  "keywords": {
+    "en": "add insert more photos videos gallery plus",
+    "hi": "जोड़ना डालना और फ़ोटो वीडियो गैलरी प्लस",
+    "hi-Latn": "add jodna daalna aur photos videos gallery plus"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the row of photos and videos, tap the one that the new ones should come after.",
+            "hi": "फ़ोटो और वीडियो की पंक्ति में वह फ़ोटो या वीडियो दबाइए जिसके बाद नए आने चाहिए।",
+            "hi-Latn": "Photos aur videos ki row me woh photo ya video dabaiye jiske baad naye aane chahiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, with a plus [[icon:add]] on each side of it.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और उसके दोनों तरफ़ एक प्लस [[icon:add]] दिखेगा।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur uske dono taraf ek plus [[icon:add]] dikhega."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the plus [[icon:add]] on its right.",
+            "hi": "उसकी दाईं तरफ़ वाला प्लस [[icon:add]] दबाइए।",
+            "hi-Latn": "Uski right side wala plus [[icon:add]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens with three choices.",
+            "hi": "तीन विकल्पों वाला एक डिब्बा खुलेगा।",
+            "hi-Latn": "Teen options wala ek dabba khulega."
+          },
+          "image": "add-photos-plus"
+        },
+        {
+          "text": {
+            "en": "Tap [[insert_gallery]].",
+            "hi": "[[insert_gallery]] दबाइए।",
+            "hi-Latn": "[[insert_gallery]] dabaiye."
+          },
+          "result": {
+            "en": "Your phone's gallery opens.",
+            "hi": "आपके फ़ोन की गैलरी खुलेगी।",
+            "hi-Latn": "Aapke phone ki gallery khulegi."
+          },
+          "image": "add-photos-choose"
+        },
+        {
+          "text": {
+            "en": "Tap each photo and video you want. Then tap the button at the bottom of the gallery that adds them.",
+            "hi": "जो-जो फ़ोटो और वीडियो चाहिए, उन्हें दबाइए। फिर गैलरी में नीचे वाला जोड़ने का बटन दबाइए।",
+            "hi-Latn": "Jo-jo photos aur videos chahiye, unhe dabaiye. Phir gallery me neeche wala add karne ka button dabaiye."
+          },
+          "result": {
+            "en": "The new photos and videos come into the row, right after the one you tapped first.",
+            "hi": "नई फ़ोटो और वीडियो पंक्ति में आ जाएँगे, ठीक उसके बाद जिसे आपने पहले दबाया था।",
+            "hi-Latn": "Nayi photos aur videos row me aa jaayenge, theek uske baad jise aapne pehle dabaya tha."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To put them before it instead, tap the plus [[icon:add]] on its left.",
+        "hi": "उसके पहले डालने के लिए, उसकी बाईं तरफ़ वाला प्लस [[icon:add]] दबाइए।",
+        "hi-Latn": "Uske pehle daalne ke liye, uski left side wala plus [[icon:add]] dabaiye."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "add-at-the-end",
+      "title": {
+        "en": "Add them at the end",
+        "hi": "आख़िर में जोड़िए",
+        "hi-Latn": "Aakhir me jodiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the empty space below the rows, so that no photo or video has a border.",
+            "hi": "पंक्तियों के नीचे की ख़ाली जगह दबाइए, ताकि किसी फ़ोटो या वीडियो पर किनारा न रहे।",
+            "hi-Latn": "Rows ke neeche ki khaali jagah dabaiye, taaki kisi photo ya video par kinaara na rahe."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, on the left, tap [[bar_add_media]] [[icon:add]].",
+            "hi": "नीचे, बाईं तरफ़, [[bar_add_media]] [[icon:add]] दबाइए।",
+            "hi-Latn": "Neeche, left side me, [[bar_add_media]] [[icon:add]] dabaiye."
+          },
+          "result": {
+            "en": "Your phone's gallery opens.",
+            "hi": "आपके फ़ोन की गैलरी खुलेगी।",
+            "hi-Latn": "Aapke phone ki gallery khulegi."
+          },
+          "image": "add-photos-end"
+        },
+        {
+          "text": {
+            "en": "Tap each photo and video you want, then the button at the bottom that adds them.",
+            "hi": "जो-जो फ़ोटो और वीडियो चाहिए, उन्हें दबाइए, फिर नीचे वाला जोड़ने का बटन।",
+            "hi-Latn": "Jo-jo photos aur videos chahiye, unhe dabaiye, phir neeche wala add karne ka button."
+          },
+          "result": {
+            "en": "They come at the end of your video.",
+            "hi": "वे आपके वीडियो के आख़िर में आ जाएँगे।",
+            "hi-Latn": "Woh aapke video ke aakhir me aa jaayenge."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "In the same box you can also add a text card or a colour card: see “Add a text card or a colour card”.",
+        "hi": "इसी डिब्बे से आप लिखावट वाला या रंग वाला कार्ड भी जोड़ सकते हैं: “लिखावट वाला कार्ड या रंग वाला कार्ड जोड़िए” देखिए।",
+        "hi-Latn": "Isi dabbe se aap text card ya colour card bhi jod sakte hain: “Text card ya colour card jodiye” dekhiye."
+      }
+    }
+  ]
+}

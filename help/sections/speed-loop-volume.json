@@ -1,0 +1,173 @@
+{
+  "id": "speed-loop-volume",
+  "title": {
+    "en": "Make a video faster, slower, louder, or play it again",
+    "hi": "वीडियो तेज़, धीमा, ज़ोर से, या दोबारा चलाइए",
+    "hi-Latn": "Video tez, dheema, zor se, ya dobara chalaiye"
+  },
+  "summary": {
+    "en": "Each video in your video has its own speed, its own loudness and how many times it plays.",
+    "hi": "आपके वीडियो में हर वीडियो की अपनी रफ़्तार, अपनी आवाज़ और कितनी बार चले, यह अलग से तय होता है।",
+    "hi-Latn": "Aapke video me har video ki apni speed, apni awaaz aur kitni baar chale, yeh alag se tay hota hai."
+  },
+  "keywords": {
+    "en": "speed fast slow motion volume loud quiet mute loop repeat again",
+    "hi": "रफ़्तार तेज़ धीमा आवाज़ ज़ोर धीरे बंद दोहराना दोबारा",
+    "hi-Latn": "speed tez dheema awaaz volume mute loop dobara dohrana"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the video.",
+            "hi": "वीडियो दबाइए।",
+            "hi-Latn": "Video dabaiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, and the buttons at the bottom are now for this video.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और नीचे के बटन अब इसी वीडियो के लिए हैं।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur neeche ke buttons ab isi video ke liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the buttons at the bottom and slide them to the left, until you see [[action_volume]], [[action_speed]] and [[action_loop]].",
+            "hi": "नीचे के बटनों पर उँगली रखिए और उन्हें बाईं तरफ़ खिसकाइए, जब तक [[action_volume]], [[action_speed]] और [[action_loop]] न दिखें।",
+            "hi-Latn": "Neeche ke buttons par ungli rakhiye aur unhe left side ko khiskaiye, jab tak [[action_volume]], [[action_speed]] aur [[action_loop]] na dikhein."
+          },
+          "image": "speed-loop-volume-bar"
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "faster-or-slower",
+      "title": {
+        "en": "Faster or slower",
+        "hi": "तेज़ या धीमा",
+        "hi-Latn": "Tez ya dheema"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap [[action_speed]].",
+            "hi": "[[action_speed]] दबाइए।",
+            "hi-Latn": "[[action_speed]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens with six speeds. 1× is the speed it was filmed at, and it has a coloured background.",
+            "hi": "छह रफ़्तार वाला एक डिब्बा खुलेगा। 1× वह रफ़्तार है जिस पर वीडियो बना था, उसके पीछे रंग भरा है।",
+            "hi-Latn": "Chhe speed wala ek dabba khulega. 1× woh speed hai jis par video bana tha, uske peeche rang bhara hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap a speed. 2× plays twice as fast, so the video takes half as long. 0.5× plays at half speed, slow motion, and takes twice as long.",
+            "hi": "कोई रफ़्तार दबाइए। 2× दोगुनी तेज़ चलाता है, तो वीडियो आधे समय में ख़त्म होता है। 0.5× आधी रफ़्तार से, धीरे-धीरे चलाता है, और दोगुना समय लेता है।",
+            "hi-Latn": "Koi speed dabaiye. 2× dugni tez chalata hai, toh video aadhe time me khatam hota hai. 0.5× aadhi speed se, dheere-dheere chalata hai, aur dugna time leta hai."
+          },
+          "image": "speed-loop-volume-speed"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]].",
+            "hi": "[[action_done]] दबाइए।",
+            "hi-Latn": "[[action_done]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "play-again",
+      "title": {
+        "en": "Play it more than once",
+        "hi": "एक से ज़्यादा बार चलाइए",
+        "hi-Latn": "Ek se zyada baar chalaiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap [[action_loop]].",
+            "hi": "[[action_loop]] दबाइए।",
+            "hi-Latn": "[[action_loop]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[loop_title]].",
+            "hi": "एक डिब्बा खुलेगा: [[loop_title]]।",
+            "hi-Latn": "Ek dabba khulega: [[loop_title]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the plus on the right, [[loop_more]], once for each extra time. The minus on the left, [[loop_fewer]], takes one away.",
+            "hi": "हर एक और बार के लिए दाईं तरफ़ का प्लस, [[loop_more]], एक बार दबाइए। बाईं तरफ़ का माइनस, [[loop_fewer]], एक बार कम करता है।",
+            "hi-Latn": "Har ek aur baar ke liye right side ka plus, [[loop_more]], ek baar dabaiye. Left side ka minus, [[loop_fewer]], ek baar kam karta hai."
+          },
+          "result": {
+            "en": "The words in the middle say how many times it plays. It can play up to 20 times.",
+            "hi": "बीच में लिखा है कि वह कितनी बार चलेगा। वह 20 बार तक चल सकता है।",
+            "hi-Latn": "Beech me likha hai ki woh kitni baar chalega. Woh 20 baar tak chal sakta hai."
+          },
+          "image": "speed-loop-volume-loop"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]].",
+            "hi": "[[action_done]] दबाइए।",
+            "hi-Latn": "[[action_done]] dabaiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "louder-or-softer",
+      "title": {
+        "en": "Louder or softer",
+        "hi": "ज़्यादा या कम आवाज़",
+        "hi-Latn": "Zyada ya kam awaaz"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap [[action_volume]].",
+            "hi": "[[action_volume]] दबाइए।",
+            "hi-Latn": "[[action_volume]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[volume_title]]. 100% is the sound as it was recorded.",
+            "hi": "एक डिब्बा खुलेगा: [[volume_title]]। 100% का मतलब वैसी आवाज़ जैसी रिकॉर्ड हुई थी।",
+            "hi-Latn": "Ek dabba khulega: [[volume_title]]. 100% ka matlab waisi awaaz jaisi record hui thi."
+          }
+        },
+        {
+          "text": {
+            "en": "Slide the mark on the line to the right for louder, up to 200%, or to the left for softer. To take its sound away, tap [[volume_mute]].",
+            "hi": "ज़्यादा आवाज़ के लिए लकीर पर निशान को दाईं तरफ़ खिसकाइए, 200% तक, या कम के लिए बाईं तरफ़। आवाज़ पूरी हटाने के लिए [[volume_mute]] दबाइए।",
+            "hi-Latn": "Zyada awaaz ke liye lakeer par nishaan ko right side ko khiskaiye, 200% tak, ya kam ke liye left side ko. Awaaz poori hatane ke liye [[volume_mute]] dabaiye."
+          },
+          "image": "speed-loop-volume-volume"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]]. [[action_cancel]] keeps the sound as it was.",
+            "hi": "[[action_done]] दबाइए। [[action_cancel]] से आवाज़ जैसी थी वैसी रहती है।",
+            "hi-Latn": "[[action_done]] dabaiye. [[action_cancel]] se awaaz jaisi thi waisi rehti hai."
+          }
+        }
+      ]
+    }
+  ]
+}

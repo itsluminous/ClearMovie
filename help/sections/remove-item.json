@@ -1,0 +1,92 @@
+{
+  "id": "remove-item",
+  "title": {
+    "en": "Take out a photo or video",
+    "hi": "कोई फ़ोटो या वीडियो निकालिए",
+    "hi-Latn": "Koi photo ya video nikaliye"
+  },
+  "summary": {
+    "en": "Take a photo or video out of this video. It stays in your phone's gallery, and you can bring it back straight away.",
+    "hi": "किसी फ़ोटो या वीडियो को इस वीडियो से निकालिए। वह आपके फ़ोन की गैलरी में रहता है, और आप उसे तुरंत वापस ला सकते हैं।",
+    "hi-Latn": "Kisi photo ya video ko is video se nikaliye. Woh aapke phone ki gallery me rehta hai, aur aap use turant wapas la sakte hain."
+  },
+  "keywords": {
+    "en": "delete remove take out cut away",
+    "hi": "हटाना निकालना डिलीट",
+    "hi-Latn": "delete hatana nikalna remove"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the photo or video you want to take out.",
+            "hi": "जो फ़ोटो या वीडियो निकालना है, उसे दबाइए।",
+            "hi-Latn": "Jo photo ya video nikalna hai, use dabaiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the buttons at the bottom and slide them to the left, until you reach the end.",
+            "hi": "नीचे के बटनों पर उँगली रखिए और उन्हें बाईं तरफ़ खिसकाइए, जब तक आख़िर न आ जाए।",
+            "hi-Latn": "Neeche ke buttons par ungli rakhiye aur unhe left side ko khiskaiye, jab tak aakhir na aa jaaye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[bar_delete]] [[icon:delete]], the last button.",
+            "hi": "आख़िरी बटन [[bar_delete]] [[icon:delete]] दबाइए।",
+            "hi-Latn": "Aakhri button [[bar_delete]] [[icon:delete]] dabaiye."
+          },
+          "result": {
+            "en": "It is gone from the row. At the bottom, [[editor_deleted]] shows for a few seconds, with [[action_undo]].",
+            "hi": "वह पंक्ति से हट जाएगा। नीचे कुछ सेकंड के लिए [[editor_deleted]] दिखेगा, साथ में [[action_undo]]।",
+            "hi-Latn": "Woh row se hat jaayega. Neeche kuch second ke liye [[editor_deleted]] dikhega, saath me [[action_undo]]."
+          },
+          "image": "remove-item-delete"
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "bring-it-back",
+      "title": {
+        "en": "Bring it back",
+        "hi": "उसे वापस लाइए",
+        "hi-Latn": "Use wapas laaiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "While [[editor_deleted]] shows at the bottom, tap [[action_undo]] in it.",
+            "hi": "जब तक नीचे [[editor_deleted]] दिख रहा है, उसमें [[action_undo]] दबाइए।",
+            "hi-Latn": "Jab tak neeche [[editor_deleted]] dikh raha hai, usme [[action_undo]] dabaiye."
+          },
+          "result": {
+            "en": "The photo or video is back in its place.",
+            "hi": "फ़ोटो या वीडियो अपनी जगह वापस आ जाएगा।",
+            "hi-Latn": "Photo ya video apni jagah wapas aa jaayega."
+          },
+          "image": "remove-item-undo"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Missed it? The undo arrow [[icon:undo]] at the top right brings it back too: see “Undo a mistake”.",
+        "hi": "संदेश चला गया? ऊपर दाईं तरफ़ का वापस लेने वाला तीर [[icon:undo]] भी उसे वापस लाता है: “ग़लती वापस लीजिए” देखिए।",
+        "hi-Latn": "Message chala gaya? Upar right side me undo wala teer [[icon:undo]] bhi use wapas laata hai: “Galti wapas lijiye” dekhiye."
+      }
+    }
+  ]
+}

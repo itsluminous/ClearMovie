@@ -1,0 +1,29 @@
+{
+  "source": "arrange-photo",
+  "display": "detail",
+  "alt": {
+    "en": "A photo's buttons. [[action_duration]], the first, is ringed, with the number 2.",
+    "hi": "फ़ोटो के बटन। पहले बटन [[action_duration]] पर घेरा है, साथ में नंबर 2।",
+    "hi-Latn": "Photo ke buttons. Pehle button [[action_duration]] par ghera hai, saath me number 2."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "action_duration"
+      },
+      "box": true,
+      "side": "above"
+    }
+  ],
+  "crop": {
+    "top": 0.8,
+    "bottom": 0.98
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "91023ce9a48cbad0"
+  }
+}

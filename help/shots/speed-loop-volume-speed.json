@@ -1,0 +1,20 @@
+{
+  "source": "arrange-speed",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[speed_title]] with six speeds, from 0.25× to 4×. 1× has a coloured background because it is in use.",
+    "hi": "डिब्बा [[speed_title]], 0.25× से 4× तक छह रफ़्तार के साथ। 1× के पीछे रंग भरा है क्योंकि वही लगा है।",
+    "hi-Latn": "Dabba [[speed_title]], 0.25× se 4× tak chhe speed ke saath. 1× ke peeche rang bhara hai kyunki wahi laga hai."
+  },
+  "marks": [],
+  "crop": {
+    "top": 0.75,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "3e01126b48fc784c"
+  }
+}

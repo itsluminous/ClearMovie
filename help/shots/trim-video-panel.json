@@ -1,0 +1,28 @@
+{
+  "source": "arrange-trim",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[trim_title]]: a picture from the video, when it starts and ends, and a line with a mark at each end. [[action_done]] is ringed, with the number 5.",
+    "hi": "डिब्बा [[trim_title]]: वीडियो की एक तस्वीर, वह कब शुरू और ख़त्म होता है, और दोनों सिरों पर निशान वाली एक लकीर। [[action_done]] पर घेरा है, साथ में नंबर 5।",
+    "hi-Latn": "Dabba [[trim_title]]: video ki ek tasveer, woh kab shuru aur khatam hota hai, aur dono siron par nishaan wali ek lakeer. [[action_done]] par ghera hai, saath me number 5."
+  },
+  "marks": [
+    {
+      "n": 5,
+      "target": {
+        "string": "action_done"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.7,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "c179be523269d4cd"
+  }
+}

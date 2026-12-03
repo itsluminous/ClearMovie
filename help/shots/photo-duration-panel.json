@@ -1,0 +1,44 @@
+{
+  "source": "arrange-duration",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[duration_title]], showing 0:03.0. The minus, the plus and [[action_done]] are ringed.",
+    "hi": "डिब्बा [[duration_title]], 0:03.0 दिखाता हुआ। माइनस, प्लस और [[action_done]] पर घेरे हैं।",
+    "hi-Latn": "Dabba [[duration_title]], 0:03.0 dikhata hua. Minus, plus aur [[action_done]] par ghere hain."
+  },
+  "marks": [
+    {
+      "n": 3,
+      "target": {
+        "string": "duration_longer"
+      },
+      "box": true,
+      "side": "none"
+    },
+    {
+      "target": {
+        "string": "duration_shorter"
+      },
+      "box": true,
+      "side": "none"
+    },
+    {
+      "n": 4,
+      "target": {
+        "string": "action_done"
+      },
+      "box": true,
+      "side": "none"
+    }
+  ],
+  "crop": {
+    "top": 0.76,
+    "bottom": 1.0
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "e272581cdfddfb51"
+  }
+}

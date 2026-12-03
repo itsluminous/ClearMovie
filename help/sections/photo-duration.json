@@ -1,0 +1,86 @@
+{
+  "id": "photo-duration",
+  "title": {
+    "en": "Show a photo for longer or shorter",
+    "hi": "फ़ोटो को ज़्यादा या कम देर दिखाइए",
+    "hi-Latn": "Photo ko zyada ya kam der dikhaiye"
+  },
+  "summary": {
+    "en": "Each photo shows for a few seconds. Give a favourite photo more time, or move faster past others.",
+    "hi": "हर फ़ोटो कुछ सेकंड दिखती है। पसंद की फ़ोटो को ज़्यादा समय दीजिए, या बाकी को जल्दी आगे बढ़ाइए।",
+    "hi-Latn": "Har photo kuch second dikhti hai. Pasand ki photo ko zyada time dijiye, ya baaki ko jaldi aage badhaiye."
+  },
+  "keywords": {
+    "en": "duration length seconds longer shorter how long photo time",
+    "hi": "कितनी देर समय सेकंड लंबा छोटा फ़ोटो",
+    "hi-Latn": "kitni der duration time second lamba chhota photo"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the photo.",
+            "hi": "फ़ोटो दबाइए।",
+            "hi-Latn": "Photo dabaiye."
+          },
+          "result": {
+            "en": "It gets a thick coloured border, and the buttons at the bottom are now for this photo.",
+            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और नीचे के बटन अब इसी फ़ोटो के लिए हैं।",
+            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur neeche ke buttons ab isi photo ke liye hain."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap the first button, [[action_duration]].",
+            "hi": "नीचे पहला बटन, [[action_duration]], दबाइए।",
+            "hi-Latn": "Neeche pehla button, [[action_duration]], dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[duration_title]]. It shows how long the photo shows now: 0:03.0 is 3 seconds.",
+            "hi": "एक डिब्बा खुलेगा: [[duration_title]]। उसमें लिखा है कि फ़ोटो अभी कितनी देर दिखती है: 0:03.0 का मतलब 3 सेकंड।",
+            "hi-Latn": "Ek dabba khulega: [[duration_title]]. Usme likha hai ki photo abhi kitni der dikhti hai: 0:03.0 ka matlab 3 second."
+          },
+          "image": "photo-duration-button"
+        },
+        {
+          "text": {
+            "en": "Tap the plus on the right, [[duration_longer]], to show it for longer, or the minus on the left, [[duration_shorter]], to show it for less. Each tap is half a second.",
+            "hi": "ज़्यादा देर दिखाने के लिए दाईं तरफ़ का प्लस, [[duration_longer]], दबाइए, या कम देर के लिए बाईं तरफ़ का माइनस, [[duration_shorter]]। हर बार दबाने पर आधा सेकंड बदलता है।",
+            "hi-Latn": "Zyada der dikhane ke liye right side ka plus, [[duration_longer]], dabaiye, ya kam der ke liye left side ka minus, [[duration_shorter]]. Har baar dabane par aadha second badalta hai."
+          },
+          "image": "photo-duration-panel"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]].",
+            "hi": "[[action_done]] दबाइए।",
+            "hi-Latn": "[[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "The photo now shows for the time you chose, and it gets wider or narrower in the row.",
+            "hi": "अब फ़ोटो उतनी देर दिखेगी जितनी आपने चुनी, और पंक्ति में चौड़ी या पतली हो जाएगी।",
+            "hi-Latn": "Ab photo utni der dikhegi jitni aapne chuni, aur row me chaudi ya patli ho jaayegi."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "You can also slide the upright mark along the line in the box. The shortest is half a second. [[action_cancel]] closes the box and keeps the photo as it was.",
+        "hi": "आप डिब्बे की लकीर पर खड़े निशान को भी खिसका सकते हैं। सबसे कम आधा सेकंड है। [[action_cancel]] डिब्बा बंद कर देता है और फ़ोटो जैसी थी वैसी रहती है।",
+        "hi-Latn": "Aap dabbe ki lakeer par khade nishaan ko bhi khiska sakte hain. Sabse kam aadha second hai. [[action_cancel]] dabba band kar deta hai aur photo jaisi thi waisi rehti hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Another way: a chosen photo has a short white bar inside each end. Put your finger on one and slide it to make the photo longer or shorter. A text card or colour card works the same way.",
+        "hi": "एक और तरीका: चुनी हुई फ़ोटो के दोनों सिरों के अंदर एक छोटी सफ़ेद पट्टी होती है। उस पर उँगली रखकर खिसकाइए, तो फ़ोटो लंबी या छोटी होगी। लिखावट वाला कार्ड और रंग वाला कार्ड भी ऐसे ही चलते हैं।",
+        "hi-Latn": "Ek aur tareeka: chuni hui photo ke dono siron ke andar ek chhoti safed patti hoti hai. Us par ungli rakh kar khiskaiye, toh photo lambi ya chhoti hogi. Text card aur colour card bhi aise hi chalte hain."
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "source": "arrange-undone",
+  "display": "detail",
+  "alt": {
+    "en": "The rows after [[zoom_fit_all]]: the times from 0:00 to 0:25 above, and all six photos, videos and the card in one row.",
+    "hi": "[[zoom_fit_all]] के बाद पंक्तियाँ: ऊपर 0:00 से 0:25 तक का समय, और सभी छह फ़ोटो, वीडियो और कार्ड एक पंक्ति में।",
+    "hi-Latn": "[[zoom_fit_all]] ke baad rows: upar 0:00 se 0:25 tak ka time, aur saari chhe photos, videos aur card ek row me."
+  },
+  "marks": [],
+  "crop": {
+    "top": 0.4,
+    "bottom": 0.6
+  },
+  "takenFrom": {
+    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
+    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
+    "taken": "2026-12-03T09:24Z",
+    "inputs": "f76efaeb1295cb78"
+  }
+}
