@@ -74,9 +74,9 @@
     {
       "type": "note",
       "text": {
-        "en": "If the box says [[export_restarted]], Android paused ClearMovie while it saved. Nothing is wrong: it carries on by itself, and takes a little longer.",
-        "hi": "अगर डिब्बे में लिखा हो: [[export_restarted]], तो Android ने सेव होते समय ClearMovie को थोड़ी देर रोका था। कोई गड़बड़ नहीं है: यह अपने आप चलता रहेगा, बस थोड़ा ज़्यादा समय लेगा।",
-        "hi-Latn": "Agar dabbe me likha ho: [[export_restarted]], toh Android ne save hote samay ClearMovie ko thodi der roka tha. Koi gadbad nahi hai: yeh apne aap chalta rahega, bas thoda zyada time lega."
+        "en": "If the box says [[export_restarted]], the phone stopped ClearMovie for a moment while it saved. Saving started again from the beginning by itself, so it takes longer. You don't need to do anything.",
+        "hi": "अगर डिब्बे में लिखा हो: [[export_restarted]], तो सेव होते समय फ़ोन ने ClearMovie को थोड़ी देर रोका था। सेव होना अपने आप शुरू से फिर चालू हुआ, इसलिए ज़्यादा समय लगेगा। आपको कुछ नहीं करना है।",
+        "hi-Latn": "Agar dabbe me likha ho: [[export_restarted]], toh save hote samay phone ne ClearMovie ko thodi der roka tha. Save hona apne aap shuru se phir chalu hua, isliye zyada time lagega. Aapko kuch nahi karna hai."
       }
     },
     {
@@ -93,9 +93,9 @@
       "steps": [
         {
           "text": {
-            "en": "If you tap [[editor_export]] in one video while another is still saving, ClearMovie says [[export_other_running_title]].",
-            "hi": "अगर एक वीडियो सेव हो रहा हो और आप दूसरे वीडियो में [[editor_export]] दबाएँ, तो ClearMovie बताएगा: [[export_other_running_title]]।",
-            "hi-Latn": "Agar ek video save ho raha ho aur aap doosre video me [[editor_export]] dabayein, toh ClearMovie batayega: [[export_other_running_title]]."
+            "en": "If you tap [[editor_export]] [[icon:export]] below the big picture in one video while another is still saving, ClearMovie says [[export_other_running_title]].",
+            "hi": "अगर एक वीडियो सेव हो रहा हो और आप दूसरे वीडियो में बड़ी तस्वीर के नीचे [[editor_export]] [[icon:export]] दबाएँ, तो ClearMovie बताएगा: [[export_other_running_title]]।",
+            "hi-Latn": "Agar ek video save ho raha ho aur aap doosre video me badi tasveer ke neeche [[editor_export]] [[icon:export]] dabayein, toh ClearMovie batayega: [[export_other_running_title]]."
           },
           "image": "stop-saving-other"
         },

@@ -23,12 +23,12 @@
           "text": {
             "en": "If you tapped [[\"Don't allow\"]] when Android asked, nothing was recorded. Tap [[record_voice]] once more, from the plus [[icon:add]] at the right end of the voice row.",
             "hi": "अगर Android के पूछने पर आपने [[\"Don't allow\"]] दबाया था, तो कुछ रिकॉर्ड नहीं हुआ। आवाज़ वाली पंक्ति के दाएँ सिरे के प्लस [[icon:add]] से एक बार और [[record_voice]] दबाइए।",
-            "hi-Latn": "Agar Android ke poochne par aapne [[\"Don't allow\"]] dabaya tha, toh kuch record nahi hua. Voice wali line ke right side ke plus [[icon:add]] se ek baar aur [[record_voice]] dabaiye."
+            "hi-Latn": "Agar Android ke poochne par aapne [[\"Don't allow\"]] dabaya tha, toh kuch record nahi hua. Voice wali row ke right side ke sire ke plus [[icon:add]] se ek baar aur [[record_voice]] dabaiye."
           },
           "result": {
-            "en": "ClearMovie asks [[mic_title]]",
-            "hi": "ClearMovie पूछेगा: [[mic_title]]",
-            "hi-Latn": "ClearMovie poochega: [[mic_title]]"
+            "en": "ClearMovie asks [[mic_title]] If [[settings_voice_change]] is on, a box asks for a language and a voice first: tap [[action_continue]] there.",
+            "hi": "ClearMovie पूछेगा: [[mic_title]] अगर [[settings_voice_change]] चालू है, तो पहले एक डिब्बा भाषा और आवाज़ पूछेगा: वहाँ [[action_continue]] दबाइए।",
+            "hi-Latn": "ClearMovie poochega: [[mic_title]] Agar [[settings_voice_change]] chalu hai, toh pehle ek dabba bhasha aur awaaz poochega: wahan [[action_continue]] dabaiye."
           }
         },
         {
@@ -105,9 +105,16 @@
         },
         {
           "text": {
-            "en": "Tap the back arrow [[icon:back]] at the top left until ClearMovie shows again. Then tap [[record_voice]] once more.",
-            "hi": "ऊपर बाईं तरफ़ पीछे जाने वाला तीर [[icon:back]] तब तक दबाइए जब तक ClearMovie फिर से न दिखे। फिर एक बार और [[record_voice]] दबाइए।",
-            "hi-Latn": "Upar left side me peeche jaane wala teer [[icon:back]] tab tak dabaiye jab tak ClearMovie phir se na dikhe. Phir ek baar aur [[record_voice]] dabaiye."
+            "en": "Tap the back arrow [[icon:back]] at the top left until ClearMovie shows again.",
+            "hi": "ऊपर बाईं तरफ़ पीछे जाने वाला तीर [[icon:back]] तब तक दबाइए जब तक ClearMovie फिर से न दिखे।",
+            "hi-Latn": "Upar left side me peeche jaane wala teer [[icon:back]] tab tak dabaiye jab tak ClearMovie phir se na dikhe."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the plus [[icon:add]] at the right end of the voice row, then [[record_voice]].",
+            "hi": "आवाज़ वाली पंक्ति के दाएँ सिरे पर प्लस [[icon:add]] दबाइए, फिर [[record_voice]]।",
+            "hi-Latn": "Voice wali row ke right side ke sire par plus [[icon:add]] dabaiye, phir [[record_voice]]."
           },
           "result": {
             "en": "The countdown starts at once.",

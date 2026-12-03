@@ -29,26 +29,53 @@
       "steps": [
         {
           "text": {
-            "en": "Tap [[other_app_record_action]] first, then play the sound in the other app. Stop only after the sound has finished.",
-            "hi": "पहले [[other_app_record_action]] दबाइए, फिर दूसरे ऐप में आवाज़ चलाइए। आवाज़ ख़त्म होने के बाद ही रोकिए।",
-            "hi-Latn": "Pehle [[other_app_record_action]] dabaiye, phir doosre app me awaaz chalaiye. Awaaz khatam hone ke baad hi rokiye."
+            "en": "Open the other app and check that its sound is on: you should hear it from the phone when it plays.",
+            "hi": "दूसरा ऐप खोलिए और देखिए कि उसकी आवाज़ चालू है: चलाने पर फ़ोन से आवाज़ सुनाई देनी चाहिए।",
+            "hi-Latn": "Doosra app kholiye aur dekhiye ki uski awaaz chalu hai: chalane par phone se awaaz sunai deni chahiye."
           }
         },
         {
           "text": {
-            "en": "Check that the other app is not muted, and that you can hear its sound on the phone while it records.",
-            "hi": "देखिए कि दूसरे ऐप में आवाज़ बंद (म्यूट) न हो, और रिकॉर्ड होते समय फ़ोन पर उसकी आवाज़ सुनाई दे।",
-            "hi-Latn": "Dekhiye ki doosre app me awaaz band (mute) na ho, aur record hote samay phone par uski awaaz sunai de."
+            "en": "Tap [[other_app_record_action]] on the small button.",
+            "hi": "छोटे बटन पर [[other_app_record_action]] दबाइए।",
+            "hi-Latn": "Chhote button par [[other_app_record_action]] dabaiye."
+          },
+          "result": {
+            "en": "The button turns red.",
+            "hi": "बटन लाल हो जाएगा।",
+            "hi-Latn": "Button laal ho jaayega."
           }
         },
         {
           "text": {
-            "en": "Try once more. If nothing is heard again, that app does not let other apps record it. Play the same sound in another app, for example the web browser, and record it from there.",
-            "hi": "एक बार और कोशिश कीजिए। अगर फिर भी कुछ सुनाई न दे, तो वह ऐप दूसरे ऐप को अपनी आवाज़ रिकॉर्ड नहीं करने देता। वही आवाज़ किसी दूसरे ऐप में चलाइए, जैसे वेब ब्राउज़र में, और वहाँ से रिकॉर्ड कीजिए।",
-            "hi-Latn": "Ek baar aur koshish kariye. Agar phir bhi kuch sunai na de, toh woh app doosre apps ko apni awaaz record nahi karne deta. Wahi awaaz kisi doosre app me chalaiye, jaise web browser me, aur wahan se record kariye."
+            "en": "Play the sound in the other app, and let it play while the button is red.",
+            "hi": "दूसरे ऐप में आवाज़ चलाइए, और बटन लाल रहने तक उसे चलने दीजिए।",
+            "hi-Latn": "Doosre app me awaaz chalaiye, aur button laal rehne tak use chalne dijiye."
+          }
+        },
+        {
+          "text": {
+            "en": "When the sound has played, tap the red button to stop.",
+            "hi": "आवाज़ चल जाने के बाद रोकने के लिए लाल बटन दबाइए।",
+            "hi-Latn": "Awaaz chal jaane ke baad rokne ke liye laal button dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "If nothing is heard again, that app may not let other apps record it. Play the same sound in another app, for example the web browser, and record it from there.",
+            "hi": "अगर फिर भी कुछ सुनाई न दे, तो शायद वह ऐप दूसरे ऐप को अपनी आवाज़ रिकॉर्ड नहीं करने देता। वही आवाज़ किसी दूसरे ऐप में चलाइए, जैसे वेब ब्राउज़र में, और वहाँ से रिकॉर्ड कीजिए।",
+            "hi-Latn": "Agar phir bhi kuch sunai na de, toh shayad woh app doosre apps ko apni awaaz record nahi karne deta. Wahi awaaz kisi doosre app me chalaiye, jaise web browser me, aur wahan se record kariye."
           }
         }
       ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "The notification says [[other_app_ready_text]] Either way works, as long as the sound plays while the button is red. Tapping first keeps the start of the sound.",
+        "hi": "नोटिफ़िकेशन में लिखा होता है: [[other_app_ready_text]] दोनों तरह से चलता है, बस बटन लाल रहते समय आवाज़ चलनी चाहिए। पहले दबाने से आवाज़ की शुरुआत भी रिकॉर्ड हो जाती है।",
+        "hi-Latn": "Notification me likha hota hai: [[other_app_ready_text]] Dono tarah se chalta hai, bas button laal rehte samay awaaz chalni chahiye. Pehle dabane se awaaz ki shuruaat bhi record ho jaati hai."
+      }
     },
     {
       "type": "note",

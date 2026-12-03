@@ -45,6 +45,7 @@ import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.data.media.MediaPermissions
 import com.itsluminous.clearmovie.data.preset.SlotStatus
 import com.itsluminous.clearmovie.domain.export.ExportQuality
+import com.itsluminous.clearmovie.domain.model.AppSettings
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.PhotoClip
@@ -83,6 +84,7 @@ import com.itsluminous.clearmovie.ui.settings.SETTINGS_CRASH_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_LIST_TAG
 import com.itsluminous.clearmovie.ui.settings.SETTINGS_VERSION_TAG
 import com.itsluminous.clearmovie.ui.theme.ClearMovieTheme
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assume.assumeTrue
@@ -99,13 +101,16 @@ import java.io.File
  * after ClearMovie stopped; Settings after a crash; a preset whose frame file is gone,
  * on its banner, Save, repair screen and Home card; and Stop saving's question.
  *
- * Runs only when asked, as UxTour does: `-e uxtour <config>` names the folder the
- * pictures go to (`files/ux/<config>/`). scripts/help-shots.sh runs it with
+ * Runs only when asked, as UxTour does (`-e uxtour <config>` names the folder the
+ * pictures go to, `files/ux/<config>/`), and only on an emulator, because it deletes the
+ * app's videos as the other help tours do. scripts/help-shots.sh runs it with
  * `UX_TESTS="help.SaveTroubleShots#tour UxTour#stateless"`, first, right after
  * scripts/ux-screens.sh has cleared the app's data, so the microphone has never been
- * allowed. Test fixtures only. Everything it changes on the emulator is put back at the
- * end: the microphone's "don't ask again" flag, the kept crash, the videos and the
- * fixtures it put in the gallery (the bound preset goes with the next data clear).
+ * allowed. Test fixtures only. At the end it puts back the microphone's "don't ask
+ * again" flag as it found it, Change voice, the theme and the wallpaper colours, binds
+ * the preset's frame again, and removes its stand-in crash (a crash already kept is left
+ * alone, and the crash picture is then not taken), its videos and the fixtures it put in
+ * the gallery.
  */
 @UnstableApi
 @RunWith(AndroidJUnit4::class)
@@ -122,6 +127,9 @@ class SaveTroubleShots {
     private val only: Set<String>? = args.getString("uxonly")?.split(',')?.toSet()
     private val manifest = mutableListOf<String>()
     private var micFlagSet = false
+    private var settingsBefore: AppSettings? = null
+    private var voiceChangeBefore: Boolean? = null
+    private var crashStaged = false
     private lateinit var out: File
 
     private fun s(id: Int) = context.getString(id)
@@ -133,8 +141,19 @@ class SaveTroubleShots {
         try {
             runCatching { File(out, "manifest.txt").appendText(manifest.joinToString("\n", postfix = "\n")) }
             if (micFlagSet) runCatching { shell("pm clear-permission-flags ${context.packageName} $MIC user-fixed") }
-            runCatching { app.crashLog.clear() }
-            runCatching { app.crashLog.takeCrashMark() }
+            if (crashStaged) {
+                runCatching { app.crashLog.clear() }
+                runCatching { app.crashLog.takeCrashMark() }
+            }
+            runCatching {
+                runBlocking {
+                    settingsBefore?.let {
+                        app.settingsRepository.setThemeMode(it.themeMode)
+                        app.settingsRepository.setDynamicColor(it.dynamicColor)
+                    }
+                    voiceChangeBefore?.let { app.voiceChange.set(it) }
+                }
+            }
         } finally {
             h.cleanUp()
         }
@@ -253,8 +272,14 @@ class SaveTroubleShots {
     @Test
     fun tour() {
         assumeTrue("the help's pictures are taken only when asked", config != null)
+        // It deletes the app's videos and changes its settings: never on a real phone.
+        assumeTrue("the help's pictures are taken on an emulator only", ExportHarness.isEmulator())
         out = File(checkNotNull(context.getExternalFilesDir(null)), "ux/$config").apply { mkdirs() }
         MediaPermissions.toRequest(Build.VERSION.SDK_INT).forEach { automation.grantRuntimePermission(context.packageName, it) }
+        runBlocking {
+            settingsBefore = app.settingsRepository.settings.first()
+            voiceChangeBefore = app.voiceChange.on.first()
+        }
         runBlocking {
             app.settingsRepository.setMediaAccessAsked()
             app.settingsRepository.setThemeMode(ThemeMode.SYSTEM)
@@ -264,7 +289,6 @@ class SaveTroubleShots {
             app.projectRepository.close()
             app.projectRepository.projectList().forEach { app.projectRepository.delete(it.id) }
         }
-        app.crashLog.clear()
         missingPhoto()
         broughtBackAndMicrophone()
         afterCrash()
@@ -306,7 +330,12 @@ class SaveTroubleShots {
         runBlocking { app.projectRepository.flush() }
         // Android will not ask about the microphone again (as after "Don't allow" twice).
         val micAllowed = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        if (!micAllowed) {
+        // Only a flag this tour sets is cleared again: one the phone already had stays.
+        val alreadyFixed =
+            shell("dumpsys package ${context.packageName}")
+                .lineSequence()
+                .any { it.contains("$MIC:") && it.contains("USER_FIXED") }
+        if (!micAllowed && !alreadyFixed) {
             shell("pm set-permission-flags ${context.packageName} $MIC user-fixed")
             micFlagSet = true
         }
@@ -338,9 +367,15 @@ class SaveTroubleShots {
 
     /** ClearMovie crashed last time: it starts at Home, and Settings offers the crash details. */
     private fun afterCrash() {
-        app.crashLog.record(Thread.currentThread(), IllegalStateException("A help picture's stand-in: not a real crash"))
+        // A crash already kept is someone's real report: leave it, and take no picture.
+        val kept = app.crashLog.last() != null || app.crashLog.crashedLastTime()
+        if (!kept) {
+            app.crashLog.record(Thread.currentThread(), IllegalStateException("A help picture's stand-in: not a real crash"))
+            crashStaged = true
+        }
         ActivityScenario.launch(MainActivity::class.java).use {
             state("trouble-crash-settings", "Settings after a crash: About with Share crash details") {
+                check(!kept) { "a crash is already kept on this device: it is left as it is" }
                 compose.waitUntil(LAUNCH_TIMEOUT_MS) { exists(hasTestTag(HOME_LIST_TAG)) }
                 compose.onNode(hasContentDescription(s(R.string.action_settings))).performClick()
                 waitFor(hasTestTag(SETTINGS_LIST_TAG))
@@ -350,7 +385,11 @@ class SaveTroubleShots {
                 compose.onNodeWithTag(SETTINGS_VERSION_TAG).performScrollTo()
             }
         }
-        app.crashLog.clear()
+        if (crashStaged) {
+            app.crashLog.clear()
+            app.crashLog.takeCrashMark()
+            crashStaged = false
+        }
     }
 
     /** A video from the preset whose frame file was deleted: the editor's banner, Save, the repair screen, Home. */
@@ -387,6 +426,8 @@ class SaveTroubleShots {
                 }
             }
         }
+        // The preset is whole again for whatever runs next.
+        runCatching { runBlocking { app.presetStore.bindSlot(h.presetId, PresetSlot.FRAME, h.insert("fixtures/frame.mp4", "video/mp4")) } }
     }
 
     /** Stop saving tapped while a video saves: the question before it stops. */

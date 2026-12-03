@@ -23,7 +23,7 @@
           "text": {
             "en": "In the row of photos and videos, find the item in pale red, with no picture on it. Tap it.",
             "hi": "फ़ोटो और वीडियो वाली पंक्ति में वह चीज़ ढूँढिए जो हल्के लाल रंग की है और जिस पर कोई तस्वीर नहीं है। उसे दबाइए।",
-            "hi-Latn": "Photos aur videos wali line me woh cheez dhoondhiye jo halke laal rang ki hai aur jis par koi tasveer nahi hai. Use dabaiye."
+            "hi-Latn": "Photos aur videos wali row me woh cheez dhoondhiye jo halke laal rang ki hai aur jis par koi tasveer nahi hai. Use dabaiye."
           },
           "result": {
             "en": "It is chosen, and its buttons show at the bottom, with [[action_replace]] and [[action_delete]] first.",
@@ -81,9 +81,9 @@
     {
       "type": "note",
       "text": {
-        "en": "Music or a sound whose file is gone shows a warning sign on its row. Tap it, tap [[action_replace]], and choose the file again.",
-        "hi": "जिस संगीत या आवाज़ की फ़ाइल नहीं मिल रही, उसकी पंक्ति पर चेतावनी का निशान दिखता है। उसे दबाइए, [[action_replace]] दबाइए, और फ़ाइल फिर से चुनिए।",
-        "hi-Latn": "Jis music ya sound ki file nahi mil rahi, uski line par warning ka nishaan dikhta hai. Use dabaiye, [[action_replace]] dabaiye, aur file phir se chuniye."
+        "en": "Music or a sound whose file is gone shows a warning sign on its item. Tap it, tap [[action_replace]], and choose the file again.",
+        "hi": "जिस संगीत या आवाज़ की फ़ाइल नहीं मिल रही, उस पर चेतावनी का निशान दिखता है। उसे दबाइए, [[action_replace]] दबाइए, और फ़ाइल फिर से चुनिए।",
+        "hi-Latn": "Jis music ya sound ki file nahi mil rahi, us par warning ka nishaan dikhta hai. Use dabaiye, [[action_replace]] dabaiye, aur file phir se chuniye."
       }
     },
     {

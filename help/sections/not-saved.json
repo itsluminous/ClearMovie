@@ -28,25 +28,59 @@
         },
         {
           "text": {
-            "en": "Fix what it says. Then tap [[export_try_again]].",
-            "hi": "जो लिखा है उसे ठीक कीजिए। फिर [[export_try_again]] दबाइए।",
-            "hi-Latn": "Jo likha hai use theek kariye. Phir [[export_try_again]] dabaiye."
+            "en": "Tap [[action_close]].",
+            "hi": "[[action_close]] दबाइए।",
+            "hi-Latn": "[[action_close]] dabaiye."
           },
           "result": {
-            "en": "The box shows the sizes again.",
-            "hi": "डिब्बे में फिर से साइज़ दिखेंगे।",
-            "hi-Latn": "Dabbe me phir se size dikhenge."
+            "en": "The box closes, and your video shows again.",
+            "hi": "डिब्बा बंद होगा, और आपका वीडियो फिर से दिखेगा।",
+            "hi-Latn": "Dabba band hoga, aur aapka video phir se dikhega."
           },
           "image": "not-saved-error"
         },
         {
           "text": {
-            "en": "Choose a size and tap [[export_save]].",
-            "hi": "एक साइज़ चुनिए और [[export_save]] दबाइए।",
-            "hi-Latn": "Ek size chuniye aur [[export_save]] dabaiye."
+            "en": "Do what the box said, as the list below explains.",
+            "hi": "डिब्बे में जो लिखा था, वह कीजिए, जैसा नीचे की सूची में बताया है।",
+            "hi-Latn": "Dabbe me jo likha tha, woh kariye, jaisa neeche ki list me bataya hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Below the big picture, on the right, tap [[editor_export]] [[icon:export]] again.",
+            "hi": "बड़ी तस्वीर के नीचे, दाईं तरफ़, फिर से [[editor_export]] [[icon:export]] दबाइए।",
+            "hi-Latn": "Badi tasveer ke neeche, right side me, phir se [[editor_export]] [[icon:export]] dabaiye."
+          },
+          "result": {
+            "en": "The sizes show. If it still says [[export_blocked_title]], something is not fixed yet: read what it says.",
+            "hi": "साइज़ दिखेंगे। अगर अब भी [[export_blocked_title]] लिखा आए, तो कुछ अभी ठीक नहीं हुआ है: जो लिखा है, उसे पढ़िए।",
+            "hi-Latn": "Size dikhenge. Agar ab bhi [[export_blocked_title]] likha aaye, toh kuch abhi theek nahi hua hai: jo likha hai, use padhiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap a size.",
+            "hi": "एक साइज़ दबाइए।",
+            "hi-Latn": "Ek size dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[export_save]] at the bottom.",
+            "hi": "नीचे [[export_save]] दबाइए।",
+            "hi-Latn": "Neeche [[export_save]] dabaiye."
           }
         }
       ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "When the phone was full, you can free the space in another app and come back with the box still open. Then [[export_try_again]] shows the sizes again, ready to save.",
+        "hi": "अगर फ़ोन भरा था, तो आप किसी दूसरे ऐप में जगह खाली करके वापस आ सकते हैं, जब डिब्बा अभी खुला हो। तब [[export_try_again]] दबाने पर फिर से साइज़ दिखेंगे, सेव करने के लिए।",
+        "hi-Latn": "Agar phone bhara tha, toh aap kisi doosre app me jagah khaali karke wapas aa sakte hain, jab dabba abhi khula ho. Tab [[export_try_again]] dabane par phir se size dikhenge, save karne ke liye."
+      }
     },
     {
       "type": "sub",

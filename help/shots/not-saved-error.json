@@ -2,18 +2,18 @@
   "source": "export-error",
   "display": "detail",
   "alt": {
-    "en": "[[export_failed_title]]. [[export_failed_missing]] [[export_try_again]] is ringed.",
-    "hi": "[[export_failed_title]]। [[export_failed_missing]] [[export_try_again]] पर घेरा है।",
-    "hi-Latn": "[[export_failed_title]]. [[export_failed_missing]] [[export_try_again]] par ghera hai."
+    "en": "[[export_failed_title]]. [[export_failed_missing]] [[action_close]] is ringed, with the number 2.",
+    "hi": "[[export_failed_title]]। [[export_failed_missing]] [[action_close]] पर घेरा है, साथ में नंबर 2।",
+    "hi-Latn": "[[export_failed_title]]. [[export_failed_missing]] [[action_close]] par ghera hai, saath me number 2."
   },
   "marks": [
     {
       "n": 2,
       "target": {
-        "string": "export_try_again"
+        "string": "action_close"
       },
       "box": true,
-      "side": "none"
+      "side": "below"
     }
   ],
   "crop": {

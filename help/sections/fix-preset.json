@@ -7,7 +7,7 @@
   },
   "summary": {
     "en": "A preset uses an intro, frame or ending file from your phone. If one of those files is deleted, moved or changed, ClearMovie asks you to choose it again. Your photos, videos and saved videos are safe.",
-    "hi": "प्रीसेट आपके फ़ोन की शुरुआत, फ़्रेम या आख़िरी हिस्से की फ़ाइल इस्तेमाल करता है। अगर इनमें से कोई फ़ाइल हटा दी जाए, कहीं और चली जाए या बदल जाए, तो ClearMovie उसे फिर से चुनने को कहता है। आपकी फ़ोटो, वीडियो और सेव किए वीडियो सुरक्षित रहते हैं।",
+    "hi": "प्रीसेट आपके फ़ोन की इंट्रो, फ़्रेम या अंत वाली फ़ाइल इस्तेमाल करता है। अगर इनमें से कोई फ़ाइल हटा दी जाए, कहीं और चली जाए या बदल जाए, तो ClearMovie उसे फिर से चुनने को कहता है। आपकी फ़ोटो, वीडियो और सेव किए वीडियो सुरक्षित रहते हैं।",
     "hi-Latn": "Preset aapke phone ki intro, frame ya ending file use karta hai. Agar inme se koi file delete ho jaaye, kahin aur chali jaaye ya badal jaaye, toh ClearMovie use phir se chunne ko kehta hai. Aapki photos, videos aur save kiye videos safe rehte hain."
   },
   "keywords": {
@@ -23,7 +23,7 @@
           "text": {
             "en": "In a video made with that preset, a box above the rows says [[preset_repair_title]]. Tap [[editor_fix_preset]] in it.",
             "hi": "उस प्रीसेट से बने वीडियो में पंक्तियों के ऊपर एक डिब्बे में [[preset_repair_title]] लिखा होता है। उसमें [[editor_fix_preset]] दबाइए।",
-            "hi-Latn": "Us preset se bane video me lines ke upar ek dabbe me [[preset_repair_title]] likha hota hai. Usme [[editor_fix_preset]] dabaiye."
+            "hi-Latn": "Us preset se bane video me rows ke upar ek dabbe me [[preset_repair_title]] likha hota hai. Usme [[editor_fix_preset]] dabaiye."
           },
           "result": {
             "en": "The preset's files open. Under the file that is gone it says [[preset_slot_missing]] (or [[preset_slot_changed]])",
@@ -59,9 +59,16 @@
         },
         {
           "text": {
-            "en": "Tap [[preset_setup_done]] at the bottom.",
-            "hi": "नीचे [[preset_setup_done]] दबाइए।",
-            "hi-Latn": "Neeche [[preset_setup_done]] dabaiye."
+            "en": "Put your finger on the screen and slide it up to the end, to [[preset_setup_done]].",
+            "hi": "उँगली स्क्रीन पर रखकर आख़िर तक ऊपर की ओर खिसकाइए, [[preset_setup_done]] तक।",
+            "hi-Latn": "Ungli screen par rakh kar aakhir tak upar ki taraf khiskaiye, [[preset_setup_done]] tak."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[preset_setup_done]].",
+            "hi": "[[preset_setup_done]] दबाइए।",
+            "hi-Latn": "[[preset_setup_done]] dabaiye."
           },
           "result": {
             "en": "Your video opens again, with the missing part back in the big picture.",
@@ -106,9 +113,9 @@
         },
         {
           "text": {
-            "en": "Choose the file again as in steps 2 and 3 above, then tap [[action_next]] at the bottom to make a new video with the preset.",
-            "hi": "ऊपर के क़दम 2 और 3 की तरह फ़ाइल फिर से चुनिए, फिर प्रीसेट से नया वीडियो बनाने के लिए नीचे [[action_next]] दबाइए।",
-            "hi-Latn": "Upar ke step 2 aur 3 ki tarah file phir se chuniye, phir preset se naya video banane ke liye neeche [[action_next]] dabaiye."
+            "en": "Choose the file again as in steps 2 and 3 above. Then slide up to the end and tap [[action_next]] to make a new video with the preset.",
+            "hi": "ऊपर के क़दम 2 और 3 की तरह फ़ाइल फिर से चुनिए। फिर आख़िर तक ऊपर की ओर खिसकाइए और प्रीसेट से नया वीडियो बनाने के लिए [[action_next]] दबाइए।",
+            "hi-Latn": "Upar ke step 2 aur 3 ki tarah file phir se chuniye. Phir aakhir tak upar ki taraf khiskaiye aur preset se naya video banane ke liye [[action_next]] dabaiye."
           }
         }
       ]
