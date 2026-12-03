@@ -556,7 +556,7 @@ class MakePresetsShots {
         const val TIMEOUT_MS = 10_000L
         const val PICK_TIMEOUT_MS = 30_000L
         const val SETTLE_MS = 700L
-        const val THUMBS_MS = 10_000L
+        const val THUMBS_MS = 20_000L
         const val NEW_NAME = "Holi"
         const val VIDEO_NAME = "Dadi's birthday"
     }
