@@ -2,7 +2,7 @@
   "source": "sound-other-overlay",
   "display": "screen",
   "alt": {
-    "en": "The box [[other_app_overlay_title]] [[media_access_open_settings]] is ringed, and [[other_app_overlay_skip]] is ringed.",
+    "en": "The box [[other_app_overlay_title]] Its [[media_access_open_settings]] is ringed, and [[other_app_overlay_skip]] is ringed.",
     "hi": "[[other_app_overlay_title]] वाला डिब्बा। [[media_access_open_settings]] पर घेरा है, और [[other_app_overlay_skip]] पर भी घेरा है।",
     "hi-Latn": "[[other_app_overlay_title]] wala dabba. [[media_access_open_settings]] par ghera hai, aur [[other_app_overlay_skip]] par bhi ghera hai."
   },

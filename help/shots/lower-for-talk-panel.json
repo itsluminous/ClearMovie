@@ -2,17 +2,11 @@
   "source": "sound-talk",
   "display": "detail",
   "alt": {
-    "en": "The box [[bar_lower_music]]: the switch [[action_lower_music]], on and ringed; [[talk_level]] at 10%, with a slider; and [[action_done]] ringed.",
-    "hi": "[[bar_lower_music]] वाला डिब्बा: [[action_lower_music]] का स्विच चालू है, उस पर घेरा है; [[talk_level]] 10% पर, स्लाइडर के साथ; और [[action_done]] पर घेरा।",
-    "hi-Latn": "[[bar_lower_music]] wala dabba: [[action_lower_music]] ka switch chalu hai, us par ghera hai; [[talk_level]] 10% par, slider ke saath; aur [[action_done]] par ghera."
+    "en": "The box [[bar_lower_music]]: the switch [[action_lower_music]], on; [[talk_level]] at 10%, with a slider; and [[action_done]] ringed.",
+    "hi": "[[bar_lower_music]] वाला डिब्बा: [[action_lower_music]] का स्विच, चालू; [[talk_level]] 10% पर, स्लाइडर के साथ; और [[action_done]] पर घेरा।",
+    "hi-Latn": "[[bar_lower_music]] wala dabba: [[action_lower_music]] ka switch, chalu; [[talk_level]] 10% par, slider ke saath; aur [[action_done]] par ghera."
   },
   "marks": [
-    {
-      "target": {
-        "string": "action_lower_music"
-      },
-      "box": true
-    },
     {
       "target": {
         "string": "action_done"
@@ -21,13 +15,13 @@
     }
   ],
   "crop": {
-    "top": 0.705,
+    "top": 0.728,
     "bottom": 0.975
   },
   "takenFrom": {
     "commit": "6511bdc6e54e8456d1282af7173e931034ea89c2",
     "main": "47ed8ed116fbf14e47917c75ca86e0fb6283a03a",
     "taken": "2026-12-03T10:25Z",
-    "inputs": "d9ee7a2ed191a901"
+    "inputs": "772ec6e7200ab071"
   }
 }
