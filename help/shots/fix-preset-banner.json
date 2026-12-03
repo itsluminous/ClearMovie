@@ -4,7 +4,7 @@
   "alt": {
     "en": "The editor of a video made with a preset. Above the rows, a box says [[preset_repair_title]], and [[editor_fix_preset]] in it is ringed.",
     "hi": "प्रीसेट से बने वीडियो का एडिटर। पंक्तियों के ऊपर एक डिब्बे में [[preset_repair_title]] लिखा है, और उसमें [[editor_fix_preset]] पर घेरा है।",
-    "hi-Latn": "Preset se bane video ka editor. Lines ke upar ek dabbe me [[preset_repair_title]] likha hai, aur usme [[editor_fix_preset]] par ghera hai."
+    "hi-Latn": "Preset se bane video ka editor. Rows ke upar ek dabbe me [[preset_repair_title]] likha hai, aur usme [[editor_fix_preset]] par ghera hai."
   },
   "marks": [
     {

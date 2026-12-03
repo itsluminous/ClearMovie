@@ -26,9 +26,9 @@
             "hi-Latn": "ClearMovie phir se kholiye."
           },
           "result": {
-            "en": "If you were changing a video, it opens again at once, and a message at the bottom says [[editor_brought_back]].",
-            "hi": "अगर आप कोई वीडियो बदल रहे थे, तो वह तुरंत फिर से खुलेगा, और नीचे एक संदेश में लिखा होगा: [[editor_brought_back]]।",
-            "hi-Latn": "Agar aap koi video badal rahe the, toh woh turant phir se khulega, aur neeche ek message me likha hoga: [[editor_brought_back]]."
+            "en": "If you were changing a video, it opens again at once, and a message at the bottom says [[editor_brought_back]]. If it opens at Home instead, it crashed: see below.",
+            "hi": "अगर आप कोई वीडियो बदल रहे थे, तो वह तुरंत फिर से खुलेगा, और नीचे एक संदेश में लिखा होगा: [[editor_brought_back]]। अगर उसकी जगह होम खुले, तो वह क्रैश हुआ था: नीचे देखिए।",
+            "hi-Latn": "Agar aap koi video badal rahe the, toh woh turant phir se khulega, aur neeche ek message me likha hoga: [[editor_brought_back]]. Agar uski jagah Home khule, toh woh crash hua tha: neeche dekhiye."
           },
           "image": "app-closed-back"
         },
@@ -62,9 +62,16 @@
         },
         {
           "text": {
-            "en": "To help get it fixed, tap the gear [[icon:settings]] at the top right of Home, and slide up to [[settings_section_about]].",
-            "hi": "इसे ठीक करवाने में मदद के लिए होम पर ऊपर दाईं तरफ़ सेटिंग्स का निशान [[icon:settings]] दबाइए, और [[settings_section_about]] तक ऊपर की ओर खिसकाइए।",
-            "hi-Latn": "Ise theek karwane me madad ke liye Home par upar right side me Settings ka nishaan [[icon:settings]] dabaiye, aur [[settings_section_about]] tak upar ki taraf khiskaiye."
+            "en": "To help get it fixed, tap the gear [[icon:settings]] at the top right of Home.",
+            "hi": "इसे ठीक करवाने में मदद के लिए होम पर ऊपर दाईं तरफ़ सेटिंग्स का निशान [[icon:settings]] दबाइए।",
+            "hi-Latn": "Ise theek karwane me madad ke liye Home par upar right side me Settings ka nishaan [[icon:settings]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the screen and slide it up to the end, to [[settings_section_about]].",
+            "hi": "उँगली स्क्रीन पर रखकर आख़िर तक ऊपर की ओर खिसकाइए, [[settings_section_about]] तक।",
+            "hi-Latn": "Ungli screen par rakh kar aakhir tak upar ki taraf khiskaiye, [[settings_section_about]] tak."
           },
           "result": {
             "en": "It shows [[settings_crash_share]], with the day and time ClearMovie closed.",

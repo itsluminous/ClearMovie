@@ -108,9 +108,11 @@ import java.io.File
  * scripts/ux-screens.sh has cleared the app's data, so the microphone has never been
  * allowed. Test fixtures only. At the end it puts back the microphone's "don't ask
  * again" flag as it found it, Change voice, the theme and the wallpaper colours, binds
- * the preset's frame again, and removes its stand-in crash (a crash already kept is left
- * alone, and the crash picture is then not taken), its videos and the fixtures it put in
- * the gallery.
+ * the preset's frame again if it broke it, and removes its stand-in crash (a crash
+ * already kept is left alone, and the crash picture is then not taken), its videos and
+ * the fixtures it put in the gallery. Like the other help tours it leaves photo access
+ * granted and asked, and the preset adopted and bound to the fixtures, for the next data
+ * clear (scripts/ux-screens.sh clears it before every language).
  */
 @UnstableApi
 @RunWith(AndroidJUnit4::class)
@@ -130,6 +132,7 @@ class SaveTroubleShots {
     private var settingsBefore: AppSettings? = null
     private var voiceChangeBefore: Boolean? = null
     private var crashStaged = false
+    private var presetBroken = false
     private lateinit var out: File
 
     private fun s(id: Int) = context.getString(id)
@@ -144,6 +147,11 @@ class SaveTroubleShots {
             if (crashStaged) {
                 runCatching { app.crashLog.clear() }
                 runCatching { app.crashLog.takeCrashMark() }
+            }
+            if (presetBroken) {
+                runCatching {
+                    runBlocking { app.presetStore.bindSlot(h.presetId, PresetSlot.FRAME, h.insert("fixtures/frame.mp4", "video/mp4")) }
+                }
             }
             runCatching {
                 runBlocking {
@@ -398,7 +406,8 @@ class SaveTroubleShots {
         val items = listOf(h.photo(PHOTO_MS), h.video("fixtures/clip_light.mp4"), h.photo(PHOTO_MS, "fixtures/photo_blue.png"))
         h.project(items, "Dadi's birthday", caption = null, inEditor = true)
         runBlocking {
-            (app.presetStore.status(h.presetId).slots[PresetSlot.FRAME] as? SlotStatus.Ready)?.binding?.file?.delete()
+            presetBroken =
+                (app.presetStore.status(h.presetId).slots[PresetSlot.FRAME] as? SlotStatus.Ready)?.binding?.file?.delete() == true
         }
         ActivityScenario.launch(MainActivity::class.java).use {
             waitForEditor()
@@ -426,8 +435,6 @@ class SaveTroubleShots {
                 }
             }
         }
-        // The preset is whole again for whatever runs next.
-        runCatching { runBlocking { app.presetStore.bindSlot(h.presetId, PresetSlot.FRAME, h.insert("fixtures/frame.mp4", "video/mp4")) } }
     }
 
     /** Stop saving tapped while a video saves: the question before it stops. */

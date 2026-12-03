@@ -112,14 +112,21 @@
         },
         {
           "text": {
-            "en": "Tap the plus [[icon:add]] at the right end of the voice row, then [[record_voice]].",
-            "hi": "आवाज़ वाली पंक्ति के दाएँ सिरे पर प्लस [[icon:add]] दबाइए, फिर [[record_voice]]।",
-            "hi-Latn": "Voice wali row ke right side ke sire par plus [[icon:add]] dabaiye, phir [[record_voice]]."
+            "en": "Tap the plus [[icon:add]] at the right end of the voice row.",
+            "hi": "आवाज़ वाली पंक्ति के दाएँ सिरे पर प्लस [[icon:add]] दबाइए।",
+            "hi-Latn": "Voice wali row ke right side ke sire par plus [[icon:add]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[record_voice]].",
+            "hi": "[[record_voice]] दबाइए।",
+            "hi-Latn": "[[record_voice]] dabaiye."
           },
           "result": {
-            "en": "The countdown starts at once.",
-            "hi": "उल्टी गिनती तुरंत शुरू होगी।",
-            "hi-Latn": "Ulti ginti turant shuru hogi."
+            "en": "The countdown starts. If [[settings_voice_change]] is on, the box for a language and a voice comes first: tap [[action_continue]] there.",
+            "hi": "उल्टी गिनती शुरू होगी। अगर [[settings_voice_change]] चालू है, तो पहले भाषा और आवाज़ वाला डिब्बा आएगा: वहाँ [[action_continue]] दबाइए।",
+            "hi-Latn": "Ulti ginti shuru hogi. Agar [[settings_voice_change]] chalu hai, toh pehle bhasha aur awaaz wala dabba aayega: wahan [[action_continue]] dabaiye."
           }
         }
       ]

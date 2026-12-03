@@ -92,9 +92,9 @@
     {
       "type": "note",
       "text": {
-        "en": "The saved video has your video's name. If you save the same video again, the album keeps both, and the newer one has (1) after its name. In a file manager app, the videos are in the folder Movies, then ClearMovie.",
-        "hi": "सेव किए वीडियो का नाम वही होता है जो आपके वीडियो का है। अगर आप वही वीडियो फिर से सेव करते हैं, तो एल्बम में दोनों रहते हैं, और नए वाले के नाम के बाद (1) लिखा होता है। फ़ाइल मैनेजर ऐप में ये वीडियो Movies फ़ोल्डर के अंदर ClearMovie फ़ोल्डर में होते हैं।",
-        "hi-Latn": "Save kiye video ka naam wahi hota hai jo aapke video ka hai. Agar aap wahi video phir se save karte hain, toh album me dono rehte hain, aur naye wale ke naam ke baad (1) likha hota hai. File manager app me yeh videos Movies folder ke andar ClearMovie folder me hote hain."
+        "en": "The saved video has your video's name. If you save the same video again, the album keeps both, and each newer one has a number such as (1) after its name. In a file manager app, the videos are in the folder Movies, then ClearMovie.",
+        "hi": "सेव किए वीडियो का नाम वही होता है जो आपके वीडियो का है। अगर आप वही वीडियो फिर से सेव करते हैं, तो एल्बम में दोनों रहते हैं, और हर नए वाले के नाम के बाद (1) जैसा कोई नंबर लिखा होता है। फ़ाइल मैनेजर ऐप में ये वीडियो Movies फ़ोल्डर के अंदर ClearMovie फ़ोल्डर में होते हैं।",
+        "hi-Latn": "Save kiye video ka naam wahi hota hai jo aapke video ka hai. Agar aap wahi video phir se save karte hain, toh album me dono rehte hain, aur har naye wale ke naam ke baad (1) jaisa koi number likha hota hai. File manager app me yeh videos Movies folder ke andar ClearMovie folder me hote hain."
       }
     }
   ]

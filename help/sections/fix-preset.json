@@ -100,9 +100,9 @@
       "steps": [
         {
           "text": {
-            "en": "On Home, the preset's card says how many files are missing, such as [[\"1 file missing, tap to fix\"]]. Tap the card.",
-            "hi": "होम पर प्रीसेट के कार्ड पर लिखा होता है कि कितनी फ़ाइलें नहीं मिलीं, जैसे [[\"1 फ़ाइल नहीं मिली, ठीक करें\"]]। कार्ड दबाइए।",
-            "hi-Latn": "Home par preset ke card par likha hota hai ki kitni files nahi mili, jaise [[\"1 file nahi mili, theek karein\"]]. Card dabaiye."
+            "en": "On Home, the preset's card says how many files are missing, such as [[\"1 file missing, tap to fix\"]]. Tap the preset's name on the card. The pencil at its right end edits the preset instead.",
+            "hi": "होम पर प्रीसेट के कार्ड पर लिखा होता है कि कितनी फ़ाइलें नहीं मिलीं, जैसे [[\"1 फ़ाइल नहीं मिली, ठीक करें\"]]। कार्ड पर प्रीसेट का नाम दबाइए। उसके दाएँ सिरे की पेंसिल प्रीसेट बदलने के लिए है।",
+            "hi-Latn": "Home par preset ke card par likha hota hai ki kitni files nahi mili, jaise [[\"1 file nahi mili, theek karein\"]]. Card par preset ka naam dabaiye. Uske right side ke sire ki pencil preset badalne ke liye hai."
           },
           "result": {
             "en": "The preset's files open, as above.",
@@ -113,9 +113,23 @@
         },
         {
           "text": {
-            "en": "Choose the file again as in steps 2 and 3 above. Then slide up to the end and tap [[action_next]] to make a new video with the preset.",
-            "hi": "ऊपर के क़दम 2 और 3 की तरह फ़ाइल फिर से चुनिए। फिर आख़िर तक ऊपर की ओर खिसकाइए और प्रीसेट से नया वीडियो बनाने के लिए [[action_next]] दबाइए।",
-            "hi-Latn": "Upar ke step 2 aur 3 ki tarah file phir se chuniye. Phir aakhir tak upar ki taraf khiskaiye aur preset se naya video banane ke liye [[action_next]] dabaiye."
+            "en": "Choose the file again, as in steps 2 and 3 above.",
+            "hi": "ऊपर के क़दम 2 और 3 की तरह फ़ाइल फिर से चुनिए।",
+            "hi-Latn": "Upar ke step 2 aur 3 ki tarah file phir se chuniye."
+          }
+        },
+        {
+          "text": {
+            "en": "Put your finger on the screen and slide it up to the end, to [[action_next]].",
+            "hi": "उँगली स्क्रीन पर रखकर आख़िर तक ऊपर की ओर खिसकाइए, [[action_next]] तक।",
+            "hi-Latn": "Ungli screen par rakh kar aakhir tak upar ki taraf khiskaiye, [[action_next]] tak."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_next]] to make a new video with the preset.",
+            "hi": "प्रीसेट से नया वीडियो बनाने के लिए [[action_next]] दबाइए।",
+            "hi-Latn": "Preset se naya video banane ke liye [[action_next]] dabaiye."
           }
         }
       ]

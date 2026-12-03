@@ -41,9 +41,9 @@
         },
         {
           "text": {
-            "en": "Do what the box said, as the list below explains.",
-            "hi": "डिब्बे में जो लिखा था, वह कीजिए, जैसा नीचे की सूची में बताया है।",
-            "hi-Latn": "Dabbe me jo likha tha, woh kariye, jaisa neeche ki list me bataya hai."
+            "en": "Do what the box said, as the list below explains. If it said the video was deleted, stop here: there is nothing to save.",
+            "hi": "डिब्बे में जो लिखा था, वह कीजिए, जैसा नीचे की सूची में बताया है। अगर लिखा था कि वीडियो हटा दिया गया, तो यहीं रुकिए: सेव करने को कुछ नहीं है।",
+            "hi-Latn": "Dabbe me jo likha tha, woh kariye, jaisa neeche ki list me bataya hai. Agar likha tha ki video delete ho gaya, toh yahin rukiye: save karne ko kuch nahi hai."
           }
         },
         {
@@ -53,9 +53,9 @@
             "hi-Latn": "Badi tasveer ke neeche, right side me, phir se [[editor_export]] [[icon:export]] dabaiye."
           },
           "result": {
-            "en": "The sizes show. If it still says [[export_blocked_title]], something is not fixed yet: read what it says.",
-            "hi": "साइज़ दिखेंगे। अगर अब भी [[export_blocked_title]] लिखा आए, तो कुछ अभी ठीक नहीं हुआ है: जो लिखा है, उसे पढ़िए।",
-            "hi-Latn": "Size dikhenge. Agar ab bhi [[export_blocked_title]] likha aaye, toh kuch abhi theek nahi hua hai: jo likha hai, use padhiye."
+            "en": "The sizes show. If something is not fixed yet, [[export_blocked_title]] shows instead, with what to do.",
+            "hi": "साइज़ दिखेंगे। अगर कुछ अभी ठीक नहीं हुआ है, तो उनकी जगह [[export_blocked_title]] दिखेगा, साथ में क्या करना है।",
+            "hi-Latn": "Size dikhenge. Agar kuch abhi theek nahi hua hai, toh unki jagah [[export_blocked_title]] dikhega, saath me kya karna hai."
           }
         },
         {

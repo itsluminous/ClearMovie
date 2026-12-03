@@ -21,9 +21,16 @@
       "steps": [
         {
           "text": {
-            "en": "Open the phone's gallery and delete videos and photos you no longer need. Long videos free the most space.",
-            "hi": "फ़ोन की गैलरी खोलिए और जिन वीडियो और फ़ोटो की अब ज़रूरत नहीं, उन्हें हटाइए। लंबे वीडियो सबसे ज़्यादा जगह खाली करते हैं।",
-            "hi-Latn": "Phone ki gallery kholiye aur jin videos aur photos ki ab zaroorat nahi, unhe delete kariye. Lambe videos sabse zyada jagah khaali karte hain."
+            "en": "Open the phone's gallery.",
+            "hi": "फ़ोन की गैलरी खोलिए।",
+            "hi-Latn": "Phone ki gallery kholiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Delete videos and photos you no longer need. Long videos free the most space.",
+            "hi": "जिन वीडियो और फ़ोटो की अब ज़रूरत नहीं, उन्हें हटाइए। लंबे वीडियो सबसे ज़्यादा जगह खाली करते हैं।",
+            "hi-Latn": "Jin videos aur photos ki ab zaroorat nahi, unhe delete kariye. Lambe videos sabse zyada jagah khaali karte hain."
           }
         },
         {
@@ -72,9 +79,9 @@
         },
         {
           "text": {
-            "en": "Tap [[export_save]] at the bottom.",
-            "hi": "नीचे [[export_save]] दबाइए।",
-            "hi-Latn": "Neeche [[export_save]] dabaiye."
+            "en": "Tap [[export_save]] at the bottom. If even [[export_quality_small]] says it needs more space, [[export_save]] stays grey: free up space first, as above, then tap [[editor_export]] again.",
+            "hi": "नीचे [[export_save]] दबाइए। अगर [[export_quality_small]] के नीचे भी लिखा हो कि और जगह चाहिए, तो [[export_save]] धुंधला रहेगा: पहले ऊपर बताए तरीके से जगह खाली कीजिए, फिर से [[editor_export]] दबाइए।",
+            "hi-Latn": "Neeche [[export_save]] dabaiye. Agar [[export_quality_small]] ke neeche bhi likha ho ki aur jagah chahiye, toh [[export_save]] dhundhla rahega: pehle upar bataye tarike se jagah khaali kariye, phir se [[editor_export]] dabaiye."
           }
         },
         {
@@ -101,13 +108,26 @@
       "steps": [
         {
           "text": {
-            "en": "If ClearMovie says [[copy_no_space_title]], the photos and videos you chose need copying and don't fit. Tap [[copy_budget_choose_fewer]]: none of them is added. When you were choosing photos for a new video, they open again for you to choose fewer. Otherwise add fewer of them, or free up space first and add them again.",
-            "hi": "अगर ClearMovie बताए: [[copy_no_space_title]], तो आपकी चुनी फ़ोटो और वीडियो की कॉपी बननी है और वे समा नहीं रहीं। [[copy_budget_choose_fewer]] दबाइए: उनमें से कोई नहीं जुड़ेगी। अगर आप नए वीडियो के लिए फ़ोटो चुन रहे थे, तो वे फिर से खुलेंगी, ताकि आप कम चुन सकें। नहीं तो उनमें से कम जोड़िए, या पहले जगह खाली करके उन्हें फिर से जोड़िए।",
-            "hi-Latn": "Agar ClearMovie bataye: [[copy_no_space_title]], toh aapki chuni photos aur videos ki copy banni hai aur woh sama nahi rahi. [[copy_budget_choose_fewer]] dabaiye: unme se koi add nahi hogi. Agar aap naye video ke liye photos chun rahe the, toh woh phir se khulengi, taaki aap kam chun sakein. Nahi toh unme se kam add kariye, ya pehle jagah khaali karke unhe phir se add kariye."
+            "en": "If ClearMovie says [[copy_no_space_title]], tap [[copy_budget_choose_fewer]].",
+            "hi": "अगर ClearMovie बताए: [[copy_no_space_title]], तो [[copy_budget_choose_fewer]] दबाइए।",
+            "hi-Latn": "Agar ClearMovie bataye: [[copy_no_space_title]], toh [[copy_budget_choose_fewer]] dabaiye."
+          },
+          "result": {
+            "en": "None of them is added. When you were choosing photos for a new video, they open again for you to choose fewer.",
+            "hi": "उनमें से कोई नहीं जुड़ेगी। अगर आप नए वीडियो के लिए फ़ोटो चुन रहे थे, तो वे फिर से खुलेंगी, ताकि आप कम चुन सकें।",
+            "hi-Latn": "Unme se koi add nahi hogi. Agar aap naye video ke liye photos chun rahe the, toh woh phir se khulengi, taaki aap kam chun sakein."
           },
           "image": "phone-full-copy"
         }
       ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "That box means the photos and videos you chose have to be copied, and the copies don't fit. Add fewer of them at a time, or free up space first and add them again.",
+        "hi": "इस डिब्बे का मतलब है कि आपकी चुनी फ़ोटो और वीडियो की कॉपी बननी है, और कॉपी के लिए जगह नहीं है। एक बार में कम जोड़िए, या पहले जगह खाली करके उन्हें फिर से जोड़िए।",
+        "hi-Latn": "Is dabbe ka matlab hai ki aapki chuni photos aur videos ki copy banni hai, aur copy ke liye jagah nahi hai. Ek baar me kam add kariye, ya pehle jagah khaali karke unhe phir se add kariye."
+      }
     },
     {
       "type": "note",

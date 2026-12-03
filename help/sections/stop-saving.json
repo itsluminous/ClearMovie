@@ -96,15 +96,15 @@
             "en": "If you tap [[editor_export]] [[icon:export]] below the big picture in one video while another is still saving, ClearMovie says [[export_other_running_title]].",
             "hi": "अगर एक वीडियो सेव हो रहा हो और आप दूसरे वीडियो में बड़ी तस्वीर के नीचे [[editor_export]] [[icon:export]] दबाएँ, तो ClearMovie बताएगा: [[export_other_running_title]]।",
             "hi-Latn": "Agar ek video save ho raha ho aur aap doosre video me badi tasveer ke neeche [[editor_export]] [[icon:export]] dabayein, toh ClearMovie batayega: [[export_other_running_title]]."
-          },
-          "image": "stop-saving-other"
+          }
         },
         {
           "text": {
             "en": "To let the other video finish first, tap [[action_close]]. Save this one when the other is ready.",
             "hi": "पहले दूसरे वीडियो को पूरा होने देना हो, तो [[action_close]] दबाइए। वह तैयार हो जाए, तब यह वाला सेव कीजिए।",
             "hi-Latn": "Pehle doosre video ko poora hone dena ho, toh [[action_close]] dabaiye. Woh taiyaar ho jaaye, tab yeh wala save kariye."
-          }
+          },
+          "image": "stop-saving-other"
         },
         {
           "text": {
