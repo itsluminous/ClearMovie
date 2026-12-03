@@ -6,9 +6,9 @@
     "bottom": 0.265
   },
   "alt": {
-    "en": "The top of Home. The gear for [[action_settings]] at the top right is ringed, with the number 1.",
-    "hi": "होम का ऊपरी हिस्सा। ऊपर दाईं तरफ़ [[action_settings]] के निशान पर घेरा है, साथ में नंबर 1।",
-    "hi-Latn": "Home ka upar ka hissa. Upar right side me [[action_settings]] ke nishaan par ghera hai, saath me number 1."
+    "en": "The top of Home. The gear for [[action_settings]] at the top right is ringed.",
+    "hi": "होम का ऊपरी हिस्सा। ऊपर दाईं तरफ़ [[action_settings]] के निशान पर घेरा है।",
+    "hi-Latn": "Home ka upar ka hissa. Upar right side me [[action_settings]] ke nishaan par ghera hai."
   },
   "marks": [
     {
@@ -17,13 +17,16 @@
         "string": "action_settings",
         "area": "text"
       },
-      "box": true
+      "box": true,
+      "side": {
+        "all": "none"
+      }
     }
   ],
   "takenFrom": {
-    "commit": "3057a350178905646a3e078ad68760e46749f997",
-    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
-    "taken": "2026-12-03T12:49Z",
-    "inputs": "48bce7b8466a2d5b"
+    "commit": "5ed26fd6fb6a7fb652df261b99e14cd08ad64489",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:05Z",
+    "inputs": "a44f8e9e03e00391"
   }
 }

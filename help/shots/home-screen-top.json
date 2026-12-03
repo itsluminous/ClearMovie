@@ -2,9 +2,9 @@
   "source": "start-home",
   "display": "screen",
   "alt": {
-    "en": "Home. The gear for [[action_settings]] at the top right is ringed, with the number 1.",
-    "hi": "होम। ऊपर दाईं तरफ़ [[action_settings]] के निशान पर घेरा है, साथ में नंबर 1।",
-    "hi-Latn": "Home. Upar right side me [[action_settings]] ke nishaan par ghera hai, saath me number 1."
+    "en": "Home. At the top right, the gear for [[action_settings]] is ringed, and the question mark for [[action_help]] beside it is ringed, with the number 2.",
+    "hi": "होम। ऊपर दाईं तरफ़ [[action_settings]] के निशान पर घेरा है, और उसके पास [[action_help]] के सवाल के निशान पर भी, साथ में नंबर 2।",
+    "hi-Latn": "Home. Upar right side me [[action_settings]] ke nishaan par ghera hai, aur uske paas [[action_help]] ke sawal ke nishaan par bhi, saath me number 2."
   },
   "marks": [
     {
@@ -13,13 +13,24 @@
         "string": "action_settings",
         "area": "text"
       },
-      "box": true
+      "box": true,
+      "side": {
+        "all": "none"
+      }
+    },
+    {
+      "n": 2,
+      "target": {
+        "string": "action_help"
+      },
+      "box": true,
+      "side": "left"
     }
   ],
   "takenFrom": {
-    "commit": "3057a350178905646a3e078ad68760e46749f997",
-    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
-    "taken": "2026-12-03T12:49Z",
-    "inputs": "6061527b48ac4b0d"
+    "commit": "5ed26fd6fb6a7fb652df261b99e14cd08ad64489",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T14:05Z",
+    "inputs": "d8a921021f6cda35"
   }
 }

@@ -1,0 +1,20 @@
+{
+  "source": "oh-help",
+  "display": "detail",
+  "crop": {
+    "top": 0,
+    "bottom": 0.5
+  },
+  "alt": {
+    "en": "The top of the help in ClearMovie: [[help_title]] and the back arrow, then the help's language list and search box.",
+    "hi": "ClearMovie में खुली सहायता का ऊपरी हिस्सा: [[help_title]] और पीछे वाला तीर, फिर सहायता की भाषा की सूची और खोज वाला डिब्बा।",
+    "hi-Latn": "ClearMovie me khuli help ka upar ka hissa: [[help_title]] aur peeche wala teer, phir help ki bhasha ki list aur search wala dabba."
+  },
+  "marks": [],
+  "takenFrom": {
+    "commit": "db2cff865d00c33b3044d5b36d860a2b3bc5be03",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:50Z",
+    "inputs": "f26ca221414fc175"
+  }
+}

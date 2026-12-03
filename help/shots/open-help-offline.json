@@ -1,0 +1,24 @@
+{
+  "source": "oh-offline",
+  "display": "screen",
+  "alt": {
+    "en": "The help with no internet: [[help_offline]] and the [[help_try_again]] button, which is ringed, with number 2.",
+    "hi": "बिना इंटरनेट के सहायता: [[help_offline]] और [[help_try_again]] बटन, जिस पर घेरा है, साथ में नंबर 2।",
+    "hi-Latn": "Bina internet ke help: [[help_offline]] aur [[help_try_again]] button, jis par ghera hai, saath me number 2."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "help_try_again"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "db2cff865d00c33b3044d5b36d860a2b3bc5be03",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:50Z",
+    "inputs": "97e49173828474e4"
+  }
+}

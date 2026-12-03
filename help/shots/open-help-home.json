@@ -1,0 +1,28 @@
+{
+  "source": "oh-home",
+  "display": "detail",
+  "crop": {
+    "top": 0,
+    "bottom": 0.3
+  },
+  "alt": {
+    "en": "The top of Home: ClearMovie, then the question mark and the gear at the right. The question mark is ringed, with number 1.",
+    "hi": "होम का ऊपरी हिस्सा: ClearMovie, फिर दाईं तरफ़ सवाल का निशान और सेटिंग्स का निशान। सवाल के निशान पर घेरा है, साथ में नंबर 1।",
+    "hi-Latn": "Home ka upar ka hissa: ClearMovie, phir right side me sawal ka nishaan aur Settings ka nishaan. Sawal ke nishaan par ghera hai, saath me number 1."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "action_help"
+      },
+      "box": true
+    }
+  ],
+  "takenFrom": {
+    "commit": "db2cff865d00c33b3044d5b36d860a2b3bc5be03",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:50Z",
+    "inputs": "43a6d19b2f452203"
+  }
+}

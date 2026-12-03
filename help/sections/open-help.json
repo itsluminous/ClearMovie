@@ -1,0 +1,177 @@
+{
+  "id": "open-help",
+  "title": {
+    "en": "Open this help from the app",
+    "hi": "ऐप से यह सहायता खोलिए",
+    "hi-Latn": "App se yeh help kholiye"
+  },
+  "summary": {
+    "en": "ClearMovie opens this help for you, in the app's own language. The help comes from the internet, so the phone needs to be connected.",
+    "hi": "ClearMovie यह सहायता आपके लिए खोलता है, ऐप की अपनी भाषा में। सहायता इंटरनेट से आती है, इसलिए फ़ोन इंटरनेट से जुड़ा होना चाहिए।",
+    "hi-Latn": "ClearMovie yeh help aapke liye kholta hai, app ki apni bhasha me. Help internet se aati hai, isliye phone internet se juda hona chahiye."
+  },
+  "keywords": {
+    "en": "help question mark how to guide instructions manual tutorial explain",
+    "hi": "सहायता मदद सवाल का निशान कैसे करें तरीका गाइड",
+    "hi-Latn": "help madad sawal ka nishaan kaise kare tarika guide"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On Home, tap the question mark [[icon:help]] at the top right, next to the gear [[icon:settings]].",
+            "hi": "होम पर ऊपर दाईं तरफ़ सवाल का निशान [[icon:help]] दबाइए। यह सेटिंग्स के निशान [[icon:settings]] के पास है।",
+            "hi-Latn": "Home par upar right side me sawal ka nishaan [[icon:help]] dabaiye. Yeh Settings ke nishaan [[icon:settings]] ke paas hai."
+          },
+          "result": {
+            "en": "The help opens, in the same language as the app.",
+            "hi": "सहायता खुलेगी, उसी भाषा में जो ऐप की है।",
+            "hi-Latn": "Help khulegi, usi bhasha me jo app ki hai."
+          },
+          "image": "open-help-home"
+        },
+        {
+          "text": {
+            "en": "Tap the topic you want in the list.",
+            "hi": "सूची में अपना विषय दबाइए।",
+            "hi-Latn": "List me apna topic dabaiye."
+          },
+          "result": {
+            "en": "That part of the help opens.",
+            "hi": "सहायता का वह हिस्सा खुलेगा।",
+            "hi-Latn": "Help ka woh hissa khulega."
+          }
+        },
+        {
+          "text": {
+            "en": "To search instead, tap the search box at the top and type what you want to do, like \"save\".",
+            "hi": "खोजना हो, तो ऊपर खोज वाला डिब्बा दबाइए और लिखिए कि आपको क्या करना है, जैसे \"सेव\"।",
+            "hi-Latn": "Search karna ho, toh upar search wala dabba dabaiye aur likhiye ki aapko kya karna hai, jaise \"save\"."
+          },
+          "image": "open-help-screen"
+        },
+        {
+          "text": {
+            "en": "To go back, tap the back arrow [[icon:back]] at the top left.",
+            "hi": "वापस जाने के लिए ऊपर बाईं तरफ़ पीछे वाला तीर [[icon:back]] दबाइए।",
+            "hi-Latn": "Wapas jaane ke liye upar left side me peeche wala teer [[icon:back]] dabaiye."
+          },
+          "result": {
+            "en": "The help goes back one page at a time. From its first page, ClearMovie comes back as you left it.",
+            "hi": "सहायता एक-एक पेज पीछे जाएगी। उसके पहले पेज से ClearMovie वैसा ही लौट आएगा जैसा आपने छोड़ा था।",
+            "hi-Latn": "Help ek-ek page peeche jaayegi. Uske pehle page se ClearMovie waisa hi laut aayega jaisa aapne chhoda tha."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "open-help-from-a-video",
+      "title": {
+        "en": "Open the help while making a video",
+        "hi": "वीडियो बनाते समय सहायता खोलिए",
+        "hi-Latn": "Video banate waqt help kholiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the editor, tap the three dots [[icon:more]] at the top right.",
+            "hi": "एडिटर में ऊपर दाईं तरफ़ तीन बिंदु [[icon:more]] दबाइए।",
+            "hi-Latn": "Editor me upar right side me teen dots [[icon:more]] dabaiye."
+          },
+          "result": {
+            "en": "A list opens.",
+            "hi": "एक सूची खुलेगी।",
+            "hi-Latn": "Ek list khulegi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_help]].",
+            "hi": "[[action_help]] दबाइए।",
+            "hi-Latn": "[[action_help]] dabaiye."
+          },
+          "result": {
+            "en": "The help opens at [[\"Arrange your photos and videos\"]], the part about the editor. Going back brings you to your video.",
+            "hi": "सहायता [[\"फ़ोटो और वीडियो सजाइए\"]] पर खुलेगी, जो एडिटर के बारे में है। वापस जाने पर आपका वीडियो फिर दिखेगा।",
+            "hi-Latn": "Help [[\"Photos aur videos sajaiye\"]] par khulegi, jo editor ke baare me hai. Wapas jaane par aapka video phir dikhega."
+          },
+          "image": "open-help-menu"
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "help-in-another-language",
+      "title": {
+        "en": "Read the help in another language",
+        "hi": "सहायता दूसरी भाषा में पढ़िए",
+        "hi-Latn": "Help doosri bhasha me padhiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "At the top of the help, tap the language menu with the globe [[icon:globe]], and choose a language.",
+            "hi": "सहायता में ऊपर ग्लोब [[icon:globe]] वाला भाषा मेन्यू दबाइए, और कोई भाषा चुनिए।",
+            "hi-Latn": "Help me upar globe [[icon:globe]] wala bhasha menu dabaiye, aur koi bhasha chuniye."
+          },
+          "result": {
+            "en": "The help shows in that language. It goes back to the app's language when you change the app's language in [[action_settings]].",
+            "hi": "सहायता उसी भाषा में दिखेगी। जब आप [[action_settings]] में ऐप की भाषा बदलेंगे, तो सहायता भी ऐप की भाषा में आ जाएगी।",
+            "hi-Latn": "Help usi bhasha me dikhegi. Jab aap [[action_settings]] me app ki bhasha badlenge, toh help bhi app ki bhasha me aa jaayegi."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "help-without-internet",
+      "title": {
+        "en": "If the help does not open",
+        "hi": "अगर सहायता न खुले",
+        "hi-Latn": "Agar help na khule"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "If ClearMovie says [[help_offline]], connect the phone to Wi-Fi or turn on mobile data.",
+            "hi": "अगर ClearMovie बताए [[help_offline]], तो फ़ोन को वाई-फ़ाई से जोड़िए या मोबाइल डेटा चालू कीजिए।",
+            "hi-Latn": "Agar ClearMovie bataye [[help_offline]], toh phone ko Wi-Fi se jodiye ya mobile data chalu kariye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[help_try_again]].",
+            "hi": "[[help_try_again]] दबाइए।",
+            "hi-Latn": "[[help_try_again]] dabaiye."
+          },
+          "result": {
+            "en": "The help opens.",
+            "hi": "सहायता खुलेगी।",
+            "hi-Latn": "Help khulegi."
+          },
+          "image": "open-help-offline"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Only the help's own pages open inside ClearMovie. A link to any other website opens in the phone's browser.",
+        "hi": "ClearMovie के अंदर सिर्फ़ सहायता के अपने पेज खुलते हैं। किसी दूसरी वेबसाइट का लिंक फ़ोन के ब्राउज़र में खुलता है।",
+        "hi-Latn": "ClearMovie ke andar sirf help ke apne pages khulte hain. Kisi doosri website ka link phone ke browser me khulta hai."
+      }
+    }
+  ]
+}

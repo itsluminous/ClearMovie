@@ -65,9 +65,9 @@
     {
       "type": "note",
       "text": {
-        "en": "To read this help in another language, tap the language menu with the globe [[icon:globe]] at the top of the page, and choose one. The help then shows ClearMovie's button names as the app shows them in that language.",
-        "hi": "यह सहायता दूसरी भाषा में पढ़ने के लिए पेज के ऊपर ग्लोब [[icon:globe]] वाला भाषा मेन्यू दबाइए, और कोई भाषा चुनिए। फिर सहायता में ClearMovie के बटनों के नाम वैसे ही दिखेंगे जैसे ऐप उस भाषा में दिखाता है।",
-        "hi-Latn": "Yeh help doosri bhasha me padhne ke liye page ke upar globe [[icon:globe]] wala bhasha menu dabaiye, aur koi bhasha chuniye. Phir help me ClearMovie ke buttons ke naam waise hi dikhenge jaise app us bhasha me dikhata hai."
+        "en": "This help opens in the same language as ClearMovie. To read it in another language, tap the language menu with the globe [[icon:globe]] at the top of the page, and choose one. The help then shows ClearMovie's button names as the app shows them in that language. When you next change ClearMovie's language in [[action_settings]], the help follows it again.",
+        "hi": "यह सहायता उसी भाषा में खुलती है जिसमें ClearMovie है। इसे दूसरी भाषा में पढ़ने के लिए पेज के ऊपर ग्लोब [[icon:globe]] वाला भाषा मेन्यू दबाइए, और कोई भाषा चुनिए। फिर सहायता में ClearMovie के बटनों के नाम वैसे ही दिखेंगे जैसे ऐप उस भाषा में दिखाता है। जब आप अगली बार [[action_settings]] में ClearMovie की भाषा बदलेंगे, तो सहायता फिर उसी भाषा में आ जाएगी।",
+        "hi-Latn": "Yeh help usi bhasha me khulti hai jisme ClearMovie hai. Ise doosri bhasha me padhne ke liye page ke upar globe [[icon:globe]] wala bhasha menu dabaiye, aur koi bhasha chuniye. Phir help me ClearMovie ke buttons ke naam waise hi dikhenge jaise app us bhasha me dikhata hai. Jab aap agli baar [[action_settings]] me ClearMovie ki bhasha badlenge, toh help phir usi bhasha me aa jaayegi."
       }
     }
   ]

@@ -11,9 +11,9 @@
     "hi-Latn": "ClearMovie Home screen par khulta hai. Yahan se aap naya video shuru karte hain, banaye hue video par aage kaam karte hain, ya Settings kholte hain."
   },
   "keywords": {
-    "en": "home main screen start presets cards my videos open settings gear edit pencil",
-    "hi": "होम मुख्य स्क्रीन प्रीसेट मेरे वीडियो सेटिंग्स बदलें",
-    "hi-Latn": "home main screen presets mere videos settings edit"
+    "en": "home main screen start presets cards my videos open settings gear edit pencil help question mark",
+    "hi": "होम मुख्य स्क्रीन प्रीसेट मेरे वीडियो सेटिंग्स बदलें सहायता सवाल",
+    "hi-Latn": "home main screen presets mere videos settings edit help sawal"
   },
   "blocks": [
     {
@@ -24,6 +24,13 @@
             "en": "At the top right is the gear [[icon:settings]], for [[action_settings]]. It is where you change ClearMovie's language or colours, turn on [[settings_voice_change]], or see how much space ClearMovie uses. When you tap it, the back arrow [[icon:back]] at the top left brings you back here.",
             "hi": "ऊपर दाईं तरफ़ सेटिंग्स का निशान [[icon:settings]] है, [[action_settings]] के लिए। वहाँ आप ClearMovie की भाषा या रंग बदलते हैं, [[settings_voice_change]] चालू करते हैं, या देखते हैं कि ClearMovie कितनी जगह लेता है। इसे दबाने के बाद ऊपर बाईं तरफ़ पीछे वाला तीर [[icon:back]] आपको यहीं वापस लाता है।",
             "hi-Latn": "Upar right side me Settings ka nishaan [[icon:settings]] hai, [[action_settings]] ke liye. Wahan aap ClearMovie ki bhasha ya colours badalte hain, [[settings_voice_change]] on karte hain, ya dekhte hain ki ClearMovie kitni jagah leta hai. Ise dabane ke baad upar left side me peeche wala teer [[icon:back]] aapko yahin wapas laata hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Left of the gear is the question mark [[icon:help]], for [[action_help]]. It opens this help, in the same language as ClearMovie. The back arrow [[icon:back]] at the top left brings you back here.",
+            "hi": "सेटिंग्स के निशान के बाईं तरफ़ सवाल का निशान [[icon:help]] है, [[action_help]] के लिए। यह यही सहायता खोलता है, उसी भाषा में जिसमें ClearMovie है। ऊपर बाईं तरफ़ पीछे वाला तीर [[icon:back]] आपको यहीं वापस लाता है।",
+            "hi-Latn": "Settings ke nishaan ke left side me sawal ka nishaan [[icon:help]] hai, [[action_help]] ke liye. Yeh yahi help kholta hai, usi bhasha me jisme ClearMovie hai. Upar left side me peeche wala teer [[icon:back]] aapko yahin wapas laata hai."
           },
           "image": "home-screen-top"
         },
