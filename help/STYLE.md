@@ -95,6 +95,11 @@ language, never word for word.
 - Mark the button with a numbered circle whose number is the step's number, and
   a ring around the button (`"box": true`). At most three marks in one picture.
   Number only what the reader taps; a picture of what appears next has no marks.
+  A number never covers another word, button or icon: `help-annotate.py` refuses
+  the picture when it finds no clean spot, and names the spots it tried. Then
+  choose a side for that language (`"side": {"all": "left", "hi-Latn": "above"}`),
+  or ring the button with no number (`"side": {"hi-Latn": "none"}`, or leave out
+  `n`), and let the step's words name it.
 - Put a picture under the step whose action or result it shows.
 - Every picture has `alt` text in all three languages: what the screen shows and
   what is marked.

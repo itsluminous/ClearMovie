@@ -29,9 +29,12 @@ string), {"contains": name} (a node whose words include it), or
 "nth": 1 to take the second match. A mark covers the button or card the
 words are on (the smallest tappable node around them); "area": "text"
 covers only the words. "side" asks for the number left, right,
-above or below the target (auto when left out), and it moves to the first
-side that covers no other word or button; "box": true rings the
-target too. A target that is not on the screen fails the run, so a picture
+above or below the target (auto when left out); without it the number goes
+to the first spot that covers no word, button or icon (the screen dump and
+the pixels both checked), and the run fails when there is none. "side" may
+differ per language ({"all": "below", "hi-Latn": "above"}): a side given that
+way is checked against the words and buttons only, and "none" rings the
+target with no number. "box": true rings the target too. A target that is not on the screen fails the run, so a picture
 never shows a mark in the wrong place. Each spec it draws gets "takenFrom":
 the commit the screenshots were taken from (build.txt, written by
 help-shots.sh), so a picture always says which code it shows.
@@ -136,7 +139,7 @@ def find(nodes, target, lang, strings, size, where):
     return (max(l, 0), max(t, 0), min(r, w), min(b, h))
 
 
-def place(box, side, area, others, gray):
+def place(box, side, area, others, gray, forced=False):
     """Where the number goes, and how big: beside the target, inside [area], on nothing else. Not on
     another word or button the screen lists ([others], placed numbers included), and only on calm
     pixels of [gray] (the picture in grey), which also keeps it off icons, radio circles and other
@@ -161,26 +164,40 @@ def place(box, side, area, others, gray):
             "below-right": (r - m, b + d),
         }
 
-    def clean(p, radius):
+    def why(p, radius):
         m = radius + RING
         if not (x0 + m <= p[0] <= x1 - m and y0 + m <= p[1] <= y1 - m):
-            return False
+            return "no room"
         cl, ct, cr, cb = p[0] - m, p[1] - m, p[0] + m, p[1] + m
         if any(min(cr, o[2]) > max(cl, o[0]) and min(cb, o[3]) > max(ct, o[1]) for o in others):
-            return False
+            return "covers a word or button"
         region = gray.crop((round(cl), round(ct), round(cr), round(cb)))
-        return ImageStat.Stat(region).stddev[0] < CALM
+        spread = ImageStat.Stat(region).stddev[0]
+        return "clean" if spread < CALM else f"busy pixels ({spread:.0f})"
+
+    def clean(p, radius, pixels=True):
+        verdict = why(p, radius)
+        return verdict == "clean" or (not pixels and verdict.startswith("busy"))
 
     beside = ["left", "right"]
     around = ["above", "below", "above-left", "below-left", "above-right", "below-right"]
     tries = [(side, RADIUS), (side, SMALL)] if side in spots(RADIUS) else []
     tries += [(n, RADIUS) for n in beside] + [(n, SMALL) for n in beside]
     tries += [(n, RADIUS) for n in around] + [(n, SMALL) for n in around]
+    if side in spots(RADIUS) and forced:
+        # The spec chose this spot for this language: it is checked against the words and buttons
+        # only, because a spot across a box's edge looks busy to the pixel check but hides nothing.
+        for radius in (RADIUS, SMALL):
+            p = spots(radius)[side]
+            if clean(p, radius, pixels=False):
+                return p[0], p[1], radius
+        raise SpecError(f"the {side} spot covers a word or a button")
     for name, radius in tries:
         p = spots(radius)[name]
         if clean(p, radius):
             return p[0], p[1], radius
-    raise SpecError("no clean spot for the number beside its target: every spot covers a word, a button or an icon")
+    report = ", ".join(f"{n}: {why(spots(RADIUS)[n], RADIUS)}" for n in beside + around)
+    raise SpecError(f"no clean spot for the number ({report}); choose one with \"side\" for this language")
 
 
 def draw_marks(image, marks, fonts):
@@ -286,11 +303,20 @@ def render(spec_path, shots, strings, fonts):
             if box[3] <= area[1] or box[1] >= area[3]:
                 raise SpecError(f"{where} mark {i + 1}: the target is outside the crop")
             others = others_than(screen["nodes"], raw, scale, full) + placed
-            if mark.get("n") is None:
+            side = mark.get("side", "auto")
+            side = side.get(lang, side.get("all", "auto")) if isinstance(side, dict) else side
+            number = None if side == "none" else mark.get("n")
+            if number is None:
+                # A ring with no number: for a button whose number has no clean spot ("side": "none").
                 x, y, radius = 0, 0, RADIUS
             else:
                 try:
-                    x, y, radius = place(box, mark.get("side", "auto"), room, others, gray)
+                    # "side" may differ per language: {"en": "below", "hi-Latn": "above-right"}; a side
+                    # given for this language is used as given (checked against words and buttons).
+                    side = mark.get("side", "auto")
+                    forced = isinstance(side, dict) and side.get(lang, side.get("all", "auto")) != "auto"
+                    side = side.get(lang, side.get("all", "auto")) if isinstance(side, dict) else side
+                    x, y, radius = place(box, side, room, others, gray, forced)
                 except SpecError as e:
                     raise SpecError(f"{where} mark {i + 1}: {e}") from e
                 m = radius + RING
@@ -300,7 +326,7 @@ def render(spec_path, shots, strings, fonts):
                     edge = m + 8
                     area = (0, max(0, round(min(area[1], y - edge, box[1] - 12))), image.width,
                             min(image.height, round(max(area[3], y + edge, box[3] + 12))))
-            marks.append((box + (x, y, radius), mark.get("n"), mark.get("box", False)))
+            marks.append((box + (x, y, radius), number, mark.get("box", False) or number is None))
         draw_marks(image, marks, fonts)
         image = image.crop(area)
         if image.width > MAX_WIDTH:
