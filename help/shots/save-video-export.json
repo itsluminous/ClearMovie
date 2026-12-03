@@ -1,0 +1,24 @@
+{
+  "source": "editor",
+  "display": "screen",
+  "alt": {
+    "en": "The editor. Under the picture, [[editor_export]] is ringed, with the number 1.",
+    "hi": "एडिटर। तस्वीर के नीचे [[editor_export]] पर घेरा है, साथ में नंबर 1।",
+    "hi-Latn": "Editor. Tasveer ke neeche [[editor_export]] par ghera hai, saath me number 1."
+  },
+  "marks": [
+    {
+      "n": 1,
+      "target": {
+        "string": "editor_export"
+      },
+      "box": true,
+      "side": "left"
+    }
+  ],
+  "takenFrom": {
+    "commit": "307ef3918f0f5af9ec84de26af000f0a80a15f0f",
+    "main": "533c6f2c5dea180a0f3218403835755e8237cf95",
+    "taken": "2026-12-03T07:04Z"
+  }
+}

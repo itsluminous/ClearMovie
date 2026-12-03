@@ -38,8 +38,9 @@
   /** The heading at the top of the screen, and how far below the top it is. */
   function topHeading() {
     var heads = document.querySelectorAll(".anchor-target"), best = null;
+    var below = document.querySelector(".top").getBoundingClientRect().bottom + 24;
     for (var i = 0; i < heads.length; i++) {
-      if (heads[i].getBoundingClientRect().top <= 96) best = heads[i]; else break;
+      if (heads[i].getBoundingClientRect().top <= below) best = heads[i]; else break;
     }
     return best ? { el: best, top: best.getBoundingClientRect().top } : null;
   }

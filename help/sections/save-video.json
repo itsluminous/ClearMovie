@@ -1,0 +1,141 @@
+{
+  "id": "save-video",
+  "title": {
+    "en": "Save your video and send it on WhatsApp",
+    "hi": "अपना वीडियो सेव कीजिए और WhatsApp पर भेजिए",
+    "hi-Latn": "Apna video save kariye aur WhatsApp par bhejiye"
+  },
+  "summary": {
+    "en": "When your video looks right, save it in the phone's gallery. Then you can send it to anyone.",
+    "hi": "जब वीडियो ठीक लगे, उसे फ़ोन की गैलरी में सेव कीजिए। फिर आप उसे किसी को भी भेज सकते हैं।",
+    "hi-Latn": "Jab video theek lage, use phone ki gallery me save kariye. Phir aap use kisi ko bhi bhej sakte hain."
+  },
+  "keywords": {
+    "en": "export save keep gallery whatsapp send share size",
+    "hi": "एक्सपोर्ट सेव गैलरी व्हाट्सएप भेजना शेयर साइज़",
+    "hi-Latn": "export save gallery whatsapp bhejna share size"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Below the big picture, on the right, tap [[editor_export]] [[icon:export]].",
+            "hi": "बड़ी तस्वीर के नीचे, दाईं तरफ़, [[editor_export]] [[icon:export]] दबाइए।",
+            "hi-Latn": "Badi tasveer ke neeche, right side me, [[editor_export]] [[icon:export]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens: [[export_title]].",
+            "hi": "एक डिब्बा खुलेगा: [[export_title]]।",
+            "hi-Latn": "Ek dabba khulega: [[export_title]]."
+          },
+          "image": "save-video-export"
+        },
+        {
+          "text": {
+            "en": "Tap [[export_quality_small]]. It is the quickest size to send on WhatsApp.",
+            "hi": "[[export_quality_small]] दबाइए। WhatsApp पर भेजने के लिए यह सबसे जल्दी जाता है।",
+            "hi-Latn": "[[export_quality_small]] dabaiye. WhatsApp par bhejne ke liye yeh sabse jaldi jaata hai."
+          },
+          "image": "save-video-sizes"
+        },
+        {
+          "text": {
+            "en": "Tap [[export_save]] at the bottom.",
+            "hi": "नीचे [[export_save]] दबाइए।",
+            "hi-Latn": "Neeche [[export_save]] dabaiye."
+          },
+          "result": {
+            "en": "[[export_saving_title]] shows, with how much is done.",
+            "hi": "[[export_saving_title]] दिखेगा, साथ में कितना हो गया।",
+            "hi-Latn": "[[export_saving_title]] dikhega, saath me kitna ho gaya."
+          }
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "Wait while it saves. A short video takes a few minutes, a long one takes longer. You can leave ClearMovie meanwhile: saving carries on.",
+            "hi": "सेव होने तक इंतज़ार कीजिए। छोटा वीडियो कुछ मिनट लेता है, लंबा वीडियो ज़्यादा। इस बीच आप ClearMovie से बाहर भी जा सकते हैं: सेव होता रहेगा।",
+            "hi-Latn": "Save hone tak intezaar kariye. Chhota video kuch minute leta hai, lamba video zyada. Is beech aap ClearMovie se bahar bhi ja sakte hain: save hota rahega."
+          },
+          "result": {
+            "en": "[[export_done_title]] shows. Your video is in the phone's gallery, in the ClearMovie album.",
+            "hi": "[[export_done_title]] दिखेगा। आपका वीडियो फ़ोन की गैलरी में, ClearMovie एल्बम में है।",
+            "hi-Latn": "[[export_done_title]] dikhega. Aapka video phone ki gallery me, ClearMovie album me hai."
+          },
+          "image": "save-video-saving"
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To watch the video on a TV, tap [[export_quality_best]] instead of [[export_quality_small]]. If you are not sure, keep the size marked [[export_suggested]].",
+        "hi": "वीडियो टीवी पर देखना हो, तो [[export_quality_small]] की जगह [[export_quality_best]] दबाइए। पक्का न हो, तो [[export_suggested]] वाला साइज़ ही रहने दीजिए।",
+        "hi-Latn": "Video TV par dekhna ho, toh [[export_quality_small]] ki jagah [[export_quality_best]] dabaiye. Pakka na ho, toh [[export_suggested]] wala size hi rehne dijiye."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "share-on-whatsapp",
+      "title": {
+        "en": "Send it on WhatsApp",
+        "hi": "WhatsApp पर भेजिए",
+        "hi-Latn": "WhatsApp par bhejiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "In the [[export_done_title]] box, tap [[export_share]].",
+            "hi": "[[export_done_title]] वाले डिब्बे में [[export_share]] दबाइए।",
+            "hi-Latn": "[[export_done_title]] wale dabbe me [[export_share]] dabaiye."
+          },
+          "result": {
+            "en": "A list of apps opens.",
+            "hi": "ऐप्स की एक सूची खुलेगी।",
+            "hi-Latn": "Apps ki ek list khulegi."
+          },
+          "image": "save-video-done"
+        },
+        {
+          "text": {
+            "en": "Tap [[\"WhatsApp\"]] in the list. If you can't see it, slide the list up to see more apps.",
+            "hi": "सूची में [[\"WhatsApp\"]] दबाइए। न दिखे, तो सूची को ऊपर खिसकाइए: और ऐप दिखेंगे।",
+            "hi-Latn": "List me [[\"WhatsApp\"]] dabaiye. Na dikhe, toh list ko upar khiskaiye: aur apps dikhenge."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the person or group to send it to. You can tap more than one.",
+            "hi": "जिसे भेजना है, उस व्यक्ति या ग्रुप को दबाइए। आप एक से ज़्यादा भी चुन सकते हैं।",
+            "hi-Latn": "Jise bhejna hai, us person ya group ko dabaiye. Aap ek se zyada bhi chun sakte hain."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the green arrow at the bottom right. If WhatsApp shows the video again, tap the green send button [[icon:send]].",
+            "hi": "नीचे दाईं तरफ़ हरा तीर दबाइए। अगर WhatsApp वीडियो फिर से दिखाए, तो हरा भेजने वाला बटन [[icon:send]] दबाइए।",
+            "hi-Latn": "Neeche right side me hara teer dabaiye. Agar WhatsApp video phir se dikhaye, toh hara bhejne wala button [[icon:send]] dabaiye."
+          },
+          "result": {
+            "en": "WhatsApp sends your video. A long video takes a little while to go.",
+            "hi": "WhatsApp आपका वीडियो भेज देगा। लंबा वीडियो जाने में थोड़ा समय लेता है।",
+            "hi-Latn": "WhatsApp aapka video bhej dega. Lamba video jaane me thoda time leta hai."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To send it to someone else later, open the phone's gallery, open the ClearMovie album, open the video and share it from there.",
+        "hi": "बाद में किसी और को भेजना हो, तो फ़ोन की गैलरी खोलिए, ClearMovie एल्बम खोलिए, वीडियो खोलिए और वहीं से भेजिए।",
+        "hi-Latn": "Baad me kisi aur ko bhejna ho, toh phone ki gallery kholiye, ClearMovie album kholiye, video kholiye aur wahin se bhejiye."
+      }
+    }
+  ]
+}

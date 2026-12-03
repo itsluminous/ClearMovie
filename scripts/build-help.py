@@ -447,6 +447,8 @@ class Site:
     <label class="lang">{icon("globe")}<span class="sr">{self.ui_tri("language")}</span>
       <select id="lang-select" data-aria="language" aria-label="{esc(self.ui["en"]["language"])}">{options}</select></label>
   </div>
+</header>
+<div class="searchbar">
   <form class="search" role="search" id="search-form">
     <label class="sr" for="q">{self.ui_tri("search")}</label>
     {icon("search", "ic search-ic")}
@@ -454,7 +456,7 @@ class Site:
       maxlength="80" placeholder="{esc(self.ui["en"]["searchHint"])}">
     <button type="button" id="q-clear" class="clear" hidden data-aria="clearSearch" aria-label="{esc(self.ui["en"]["clearSearch"])}">{icon("close")}</button>
   </form>
-</header>
+</div>
 <div class="results" id="results" hidden>
   <p class="rhead">{self.ui_tri("results")}</p>
   <ol id="results-list"></ol>

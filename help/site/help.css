@@ -35,7 +35,9 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .ic.inline { width: 1.1em; height: 1.1em; vertical-align: -0.18em; margin: 0 2px; }
 
 /* ---- top: contents or title, language, search ---- */
-.top { background: var(--bg2); border-bottom: 1px solid var(--line); padding: 8px 16px 16px; }
+/* The top row stays on screen, so All topics and the language menu are always in reach. */
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg2); border-bottom: 1px solid var(--line); padding: 8px 16px; }
+.searchbar { background: var(--bg2); border-bottom: 1px solid var(--line); padding: 8px 16px 16px; }
 .top .row { display: flex; align-items: center; gap: 8px; min-height: 56px; max-width: 760px; margin: 0 auto; }
 .home, .brand {
   display: inline-flex; align-items: center; gap: 8px; min-height: 48px; min-width: 0; padding: 0 8px 0 0;
@@ -49,7 +51,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
   color: var(--fg); background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23778' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center / 20px;
   border: 2px solid var(--line); border-radius: 12px; -webkit-appearance: none; appearance: none; cursor: pointer;
 }
-.search { position: relative; max-width: 760px; margin: 8px auto 0; }
+.search { position: relative; max-width: 760px; margin: 0 auto; }
 .search .search-ic { position: absolute; left: 16px; top: 16px; color: var(--muted); pointer-events: none; }
 .search input {
   width: 100%; min-height: 56px; padding: 0 16px 0 56px; font: inherit; font-size: 20px; color: var(--fg);
@@ -89,7 +91,7 @@ h2 { font-size: 26px; line-height: 1.3; margin: 0; }
 h3 { font-size: 22px; line-height: 1.35; margin: 32px 0 8px; }
 .hrow { display: flex; align-items: flex-start; gap: 8px; }
 .hrow > h1, .hrow > h2, .hrow > h3 { flex: 1; min-width: 0; padding-top: 8px; }
-.anchor-target { scroll-margin-top: 16px; }
+.anchor-target { scroll-margin-top: 88px; }
 .h3row { margin: 32px 0 8px; }
 .h3row h3 { margin: 0; }
 .hlink {
@@ -171,11 +173,11 @@ ol.steps { list-style: none; counter-reset: step; margin: 16px 0; padding: 0; }
 
 @media (max-width: 360px) {
   body { font-size: 19px; }
-  .top { padding: 8px 8px 16px; }
+  .top { padding: 8px; }
+  .searchbar { padding: 8px 8px 16px; }
   main, .results { padding-left: 12px; padding-right: 12px; }
   .lang select { min-width: 120px; padding-left: 12px; }
   .home .ic, .brand .ic { display: none; }
   .step { padding-left: 56px; }
 }
 @media (max-width: 400px) { .lang > .ic { display: none; } }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

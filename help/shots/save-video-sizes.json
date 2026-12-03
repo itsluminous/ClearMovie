@@ -1,0 +1,32 @@
+{
+  "source": "export-choose",
+  "display": "screen",
+  "alt": {
+    "en": "[[export_title]], with three sizes. [[export_quality_small]] is ringed with the number 2, and [[export_save]] with the number 3.",
+    "hi": "[[export_title]], तीन साइज़ के साथ। [[export_quality_small]] पर नंबर 2 का घेरा है, और [[export_save]] पर नंबर 3 का।",
+    "hi-Latn": "[[export_title]], teen size ke saath. [[export_quality_small]] par number 2 ka ghera hai, aur [[export_save]] par number 3 ka."
+  },
+  "marks": [
+    {
+      "n": 2,
+      "target": {
+        "string": "export_quality_small"
+      },
+      "box": true,
+      "side": "left"
+    },
+    {
+      "n": 3,
+      "target": {
+        "string": "export_save"
+      },
+      "box": true,
+      "side": "below"
+    }
+  ],
+  "takenFrom": {
+    "commit": "307ef3918f0f5af9ec84de26af000f0a80a15f0f",
+    "main": "533c6f2c5dea180a0f3218403835755e8237cf95",
+    "taken": "2026-12-03T07:04Z"
+  }
+}
