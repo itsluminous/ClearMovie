@@ -13,7 +13,8 @@
  *
  * Otherwise: the language of this visit, then the reader's last choice, then
  * the browser's language. Only the three known codes are ever used; anything
- * else in the address is ignored. Both are then taken out of the address. */
+ * else in the address is ignored. The address then keeps only ?hl= of the
+ * language shown, so Back and reload keep it even without storage. */
 (function () {
   "use strict";
   var LANGS = ["en", "hi", "hi-Latn"];
@@ -57,11 +58,13 @@
     lang = known(read("sessionStorage", VISIT)) || (manual && manual.lang) || hint || browserLang();
   }
   write("sessionStorage", VISIT, lang);
-  if (url && (url.searchParams.has("lang") || url.searchParams.has("hl"))) {
+  function keepInAddress(l) {
+    if (!url) return;
     url.searchParams.delete("lang");
-    url.searchParams.delete("hl");
+    url.searchParams.set("hl", l);
     try { history.replaceState(history.state, "", url.pathname + url.search + url.hash); } catch (e) { /* file:// */ }
   }
+  keepInAddress(lang);
 
   var root = document.documentElement;
   root.setAttribute("data-lang", lang);
@@ -75,6 +78,8 @@
       if (!known(l)) return;
       write("localStorage", MANUAL, JSON.stringify({ lang: l, base: known(read("sessionStorage", BASE)) }));
       write("sessionStorage", VISIT, l);
+      try { url = new URL(window.location.href); } catch (e) { url = null; }
+      keepInAddress(l);
       root.setAttribute("data-lang", l);
       root.setAttribute("lang", l);
     }

@@ -50,7 +50,8 @@
             "en": "[[export_saving_title]] shows, with how much is done.",
             "hi": "[[export_saving_title]] दिखेगा, साथ में कितना हो गया।",
             "hi-Latn": "[[export_saving_title]] dikhega, saath me kitna ho gaya."
-          }
+          },
+          "image": "save-video-saving"
         },
         {
           "wait": true,
@@ -63,17 +64,16 @@
             "en": "[[export_done_title]] shows. Your video is in the phone's gallery, in the ClearMovie album.",
             "hi": "[[export_done_title]] दिखेगा। आपका वीडियो फ़ोन की गैलरी में, ClearMovie एल्बम में है।",
             "hi-Latn": "[[export_done_title]] dikhega. Aapka video phone ki gallery me, ClearMovie album me hai."
-          },
-          "image": "save-video-saving"
+          }
         }
       ]
     },
     {
       "type": "note",
       "text": {
-        "en": "To watch the video on a TV, tap [[export_quality_best]] instead of [[export_quality_small]]. If you are not sure, keep the size marked [[export_suggested]].",
-        "hi": "वीडियो टीवी पर देखना हो, तो [[export_quality_small]] की जगह [[export_quality_best]] दबाइए। पक्का न हो, तो [[export_suggested]] वाला साइज़ ही रहने दीजिए।",
-        "hi-Latn": "Video TV par dekhna ho, toh [[export_quality_small]] ki jagah [[export_quality_best]] dabaiye. Pakka na ho, toh [[export_suggested]] wala size hi rehne dijiye."
+        "en": "For a sharper video, for example to watch on a TV, tap [[export_quality_best]] instead of [[export_quality_small]]. It takes longer to save and to send.",
+        "hi": "ज़्यादा साफ़ वीडियो के लिए, जैसे टीवी पर देखने के लिए, [[export_quality_small]] की जगह [[export_quality_best]] दबाइए। यह सेव होने और भेजने में ज़्यादा समय लेता है।",
+        "hi-Latn": "Zyada saaf video ke liye, jaise TV par dekhne ke liye, [[export_quality_small]] ki jagah [[export_quality_best]] dabaiye. Yeh save hone aur bhejne me zyada time leta hai."
       }
     },
     {
@@ -117,9 +117,16 @@
         },
         {
           "text": {
-            "en": "Tap the green arrow at the bottom right. If WhatsApp shows the video again, tap the green send button [[icon:send]].",
-            "hi": "नीचे दाईं तरफ़ हरा तीर दबाइए। अगर WhatsApp वीडियो फिर से दिखाए, तो हरा भेजने वाला बटन [[icon:send]] दबाइए।",
-            "hi-Latn": "Neeche right side me hara teer dabaiye. Agar WhatsApp video phir se dikhaye, toh hara bhejne wala button [[icon:send]] dabaiye."
+            "en": "Tap the green arrow at the bottom right.",
+            "hi": "नीचे दाईं तरफ़ हरा तीर दबाइए।",
+            "hi-Latn": "Neeche right side me hara teer dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "If WhatsApp shows the video once more, tap the green send button [[icon:send]] at the bottom right.",
+            "hi": "अगर WhatsApp वीडियो एक बार और दिखाए, तो नीचे दाईं तरफ़ हरा भेजने वाला बटन [[icon:send]] दबाइए।",
+            "hi-Latn": "Agar WhatsApp video ek baar aur dikhaye, toh neeche right side me hara bhejne wala button [[icon:send]] dabaiye."
           },
           "result": {
             "en": "WhatsApp sends your video. A long video takes a little while to go.",

@@ -226,6 +226,20 @@ def webp_size(path):
     raise HelpError(f"{os.path.relpath(path, ROOT)}: unknown WebP kind")
 
 
+def picture_inputs(spec, strings):
+    """A fingerprint of what a picture is drawn from: its spec (without takenFrom) and, in every
+    language, the app strings its marks look for. help-annotate.py stores it; the build compares."""
+    import hashlib
+
+    body = {k: v for k, v in spec.items() if k != "takenFrom"}
+    keys = sorted(
+        {m["target"][k] for m in spec.get("marks", []) for k in ("string", "contains") if k in m.get("target", {})}
+    )
+    texts = {lang: [strings[lang].get(k) for k in keys] for lang in LANGS}
+    blob = json.dumps({"spec": body, "strings": texts}, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
 class Pictures:
     def __init__(self, strings):
         self.strings = strings
@@ -245,6 +259,11 @@ class Pictures:
             or all(re.fullmatch(r"[0-9a-f]{40}", str(taken.get(lang, {}).get("commit", ""))) for lang in LANGS)
         ):
             raise HelpError(f"help/shots/{name}.json: no takenFrom: draw its pictures with scripts/help-shots.sh")
+        if taken.get("inputs") != picture_inputs(spec, self.strings):
+            raise HelpError(
+                f"help/shots/{name}.json: the spec or an app string it marks changed since its pictures were "
+                "drawn: draw them again with scripts/help-shots.sh"
+            )
         display = spec.get("display", "screen")
         if display not in ("screen", "detail"):
             raise HelpError(f"help/shots/{name}.json: display is screen or detail")
@@ -298,6 +317,11 @@ class Site:
         for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
             if name.endswith(".json") and name[:-5] not in listed:
                 raise HelpError(f"help/sections/{name}: not listed in help/chapters.json")
+        for lang in LANGS:
+            folder = os.path.join(HELP, "img", lang)
+            for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+                if not os.path.isfile(os.path.join(HELP, "shots", os.path.splitext(name)[0] + ".json")):
+                    raise HelpError(f"help/img/{lang}/{name}: no spec in help/shots/; remove the picture or add its spec")
         self.ready = [c for c in self.chapters if c["sections"]]
         self.complete = all(len(c["sections"]) == len(b["sections"]) for c, b in zip(self.chapters, book["chapters"]))
 
@@ -417,7 +441,7 @@ class Site:
 
     def page(self, name, titles, body, *, home=False):
         blob = {"ui": self.ui, "titles": titles, "base": self.base, "page": name, "home": home}
-        data = json.dumps(blob, ensure_ascii=False).replace("<", "\\u003c")
+        data = js_safe(json.dumps(blob, ensure_ascii=False))
         options = "".join(
             f'<option value="{lang}" lang="{lang}">{esc(LANG_NAMES[lang])}</option>' for lang in LANGS
         )
@@ -461,6 +485,7 @@ class Site:
   <p class="rhead">{self.ui_tri("results")}</p>
   <ol id="results-list"></ol>
   <p id="results-none" class="none" hidden>{self.ui_tri("noResults")}</p>
+  <p id="results-failed" class="none" hidden>{self.ui_tri("searchFailed")}</p>
 </div>
 <p class="missing" id="missing" hidden>{self.ui_tri("notFound")} <a href="index.html">{self.ui_tri("contents")}</a></p>
 <main id="main">
@@ -517,7 +542,7 @@ class Site:
             )
         soon = "" if self.complete else f'<p class="soon">{icon("info")}{self.ui_tri("moreSoon")}</p>'
         body = (
-            f'{self.heading(1, None, None, "index", "index.html", self.ui_tri("siteTitle"))}'
+            f'<h1>{self.ui_tri("siteTitle")}</h1>'
             f'<p class="lead">{self.ui_tri("intro")}</p>{soon}'
             f'<div class="cards">{"".join(cards)}</div>'
         )
@@ -557,7 +582,7 @@ class Site:
                                 current["text"].append(plain(step["result"][lang]))
         for item in items:
             item["keys"] = item["keys"].strip()
-        data = json.dumps(items, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        data = js_safe(json.dumps(items, ensure_ascii=False, separators=(",", ":")))
         return f'(window.CMHelpSearch = window.CMHelpSearch || {{}})["{lang}"] = {data};\n'
 
     def build(self, out):
@@ -578,6 +603,11 @@ class Site:
         for (lang, name), path in sorted(self.pictures.used.items()):
             os.makedirs(os.path.join(out, "img", lang), exist_ok=True)
             shutil.copyfile(path, os.path.join(out, "img", lang, f"{name}.webp"))
+
+
+def js_safe(text):
+    """JSON that is safe inside a script element and in older JavaScript engines."""
+    return text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
 
 def write(path, text):

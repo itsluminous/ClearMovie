@@ -22,7 +22,8 @@
     "moreSoon": "More topics are being written.",
     "notFound": "That part of the help was not found. Choose a topic from the list.",
     "footer": "ClearMovie keeps your photos and videos on your phone.",
-    "close": "Close"
+    "close": "Close",
+    "searchFailed": "The search could not load. Check the internet, then try again."
   },
   "hi": {
     "siteTitle": "ClearMovie सहायता",
@@ -47,7 +48,8 @@
     "moreSoon": "और विषय लिखे जा रहे हैं।",
     "notFound": "सहायता का यह हिस्सा नहीं मिला। सूची से कोई विषय चुनिए।",
     "footer": "ClearMovie आपकी फ़ोटो और वीडियो आपके फ़ोन पर ही रखता है।",
-    "close": "बंद कीजिए"
+    "close": "बंद कीजिए",
+    "searchFailed": "खोज नहीं खुल पाई। इंटरनेट देखिए, फिर दोबारा कोशिश कीजिए।"
   },
   "hi-Latn": {
     "siteTitle": "ClearMovie help",
@@ -72,6 +74,7 @@
     "moreSoon": "Aur topics likhe ja rahe hain.",
     "notFound": "Help ka yeh hissa nahi mila. List se koi topic chuniye.",
     "footer": "ClearMovie aapki photos aur videos aapke phone par hi rakhta hai.",
-    "close": "Band kariye"
+    "close": "Band kariye",
+    "searchFailed": "Search khul nahi paaya. Internet check kariye, phir dobara try kariye."
   }
 }

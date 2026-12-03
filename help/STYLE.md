@@ -94,6 +94,8 @@ language, never word for word.
   find. Not every step needs one.
 - Mark the button with a numbered circle whose number is the step's number, and
   a ring around the button (`"box": true`). At most three marks in one picture.
+  Number only what the reader taps; a picture of what appears next has no marks.
+- Put a picture under the step whose action or result it shows.
 - Every picture has `alt` text in all three languages: what the screen shows and
   what is marked.
 - Phone screens show whole (`"display": "screen"`). A part of a screen, cropped,

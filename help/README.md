@@ -67,8 +67,9 @@ The language shown (`site/lang.js`):
    if the browser asks for Hindi, else English. A hint never clears a pick.
 
 The in-app screen opens `index.html?lang=<the app's language>`. Its WebView must
-turn DOM storage on so a pick is remembered; without it, the help's own links
-still carry the language shown.
+turn DOM storage on so a pick is remembered. Without it the language still holds:
+the address keeps `?hl=` of the language shown (`?lang=` is replaced by it), and
+the help's own links carry it too, so links, Back and reload keep the language.
 
 The pick is kept in the browser's own storage on the phone. Nothing is sent
 anywhere: the pages load no fonts, scripts or pictures from other sites, and
@@ -87,7 +88,12 @@ changes under `app/`, and builds and installs the debug app and its test APK fro
 the checkout itself. It then takes screenshots with UxTour (an instrumented test,
 `scripts/ux-screens.sh`) in each language, on a phone-sized screen in the light
 theme, and `help-annotate.py` draws every spec in `shots/`, writing the commit the
-screenshots came from into the spec as `takenFrom`. Beside each
+screenshots came from into the spec as `takenFrom`, with the `origin/main` they
+contain and a fingerprint of the spec and the app strings it marks. The build
+fails when that fingerprint no longer matches (the spec was edited, or a marked
+string changed), or when a picture has no spec, so a picture never goes out of date
+unnoticed. `commit` may be a branch commit (a part's own test class on top of
+main); `main` is the main it was based on. Beside each
 screenshot UxTour saves what the screen showed as text (`<name>.nodes.json`),
 and a spec finds where to draw by the app's own string, so one spec fits all
 three languages:
@@ -103,9 +109,13 @@ three languages:
 }
 ```
 
-`n` is the step's number, `box` rings the button too, and `side` puts the number
-left, right, above or below it. `"crop": {"top": 0.5, "bottom": 1}` keeps part of
-the screen; use `"display": "detail"` for those. The full format is at the top of
+`n` is the step's number, `box` rings the button too, and `side` asks for the
+number left, right, above or below it. The number never covers another word or
+button: when the side asked for would, it goes on the first side that covers
+nothing (or inside a wide card's empty end). A picture of what happens next, with
+nothing to tap, has no marks. `"crop": {"top": 0.5, "bottom": 1}` keeps part of
+the screen, and `"crop": {"fit": "content"}` keeps just the part with words and
+buttons (a box over an empty background); use `"display": "detail"` for those. The full format is at the top of
 `scripts/help-annotate.py`. A target that is not on the screen fails the run.
 
 - Use an emulator of your own: `ux-screens.sh` clears ClearMovie's data and

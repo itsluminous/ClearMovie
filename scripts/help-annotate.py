@@ -16,7 +16,8 @@ of the picture, so one spec fits every language:
       "source": "export-choose",               the screenshot's name
       "display": "screen",                     screen (a whole phone screen) or detail (a part of it)
       "alt": {"en": "...", "hi": "...", "hi-Latn": "..."},
-      "crop": {"top": 0.4, "bottom": 1.0},     optional, fractions of the screen's height
+      "crop": {"top": 0.4, "bottom": 1.0},     optional, fractions of the screen's height,
+                                               or {"fit": "content"}: just the words and buttons
       "marks": [
         {"n": 2, "target": {"string": "export_quality_small"}, "box": true, "side": "left"}
       ]
@@ -27,8 +28,9 @@ string), {"contains": name} (a node whose words include it), or
 {"at": [x, y]} (fractions of the screen, for what has no words). Add
 "nth": 1 to take the second match. A mark covers the button or card the
 words are on (the smallest tappable node around them); "area": "text"
-covers only the words. "side" places the number left, right,
-above, below or on the target (auto when left out); "box": true rings the
+covers only the words. "side" asks for the number left, right,
+above or below the target (auto when left out), and it moves to the first
+side that covers no other word or button; "box": true rings the
 target too. A target that is not on the screen fails the run, so a picture
 never shows a mark in the wrong place. Each spec it draws gets "takenFrom":
 the commit the screenshots were taken from (build.txt, written by
@@ -65,15 +67,22 @@ class SpecError(Exception):
     pass
 
 
-def load_strings():
-    # The same reading of strings.xml as the page builder, so a mark and a step name one text.
+def load_builder():
+    # The page builder: the same reading of strings.xml, so a mark and a step name one text.
     import importlib.util
 
     sys.dont_write_bytecode = True  # no __pycache__ in scripts/
     spec = importlib.util.spec_from_file_location("build_help", os.path.join(ROOT, "scripts", "build-help.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.load_strings()
+    return module
+
+
+BUILD = load_builder()
+
+
+def load_strings():
+    return BUILD.load_strings()
 
 
 def find(nodes, target, lang, strings, size, where):
@@ -115,17 +124,20 @@ def find(nodes, target, lang, strings, size, where):
         limit = w * h / 4
         around = [
             n for n in nodes
-            if n.get("click") and n.get("layer", 0) == hit.get("layer", 0) and n.get("app", True)
+            if n.get("click") and n.get("layer", 0) == hit.get("layer", 0) and n.get("app", True) and n.get("visible", True)
             and n["bounds"][0] <= l and n["bounds"][1] <= t and n["bounds"][2] >= r and n["bounds"][3] >= b
             and (n["bounds"][2] - n["bounds"][0]) * (n["bounds"][3] - n["bounds"][1]) <= limit
         ]
         if around:
             hit = min(around, key=lambda n: (n["bounds"][2] - n["bounds"][0]) * (n["bounds"][3] - n["bounds"][1]))
-    return tuple(hit["bounds"])
+    l, t, r, b = hit["bounds"]
+    return (max(l, 0), max(t, 0), min(r, w), min(b, h))
 
 
-def place(box, side, area):
-    """Where the number goes: beside the target, inside [area] (the part of the picture kept)."""
+def place(box, side, area, others):
+    """Where the number goes: beside the target, inside [area] (the part of the picture kept), and
+    on nothing else the screen shows ([others]: the boxes of other words and buttons), so a number
+    never hides a control the reader is not meant to tap."""
     l, t, r, b = box
     x0, y0, x1, y1 = area
     cy = (t + b) / 2
@@ -136,16 +148,29 @@ def place(box, side, area):
         "right": (r + d, cy),
         "above": (cx, t - d),
         "below": (cx, b + d),
-        "on": (cx, cy),
+        # Inside a wide target (a card), in its empty end.
+        "inside-right": (r - d, cy),
+        "inside-left": (l + d, cy),
     }
     m = RADIUS + RING
 
     def fits(p):
         return x0 + m <= p[0] <= x1 - m and y0 + m <= p[1] <= y1 - m
 
-    # The side asked for, else the first side with room, else on the target.
-    order = ([side] if side != "auto" else []) + ["left", "right", "above", "below"]
-    x, y = next((options[n] for n in order if fits(options[n])), options["on"])
+    def covers(p):
+        cl, ct, cr, cb = p[0] - m, p[1] - m, p[0] + m, p[1] + m
+        return sum(
+            max(0, min(cr, o[2]) - max(cl, o[0])) * max(0, min(cb, o[3]) - max(ct, o[1])) for o in others
+        )
+
+    order = ([side] if side not in ("auto", None) else []) + [n for n in options if n != side]
+    room = [n for n in order if fits(options[n])]
+    if not room:
+        x, y = cx, cy
+    else:
+        # The first side, in order, that covers nothing; else the one that covers least.
+        name = next((n for n in room if covers(options[n]) == 0), min(room, key=lambda n: covers(options[n])))
+        x, y = options[name]
     return min(max(x, x0 + m), x1 - m), min(max(y, y0 + m), y1 - m)
 
 
@@ -165,6 +190,38 @@ def draw_marks(image, marks, font):
         d.ellipse((x - RADIUS - 3, y - RADIUS - 3, x + RADIUS + 3, y + RADIUS + 3), fill=HALO)
         d.ellipse((x - RADIUS, y - RADIUS, x + RADIUS, y + RADIUS), fill=MARK)
         d.text((x, y + 1), str(number), font=font, fill=HALO, anchor="mm")
+
+
+def others_than(nodes, target, scale, full):
+    """The boxes of the screen's other words and buttons: not the target, nor what holds it, nor
+    anything as big as a quarter of the screen (a sheet or a list)."""
+    tl, tt, tr, tb = target
+    limit = full[0] * full[1] / 4
+    out = []
+    for n in nodes:
+        if not n.get("app", True) or not n.get("visible", True):
+            continue
+        l, t, r, b = n["bounds"]
+        if not 0 < (r - l) * (b - t) <= limit or (l <= tl and t <= tt and r >= tr and b >= tb):
+            continue
+        if not (n.get("text") or n.get("desc") or n.get("click")):
+            continue
+        out.append(tuple(v * scale for v in (l, t, r, b)))
+    return out
+
+
+def content_span(nodes, full, pad):
+    """The part of the screen's height the app's words and buttons take, as fractions, with [pad]."""
+    spans = [
+        n["bounds"] for n in nodes
+        if n.get("app", True) and n.get("visible", True) and (n.get("text") or n.get("desc") or n.get("click"))
+        and (n["bounds"][2] - n["bounds"][0]) * (n["bounds"][3] - n["bounds"][1]) < full[0] * full[1] * 0.9
+    ]
+    if not spans:
+        return 0.0, 1.0
+    top = min(b[1] for b in spans) / full[1] - pad
+    bottom = max(b[3] for b in spans) / full[1] + pad
+    return max(0.0, top), min(1.0, bottom)
 
 
 def build_of(folder, where):
@@ -198,7 +255,11 @@ def render(spec_path, shots, strings, font):
         scale = screen.get("scale", image.width / screen["width"])
         full = (screen["width"], screen["height"])
         crop = spec.get("crop") or {}
-        top, bottom = crop.get("top", 0.0), crop.get("bottom", 1.0)
+        if crop.get("fit") == "content":
+            # From the top of what the screen shows to its bottom, with a margin: for a sheet or a box.
+            top, bottom = content_span(screen["nodes"], full, crop.get("pad", 0.03))
+        else:
+            top, bottom = crop.get("top", 0.0), crop.get("bottom", 1.0)
         if not 0 <= top < bottom <= 1:
             raise SpecError(f"{where}: crop needs 0 <= top < bottom <= 1")
         area = (0, round(top * image.height), image.width, round(bottom * image.height))
@@ -208,7 +269,7 @@ def render(spec_path, shots, strings, font):
             box = tuple(v * scale for v in raw)
             if box[3] <= area[1] or box[1] >= area[3]:
                 raise SpecError(f"{where} mark {i + 1}: the target is outside the crop")
-            x, y = place(box, mark.get("side", "auto"), area)
+            x, y = place(box, mark.get("side", "auto"), area, others_than(screen["nodes"], raw, scale, full))
             marks.append((box + (x, y), mark.get("n"), mark.get("box", False)))
         draw_marks(image, marks, font)
         image = image.crop(area)
@@ -221,9 +282,12 @@ def render(spec_path, shots, strings, font):
         os.makedirs(os.path.dirname(out), exist_ok=True)
         image.save(out, "WEBP", quality=80, method=6)
         done.append((out, os.path.getsize(out), image.size))
-    # Which code each picture shows: one entry when every language came from the same commit.
+    # Which code each picture shows: one entry when every language came from the same commit, and
+    # what it was drawn from (the spec and the app strings it marks), so the build can tell a
+    # picture that is out of date.
     same = len({t["commit"] for t in taken.values()}) == 1
-    spec["takenFrom"] = taken["en"] if same else taken
+    spec.pop("takenFrom", None)
+    spec["takenFrom"] = dict(taken["en"] if same else taken, inputs=BUILD.picture_inputs(spec, strings))
     with open(spec_path, "w", encoding="utf-8") as f:
         f.write(json.dumps(spec, ensure_ascii=False, indent=2) + "\n")
     return done

@@ -48,8 +48,8 @@ if [ "${HELP_SKIP_SHOTS:-}" != 1 ]; then
     echo "Refusing: this checkout does not contain the latest origin/main. Rebase onto it first."
     exit 2
   fi
-  if [ -n "$(git status --porcelain --untracked-files=no -- . ':!help')" ]; then
-    echo "Refusing: there are uncommitted changes outside help/, so the pictures would not match a commit."
+  if [ -n "$(git status --porcelain -- . ':!help')" ]; then
+    echo "Refusing: there are uncommitted or new files outside help/, so the pictures would not match a commit."
     exit 2
   fi
   commit="$(git rev-parse HEAD)"

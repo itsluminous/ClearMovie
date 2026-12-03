@@ -45,6 +45,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .home .ic, .brand .ic { color: var(--accent); }
+.home { color: var(--accent); }
 .lang { display: inline-flex; flex: none; align-items: center; gap: 8px; color: var(--muted); }
 .lang select {
   min-height: 48px; min-width: 128px; padding: 0 40px 0 16px; font: inherit; font-size: 18px; font-weight: 600;
@@ -112,7 +113,7 @@ h3 { font-size: 22px; line-height: 1.35; margin: 32px 0 8px; }
 .card { padding: 16px 24px 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg2); }
 .card .hrow { margin: 0 0 8px; }
 .card h2 { font-size: 24px; padding-top: 0; }
-.card h2 a { color: var(--fg); text-decoration: none; display: flex; min-height: 48px; align-items: center; }
+.card h2 a { color: var(--accent); display: flex; min-height: 48px; align-items: center; }
 .card li + li { border-top: 1px solid var(--line); }
 
 .sec { padding: 32px 0 8px; border-top: 2px solid var(--line); }
@@ -130,7 +131,7 @@ ol.steps { list-style: none; counter-reset: step; margin: 16px 0; padding: 0; }
 }
 .stext { margin: 8px 0 0; }
 .ui {
-  font-weight: 700; color: var(--ui-fg); background: var(--ui-bg); border-radius: 6px; padding: 1px 6px;
+  font-weight: 700; color: var(--ui-fg); background: var(--ui-bg); border-radius: 4px; padding: 0 4px;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .result { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; padding: 8px 16px; border-left: 4px solid var(--ok); background: var(--bg2); border-radius: 0 12px 12px 0; }
@@ -175,9 +176,10 @@ ol.steps { list-style: none; counter-reset: step; margin: 16px 0; padding: 0; }
   body { font-size: 19px; }
   .top { padding: 8px; }
   .searchbar { padding: 8px 8px 16px; }
-  main, .results { padding-left: 12px; padding-right: 12px; }
-  .lang select { min-width: 120px; padding-left: 12px; }
-  .home .ic, .brand .ic { display: none; }
+  .lang select { min-width: 120px; padding-left: 16px; }
   .step { padding-left: 56px; }
 }
 @media (max-width: 400px) { .lang > .ic { display: none; } }
+/* A cropped picture in a step uses the width under the step number too, so its words read larger. */
+.step .shot.detail { margin-left: -64px; }
+@media (max-width: 360px) { .step .shot.detail { margin-left: -56px; } }

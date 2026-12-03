@@ -9,7 +9,7 @@
   var ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
   var $ = function (id) { return document.getElementById(id); };
   var select = $("lang-select"), q = $("q"), clear = $("q-clear");
-  var results = $("results"), list = $("results-list"), none = $("results-none");
+  var results = $("results"), list = $("results-list"), none = $("results-none"), failed = $("results-failed");
   var toast = $("toast"), toastText = $("toast-text"), toastLink = $("toast-link");
   var loading = {}, toastTimer = null, searchTimer = null;
 
@@ -37,7 +37,8 @@
 
   /** The heading at the top of the screen, and how far below the top it is. */
   function topHeading() {
-    var heads = document.querySelectorAll(".anchor-target"), best = null;
+    // Headings, steps, notes and cards, in page order: the one at the top of the screen.
+    var heads = document.querySelectorAll(".anchor-target, ol.steps > li, .note, .summary, .card, .lead"), best = null;
     var below = document.querySelector(".top").getBoundingClientRect().bottom + 24;
     for (var i = 0; i < heads.length; i++) {
       if (heads[i].getBoundingClientRect().top <= below) best = heads[i]; else break;
@@ -69,7 +70,8 @@
       s.src = "assets/search-" + lang + ".js";
       s.onload = s.onerror = function () {
         var cbs = loading[lang]; loading[lang] = null;
-        var index = (window.CMHelpSearch || {})[lang] || [];
+        // null: the index could not be loaded (no connection), which is not "nothing found".
+        var index = (window.CMHelpSearch || {})[lang] || null;
         for (var i = 0; i < cbs.length; i++) cbs[i](index);
       };
       document.head.appendChild(s);
@@ -123,6 +125,8 @@
     clear.hidden = !text;
     while (list.firstChild) list.removeChild(list.firstChild);
     if (norm(text).trim().length < 2) { results.hidden = true; return; }
+    failed.hidden = index !== null;
+    if (index === null) { none.hidden = true; results.hidden = false; return; }
     var terms = norm(text).trim().split(" ");
     var found = [];
     for (var i = 0; i < index.length; i++) {
@@ -235,6 +239,7 @@
     if (document.getElementById(id)) return;
     // A link to the contents page with a part's id: go to the page that has it.
     withIndex(function (index) {
+      index = index || [];
       for (var i = 0; i < index.length; i++) {
         if (index[i].id === id && /^[a-z0-9-]+\.html$/.test(index[i].page)) {
           go(index[i].page, id);
