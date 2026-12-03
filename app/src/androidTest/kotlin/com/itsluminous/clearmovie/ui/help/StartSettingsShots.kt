@@ -3,18 +3,27 @@ package com.itsluminous.clearmovie.ui.help
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.itsluminous.clearmovie.ClearMovieApplication
 import com.itsluminous.clearmovie.MainActivity
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.ui.ScreenNodes
+import com.itsluminous.clearmovie.ui.editor.EDITOR_TIMELINE_TAG
 import com.itsluminous.clearmovie.ui.home.HOME_LIST_TAG
+import com.itsluminous.clearmovie.ui.settings.SETTINGS_LIST_TAG
+import com.itsluminous.clearmovie.ui.settings.SETTINGS_VERSION_TAG
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assume.assumeTrue
@@ -24,15 +33,19 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * The help's pictures for Getting started that UxTour does not take: Home as
- * a new install opens it, with no presets and no videos yet (help/sections/first-open.json).
+ * The help's pictures for Getting started and Settings that UxTour does not
+ * take: Home as a new install opens it, with no presets and no videos yet
+ * (help/sections/first-open.json), and Settings scrolled to Storage and About
+ * (help/sections/storage.json, about.json).
  *
  * Runs only when asked, as UxTour does: `-e uxtour <config>`, the folder the
  * pictures go to (`files/ux/<config>/`). `scripts/help-shots.sh` runs it with
- * `UX_TESTS="help.StartSettingsShots#tour UxTour#tour UxTour#stateless"`, first,
- * right after `scripts/ux-screens.sh` has cleared the app's data, so the app is
- * as a new install leaves it. It adds and deletes nothing: when the app already
- * has a preset or a video, the picture is not taken and the manifest says why.
+ * `UX_TESTS="help.StartSettingsShots#tour UxTour#tour UxTour#stateless help.StartSettingsShots#settings"`:
+ * [tour] first, right after `scripts/ux-screens.sh` has cleared the app's data,
+ * so the app is as a new install leaves it, and [settings] last, when UxTour
+ * has left a preset and a video, so Storage shows real sizes. It adds and
+ * deletes nothing: when the app already has a preset or a video, the new
+ * install picture is not taken and the manifest says why.
  */
 @RunWith(AndroidJUnit4::class)
 class StartSettingsShots {
@@ -101,12 +114,34 @@ class StartSettingsShots {
             state("start-home-new", "Home on a new install: no presets, no videos") {
                 check(fresh) { "the app already has a preset or a video: run it right after its data is cleared" }
                 compose.waitUntil(TIMEOUT_MS) {
-                    compose.onAllNodes(hasTestTag(HOME_LIST_TAG)).fetchSemanticsNodes().isNotEmpty() &&
-                        compose.onAllNodes(hasText(context.getString(R.string.home_empty_title))).fetchSemanticsNodes().isNotEmpty()
+                    exists(hasTestTag(HOME_LIST_TAG)) && exists(hasText(context.getString(R.string.home_empty_title)))
                 }
             }
         }
     }
+
+    @Test
+    fun settings() {
+        assumeTrue("the help's pictures are taken only when asked", prepare())
+        ActivityScenario.launch(MainActivity::class.java).use {
+            // The editor may reopen at launch (the last video was open): go Home.
+            compose.waitUntil(TIMEOUT_MS) { exists(hasTestTag(HOME_LIST_TAG)) || exists(hasTestTag(EDITOR_TIMELINE_TAG)) }
+            if (exists(hasTestTag(EDITOR_TIMELINE_TAG))) {
+                Espresso.pressBackUnconditionally()
+                compose.waitForIdle()
+            }
+            state("start-settings-about", "Settings scrolled to Storage and About") {
+                compose.waitUntil(TIMEOUT_MS) { exists(hasContentDescription(context.getString(R.string.action_settings))) }
+                compose.onNode(hasContentDescription(context.getString(R.string.action_settings))).performClick()
+                compose.waitUntil(TIMEOUT_MS) { exists(hasTestTag(SETTINGS_LIST_TAG)) }
+                // Storage waits for its sizes: the version row, at the very end, comes after them.
+                compose.waitUntil(TIMEOUT_MS) { exists(hasText(context.getString(R.string.settings_storage_presets))) }
+                compose.onNodeWithTag(SETTINGS_VERSION_TAG).performScrollTo()
+            }
+        }
+    }
+
+    private fun exists(matcher: SemanticsMatcher) = compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
 
     private companion object {
         const val TAG = "StartSettingsShots"
