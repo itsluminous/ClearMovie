@@ -48,6 +48,13 @@ ClearMovie first came out, the button set the APK filter `arm64-v8a`, and no fil
 newer release matches it. If your ClearMovie entry in Obtainium has that filter, edit
 the entry and clear it.
 
+### Help
+
+The [ClearMovie help](https://itsluminous.github.io/ClearMovie/help/) explains each part
+of the app step by step, with pictures, in English, Hindi and Hinglish. In ClearMovie on
+`main`, the question mark on Home opens the same pages, and so does Help in the editor's
+More options.
+
 ## Screenshots
 
 ClearMovie from `main` on an Android 16 emulator, making a short video from three
