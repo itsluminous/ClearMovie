@@ -2,13 +2,13 @@
   "source": "sound-voice-row",
   "display": "screen",
   "alt": {
-    "en": "A new voice row with a microphone, chosen. At the bottom, [[bar_add_here]] is ringed, with the number 4.",
-    "hi": "माइक्रोफ़ोन वाली नई पंक्ति, चुनी हुई। नीचे [[bar_add_here]] पर घेरा है, साथ में नंबर 4।",
-    "hi-Latn": "Microphone wali nayi row, chuni hui. Neeche [[bar_add_here]] par ghera hai, saath me number 4."
+    "en": "A new voice row with a microphone, chosen. At the bottom, [[bar_add_here]] is ringed, with the number 5.",
+    "hi": "माइक्रोफ़ोन वाली नई पंक्ति, चुनी हुई। नीचे [[bar_add_here]] पर घेरा है, साथ में नंबर 5।",
+    "hi-Latn": "Microphone wali nayi row, chuni hui. Neeche [[bar_add_here]] par ghera hai, saath me number 5."
   },
   "marks": [
     {
-      "n": 4,
+      "n": 5,
       "target": {
         "string": "bar_add_here"
       },
