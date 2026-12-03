@@ -80,7 +80,16 @@ class StartSettingsShots {
     ) {
         compose.waitForIdle()
         Thread.sleep(SETTLE_MS)
-        val full: Bitmap = automation.takeScreenshot()
+        // The screenshot can come back empty while the window settles: try again a little later.
+        var taken: Bitmap? = null
+        repeat(SHOT_TRIES) {
+            if (taken != null) return@repeat
+            taken = automation.takeScreenshot() ?: run {
+                Thread.sleep(SETTLE_MS)
+                null
+            }
+        }
+        val full: Bitmap = checkNotNull(taken) { "no screenshot" }
         val bitmap = Bitmap.createScaledBitmap(full, full.width / 2, full.height / 2, true)
         File(out, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         runCatching { ScreenNodes.write(automation, File(out, "$name.nodes.json"), full.width, full.height, 0.5f) }
@@ -124,15 +133,18 @@ class StartSettingsShots {
     fun settings() {
         assumeTrue("the help's pictures are taken only when asked", prepare())
         ActivityScenario.launch(MainActivity::class.java).use {
-            // The editor may reopen at launch (the last video was open): go Home.
-            compose.waitUntil(TIMEOUT_MS) { exists(hasTestTag(HOME_LIST_TAG)) || exists(hasTestTag(EDITOR_TIMELINE_TAG)) }
-            if (exists(hasTestTag(EDITOR_TIMELINE_TAG))) {
-                Espresso.pressBackUnconditionally()
-                compose.waitForIdle()
-            }
+            val settingsButton = hasContentDescription(context.getString(R.string.action_settings))
             state("start-settings-about", "Settings scrolled to Storage and About") {
-                compose.waitUntil(TIMEOUT_MS) { exists(hasContentDescription(context.getString(R.string.action_settings))) }
-                compose.onNode(hasContentDescription(context.getString(R.string.action_settings))).performClick()
+                // The editor may reopen at launch (the last video was open), even after Home showed: go back to Home.
+                repeat(LAUNCH_TRIES) {
+                    compose.waitUntil(LONG_TIMEOUT_MS) { exists(settingsButton) || exists(hasTestTag(EDITOR_TIMELINE_TAG)) }
+                    if (exists(hasTestTag(EDITOR_TIMELINE_TAG))) {
+                        Espresso.pressBackUnconditionally()
+                        compose.waitForIdle()
+                    }
+                }
+                compose.waitUntil(LONG_TIMEOUT_MS) { exists(settingsButton) && exists(hasTestTag(HOME_LIST_TAG)) }
+                compose.onNode(settingsButton).performClick()
                 compose.waitUntil(TIMEOUT_MS) { exists(hasTestTag(SETTINGS_LIST_TAG)) }
                 // Storage waits for its sizes: the version row, at the very end, comes after them.
                 compose.waitUntil(TIMEOUT_MS) { exists(hasText(context.getString(R.string.settings_storage_presets))) }
@@ -146,6 +158,9 @@ class StartSettingsShots {
     private companion object {
         const val TAG = "StartSettingsShots"
         const val TIMEOUT_MS = 8_000L
+        const val LONG_TIMEOUT_MS = 20_000L
+        const val LAUNCH_TRIES = 2
+        const val SHOT_TRIES = 5
         const val SETTLE_MS = 700L
     }
 }
