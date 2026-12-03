@@ -8,13 +8,13 @@
   },
   "marks": [],
   "crop": {
-    "top": 0.621,
+    "top": 0.722,
     "bottom": 1.0
   },
   "takenFrom": {
-    "commit": "2a367dbddf74a43360686bcb80a82e6ac8eb4122",
-    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
-    "taken": "2026-12-03T12:20Z",
-    "inputs": "d42949d70cd0f2d4"
+    "commit": "36f0756c2ec48930a6442f10dc8b2d78f9046ee1",
+    "main": "6d77479f90777459f608fdf91cf914b49d6c73e0",
+    "taken": "2026-12-03T13:50Z",
+    "inputs": "1bf22073984360e1"
   }
 }
