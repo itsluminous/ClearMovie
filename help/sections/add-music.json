@@ -8,7 +8,7 @@
   "summary": {
     "en": "Put a song under your photos and videos. It goes on a row of its own, so you can make it softer or fade it later.",
     "hi": "अपनी फ़ोटो और वीडियो के नीचे कोई गाना लगाइए। यह अपनी अलग पंक्ति पर जाता है, ताकि बाद में आप उसे धीमा कर सकें या धीरे-धीरे बंद कर सकें।",
-    "hi-Latn": "Apni photos aur videos ke neeche koi gaana lagaiye. Yeh apni alag line par jaata hai, taaki baad me aap use dheema kar sakein ya dheere-dheere band kar sakein."
+    "hi-Latn": "Apni photos aur videos ke neeche koi gaana lagaiye. Yeh apni alag row par jaata hai, taaki baad me aap use dheema kar sakein ya dheere-dheere band kar sakein."
   },
   "keywords": {
     "en": "music song background sound audio add row file",
@@ -21,16 +21,16 @@
       "steps": [
         {
           "text": {
-            "en": "Open your video. The music will start where the upright golden line across the rows is. To start it at the beginning, keep the line at 0:00, as it is when the video opens.",
-            "hi": "अपना वीडियो खोलिए। संगीत वहीं से शुरू होगा जहाँ पंक्तियों के आर-पार खड़ी सुनहरी लाइन है। शुरू से बजाना हो, तो लाइन 0:00 पर रहने दीजिए, जैसे वीडियो खोलते समय होती है।",
-            "hi-Latn": "Apna video kholiye. Music wahin se shuru hoga jahan rows ke aar-paar khadi sunehri line hai. Shuru se bajana ho, toh line 0:00 par rehne dijiye, jaise video kholte time hoti hai."
+            "en": "Open your video. The music will start where the upright line across the rows is, the one with a dot at its top. To start it at the beginning, keep the line at 0:00, as it is when the video opens.",
+            "hi": "अपना वीडियो खोलिए। संगीत वहीं से शुरू होगा जहाँ पंक्तियों के आर-पार खड़ी लाइन है, जिसके ऊपर एक बिंदु है। शुरू से बजाना हो, तो लाइन 0:00 पर रहने दीजिए, जैसे वीडियो खोलते समय होती है।",
+            "hi-Latn": "Apna video kholiye. Music wahin se shuru hoga jahan rows ke aar-paar khadi line hai, jiske upar ek bindu hai. Shuru se bajana ho, toh line 0:00 par rehne dijiye, jaise video kholte time hoti hai."
           }
         },
         {
           "text": {
             "en": "At the bottom, tap [[action_add_row]]. If you can't see it, slide the buttons at the bottom to the left.",
-            "hi": "नीचे [[action_add_row]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं ओर खिसकाइए।",
-            "hi-Latn": "Neeche [[action_add_row]] dabaiye. Na dikhe, toh neeche ke buttons ko left side khiskaiye."
+            "hi": "नीचे [[action_add_row]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[action_add_row]] dabaiye. Na dikhe, toh neeche ke buttons ko left side me khiskaiye."
           },
           "result": {
             "en": "A box opens: [[add_row_title]].",
@@ -41,9 +41,16 @@
         },
         {
           "text": {
-            "en": "Slide the list up, then tap [[timeline_row_music]].",
-            "hi": "सूची को ऊपर खिसकाइए, फिर [[timeline_row_music]] दबाइए।",
-            "hi-Latn": "List ko upar khiskaiye, phir [[timeline_row_music]] dabaiye."
+            "en": "Put your finger on the list in the box and slide it up, until you see [[timeline_row_music]].",
+            "hi": "डिब्बे की सूची पर उँगली रखकर उसे ऊपर खिसकाइए, जब तक [[timeline_row_music]] न दिखे।",
+            "hi-Latn": "Dabbe ki list par ungli rakh kar use upar khiskaiye, jab tak [[timeline_row_music]] na dikhe."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[timeline_row_music]].",
+            "hi": "[[timeline_row_music]] दबाइए।",
+            "hi-Latn": "[[timeline_row_music]] dabaiye."
           },
           "result": {
             "en": "A new row with a music note shows under your photos and videos. It is chosen, so it has a dark border.",
@@ -80,9 +87,16 @@
         },
         {
           "text": {
-            "en": "Find the song and tap it. If you don't see it, tap the three lines at the top left and choose another place, such as [[\"Downloads\"]] or [[\"Audio\"]].",
-            "hi": "गाना ढूँढिए और उसे दबाइए। न दिखे, तो ऊपर बाईं तरफ़ तीन लाइनों को दबाइए और कोई दूसरी जगह चुनिए, जैसे [[\"Downloads\"]] या [[\"Audio\"]]।",
-            "hi-Latn": "Gaana dhoondhiye aur use dabaiye. Na dikhe, toh upar left side me teen lines ko dabaiye aur koi doosri jagah chuniye, jaise [[\"Downloads\"]] ya [[\"Audio\"]]."
+            "en": "Look for the song in the list. If you don't see it, tap the three lines at the top left and choose another place, such as [[\"Downloads\"]] or [[\"Audio\"]].",
+            "hi": "सूची में गाना ढूँढिए। न दिखे, तो ऊपर बाईं तरफ़ तीन लाइनों को दबाइए और कोई दूसरी जगह चुनिए, जैसे [[\"Downloads\"]] या [[\"Audio\"]]।",
+            "hi-Latn": "List me gaana dhoondhiye. Na dikhe, toh upar left side me teen lines ko dabaiye aur koi doosri jagah chuniye, jaise [[\"Downloads\"]] ya [[\"Audio\"]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the song.",
+            "hi": "गाने को दबाइए।",
+            "hi-Latn": "Gaane ko dabaiye."
           },
           "result": {
             "en": "ClearMovie comes back. The song is on the music row, as a green bar with a wavy line of its sound. It is chosen, with its own buttons at the bottom.",
@@ -104,7 +118,7 @@
     {
       "type": "note",
       "text": {
-        "en": "While a voice speaks, or a video's own sound plays, ClearMovie makes the music softer by itself. To change how soft, see Lower the music when people talk.",
+        "en": "While a voice speaks, or a video's own sound plays, ClearMovie makes the music softer by itself. To change how soft, see \"Lower the music when people talk\".",
         "hi": "जब कोई आवाज़ बोलती है, या किसी वीडियो की अपनी आवाज़ चलती है, ClearMovie संगीत को अपने आप धीमा कर देता है। कितना धीमा हो, यह बदलने के लिए \"लोग बोलें तो संगीत धीमा कीजिए\" देखिए।",
         "hi-Latn": "Jab koi awaaz bolti hai, ya kisi video ki apni awaaz chalti hai, ClearMovie music ko apne aap dheema kar deta hai. Kitna dheema ho, yeh badalne ke liye \"Log bolein toh music dheema kariye\" dekhiye."
       }

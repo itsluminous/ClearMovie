@@ -1,9 +1,9 @@
 {
   "id": "music-volume-fade",
   "title": {
-    "en": "Make the music louder, softer or fade",
-    "hi": "संगीत तेज़, धीमा कीजिए या धीरे-धीरे लाइए",
-    "hi-Latn": "Music tez, dheema kariye ya dheere-dheere laiye"
+    "en": "Make the music louder or softer, fade it or cut it short",
+    "hi": "संगीत तेज़ या धीमा कीजिए, फ़ेड कीजिए या छोटा कीजिए",
+    "hi-Latn": "Music tez ya dheema kariye, fade kariye ya chhota kariye"
   },
   "summary": {
     "en": "Change how loud the song is, let it come in and go out gently, or play only part of it.",
@@ -26,9 +26,9 @@
             "hi-Latn": "Music wali row par gaane ko dabaiye (lehar jaisi line wali hari patti)."
           },
           "result": {
-            "en": "The song gets a dark border, and its buttons show at the bottom: [[action_trim]], [[action_volume]], [[action_fade]] and more.",
-            "hi": "गाने के चारों ओर गहरी लाइन आएगी, और नीचे उसके बटन दिखेंगे: [[action_trim]], [[action_volume]], [[action_fade]] और भी।",
-            "hi-Latn": "Gaane ke chaaron taraf gehri line aayegi, aur neeche uske buttons dikhenge: [[action_trim]], [[action_volume]], [[action_fade]] aur bhi."
+            "en": "The song gets a dark border, and its buttons show at the bottom: [[action_trim]], [[action_split]], [[action_volume]], [[action_fade]] and more.",
+            "hi": "गाने के चारों ओर गहरी लाइन आएगी, और नीचे उसके बटन दिखेंगे: [[action_trim]], [[action_split]], [[action_volume]], [[action_fade]] और भी।",
+            "hi-Latn": "Gaane ke chaaron taraf gehri line aayegi, aur neeche uske buttons dikhenge: [[action_trim]], [[action_split]], [[action_volume]], [[action_fade]] aur bhi."
           },
           "image": "music-volume-fade-buttons"
         }
@@ -53,17 +53,17 @@
             "hi-Latn": "Neeche [[action_volume]] dabaiye."
           },
           "result": {
-            "en": "A box opens: [[volume_title]], with 100% (the song as it is) and a slider.",
-            "hi": "एक डिब्बा खुलेगा: [[volume_title]], जिसमें 100% (गाना जैसा है वैसा) और एक स्लाइडर है।",
-            "hi-Latn": "Ek dabba khulega: [[volume_title]], jisme 100% (gaana jaisa hai waisa) aur ek slider hai."
+            "en": "A box opens: [[volume_title]], with how loud it is now (100% is the song as it is) and a slider.",
+            "hi": "एक डिब्बा खुलेगा: [[volume_title]], जिसमें लिखा है कि अभी आवाज़ कितनी है (100% यानी गाना जैसा है वैसा), और एक स्लाइडर है।",
+            "hi-Latn": "Ek dabba khulega: [[volume_title]], jisme likha hai ki abhi awaaz kitni hai (100% yaani gaana jaisa hai waisa), aur ek slider hai."
           },
           "image": "music-volume-fade-volume"
         },
         {
           "text": {
-            "en": "Put your finger on the round knob of the slider and slide it. To the left the song is softer, to the right louder, up to 200%. [[volume_mute]] makes it silent.",
-            "hi": "स्लाइडर के गोल बटन पर उँगली रखकर खिसकाइए। बाईं ओर गाना धीमा होगा, दाईं ओर तेज़, 200% तक। [[volume_mute]] से बिल्कुल चुप हो जाएगा।",
-            "hi-Latn": "Slider ke gol button par ungli rakh kar khiskaiye. Left side gaana dheema hoga, right side tez, 200% tak. [[volume_mute]] se bilkul chup ho jaayega."
+            "en": "Put your finger on the round knob of the slider and slide it. To the left the song is softer, to the right louder, up to 200%.",
+            "hi": "स्लाइडर के गोल बटन पर उँगली रखकर खिसकाइए। बाईं तरफ़ गाना धीमा होगा, दाईं तरफ़ तेज़, 200% तक।",
+            "hi-Latn": "Slider ke gol button par ungli rakh kar khiskaiye. Left side me gaana dheema hoga, right side me tez, 200% tak."
           }
         },
         {
@@ -74,6 +74,14 @@
           }
         }
       ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To make the song silent, tap [[volume_mute]] on the left of the box.",
+        "hi": "गाने को बिल्कुल चुप करना हो, तो डिब्बे में बाईं तरफ़ [[volume_mute]] दबाइए।",
+        "hi-Latn": "Gaane ko bilkul chup karna ho, toh dabbe me left side me [[volume_mute]] dabaiye."
+      }
     },
     {
       "type": "sub",
@@ -102,16 +110,16 @@
         },
         {
           "text": {
-            "en": "Slide the first slider to the right. The song then starts quiet and grows to its full sound over that many seconds.",
-            "hi": "पहले स्लाइडर को दाईं ओर खिसकाइए। तब गाना धीमे से शुरू होगा और उतने सेकंड में पूरी आवाज़ तक पहुँचेगा।",
-            "hi-Latn": "Pehle slider ko right side khiskaiye. Tab gaana dheeme se shuru hoga aur utne second me poori awaaz tak pahunchega."
+            "en": "Slide the first slider to the right. The song then starts quiet and grows to its full sound. The box shows how many seconds that takes.",
+            "hi": "पहले स्लाइडर को दाईं तरफ़ खिसकाइए। तब गाना धीमे से शुरू होकर पूरी आवाज़ तक पहुँचेगा। डिब्बे में लिखा आता है कि इसमें कितने सेकंड लगेंगे।",
+            "hi-Latn": "Pehle slider ko right side me khiskaiye. Tab gaana dheeme se shuru hokar poori awaaz tak pahunchega. Dabbe me likha aata hai ki isme kitne second lagenge."
           }
         },
         {
           "text": {
             "en": "Slide the second slider to the right. The song then goes quiet bit by bit before it ends.",
-            "hi": "दूसरे स्लाइडर को दाईं ओर खिसकाइए। तब गाना ख़त्म होने से पहले धीरे-धीरे चुप होगा।",
-            "hi-Latn": "Doosre slider ko right side khiskaiye. Tab gaana khatam hone se pehle dheere-dheere chup hoga."
+            "hi": "दूसरे स्लाइडर को दाईं तरफ़ खिसकाइए। तब गाना ख़त्म होने से पहले धीरे-धीरे चुप होगा।",
+            "hi-Latn": "Doosre slider ko right side me khiskaiye. Tab gaana khatam hone se pehle dheere-dheere chup hoga."
           }
         },
         {
@@ -126,9 +134,9 @@
     {
       "type": "note",
       "text": {
-        "en": "Each fade can be up to 10 seconds long, or half the song when the song is shorter than 20 seconds.",
-        "hi": "हर फ़ेड ज़्यादा से ज़्यादा 10 सेकंड का हो सकता है, या गाना 20 सेकंड से छोटा हो तो उसका आधा।",
-        "hi-Latn": "Har fade zyada se zyada 10 second ka ho sakta hai, ya gaana 20 second se chhota ho toh uska aadha."
+        "en": "Each fade can be up to 10 seconds long, and at most half of the part of the song that plays.",
+        "hi": "हर फ़ेड ज़्यादा से ज़्यादा 10 सेकंड का हो सकता है, और गाने के बजने वाले हिस्से के आधे से ज़्यादा नहीं।",
+        "hi-Latn": "Har fade zyada se zyada 10 second ka ho sakta hai, aur gaane ke bajne wale hisse ke aadhe se zyada nahi."
       }
     },
     {
@@ -158,9 +166,16 @@
         },
         {
           "text": {
-            "en": "Slide the left handle to the right to skip the start of the song. Slide the right handle to the left to stop it earlier.",
-            "hi": "गाने की शुरुआत छोड़नी हो, तो बाएँ हैंडल को दाईं ओर खिसकाइए। गाना पहले रोकना हो, तो दाएँ हैंडल को बाईं ओर खिसकाइए।",
-            "hi-Latn": "Gaane ki shuruaat chhodni ho, toh left handle ko right side khiskaiye. Gaana pehle rokna ho, toh right handle ko left side khiskaiye."
+            "en": "To skip the start of the song, slide the left handle to the right.",
+            "hi": "गाने की शुरुआत छोड़नी हो, तो बाएँ हैंडल को दाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Gaane ki shuruaat chhodni ho, toh left handle ko right side me khiskaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "To stop the song earlier, slide the right handle to the left.",
+            "hi": "गाना पहले रोकना हो, तो दाएँ हैंडल को बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Gaana pehle rokna ho, toh right handle ko left side me khiskaiye."
           }
         },
         {
@@ -175,9 +190,9 @@
     {
       "type": "note",
       "text": {
-        "en": "Made a change you don't want? Tap [[action_undo]] [[icon:undo]] at the top.",
-        "hi": "कोई बदलाव नहीं चाहिए? ऊपर [[action_undo]] [[icon:undo]] दबाइए।",
-        "hi-Latn": "Koi badlaav nahi chahiye? Upar [[action_undo]] [[icon:undo]] dabaiye."
+        "en": "Made a change you don't want? Tap the undo arrow [[icon:undo]] at the top right.",
+        "hi": "कोई बदलाव नहीं चाहिए? ऊपर दाईं तरफ़ वापस वाला तीर [[icon:undo]] दबाइए।",
+        "hi-Latn": "Koi badlaav nahi chahiye? Upar right side me wapas wala teer [[icon:undo]] dabaiye."
       }
     }
   ]
