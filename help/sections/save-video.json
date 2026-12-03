@@ -103,9 +103,21 @@
         },
         {
           "text": {
-            "en": "Tap [[\"WhatsApp\"]] in the list. If you can't see it, slide the list up to see more apps.",
-            "hi": "सूची में [[\"WhatsApp\"]] दबाइए। न दिखे, तो सूची को ऊपर खिसकाइए: और ऐप दिखेंगे।",
-            "hi-Latn": "List me [[\"WhatsApp\"]] dabaiye. Na dikhe, toh list ko upar khiskaiye: aur apps dikhenge."
+            "en": "Look for [[\"WhatsApp\"]] in the list of apps. If you can't see it, put your finger on the list and slide it up: more apps come into view.",
+            "hi": "ऐप्स की सूची में [[\"WhatsApp\"]] ढूँढिए। न दिखे, तो उँगली सूची पर रखकर ऊपर की ओर खिसकाइए: और ऐप दिखेंगे।",
+            "hi-Latn": "Apps ki list me [[\"WhatsApp\"]] dhoondhiye. Na dikhe, toh ungli list par rakh kar upar ki taraf khiskaiye: aur apps dikhenge."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"WhatsApp\"]].",
+            "hi": "[[\"WhatsApp\"]] दबाइए।",
+            "hi-Latn": "[[\"WhatsApp\"]] dabaiye."
+          },
+          "result": {
+            "en": "WhatsApp opens, with a list of your chats.",
+            "hi": "WhatsApp खुलेगा, आपकी चैट की सूची के साथ।",
+            "hi-Latn": "WhatsApp khulega, aapki chats ki list ke saath."
           }
         },
         {
