@@ -149,7 +149,7 @@ fun HelpRoute(
             AndroidView(
                 factory = { context ->
                     // Made here, not during composition, so a browser always belongs to a view that is released.
-                    HelpBrowser(context, startUrl, history.take(), events)
+                    HelpBrowser(context, startUrl, history.take(startUrl), events)
                         .also {
                             browser = it
                             history.browser = it
@@ -247,21 +247,36 @@ private fun openInBrowser(
 
 /**
  * The help's history across a rotation or a process death: [Saver] asks the
- * showing [browser] for it when the screen's state is saved, and [take] hands
- * it to the next browser once.
+ * showing [browser] for it when the screen's state is saved, with the address
+ * that browser opened, and [take] hands it to the next browser once. A history
+ * kept for another address (the app's language changed meanwhile) is dropped,
+ * so the help opens in the app's new language (help/README.md).
  */
 private class HelpHistory(
     private var saved: Bundle? = null,
+    private var savedFor: String? = null,
 ) {
     var browser: HelpBrowser? = null
 
-    fun take(): Bundle? = saved.also { saved = null }
+    /** The saved history, once, when it was kept for [startUrl]; else null. */
+    fun take(startUrl: String): Bundle? = saved.takeIf { savedFor == startUrl }.also { saved = null }
 
     companion object {
+        private const val PAGES = "pages"
+        private const val START_URL = "startUrl"
+
         val Saver: Saver<HelpHistory, Bundle> =
             Saver(
-                save = { it.browser?.save(Bundle()) ?: it.saved },
-                restore = { HelpHistory(it) },
+                save = { history ->
+                    val showing = history.browser
+                    val pages = showing?.save(Bundle()) ?: history.saved
+                    val from = if (showing != null) showing.startUrl else history.savedFor
+                    Bundle().apply {
+                        putBundle(PAGES, pages)
+                        putString(START_URL, from)
+                    }
+                },
+                restore = { HelpHistory(it.getBundle(PAGES), it.getString(START_URL)) },
             )
     }
 }

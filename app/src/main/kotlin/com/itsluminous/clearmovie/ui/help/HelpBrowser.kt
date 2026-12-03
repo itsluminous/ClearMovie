@@ -56,7 +56,8 @@ import kotlin.math.roundToInt
  */
 class HelpBrowser(
     context: Context,
-    private val startUrl: String,
+    /** The address this browser opens when it has no history: the one its history belongs to. */
+    val startUrl: String,
     saved: Bundle?,
     private val events: Events,
 ) {

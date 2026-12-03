@@ -68,13 +68,13 @@ The language shown (`site/lang.js`):
 
 The in-app screen opens `index.html?lang=<the app's language>&app=1`. Its WebView must
 turn DOM storage on so a pick is remembered. The `?lang=` a pick was made under is
-this visit's, or, when the visit lost it, the last `?lang=` given in this browser:
-the app's WebView starts a new visit when the phone turns, keeping the address
+this visit's, or, inside the app when the visit lost it, the last `?lang=` the app
+gave: the app's WebView starts a new visit when the phone turns, keeping the address
 but not the visit's storage, and a pick made then still counts as made under the
-app's language.
+app's language. A browser keeps to the visit's own `?lang=`.
 
 `app=1` says the page is inside the app (the help's own links and the address keep
-it; a copied link never has it). The page then leaves out what the app's top bar
+it; the link button beside a heading never adds it). The page then leaves out what the app's top bar
 already shows: the contents page's title (still there for screen readers) and the
 link button beside each heading. The language menu, search and topics stay. In a
 browser, without `app=1`, the pages look as they always do. Without it the language still holds:

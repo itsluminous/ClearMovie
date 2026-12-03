@@ -43,6 +43,7 @@ import com.itsluminous.clearmovie.ui.home.HOME_HELP_TAG
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.junit.After
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -57,7 +58,10 @@ import java.util.concurrent.TimeUnit
  * sets it), Back leaves it, and the help screen lets
  * nothing outside the help in. Neither needs the internet: the address the
  * screen opens is read from the screen, and the refusals are made by the
- * screen's own web view client, before anything goes out.
+ * screen's own web view client, before anything goes out. The live help itself
+ * is checked only when it opens (the device is online and the published help
+ * knows app=1): it leaves out its own title and link buttons, and a language
+ * picked in it survives the phone turning.
  */
 @RunWith(AndroidJUnit4::class)
 class HelpDeviceTest {
@@ -120,7 +124,9 @@ class HelpDeviceTest {
                 val strings = stringsFor(tag)
                 openHelpFromHome(strings)
                 compose.onNodeWithText(strings.getString(R.string.help_title)).assertIsDisplayed()
-                assertWithMessage(tag).that(openedAddress()).isEqualTo("https://itsluminous.github.io/ClearMovie/help/index.html?lang=$tag&app=1")
+                assertWithMessage(
+                    tag,
+                ).that(openedAddress()).isEqualTo("https://itsluminous.github.io/ClearMovie/help/index.html?lang=$tag&app=1")
                 // Back leaves the help (it has opened no other page), and Home is still in that language: on
                 // Android 10 to 12 the first web view must not put the app back in the phone's language.
                 Espresso.pressBack()
@@ -194,6 +200,59 @@ class HelpDeviceTest {
             // That one tapped link was the only thing sent out of the app.
             Intents.assertNoUnverifiedIntents()
         }
+    }
+
+    @Test
+    fun aLanguagePickedInTheHelpSurvivesTurningThePhone() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            setLanguage("en")
+            openHelpFromHome(stringsFor("en"))
+            assumeTrue("the help opens (the device is online)", livePageOpened())
+            assumeTrue("the published help knows app=1", js(scenario, "document.documentElement.hasAttribute('data-app')") == "true")
+            js(scenario, "localStorage.clear(), sessionStorage.clear(), 'ok'")
+            // Inside the app the page leaves out its own title and the link buttons; the language menu stays.
+            assertThat(js(scenario, "getComputedStyle(document.querySelector('.brand')).display")).isEqualTo("\"none\"")
+            assertThat(js(scenario, "getComputedStyle(document.querySelector('.hlink')).display")).isEqualTo("\"none\"")
+            assertThat(js(scenario, "getComputedStyle(document.getElementById('lang-select')).display")).isNotEqualTo("\"none\"")
+
+            // Turned before the pick: the new web view has the address but not the visit's storage.
+            scenario.recreate()
+            assumeTrue(livePageOpened())
+            js(scenario, "var s = document.getElementById('lang-select'); s.value = 'hi-Latn'; s.dispatchEvent(new Event('change')); 'ok'")
+            assertThat(language(scenario)).isEqualTo("\"hi-Latn\"")
+            scenario.recreate()
+            assumeTrue(livePageOpened())
+            assertWithMessage("after turning").that(language(scenario)).isEqualTo("\"hi-Latn\"")
+
+            // Leaving the help and opening it again from Home (?lang=en): the pick made under English holds.
+            Espresso.pressBack()
+            openHelpFromHome(stringsFor("en"))
+            assumeTrue(livePageOpened())
+            assertWithMessage("opened again").that(language(scenario)).isEqualTo("\"hi-Latn\"")
+            js(scenario, "localStorage.clear(), sessionStorage.clear(), 'ok'")
+        }
+    }
+
+    /** Waits for the page to finish loading; whether it opened (no "Can't open the help"). */
+    private fun livePageOpened(): Boolean {
+        waitFor(hasTestTag(HELP_PAGE_TAG))
+        compose.waitUntil(PAGE_TIMEOUT_MS) { compose.onAllNodes(hasTestTag(HELP_LOADING_TAG)).fetchSemanticsNodes().isEmpty() }
+        return compose.onAllNodes(hasTestTag(HELP_OFFLINE_TAG)).fetchSemanticsNodes().isEmpty()
+    }
+
+    private fun language(scenario: ActivityScenario<MainActivity>) = js(scenario, "document.documentElement.getAttribute('data-lang')")
+
+    /** [expression] run in the help's page; its value as JSON. */
+    private fun js(
+        scenario: ActivityScenario<MainActivity>,
+        expression: String,
+    ): String {
+        var web: WebView? = null
+        scenario.onActivity { web = findWebView(it.window.decorView) }
+        val view = checkNotNull(web) { "no web view on the help screen" }
+        val answer = LinkedBlockingQueue<String>()
+        instrumentation.runOnMainSync { view.evaluateJavascript(expression) { answer.put(it) } }
+        return answer.poll(TIMEOUT_MS, TimeUnit.MILLISECONDS) ?: ""
     }
 
     /** "<the page's address>|<its words>", read from the page itself. */
