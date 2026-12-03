@@ -21,22 +21,23 @@
       "steps": [
         {
           "text": {
-            "en": "Slide the rows sideways until the upright golden line is where the sound should start.",
-            "hi": "पंक्तियों को दाएँ-बाएँ खिसकाइए, जब तक खड़ी सुनहरी लाइन वहाँ न आ जाए जहाँ से आवाज़ शुरू होनी है।",
-            "hi-Latn": "Rows ko right-left khiskaiye, jab tak khadi sunehri line wahan na aa jaaye jahan se awaaz shuru honi hai."
+            "en": "Slide the rows sideways until the upright line across the rows, the one with a dot at its top, is where the sound should start.",
+            "hi": "पंक्तियों को दाएँ-बाएँ खिसकाइए, जब तक पंक्तियों के आर-पार खड़ी लाइन, जिसके ऊपर एक बिंदु है, वहाँ न आ जाए जहाँ से आवाज़ शुरू होनी है।",
+            "hi-Latn": "Rows ko right-left khiskaiye, jab tak rows ke aar-paar khadi line, jiske upar ek bindu hai, wahan na aa jaaye jahan se awaaz shuru honi hai."
           }
         },
         {
           "text": {
-            "en": "Tap the plus [[icon:add]] at the right end of the voice row, the row with a microphone [[icon:mic]]. If there is no voice row, add one first, as in Record your voice.",
-            "hi": "आवाज़ वाली पंक्ति, यानी माइक्रोफ़ोन [[icon:mic]] वाली पंक्ति, के दाएँ सिरे पर प्लस [[icon:add]] दबाइए। आवाज़ वाली पंक्ति न हो, तो पहले जोड़िए, जैसे \"अपनी आवाज़ रिकॉर्ड कीजिए\" में।",
+            "en": "Tap the plus [[icon:add]] at the right end of the voice row, the row with a microphone [[icon:mic]]. If there is no voice row, add one first, as in \"Record your voice\".",
+            "hi": "[[timeline_row_voice]] वाली पंक्ति, यानी माइक्रोफ़ोन [[icon:mic]] वाली पंक्ति, के दाएँ सिरे पर प्लस [[icon:add]] दबाइए। ऐसी पंक्ति न हो, तो पहले जोड़िए, जैसे \"अपनी आवाज़ रिकॉर्ड कीजिए\" में।",
             "hi-Latn": "Voice wali row, yaani microphone [[icon:mic]] wali row, ke right end par plus [[icon:add]] dabaiye. Voice wali row na ho, toh pehle jodiye, jaise \"Apni awaaz record kariye\" me."
           },
           "result": {
             "en": "A box opens at the bottom, with [[other_app_record]] in it.",
             "hi": "नीचे एक डिब्बा खुलेगा, उसमें [[other_app_record]] होगा।",
             "hi-Latn": "Neeche ek dabba khulega, usme [[other_app_record]] hoga."
-          }
+          },
+          "image": "record-other-app-sheet"
         },
         {
           "text": {
@@ -49,7 +50,7 @@
             "hi": "एक डिब्बा पूछेगा [[other_app_title]] और बताएगा कि क्या होगा।",
             "hi-Latn": "Ek dabba poochhega [[other_app_title]] aur batayega ki kya hoga."
           },
-          "image": "record-other-app-sheet"
+          "image": "record-other-app-explain"
         },
         {
           "text": {
@@ -58,36 +59,109 @@
             "hi-Latn": "[[other_app_start]] dabaiye."
           },
           "result": {
-            "en": "The first time, ClearMovie asks [[other_app_overlay_title]] If Android asks about the microphone, tap [[\"While using the app\"]]: Android wants that for any recording, but the microphone stays off.",
-            "hi": "पहली बार ClearMovie पूछेगा [[other_app_overlay_title]] अगर Android माइक्रोफ़ोन के बारे में पूछे, तो [[\"While using the app\"]] दबाइए: Android हर रिकॉर्डिंग के लिए यह माँगता है, पर माइक्रोफ़ोन बंद ही रहता है।",
-            "hi-Latn": "Pehli baar ClearMovie poochhega [[other_app_overlay_title]] Agar Android microphone ke baare me poochhe, toh [[\"While using the app\"]] dabaiye: Android har recording ke liye yeh maangta hai, par microphone band hi rehta hai."
-          },
-          "image": "record-other-app-explain"
+            "en": "The first time, some questions come first: see \"The first time\" below. After that, Android asks to share your screen: see \"Record the sound\".",
+            "hi": "पहली बार पहले कुछ सवाल आएँगे: नीचे \"पहली बार\" देखिए। उसके बाद Android स्क्रीन शेयर करने के बारे में पूछेगा: \"आवाज़ रिकॉर्ड कीजिए\" देखिए।",
+            "hi-Latn": "Pehli baar pehle kuch sawaal aayenge: neeche \"Pehli baar\" dekhiye. Uske baad Android screen share karne ke baare me poochhega: \"Awaaz record kariye\" dekhiye."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "other-app-first-time",
+      "title": {
+        "en": "The first time",
+        "hi": "पहली बार",
+        "hi-Latn": "Pehli baar"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Android asks whether ClearMovie may record sound. Tap [[\"While using the app\"]] (on Android 10, [[\"Allow\"]]). Android wants this for any recording, but the microphone stays off.",
+            "hi": "Android पूछेगा कि क्या ClearMovie आवाज़ रिकॉर्ड कर सकता है। [[\"While using the app\"]] दबाइए (Android 10 पर [[\"Allow\"]])। Android हर रिकॉर्डिंग के लिए यह माँगता है, पर माइक्रोफ़ोन बंद ही रहता है।",
+            "hi-Latn": "Android poochhega ki kya ClearMovie awaaz record kar sakta hai. [[\"While using the app\"]] dabaiye (Android 10 par [[\"Allow\"]]). Android har recording ke liye yeh maangta hai, par microphone band hi rehta hai."
+          }
         },
         {
           "text": {
-            "en": "For the small Record button, tap [[media_access_open_settings]]. On the next screen, find ClearMovie, turn on [[\"Display over other apps\"]], then tap the back arrow at the top left. Or tap [[other_app_overlay_skip]] to record from the notification instead.",
-            "hi": "छोटे Record बटन के लिए [[media_access_open_settings]] दबाइए। अगली स्क्रीन पर ClearMovie ढूँढिए, [[\"Display over other apps\"]] चालू कीजिए, फिर ऊपर बाईं तरफ़ पीछे वाला तीर दबाइए। या नोटिफ़िकेशन से रिकॉर्ड करना हो, तो [[other_app_overlay_skip]] दबाइए।",
-            "hi-Latn": "Chhote Record button ke liye [[media_access_open_settings]] dabaiye. Agli screen par ClearMovie dhoondhiye, [[\"Display over other apps\"]] chalu kariye, phir upar left side me peeche wala teer dabaiye. Ya notification se record karna ho, toh [[other_app_overlay_skip]] dabaiye."
+            "en": "If Android asks whether ClearMovie may send notifications, tap [[\"Allow\"]]. The notification then has [[other_app_record_action]], [[other_app_stop]] and [[other_app_end]].",
+            "hi": "अगर Android पूछे कि क्या ClearMovie सूचनाएँ भेज सकता है, तो [[\"Allow\"]] दबाइए। तब सूचना में [[other_app_record_action]], [[other_app_stop]] और [[other_app_end]] होंगे।",
+            "hi-Latn": "Agar Android poochhe ki kya ClearMovie notifications bhej sakta hai, toh [[\"Allow\"]] dabaiye. Tab notification me [[other_app_record_action]], [[other_app_stop]] aur [[other_app_end]] honge."
           },
           "result": {
-            "en": "Android asks [[\"Share your screen with ClearMovie?\"]]",
-            "hi": "Android पूछेगा [[\"Share your screen with ClearMovie?\"]]",
-            "hi-Latn": "Android poochhega [[\"Share your screen with ClearMovie?\"]]"
+            "en": "ClearMovie asks [[other_app_overlay_title]]",
+            "hi": "ClearMovie पूछेगा [[other_app_overlay_title]]",
+            "hi-Latn": "ClearMovie poochhega [[other_app_overlay_title]]"
+          }
+        },
+        {
+          "text": {
+            "en": "For a small Record button over the other app, tap [[media_access_open_settings]]. To use the notification instead, tap [[other_app_overlay_skip]] and go on to \"Record the sound\".",
+            "hi": "दूसरे ऐप के ऊपर छोटे Record बटन के लिए [[media_access_open_settings]] दबाइए। उसकी जगह सूचना से रिकॉर्ड करना हो, तो [[other_app_overlay_skip]] दबाइए और \"आवाज़ रिकॉर्ड कीजिए\" पर जाइए।",
+            "hi-Latn": "Doosre app ke upar chhote Record button ke liye [[media_access_open_settings]] dabaiye. Uski jagah notification se record karna ho, toh [[other_app_overlay_skip]] dabaiye aur \"Awaaz record kariye\" par jaiye."
+          },
+          "result": {
+            "en": "Android's list of apps opens. On Android 10, ClearMovie's own page opens straight away.",
+            "hi": "Android की ऐप्स की सूची खुलेगी। Android 10 पर सीधे ClearMovie का अपना पेज खुलेगा।",
+            "hi-Latn": "Android ki apps ki list khulegi. Android 10 par seedhe ClearMovie ka apna page khulega."
           },
           "image": "record-other-app-overlay"
         },
         {
           "text": {
-            "en": "Tap [[\"Share screen\"]]. ClearMovie still records only the sound.",
-            "hi": "[[\"Share screen\"]] दबाइए। ClearMovie फिर भी सिर्फ़ आवाज़ रिकॉर्ड करता है।",
-            "hi-Latn": "[[\"Share screen\"]] dabaiye. ClearMovie phir bhi sirf awaaz record karta hai."
+            "en": "Tap [[\"ClearMovie\"]] in the list.",
+            "hi": "सूची में [[\"ClearMovie\"]] दबाइए।",
+            "hi-Latn": "List me [[\"ClearMovie\"]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Turn on the switch [[\"Allow display over other apps\"]].",
+            "hi": "[[\"Allow display over other apps\"]] का स्विच चालू कीजिए।",
+            "hi-Latn": "[[\"Allow display over other apps\"]] ka switch chalu kariye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the back arrow at the top left until ClearMovie shows again.",
+            "hi": "ऊपर बाईं तरफ़ पीछे वाला तीर दबाइए, जब तक ClearMovie फिर से न दिखे।",
+            "hi-Latn": "Upar left side me peeche wala teer dabaiye, jab tak ClearMovie phir se na dikhe."
           },
           "result": {
-            "en": "ClearMovie steps aside. A small [[other_app_record_action]] button floats on the screen.",
-            "hi": "ClearMovie पीछे चला जाएगा। स्क्रीन पर एक छोटा [[other_app_record_action]] बटन तैरता दिखेगा।",
-            "hi-Latn": "ClearMovie peeche chala jaayega. Screen par ek chhota [[other_app_record_action]] button tairta dikhega."
+            "en": "Android asks to share your screen.",
+            "hi": "Android स्क्रीन शेयर करने के बारे में पूछेगा।",
+            "hi-Latn": "Android screen share karne ke baare me poochhega."
           }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "other-app-record-sound",
+      "title": {
+        "en": "Record the sound",
+        "hi": "आवाज़ रिकॉर्ड कीजिए",
+        "hi-Latn": "Awaaz record kariye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Android asks to share your screen. Tap [[\"Share screen\"]] (on Android 10 to 13, [[\"Start now\"]]). ClearMovie still records only the sound.",
+            "hi": "Android स्क्रीन शेयर करने के बारे में पूछेगा। [[\"Share screen\"]] दबाइए (Android 10 से 13 पर [[\"Start now\"]])। ClearMovie फिर भी सिर्फ़ आवाज़ रिकॉर्ड करता है।",
+            "hi-Latn": "Android screen share karne ke baare me poochhega. [[\"Share screen\"]] dabaiye (Android 10 se 13 par [[\"Start now\"]]). ClearMovie phir bhi sirf awaaz record karta hai."
+          },
+          "result": {
+            "en": "ClearMovie goes out of the way and the phone's home screen shows, with a small [[other_app_record_action]] button floating on it.",
+            "hi": "ClearMovie हट जाएगा और फ़ोन की होम स्क्रीन दिखेगी, जिस पर एक छोटा [[other_app_record_action]] बटन तैरता होगा।",
+            "hi-Latn": "ClearMovie hat jaayega aur phone ki home screen dikhegi, jis par ek chhota [[other_app_record_action]] button tairta hoga."
+          },
+          "image": "record-other-app-floating"
         },
         {
           "text": {
@@ -98,29 +172,36 @@
         },
         {
           "text": {
-            "en": "Tap [[other_app_record_action]] on the small button, then play the sound. To move the button out of the way, hold it and drag it.",
-            "hi": "छोटे बटन पर [[other_app_record_action]] दबाइए, फिर आवाज़ चलाइए। बटन बीच में आए, तो उसे पकड़कर खिसकाइए।",
-            "hi-Latn": "Chhote button par [[other_app_record_action]] dabaiye, phir awaaz chalaiye. Button beech me aaye, toh use pakad kar khiskaiye."
+            "en": "Tap [[other_app_record_action]] on the small button. If it is in the way, drag it somewhere else first.",
+            "hi": "छोटे बटन पर [[other_app_record_action]] दबाइए। बटन बीच में आए, तो पहले उसे खींचकर कहीं और रख दीजिए।",
+            "hi-Latn": "Chhote button par [[other_app_record_action]] dabaiye. Button beech me aaye, toh pehle use kheench kar kahin aur rakh dijiye."
           },
           "result": {
             "en": "The button turns red, with a square and the time recorded so far.",
             "hi": "बटन लाल हो जाएगा, उसमें एक चौकोर निशान और अब तक रिकॉर्ड हुआ समय होगा।",
             "hi-Latn": "Button laal ho jaayega, usme ek chaukor nishaan aur ab tak record hua time hoga."
           },
-          "image": "record-other-app-floating"
+          "image": "record-other-app-stop"
         },
         {
           "text": {
-            "en": "When the sound has played, tap the red button to stop.",
-            "hi": "आवाज़ चल जाने के बाद रोकने के लिए लाल बटन दबाइए।",
-            "hi-Latn": "Awaaz chal jaane ke baad rokne ke liye laal button dabaiye."
+            "en": "Play the sound in the other app.",
+            "hi": "दूसरे ऐप में आवाज़ चलाइए।",
+            "hi-Latn": "Doosre app me awaaz chalaiye."
+          }
+        },
+        {
+          "wait": true,
+          "text": {
+            "en": "When the sound has played, tap the red button to stop. Wait a few seconds while it shows [[other_app_saving]].",
+            "hi": "आवाज़ चल जाने के बाद रोकने के लिए लाल बटन दबाइए। जब तक [[other_app_saving]] दिखे, कुछ सेकंड इंतज़ार कीजिए।",
+            "hi-Latn": "Awaaz chal jaane ke baad rokne ke liye laal button dabaiye. Jab tak [[other_app_saving]] dikhe, kuch second intezaar kariye."
           },
           "result": {
-            "en": "The sound goes on the voice row. To record another piece, tap [[other_app_record_action]] again: it goes right after the last one.",
-            "hi": "आवाज़ आवाज़ वाली पंक्ति पर चली जाएगी। एक और टुकड़ा रिकॉर्ड करना हो, तो फिर से [[other_app_record_action]] दबाइए: वह पिछले टुकड़े के ठीक बाद जाएगा।",
-            "hi-Latn": "Awaaz voice wali row par chali jaayegi. Ek aur tukda record karna ho, toh phir se [[other_app_record_action]] dabaiye: woh pichhle tukde ke theek baad jaayega."
-          },
-          "image": "record-other-app-stop"
+            "en": "The sound is on the voice row. To record another piece, tap [[other_app_record_action]] again: it goes right after the last one.",
+            "hi": "आवाज़ [[timeline_row_voice]] वाली पंक्ति पर है। एक और टुकड़ा रिकॉर्ड करना हो, तो फिर से [[other_app_record_action]] दबाइए: वह पिछले टुकड़े के ठीक बाद जाएगा।",
+            "hi-Latn": "Awaaz voice wali row par hai. Ek aur tukda record karna ho, toh phir se [[other_app_record_action]] dabaiye: woh pichhle tukde ke theek baad jaayega."
+          }
         },
         {
           "text": {
@@ -130,7 +211,7 @@
           },
           "result": {
             "en": "ClearMovie opens again, with your sound on the voice row, and the recording from the other app ends.",
-            "hi": "ClearMovie फिर से खुलेगा, आपकी आवाज़ आवाज़ वाली पंक्ति पर होगी, और दूसरे ऐप से रिकॉर्डिंग बंद हो जाएगी।",
+            "hi": "ClearMovie फिर से खुलेगा, आपकी आवाज़ [[timeline_row_voice]] वाली पंक्ति पर होगी, और दूसरे ऐप से रिकॉर्डिंग बंद हो जाएगी।",
             "hi-Latn": "ClearMovie phir se khulega, aapki awaaz voice wali row par hogi, aur doosre app se recording band ho jaayegi."
           }
         }
@@ -139,9 +220,17 @@
     {
       "type": "note",
       "text": {
-        "en": "The notification has [[other_app_record_action]], [[other_app_stop]] and [[other_app_end]] too. Opening ClearMovie again, or turning the screen off, also ends the recording from the other app.",
-        "hi": "नोटिफ़िकेशन में भी [[other_app_record_action]], [[other_app_stop]] और [[other_app_end]] हैं। ClearMovie फिर से खोलने पर, या स्क्रीन बंद करने पर भी, दूसरे ऐप से रिकॉर्डिंग बंद हो जाती है।",
-        "hi-Latn": "Notification me bhi [[other_app_record_action]], [[other_app_stop]] aur [[other_app_end]] hain. ClearMovie phir se kholne par, ya screen band karne par bhi, doosre app se recording band ho jaati hai."
+        "en": "No small button? Then record from the notification: slide down from the top of the screen, and tap [[other_app_record_action]], then [[other_app_stop]], then [[other_app_end]] to finish.",
+        "hi": "छोटा बटन नहीं है? तो सूचना से रिकॉर्ड कीजिए: स्क्रीन के ऊपर से नीचे की तरफ़ खिसकाइए, और [[other_app_record_action]] दबाइए, फिर [[other_app_stop]], फिर ख़त्म करने के लिए [[other_app_end]]।",
+        "hi-Latn": "Chhota button nahi hai? Toh notification se record kariye: screen ke upar se neeche ki taraf khiskaiye, aur [[other_app_record_action]] dabaiye, phir [[other_app_stop]], phir khatam karne ke liye [[other_app_end]]."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Opening ClearMovie again, turning the screen off, or Android's own stop sharing, also ends the recording from the other app. A sound longer than the video left after the line is cut to fit, and ClearMovie says so.",
+        "hi": "ClearMovie फिर से खोलने पर, स्क्रीन बंद करने पर, या Android का अपना शेयर बंद करने पर भी, दूसरे ऐप से रिकॉर्डिंग बंद हो जाती है। लाइन के बाद बचे वीडियो से लंबी आवाज़ उतनी ही काटी जाती है, और ClearMovie यह बताता है।",
+        "hi-Latn": "ClearMovie phir se kholne par, screen band karne par, ya Android ka apna share band karne par bhi, doosre app se recording band ho jaati hai. Line ke baad bache video se lambi awaaz utni hi kaati jaati hai, aur ClearMovie yeh batata hai."
       }
     },
     {
