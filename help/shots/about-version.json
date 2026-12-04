@@ -12,9 +12,9 @@
   },
   "marks": [],
   "takenFrom": {
-    "commit": "3057a350178905646a3e078ad68760e46749f997",
-    "main": "fb5352321c7edfed1dee49a99cb859314a5ecee3",
-    "taken": "2026-12-03T12:49Z",
+    "commit": "a49666206d8ac881d33cf46eb14197a988bf358e",
+    "main": "66fa389ddca98f6e1cf1b21a6efd3a3d16d6f94f",
+    "taken": "2026-12-04T02:01Z",
     "inputs": "d65f29a751de9fce"
   }
 }
