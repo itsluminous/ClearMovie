@@ -50,6 +50,7 @@ import com.itsluminous.clearmovie.export.ExportHarness
 import com.itsluminous.clearmovie.ui.editor.EDITOR_POPUP_TAG
 import com.itsluminous.clearmovie.ui.editor.PLAY_TAG
 import com.itsluminous.clearmovie.ui.editor.TIME_TAG
+import com.itsluminous.clearmovie.ui.editor.ZOOM_FIT_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_MAIN_ROW_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_ROWS_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_ROWS_TOGGLE_TAG
@@ -153,6 +154,12 @@ class TapSeekDeviceTest {
             upright(scenario)
             rowsShown()
             inView(music)
+            // The whole video in view, so the music item stays on screen while it plays. At the opening zoom a small
+            // screen (CI's 320 dp) shows about 8 s, and the view following the playhead turns the page at about 7 s,
+            // which puts the whole music item off screen. A shell tap takes a second or more to land on a slow
+            // emulator, so a tap read at 6 s could land after the turn and miss. (A tap while the view follows a
+            // scrolled timeline is not what this test is about.)
+            fitAll()
             play()
             // Past the music (2-5 s), so only the tap can bring the preview back into it.
             poll { positionUs() >= 6_000_000 }
@@ -218,6 +225,19 @@ class TapSeekDeviceTest {
         error("$tag is still off screen after $SCROLL_TRIES swipes")
     }
 
+    /**
+     * Fit all, from the bar shown with nothing selected (a click through semantics: it needs no idle screen, and a
+     * second one changes nothing), then waits until the timeline is at its widest, the whole video across it, so
+     * playing never turns the page. The bar turns Fit all off exactly then (EditorScreen's atWidest), so that is what
+     * is waited for; on a screen wide enough for the whole video it is off from the start.
+     */
+    private fun fitAll() {
+        fun widest() = live(ZOOM_FIT_TAG)?.config?.contains(SemanticsProperties.Disabled) == true
+        poll { live(ZOOM_FIT_TAG) != null }
+        if (!widest()) read { node(ZOOM_FIT_TAG).performSemanticsAction(SemanticsActions.OnClick) }
+        if (runCatching { poll { widest() } }.isFailure) error("Fit all did not bring the whole video onto the timeline")
+    }
+
     /** Presses Play once the editor has its video (Play is enabled then), and waits until it plays. */
     private fun play() {
         poll { live(PLAY_TAG)?.config?.contains(SemanticsProperties.Disabled) == false && live(TIME_TAG) != null }
@@ -242,6 +262,8 @@ class TapSeekDeviceTest {
     private fun press(tag: String) {
         val node = live(tag) ?: error("no $tag")
         val box = node.boundsInWindow
+        // Scrolled off the timeline (its clipped bounds are empty): there is nothing to tap.
+        check(box.width > 0f) { "$tag is off screen" }
         val origin = node.positionOnScreen - node.positionInWindow
         // On a small screen, Show all rows floats the preview in a small window over the rows' corner: a tap is
         // made on the part of the item it leaves uncovered.
