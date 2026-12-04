@@ -21,7 +21,7 @@
 
     <string name="settings_section_language">भाषा</string>
     <string name="settings_section_voice">आवाज़</string>
-    <string name="settings_voice_change">स्वर बदलें</string>
+    <string name="settings_voice_change">आवाज़ बदलें</string>
     <string name="settings_voice_change_summary">आपकी रिकॉर्डिंग, या टाइप किए शब्द, दूसरी आवाज़ में सुनाई दे सकते हैं: मुफ़्त आवाज़ पैक की किसी आवाज़ में, फ़ोन में पहले से मौजूद आवाज़ में, या Gemini की आवाज़ में।</string>
     <string name="language_system">फ़ोन की भाषा</string>
     <string name="language_name_native">हिन्दी</string>
@@ -290,7 +290,7 @@
     <string name="action_done">हो गया</string>
     <string name="action_trim">छोटा करें</string>
     <string name="action_duration">कितनी देर</string>
-    <string name="action_volume">आवाज़</string>
+    <string name="action_volume">वॉल्यूम</string>
     <string name="action_split">दो हिस्से</string>
     <string name="action_speed">रफ़्तार</string>
     <string name="action_loop">दोहराएँ</string>
@@ -373,7 +373,7 @@
     <string name="timeline_row_frame">फ़्रेम</string>
     <string name="timeline_row_pip">तस्वीर में तस्वीर</string>
     <string name="timeline_row_music">संगीत</string>
-    <string name="timeline_row_voice">संदेश</string>
+    <string name="timeline_row_voice">आवाज़</string>
     <string name="timeline_row_sound">ध्वनि</string>
     <string name="timeline_selected">चुना हुआ</string>
     <string name="timeline_show_fewer_rows">कम पंक्तियाँ दिखाएँ</string>
@@ -381,7 +381,7 @@
     <string name="trim_from">%1$s से शुरू</string>
     <string name="trim_to">%1$s पर ख़त्म</string>
     <string name="trim_length">अवधि %1$s</string>
-    <string name="volume_title">आवाज़</string>
+    <string name="volume_title">वॉल्यूम</string>
     <string name="volume_value">%1$d%%</string>
     <string name="volume_mute">आवाज़ बंद</string>
     <string name="zoom_in">पास से</string>
@@ -463,8 +463,8 @@
     <!-- cm-frame-audio: Lower for talk on a frame row, for the frame video's own sound. -->
     <string name="action_lower_frame_sound">दूसरी आवाज़ पर फ़्रेम की आवाज़ धीमी</string>
     <string name="talk_level_frame">दूसरी आवाज़ के समय फ़्रेम की आवाज़</string>
-    <string name="action_lower_video_sound">संदेश पर वीडियो की आवाज़ धीमी</string>
-    <string name="talk_level_video">संदेश के समय वीडियो की आवाज़</string>
+    <string name="action_lower_video_sound">बात होने पर वीडियो की आवाज़ धीमी</string>
+    <string name="talk_level_video">बात के समय वीडियो की आवाज़</string>
     <string name="bar_follow_item">आइटम जितना</string>
     <string name="state_on">चालू</string>
     <string name="state_off">बंद</string>
@@ -744,15 +744,15 @@
     <string name="voice_choose_one">शब्द कहने के लिए एक आवाज़ चुनें।</string>
     <string name="voice_none_for_language">यहाँ कोई आवाज़ यह भाषा नहीं बोलती। दूसरी भाषा चुनें।</string>
     <string name="voice_accuracy_note">बोली पहचानने में शब्द ग़लत सुने जा सकते हैं, इसलिए लिखावट जाँच लें।</string>
-    <string name="voice_panel_title">स्वर</string>
+    <string name="voice_panel_title">आवाज़</string>
     <string name="voice_phrase_label">%1$s से</string>
     <string name="voice_find_words">शब्द ढूँढें</string>
-    <string name="voice_make">स्वर बनाएँ</string>
+    <string name="voice_make">आवाज़ बनाएँ</string>
     <string name="voice_use_recording">मेरी रिकॉर्डिंग</string>
     <string name="voice_typed_hint">आवाज़ क्या कहे?</string>
     <string name="voice_typed_from">%1$s से बोला जाएगा</string>
     <string name="voice_working_words">आपकी रिकॉर्डिंग में शब्द ढूँढ रहे हैं…</string>
-    <string name="voice_working_voice">स्वर बना रहे हैं…</string>
+    <string name="voice_working_voice">आवाज़ बना रहे हैं…</string>
     <string name="voice_stopping">रोक रहे हैं…</string>
     <string name="voice_work_stop">रोकें</string>
     <string name="voice_words_failed">शब्द नहीं मिल सके।</string>
@@ -760,12 +760,12 @@
     <string name="voice_engine_loading">आवाज़ इंजन तैयार हो रहा है…</string>
     <string name="voice_stopped">रोक दिया।</string>
     <string name="voice_words_done">शब्द ढूँढना पूरा हुआ।</string>
-    <string name="voice_made_done">स्वर बनाना पूरा हुआ।</string>
+    <string name="voice_made_done">आवाज़ बनाना पूरा हुआ।</string>
     <string name="voice_wait_body">आवाज़ इंजन का काम पूरा होने तक रुकें।</string>
     <string name="voice_no_words">कहने के लिए कोई शब्द नहीं हैं।</string>
-    <string name="voice_failed">स्वर नहीं बन सका।</string>
-    <string name="voice_changed">इस बीच आइटम बदल गया, इसलिए उसका स्वर नहीं बदला।</string>
-    <string name="action_change_voice">स्वर बदलें</string>
+    <string name="voice_failed">आवाज़ नहीं बन सकी।</string>
+    <string name="voice_changed">इस बीच आइटम बदल गया, इसलिए उसकी आवाज़ नहीं बदली।</string>
+    <string name="action_change_voice">आवाज़ बदलें</string>
     <string name="pack_title">आवाज़ पैक चाहिए</string>
     <string name="pack_body">यह आवाज़ इस्तेमाल करने के लिए ClearMovie GitHub से आवाज़ पैक (%1$s) डाउनलोड कर सकता है। जोड़ने के बाद यह इस फ़ोन पर %2$s लेता है।</string>
     <string name="pack_download">डाउनलोड करें</string>
@@ -795,14 +795,14 @@
     <string name="pack_error_check">डाउनलोड की गई एक फ़ाइल आवाज़ पैक से मेल नहीं खाई, इसलिए उसे नहीं जोड़ा। दोबारा कोशिश करें।</string>
     <string name="pack_error_space">इस फ़ोन पर जगह कम है। %1$s खाली करें, फिर दोबारा कोशिश करें।</string>
     <string name="pack_error_failed">आवाज़ पैक डाउनलोड नहीं हो सका। दोबारा कोशिश करें।</string>
-    <string name="voice_busy">स्वर अभी बन रहा है। थोड़ी देर बाद फिर कोशिश करें।</string>
-    <string name="voice_some_cut">कुछ शब्द अगले शब्दों से पहले नहीं समा सके और कट गए। उन्हें छोटा करके फिर स्वर बनाएँ।</string>
-    <string name="voice_too_long">यह आइटम दूसरे स्वर के लिए बहुत लंबा है। इसे 10 मिनट या उससे छोटे हिस्सों में बाँटें।</string>
+    <string name="voice_busy">आवाज़ अभी बन रही है। थोड़ी देर बाद फिर कोशिश करें।</string>
+    <string name="voice_some_cut">कुछ शब्द अगले शब्दों से पहले नहीं समा सके और कट गए। उन्हें छोटा करके फिर आवाज़ बनाएँ।</string>
+    <string name="voice_too_long">यह आइटम दूसरी आवाज़ के लिए बहुत लंबा है। इसे 10 मिनट या उससे छोटे हिस्सों में बाँटें।</string>
     <string name="settings_storage_voice_pack">आवाज़ पैक</string>
     <string name="settings_storage_voice_pack_includes">नीचे दी गई हिंदी शब्दों की पहचान भी इसी में शामिल है।</string>
     <string name="settings_remove_voice_pack">हटाएँ</string>
     <string name="settings_remove_voice_pack_title">आवाज़ पैक हटाएँ?</string>
-    <string name="settings_remove_voice_pack_body">इससे %1$s खाली होगा। जो स्वर आप बना चुके हैं वे आपके वीडियो में रहेंगे। नए बनाने के लिए पैक फिर जोड़ें।</string>
+    <string name="settings_remove_voice_pack_body">इससे %1$s खाली होगा। जो आवाज़ें आप बना चुके हैं वे आपके वीडियो में रहेंगी। नई बनाने के लिए पैक फिर जोड़ें।</string>
     <string name="settings_hindi_hd_title">हिंदी HD</string>
     <string name="settings_hindi_hd_offer_with_pack">बोले गए हिंदी शब्दों की ज़्यादा सटीक पहचान। डाउनलोड: %1$s, ज़रूरी आवाज़ पैक के साथ। जोड़ने के बाद यह फ़ोन पर %2$s जगह लेगा।</string>
     <string name="settings_hindi_hd_light_note">इस फ़ोन में 8 GB से कम RAM है, इसलिए इसे हल्का मॉडल मिलता है।</string>
@@ -857,11 +857,11 @@
     <string name="voice_gemini_refused">Google ये शब्द नहीं बोलेगा। इन्हें बदलकर फिर कोशिश करें।</string>
     <string name="voice_gemini_offline">Google तक नहीं पहुँच सके। इंटरनेट जाँचें, फिर कोशिश करें।</string>
     <string name="voice_gemini_timed_out">Google ने जवाब देने में बहुत देर की। फिर कोशिश करें।</string>
-    <string name="voice_gemini_off">Gemini आवाज़ें बंद कर दी गईं, इसलिए स्वर नहीं बना।</string>
+    <string name="voice_gemini_off">Gemini आवाज़ें बंद कर दी गईं, इसलिए आवाज़ नहीं बनी।</string>
     <string name="settings_gemini_title">Gemini आवाज़ें</string>
     <string name="settings_gemini_summary">Google की ऑनलाइन बनाई स्वाभाविक आवाज़ें, आपकी अपनी key से। हर Gemini आवाज़ आइटम के शब्द Google को भेजे जाते हैं।</string>
     <string name="settings_gemini_summary_need_key">इन्हें इस्तेमाल करने के लिए नीचे अपनी Gemini API key जोड़ें।</string>
-    <string name="settings_gemini_summary_off">इन्हें इस्तेमाल करने के लिए ऊपर स्वर बदलें चालू करें।</string>
+    <string name="settings_gemini_summary_off">इन्हें इस्तेमाल करने के लिए ऊपर आवाज़ बदलें चालू करें।</string>
     <string name="settings_gemini_key_label">Gemini API key</string>
     <string name="settings_gemini_key_help">Google AI Studio से मुफ़्त। इस फ़ोन पर एन्क्रिप्ट करके रखी जाती है।</string>
     <string name="settings_gemini_key_not_a_key">यह Gemini API key जैसी नहीं लगती।</string>
