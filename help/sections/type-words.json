@@ -8,7 +8,7 @@
   "summary": {
     "en": "No need to speak: type what should be said, choose a voice, and ClearMovie puts the spoken words on the voice row, from the moment you choose.",
     "hi": "बोलने की ज़रूरत नहीं: जो कहना है वह लिखिए, आवाज़ चुनिए, और ClearMovie बोले गए शब्द आपके चुने पल से आवाज़ वाली पंक्ति पर रख देगा।",
-    "hi-Latn": "Bolne ki zaroorat nahi: jo kehna hai woh likhiye, awaaz chuniye, aur ClearMovie bole gaye shabd aapke chune pal se voice wali row par rakh dega."
+    "hi-Latn": "Bolne ki zaroorat nahi: jo kehna hai woh likhiye, awaaz chuniye, aur ClearMovie bole gaye shabd aapke chune pal se awaaz wali row par rakh dega."
   },
   "keywords": {
     "en": "type words text to speech say read aloud voice message",
@@ -21,7 +21,7 @@
       "text": {
         "en": "First turn on [[settings_voice_change]] in Settings (see Turn on Change voice). You also need a voice row: add one as in Record your voice.",
         "hi": "पहले सेटिंग्स में [[settings_voice_change]] चालू कीजिए (देखिए: आवाज़ बदलना चालू कीजिए)। आवाज़ वाली पंक्ति भी चाहिए: उसे वैसे ही जोड़िए जैसे अपनी आवाज़ रिकॉर्ड करते समय।",
-        "hi-Latn": "Pehle Settings me [[settings_voice_change]] chalu kariye (dekhiye: Awaaz badalna chalu kariye). Voice wali row bhi chahiye: use waise hi jodiye jaise apni awaaz record karte time."
+        "hi-Latn": "Pehle Settings me [[settings_voice_change]] chalu kariye (dekhiye: Awaaz badalna chalu kariye). Awaaz wali row bhi chahiye: use waise hi jodiye jaise apni awaaz record karte time."
       }
     },
     {
@@ -89,7 +89,7 @@
           "result": {
             "en": "[[voice_working_voice]] shows. Then the box closes, and the spoken words are a new item on the voice row, as long as they take to say.",
             "hi": "[[voice_working_voice]] दिखेगा। फिर डिब्बा बंद हो जाएगा, और बोले गए शब्द आवाज़ वाली पंक्ति पर एक नए टुकड़े की तरह होंगे, उतने लंबे जितना उन्हें बोलने में लगता है।",
-            "hi-Latn": "[[voice_working_voice]] dikhega. Phir dabba band ho jaayega, aur bole gaye shabd voice wali row par ek naye tukde ki tarah honge, utne lambe jitna unhe bolne me lagta hai."
+            "hi-Latn": "[[voice_working_voice]] dikhega. Phir dabba band ho jaayega, aur bole gaye shabd awaaz wali row par ek naye tukde ki tarah honge, utne lambe jitna unhe bolne me lagta hai."
           },
           "image": "type-words-typed"
         }

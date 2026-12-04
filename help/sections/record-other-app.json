@@ -30,7 +30,7 @@
           "text": {
             "en": "Tap the plus [[icon:add]] at the right end of the voice row, the row with a microphone [[icon:mic]]. If there is no voice row, add one first, as in \"Record your voice\".",
             "hi": "[[timeline_row_voice]] वाली पंक्ति, यानी माइक्रोफ़ोन [[icon:mic]] वाली पंक्ति, के दाएँ सिरे पर प्लस [[icon:add]] दबाइए। ऐसी पंक्ति न हो, तो पहले जोड़िए, जैसे \"अपनी आवाज़ रिकॉर्ड कीजिए\" में।",
-            "hi-Latn": "Voice wali row, yaani microphone [[icon:mic]] wali row, ke right end par plus [[icon:add]] dabaiye. Voice wali row na ho, toh pehle jodiye, jaise \"Apni awaaz record kariye\" me."
+            "hi-Latn": "Awaaz wali row, yaani microphone [[icon:mic]] wali row, ke right end par plus [[icon:add]] dabaiye. Awaaz wali row na ho, toh pehle jodiye, jaise \"Apni awaaz record kariye\" me."
           },
           "result": {
             "en": "A box opens at the bottom, with [[other_app_record]] in it.",
@@ -200,7 +200,7 @@
           "result": {
             "en": "The sound is on the voice row. To record another piece, tap [[other_app_record_action]] again: it goes right after the last one.",
             "hi": "रिकॉर्डिंग [[timeline_row_voice]] वाली पंक्ति पर है। एक और टुकड़ा रिकॉर्ड करना हो, तो फिर से [[other_app_record_action]] दबाइए: वह पिछले टुकड़े के ठीक बाद जाएगा।",
-            "hi-Latn": "Awaaz voice wali row par hai. Ek aur tukda record karna ho, toh phir se [[other_app_record_action]] dabaiye: woh pichhle tukde ke theek baad jaayega."
+            "hi-Latn": "Recording awaaz wali row par hai. Ek aur tukda record karna ho, toh phir se [[other_app_record_action]] dabaiye: woh pichhle tukde ke theek baad jaayega."
           }
         },
         {
@@ -212,7 +212,7 @@
           "result": {
             "en": "ClearMovie opens again, with your sound on the voice row, and the recording from the other app ends.",
             "hi": "ClearMovie फिर से खुलेगा, रिकॉर्डिंग [[timeline_row_voice]] वाली पंक्ति पर होगी, और दूसरे ऐप से रिकॉर्डिंग बंद हो जाएगी।",
-            "hi-Latn": "ClearMovie phir se khulega, aapki awaaz voice wali row par hogi, aur doosre app se recording band ho jaayegi."
+            "hi-Latn": "ClearMovie phir se khulega, recording awaaz wali row par hogi, aur doosre app se recording band ho jaayegi."
           }
         }
       ]

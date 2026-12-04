@@ -21,7 +21,7 @@
       "text": {
         "en": "First turn on [[settings_voice_change]] in Settings (see Turn on Change voice), and record your voice on a voice row.",
         "hi": "पहले सेटिंग्स में [[settings_voice_change]] चालू कीजिए (देखिए: आवाज़ बदलना चालू कीजिए), और आवाज़ वाली पंक्ति पर अपनी आवाज़ रिकॉर्ड कीजिए।",
-        "hi-Latn": "Pehle Settings me [[settings_voice_change]] chalu kariye (dekhiye: Awaaz badalna chalu kariye), aur voice wali row par apni awaaz record kariye."
+        "hi-Latn": "Pehle Settings me [[settings_voice_change]] chalu kariye (dekhiye: Awaaz badalna chalu kariye), aur awaaz wali row par apni awaaz record kariye."
       }
     },
     {
@@ -163,7 +163,7 @@
           "text": {
             "en": "On the voice row, tap the plus [[icon:add]] at its right end.",
             "hi": "आवाज़ वाली पंक्ति के दाएँ सिरे पर प्लस [[icon:add]] दबाइए।",
-            "hi-Latn": "Voice wali row ke right side ke aakhir me plus [[icon:add]] dabaiye."
+            "hi-Latn": "Awaaz wali row ke right side ke aakhir me plus [[icon:add]] dabaiye."
           },
           "result": {
             "en": "A box opens at the bottom, with [[record_voice]] and [[voice_type_words]] in it.",

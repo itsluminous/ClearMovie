@@ -40,7 +40,7 @@
           "result": {
             "en": "[[record_starting]] shows for a moment, then [[record_recording]] again. What you say now goes on the voice row as a new piece, at this moment of the video.",
             "hi": "एक पल के लिए [[record_starting]] दिखेगा, फिर से [[record_recording]]। अब जो बोलेंगे, वह [[timeline_row_voice]] वाली पंक्ति पर एक नए टुकड़े की तरह, वीडियो के इसी पल पर जाएगा।",
-            "hi-Latn": "Ek pal ke liye [[record_starting]] dikhega, phir se [[record_recording]]. Ab jo bolenge, woh voice wali row par ek naye tukde ki tarah, video ke isi pal par jaayega."
+            "hi-Latn": "Ek pal ke liye [[record_starting]] dikhega, phir se [[record_recording]]. Ab jo bolenge, woh awaaz wali row par ek naye tukde ki tarah, video ke isi pal par jaayega."
           },
           "image": "pause-voice-voice-paused"
         }
@@ -90,7 +90,7 @@
       "text": {
         "en": "When you have finished, tap the red [[record_stop]], as in \"Record your voice\". What you said is kept, each piece on the voice row.",
         "hi": "बोल लेने के बाद लाल [[record_stop]] दबाइए, जैसे \"अपनी आवाज़ रिकॉर्ड कीजिए\" में। आपने जो कहा, वह रखा जाता है, हर टुकड़ा [[timeline_row_voice]] वाली पंक्ति पर।",
-        "hi-Latn": "Bol lene ke baad laal [[record_stop]] dabaiye, jaise \"Apni awaaz record kariye\" me. Aapne jo kaha, woh rakha jaata hai, har tukda voice wali row par."
+        "hi-Latn": "Bol lene ke baad laal [[record_stop]] dabaiye, jaise \"Apni awaaz record kariye\" me. Aapne jo kaha, woh rakha jaata hai, har tukda awaaz wali row par."
       }
     }
   ]
