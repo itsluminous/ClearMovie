@@ -823,6 +823,8 @@
     <string name="action_change_voice">Change voice</string>
     <string name="pack_title">Voice pack needed</string>
     <string name="pack_body">To use this voice, ClearMovie can download the voice pack (%1$s) from GitHub. Once added it takes %2$s on this phone.</string>
+    <string name="pack_body_hindi_words">To find the Hindi words in a recording, ClearMovie can download the part of the voice pack that finds them (%1$s) from GitHub. Once added it takes %2$s on this phone.</string>
+    <string name="pack_body_english_words">To find the English words in a recording, ClearMovie can download the part of the voice pack that finds them (%1$s) from GitHub. Once added it takes %2$s on this phone.</string>
     <string name="pack_download">Download</string>
     <string name="pack_steps_title">Add the voice pack</string>
     <string name="pack_steps_body">1. Download these files from the page that opened.\n2. Come back and tap Add the downloaded files.\n3. Choose them in your Downloads folder.</string>

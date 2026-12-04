@@ -776,6 +776,8 @@
     <string name="action_change_voice">Swar badlein</string>
     <string name="pack_title">Awaaz pack chahiye</string>
     <string name="pack_body">Yeh awaaz use karne ke liye ClearMovie GitHub se awaaz pack (%1$s) download kar sakta hai. Jodne ke baad yeh is phone par %2$s leta hai.</string>
+    <string name="pack_body_hindi_words">Recording ke Hindi shabd dhoondhne ke liye ClearMovie GitHub se awaaz pack ka woh hissa (%1$s) download kar sakta hai jo unhe dhoondhta hai. Jodne ke baad yeh is phone par %2$s jagah leta hai.</string>
+    <string name="pack_body_english_words">Recording ke English shabd dhoondhne ke liye ClearMovie GitHub se awaaz pack ka woh hissa (%1$s) download kar sakta hai jo unhe dhoondhta hai. Jodne ke baad yeh is phone par %2$s jagah leta hai.</string>
     <string name="pack_download">Download karein</string>
     <string name="pack_steps_title">Awaaz pack jodein</string>
     <string name="pack_steps_body">1. Khule hue page se yeh files download karein.\n2. Wapas aakar Download ki gayi files jodein dabayein.\n3. Unhein apne Downloads folder mein chunein.</string>

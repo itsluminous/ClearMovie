@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -657,7 +658,7 @@ internal fun VoicePackDialog(voices: VoiceChoiceController) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (mode) {
                     PackMode.CONFIRM -> {
-                        Text(stringResource(R.string.pack_body, size(downloadBytes), size(unpacked)))
+                        Text(stringResource(packBody(current.files), size(downloadBytes), size(unpacked)))
                         if (current.hindi != null) HindiChoice(current, ::size, voices::chooseHindi)
                         Text(stringResource(R.string.pack_privacy))
                         PackDownloadNotice(network, downloadBytes, current.room, ::size, Modifier.testTag(VOICE_PACK_WARNING_TAG))
@@ -788,6 +789,24 @@ internal fun VoicePackDialog(voices: VoiceChoiceController) {
 }
 
 private enum class PackMode { CONFIRM, PROGRESS, ERROR, STEPS }
+
+/**
+ * What the pack dialog says it downloads: the voice pack while its voices file is among [files];
+ * without it (the voices are here, or another source's voice is used), the files only find a
+ * recording's words in one language (that language's speech recognition, with the engine when it
+ * is missing too, such as Hindi HD alone), and the dialog says so, beside the same size.
+ */
+@StringRes
+internal fun packBody(files: List<VoicePackFile>): Int {
+    val speech = files.map { it.part }.filter { it != VoicePackFile.ENGINE }
+    val hindi = VoicePackFile.HINDI_HD_SPEECH_PARTS + VoicePackFile.SPEECH_HI
+    return when {
+        speech.isEmpty() || VoicePackFile.VOICES in speech -> R.string.pack_body
+        speech.all { it in hindi } -> R.string.pack_body_hindi_words
+        speech.all { it == VoicePackFile.SPEECH_EN } -> R.string.pack_body_english_words
+        else -> R.string.pack_body
+    }
+}
 
 /** Test tag of the pack dialog's choice of [model] for Hindi speech recognition (cm-hindi-hd-choice). */
 fun hindiOptionTag(model: HindiModel) = "voice_pack_hindi_${model.name.lowercase()}"
