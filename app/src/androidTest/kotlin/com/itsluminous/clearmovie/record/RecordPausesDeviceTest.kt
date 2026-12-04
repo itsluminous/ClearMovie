@@ -298,12 +298,125 @@ class RecordPausesDeviceTest {
             ?.filterIsInstance<AudioClip>()
             .orEmpty()
 
-    /** Exports the video and keeps it as [name]; its sound, decoded. */
-    private fun export(name: String): RenderHarness.Pcm {
+    /** Exports the video and keeps it as [name]; its sound decoded, and how much sooner a player plays it. */
+    private fun export(name: String): Pair<RenderHarness.Pcm, Double> {
         val outcome = runBlocking { h.pipeline().run(project.id, ExportQuality.SMALL, name) {} }
         val done = (outcome as ExportOutcome.Done).done
         h.exported(done.uri)
-        return RenderHarness.decodeAudio(h.keep(done.uri, "$name.mp4"))
+        val file = h.keep(done.uri, "$name.mp4")
+        val pcm = RenderHarness.decodeAudio(file)
+        return pcm to keptPrimingMs(file, pcm)
+    }
+
+    /**
+     * How much of the export's AAC priming this phone's decoder kept, in ms. The export's edit list tells a player
+     * to drop the first frames of its sound track (the priming, 1600 frames at 48 kHz here), and every player does;
+     * Android 16's MediaCodec decode does too, but Android 10's keeps them, so there every sound in [pcm] comes about
+     * 33 ms later than it plays (CI: EffectsRenderTest measures a sound starting at 0 at 42.8 ms on Android 10 and
+     * 9.4 ms on Android 16). What was kept is told by the count: the frames decoded against the track's frames, less
+     * those the edit list drops. Anything but all or none of them fails, rather than being taken off the clicks.
+     */
+    private fun keptPrimingMs(
+        file: File,
+        pcm: RenderHarness.Pcm,
+    ): Double {
+        val track = soundTrack(file)
+        assertWithMessage("the sound track's timescale").that(track.timescale).isEqualTo(pcm.sampleRate.toLong())
+        val kept = pcm.mono.size - track.frames + track.dropFrames
+        Log.i(ExportHarness.TAG, "Export sound: $track, decoded ${pcm.mono.size} frames, so $kept of the dropped ones kept")
+        val none = abs(kept) <= COUNT_SLACK_FRAMES
+        val all = abs(kept - track.dropFrames) <= COUNT_SLACK_FRAMES
+        assertWithMessage("frames kept of the $track's edit list, decoded ${pcm.mono.size}").that(none || all).isTrue()
+        return if (none) 0.0 else track.dropFrames * 1000.0 / pcm.sampleRate
+    }
+
+    /** An MP4's sound track: [frames] a decoder makes of it (at [timescale]), and the first [dropFrames] its edit list drops. */
+    private data class SoundTrack(
+        val timescale: Long,
+        val frames: Long,
+        val dropFrames: Long,
+    )
+
+    /** The sound track of the MP4 [file], read from its moov box alone (the file's media stays on disk). */
+    private fun soundTrack(file: File): SoundTrack {
+        val moov =
+            java.io.RandomAccessFile(file, "r").use { f ->
+                val head = ByteArray(16)
+                var at = 0L
+                var found: ByteArray? = null
+                while (found == null && at + 8 <= f.length()) {
+                    f.seek(at)
+                    f.readFully(head, 0, 8)
+                    val b = java.nio.ByteBuffer.wrap(head)
+                    var size = b.getInt(0).toLong() and 0xffffffffL
+                    var header = 8
+                    if (size == 1L) {
+                        f.readFully(head, 8, 8)
+                        size = b.getLong(8)
+                        header = 16
+                    } else if (size == 0L) {
+                        size = f.length() - at
+                    }
+                    check(size >= header && at + size <= f.length()) { "a broken box in ${file.name}" }
+                    if (String(head, 4, 4, Charsets.ISO_8859_1) == "moov") {
+                        check(size - header <= MAX_MOOV_BYTES) { "moov of ${size - header} bytes" }
+                        found = ByteArray((size - header).toInt()).also { f.readFully(it) }
+                    }
+                    at += size
+                }
+                requireNotNull(found) { "no moov in ${file.name}" }
+            }
+        val buf = java.nio.ByteBuffer.wrap(moov)
+
+        /** The boxes from [from] to [to] of moov: type, payload start, end. */
+        fun children(
+            from: Int,
+            to: Int,
+        ): List<Triple<String, Int, Int>> {
+            val out = mutableListOf<Triple<String, Int, Int>>()
+            var at = from
+            while (at + 8 <= to) {
+                val size = buf.getInt(at).toLong() and 0xffffffffL
+                check(size >= 8 && at + size <= to) { "a broken box in the moov of ${file.name}" }
+                out += Triple(String(moov, at + 4, 4, Charsets.ISO_8859_1), at + 8, (at + size).toInt())
+                at += size.toInt()
+            }
+            return out
+        }
+
+        /** The box at [path] under [box], or null. */
+        fun child(
+            box: Triple<String, Int, Int>,
+            vararg path: String,
+        ): Triple<String, Int, Int>? {
+            var at: Triple<String, Int, Int> = box
+            for (name in path) at = children(at.second, at.third).firstOrNull { it.first == name } ?: return null
+            return at
+        }
+
+        /** The 32-bit field at [offset] of [box]'s payload, checked to be inside it. */
+        fun u32(
+            box: Triple<String, Int, Int>,
+            offset: Int,
+        ): Long {
+            check(box.second + offset + 4 <= box.third) { "${box.first} too short" }
+            return buf.getInt(box.second + offset).toLong() and 0xffffffffL
+        }
+        val trak =
+            children(0, moov.size).filter { it.first == "trak" }.single { t ->
+                child(t, "mdia", "hdlr")?.let { u32(it, 8) } == SOUN
+            }
+        val mdhd = requireNotNull(child(trak, "mdia", "mdhd")) { "no media header" }
+        val timescale = if (moov[mdhd.second].toInt() == 1) u32(mdhd, 20) else u32(mdhd, 12)
+        // What a decoder gives: 1024 frames for each AAC-LC sample (stts may give a sample more or less time: jitter).
+        val stsz = requireNotNull(child(trak, "mdia", "minf", "stbl", "stsz")) { "no sample sizes" }
+        val frames = u32(stsz, 8) * AAC_FRAMES
+        val elst = child(trak, "edts", "elst") ?: return SoundTrack(timescale, frames, 0L)
+        assertWithMessage("edit list entries").that(u32(elst, 4)).isEqualTo(1L)
+        // The media time is signed: -1 is an empty edit, which drops nothing.
+        val v1 = moov[elst.second].toInt() == 1
+        val mediaTime = if (v1) (u32(elst, 16) shl 32) or u32(elst, 20) else u32(elst, 12).toInt().toLong()
+        return SoundTrack(timescale, frames, mediaTime.coerceAtLeast(0L))
     }
 
     @Test
@@ -368,10 +481,13 @@ class RecordPausesDeviceTest {
             compose.onNode(hasContentDescription(h.context.getString(R.string.action_redo))).performClick()
             compose.waitUntil(TIMEOUT_MS) { clips().size == 2 }
         }
-        val pcm = export("record-pauses-voice")
+        val (pcm, keptMs) = export("record-pauses-voice")
         val (first, second) = clips().sortedBy { it.startMs }
-        val onsets = clickOnsetsMs(pcm)
-        RenderHarness.report("record-pauses-voice: clicks at ${onsets.map { "%.1f".format(it) }} ms, wanted ${marksUs.map { it / 1000 }}")
+        val onsets = clickOnsetsMs(pcm).map { it - keptMs }
+        RenderHarness.report(
+            "record-pauses-voice: clicks at ${onsets.map { "%.1f".format(it) }} ms, wanted ${marksUs.map { it / 1000 }}; " +
+                "decoded with %.1f ms of priming kept".format(keptMs),
+        )
         assertThat(onsets).hasSize(2)
         assertClickAt(onsets[0], marksUs[0], firstStart)
         assertClickAt(onsets[1], marksUs[1], secondStart)
@@ -430,10 +546,13 @@ class RecordPausesDeviceTest {
             assertThat(clip.durationMs).isAtLeast(before.first + after.first - LATEST_READING_MS)
             assertThat(clip.durationMs).isAtMost(before.second + after.second + LATEST_READING_MS)
         }
-        val pcm = export("record-pauses-both")
+        val (pcm, keptMs) = export("record-pauses-both")
         val clip = clips().single()
-        val onsets = clickOnsetsMs(pcm)
-        RenderHarness.report("record-pauses-both: clicks at ${onsets.map { "%.1f".format(it) }} ms, wanted ${marksUs.map { it / 1000 }}")
+        val onsets = clickOnsetsMs(pcm).map { it - keptMs }
+        RenderHarness.report(
+            "record-pauses-both: clicks at ${onsets.map { "%.1f".format(it) }} ms, wanted ${marksUs.map { it / 1000 }}; " +
+                "decoded with %.1f ms of priming kept".format(keptMs),
+        )
         assertThat(onsets).hasSize(2)
         assertClickAt(onsets[0], marksUs[0], firstStart)
         assertClickAt(onsets[1], marksUs[1], afterResume)
@@ -615,6 +734,18 @@ class RecordPausesDeviceTest {
         /** How far a word may land from its picture in the export (about two frames at 30 a second). */
         const val MAX_OFFSET_MS = 60.0
         const val CLICK_LEVEL = 0.3f
+
+        /** Frames in one AAC-LC sample: the sound track's timescale must be its sample rate (no HE-AAC doubling). */
+        const val AAC_FRAMES = 1024L
+
+        /** How far a decoder's frame count may be from keeping all or none of the dropped frames (1 ms at 48 kHz). */
+        const val COUNT_SLACK_FRAMES = 48L
+
+        /** The handler type of a sound track, "soun". */
+        const val SOUN = 0x736f756eL
+
+        /** A moov larger than this is not a test export's. */
+        const val MAX_MOOV_BYTES = 4L shl 20
 
         /** The microphone's hum (0.02 full scale) as exported, and digital silence. */
         const val VOICE_RMS = 0.004
