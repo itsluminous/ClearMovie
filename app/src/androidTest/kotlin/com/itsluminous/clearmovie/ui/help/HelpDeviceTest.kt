@@ -208,8 +208,12 @@ class HelpDeviceTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             setLanguage("en")
             val strings = stringsFor("en")
-            // A help with nothing kept from earlier runs: the storage is cleared, then the help is opened again
-            // from Home, so its first page starts from the app's address (?lang=en&app=1).
+            // A help with nothing kept from earlier runs. The help is opened once first, so the web view starts as
+            // the app starts it (keeping the app's language on Android 10 to 12); then the storage is cleared and
+            // the help is opened again from Home, so its first page starts from the app's address (?lang=en&app=1).
+            openHelpFromHome(strings)
+            Espresso.pressBack()
+            waitFor(hasTestTag(HOME_HELP_TAG))
             clearHelpStorage()
             try {
                 openHelpFromHome(strings)
@@ -219,7 +223,8 @@ class HelpDeviceTest {
                 assertThat(js(scenario, "getComputedStyle(document.querySelector('.brand')).display")).isEqualTo("\"none\"")
                 assertThat(js(scenario, "getComputedStyle(document.querySelector('.hlink')).display")).isEqualTo("\"none\"")
                 assertThat(js(scenario, "document.querySelector('.site-h1').getBoundingClientRect().width")).isEqualTo("1")
-                assertThat(js(scenario, "getComputedStyle(document.getElementById('lang-select')).display")).isNotEqualTo("\"none\"")
+                assertThat(js(scenario, "document.getElementById('lang-select').getBoundingClientRect().width > 0")).isEqualTo("true")
+                assertThat(js(scenario, "localStorage.getItem('cmHelpManual')")).isEqualTo("null")
 
                 // Turned before the pick: the new web view has the address but not the visit's storage.
                 scenario.recreate()
@@ -245,7 +250,11 @@ class HelpDeviceTest {
     }
 
     /** Clears what the help keeps in the app's web view storage (the language picked in it). */
-    private fun clearHelpStorage() = instrumentation.runOnMainSync { WebStorage.getInstance().deleteAllData() }
+    private fun clearHelpStorage() {
+        instrumentation.runOnMainSync { WebStorage.getInstance().deleteAllData() }
+        // The web view deletes the storage a moment later, with no callback: give it that moment.
+        Thread.sleep(STORAGE_CLEAR_MS)
+    }
 
     /** Waits for the page to finish loading; whether it opened (no "Can't open the help"). */
     private fun livePageOpened(): Boolean {
@@ -266,7 +275,7 @@ class HelpDeviceTest {
         val view = checkNotNull(web) { "no web view on the help screen" }
         val answer = LinkedBlockingQueue<String>()
         instrumentation.runOnMainSync { view.evaluateJavascript(expression) { answer.put(it) } }
-        return answer.poll(TIMEOUT_MS, TimeUnit.MILLISECONDS) ?: ""
+        return checkNotNull(answer.poll(TIMEOUT_MS, TimeUnit.MILLISECONDS)) { "the page did not answer: $expression" }
     }
 
     /** "<the page's address>|<its words>", read from the page itself. */
@@ -310,6 +319,7 @@ class HelpDeviceTest {
     private companion object {
         const val TIMEOUT_MS = 15_000L
         const val PAGE_TIMEOUT_MS = 45_000L
+        const val STORAGE_CLEAR_MS = 1_000L
         const val ROOT = "https://itsluminous.github.io/ClearMovie/help/"
         val INSIDE =
             listOf(

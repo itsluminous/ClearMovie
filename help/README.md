@@ -66,7 +66,7 @@ The language shown (`site/lang.js`):
    then `?hl=` (the hint a copied link or the help's own links carry), then Hindi
    if the browser asks for Hindi, else English. A hint never clears a pick.
 
-The in-app screen opens `index.html?lang=<the app's language>&app=1`. Its WebView must
+The in-app screen opens `index.html` (or, from the editor, `arrange.html`) with `?lang=<the app's language>&app=1`. Its WebView must
 turn DOM storage on so a pick is remembered. The `?lang=` a pick was made under is
 this visit's, or, inside the app when the visit lost it, the last `?lang=` the app
 gave: the app's WebView starts a new visit when the phone turns, keeping the address
