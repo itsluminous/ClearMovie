@@ -1630,7 +1630,8 @@ private fun Banners(
 internal fun NoAccessBanner(
     note: NoAccessNote,
     onAllowAll: () -> Unit,
-) {
+) = BoxWithConstraints {
+    val room = maxHeight
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).testTag(EDITOR_NO_ACCESS_TAG),
         colors =
@@ -1639,18 +1640,29 @@ internal fun NoAccessBanner(
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
             ),
     ) {
+        val title = stringResource(R.string.editor_no_access_title)
+        // When Android won't ask again, the second sentence says it is done in Settings instead.
+        val body =
+            pluralStringResource(
+                if (note.openSettings) R.plurals.editor_no_access_settings_body else R.plurals.editor_no_access_body,
+                note.count,
+                note.count,
+            )
+        // Where the rows have little room for the text's size (a phone at the largest text), the title and the
+        // button say enough and the second sentence is left out, so the rows the note is about stay in sight;
+        // a screen reader still hears both.
+        val showBody = room.value / LocalDensity.current.fontScale >= NOTE_BODY_MIN_ROOM_DP
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 Icon(painterResource(R.drawable.ic_warning), contentDescription = null, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.editor_no_access_title), style = MaterialTheme.typography.titleSmall)
-                    // At large text the title and the button say enough, and the rows the note is about stay in sight.
-                    if (LocalDensity.current.fontScale < NOTE_BODY_MAX_FONT_SCALE) {
-                        // When Android won't ask again, the words say it is done in Settings instead.
-                        val body = if (note.openSettings) R.plurals.editor_no_access_settings_body else R.plurals.editor_no_access_body
-                        Text(pluralStringResource(body, note.count, note.count), style = MaterialTheme.typography.bodyMedium)
-                    }
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = if (showBody) Modifier else Modifier.semantics { contentDescription = "$title. $body" },
+                    )
+                    if (showBody) Text(body, style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -1666,8 +1678,11 @@ internal fun NoAccessBanner(
     }
 }
 
-/** Text this much larger than usual or more leaves out the note's second sentence. */
-private const val NOTE_BODY_MAX_FONT_SCALE = 1.5f
+/**
+ * The note shows its second sentence when the rows' room, in dp divided by the text's scale, is at least this:
+ * a phone held upright at the usual text has about 500; held sideways, or at the largest text, under 300.
+ */
+private const val NOTE_BODY_MIN_ROOM_DP = 300f
 
 /** The editor's note about items it can't open without full photo access ([NoAccessBanner]), and its button. */
 const val EDITOR_NO_ACCESS_TAG = "editor_no_access"

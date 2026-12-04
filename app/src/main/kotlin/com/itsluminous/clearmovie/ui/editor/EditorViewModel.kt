@@ -184,7 +184,9 @@ internal fun noAccessNote(
     if (access == null || access.isFull) return null
     val count =
         missing.count { (id, status) ->
-            status == MediaStatus.NO_ACCESS && project.clip(id)?.mediaRef()?.let(MediaAccess::opensWithFullAccess) == true
+            val clip = project.clip(id)
+            status == MediaStatus.NO_ACCESS && clip != null && clip !is AudioClip &&
+                clip.mediaRef()?.let(MediaAccess::opensWithFullAccess) == true
         }
     return if (count == 0) null else NoAccessNote(count, openSettings = access == MediaAccessState.DeniedForGood)
 }

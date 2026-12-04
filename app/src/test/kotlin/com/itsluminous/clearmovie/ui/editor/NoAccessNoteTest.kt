@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,6 +29,7 @@ import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.domain.model.addRow
+import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.testing.ScreenSize
 import com.itsluminous.clearmovie.ui.editor.timeline.clipTag
@@ -86,6 +88,11 @@ class NoAccessNoteTest {
             )
         assertThat(noAccessNote(withSong, mapOf(song to MediaStatus.NO_ACCESS), MediaAccessState.Partial)).isNull()
         assertThat(noAccessNote(project, mapOf(ClipId("gone") to MediaStatus.NO_ACCESS), MediaAccessState.Partial)).isNull()
+        // A photo kept by a link into MediaStore's files or downloads collection opens again with full access too.
+        val fileLinked = ClipId("file")
+        val withFile = project.addToMain(listOf(PhotoClip(fileLinked, MediaRef.Store("content://media/external/file/123"), 3000)))
+        assertThat(noAccessNote(withFile, mapOf(fileLinked to MediaStatus.NO_ACCESS), MediaAccessState.Partial))
+            .isEqualTo(NoAccessNote(1, openSettings = false))
     }
 
     @Test
@@ -128,6 +135,9 @@ class NoAccessNoteTest {
                 .fetchSemanticsNodes(),
         ).isEmpty()
         compose.onNodeWithTag(clipTag(linked), useUnmergedTree = true).assertIsDisplayed()
+        // A screen reader still hears why and what to do.
+        val body = context.resources.getQuantityString(R.plurals.editor_no_access_settings_body, 3, 3)
+        compose.onNodeWithContentDescription("${context.getString(R.string.editor_no_access_title)}. $body").assertExists()
     }
 
     @Test

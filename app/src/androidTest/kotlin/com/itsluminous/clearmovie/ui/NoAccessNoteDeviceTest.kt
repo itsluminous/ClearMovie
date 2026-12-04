@@ -1,12 +1,15 @@
 package com.itsluminous.clearmovie.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
@@ -54,6 +57,7 @@ import org.junit.runner.RunWith
  * permission is taken back. The whole flow with a real permission change is
  * checked by hand on the emulator (cm-unused-missing-tile).
  */
+
 @RunWith(AndroidJUnit4::class)
 class NoAccessNoteDeviceTest {
     @get:Rule
@@ -78,7 +82,9 @@ class NoAccessNoteDeviceTest {
                     DeviceConfigurationOverride.Locales(LocaleList(tag)),
             ) {
                 ClearMovieTheme(dynamicColor = false) {
-                    Surface { Column { NoAccessBanner(note, onAllowAll = { taps++ }) } }
+                    // About the room the rows have on a phone held upright (the note sits above them); the Box lets
+                    // it be less than the window.
+                    Surface { Box { Column(Modifier.height(ROWS_ROOM)) { NoAccessBanner(note, onAllowAll = { taps++ }) } } }
                 }
             }
         }
@@ -136,6 +142,7 @@ class NoAccessNoteDeviceTest {
         val body = if (settings) R.plurals.editor_no_access_settings_body else R.plurals.editor_no_access_body
         val bodyNodes = compose.onAllNodes(hasText(quantity(tag, body, 3)) and inNote).fetchSemanticsNodes()
         // The second sentence at the usual text; at the largest, title and button only, so the rows stay in sight.
+        // A screen reader hears it on the title then.
         assertWithMessage("$where: body shown").that(bodyNodes.size).isEqualTo(if (font < 1.5f) 1 else 0)
         val label = localized(tag, if (settings) R.string.media_access_open_settings else R.string.media_access_allow_all)
         val button = compose.onNodeWithTag(EDITOR_NO_ACCESS_BUTTON_TAG).assertIsDisplayed().assertHeightIsAtLeast(48.dp)
@@ -159,3 +166,6 @@ class NoAccessNoteDeviceTest {
         assertWithMessage("$where: taps").that(taps).isEqualTo(1)
     }
 }
+
+/** The rows' room on a phone held upright, as measured on an Android 16 emulator (about 515 dp). */
+private val ROWS_ROOM = 520.dp
