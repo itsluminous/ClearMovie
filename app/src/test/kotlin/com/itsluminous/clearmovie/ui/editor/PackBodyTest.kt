@@ -40,9 +40,10 @@ class PackBodyTest {
     }
 
     @Test
-    fun `the engine alone, or two languages' speech, keeps the voice pack's words`() {
+    fun `the engine alone keeps the voice pack's words, and two languages' speech names none`() {
         assertThat(packBody(listOf(engine))).isEqualTo(R.string.pack_body)
-        assertThat(packBody(listOf(english, standard))).isEqualTo(R.string.pack_body)
+        assertThat(packBody(listOf(english, standard))).isEqualTo(R.string.pack_body_words)
+        assertThat(packBody(listOf(engine, english, hd))).isEqualTo(R.string.pack_body_words)
     }
 
     @Test

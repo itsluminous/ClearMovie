@@ -791,10 +791,11 @@ internal fun VoicePackDialog(voices: VoiceChoiceController) {
 private enum class PackMode { CONFIRM, PROGRESS, ERROR, STEPS }
 
 /**
- * What the pack dialog says it downloads: the voice pack while its voices file is among [files];
- * without it (the voices are here, or another source's voice is used), the files only find a
- * recording's words in one language (that language's speech recognition, with the engine when it
- * is missing too, such as Hindi HD alone), and the dialog says so, beside the same size.
+ * What the pack dialog says it downloads: the voice pack while its voices file is among [files], or
+ * when only the engine is missing. Without the voices file (they are here, or another source's
+ * voice is used), the files only find a recording's words (speech recognition, with the engine when
+ * it is missing too, such as Hindi HD alone), and the dialog says so, naming the language when there
+ * is one, beside the same size.
  */
 @StringRes
 internal fun packBody(files: List<VoicePackFile>): Int {
@@ -804,7 +805,7 @@ internal fun packBody(files: List<VoicePackFile>): Int {
         speech.isEmpty() || VoicePackFile.VOICES in speech -> R.string.pack_body
         speech.all { it in hindi } -> R.string.pack_body_hindi_words
         speech.all { it == VoicePackFile.SPEECH_EN } -> R.string.pack_body_english_words
-        else -> R.string.pack_body
+        else -> R.string.pack_body_words
     }
 }
 

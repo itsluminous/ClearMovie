@@ -825,6 +825,7 @@
     <string name="pack_body">To use this voice, ClearMovie can download the voice pack (%1$s) from GitHub. Once added it takes %2$s on this phone.</string>
     <string name="pack_body_hindi_words">To find the Hindi words in a recording, ClearMovie can download the part of the voice pack that finds them (%1$s) from GitHub. Once added it takes %2$s on this phone.</string>
     <string name="pack_body_english_words">To find the English words in a recording, ClearMovie can download the part of the voice pack that finds them (%1$s) from GitHub. Once added it takes %2$s on this phone.</string>
+    <string name="pack_body_words">To find the words in a recording, ClearMovie can download the part of the voice pack that finds them (%1$s) from GitHub. Once added it takes %2$s on this phone.</string>
     <string name="pack_download">Download</string>
     <string name="pack_steps_title">Add the voice pack</string>
     <string name="pack_steps_body">1. Download these files from the page that opened.\n2. Come back and tap Add the downloaded files.\n3. Choose them in your Downloads folder.</string>
@@ -835,7 +836,7 @@
     <string name="pack_still_missing">Some voice pack files are still missing.</string>
     <string name="pack_wrong_file">That file is not part of the voice pack. Download it again from the page.</string>
     <string name="pack_no_space">There is not enough room on this phone for the voice pack.</string>
-    <string name="pack_privacy">ClearMovie uses the internet for this download, and for Gemini voices only if you turn them on. Your recordings and videos never leave the phone.</string>
+    <string name="pack_privacy">ClearMovie uses the internet for this download, for Help, and for Gemini voices only if you turn them on. Your recordings and videos never leave the phone.</string>
     <string name="pack_mobile_data">You are on mobile data. This download uses about %1$s of it.</string>
     <string name="pack_metered">This connection may charge for data. This download uses about %1$s.</string>
     <string name="pack_offline">There is no internet connection now. The download starts once the phone is connected.</string>

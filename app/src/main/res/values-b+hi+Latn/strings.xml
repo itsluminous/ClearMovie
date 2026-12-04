@@ -775,9 +775,10 @@
     <string name="voice_changed">Is beech item badal gaya, isliye uska swar nahin badla.</string>
     <string name="action_change_voice">Swar badlein</string>
     <string name="pack_title">Awaaz pack chahiye</string>
-    <string name="pack_body">Yeh awaaz use karne ke liye ClearMovie GitHub se awaaz pack (%1$s) download kar sakta hai. Jodne ke baad yeh is phone par %2$s leta hai.</string>
+    <string name="pack_body">Yeh awaaz use karne ke liye ClearMovie GitHub se awaaz pack (%1$s) download kar sakta hai. Jodne ke baad yeh is phone par %2$s jagah leta hai.</string>
     <string name="pack_body_hindi_words">Recording ke Hindi shabd dhoondhne ke liye ClearMovie GitHub se awaaz pack ka woh hissa (%1$s) download kar sakta hai jo unhe dhoondhta hai. Jodne ke baad yeh is phone par %2$s jagah leta hai.</string>
     <string name="pack_body_english_words">Recording ke English shabd dhoondhne ke liye ClearMovie GitHub se awaaz pack ka woh hissa (%1$s) download kar sakta hai jo unhe dhoondhta hai. Jodne ke baad yeh is phone par %2$s jagah leta hai.</string>
+    <string name="pack_body_words">Recording ke shabd dhoondhne ke liye ClearMovie GitHub se awaaz pack ka woh hissa (%1$s) download kar sakta hai jo unhe dhoondhta hai. Jodne ke baad yeh is phone par %2$s jagah leta hai.</string>
     <string name="pack_download">Download karein</string>
     <string name="pack_steps_title">Awaaz pack jodein</string>
     <string name="pack_steps_body">1. Khule hue page se yeh files download karein.\n2. Wapas aakar Download ki gayi files jodein dabayein.\n3. Unhein apne Downloads folder mein chunein.</string>
@@ -788,7 +789,7 @@
     <string name="pack_still_missing">Awaaz pack ki kuch files abhi baaki hain.</string>
     <string name="pack_wrong_file">Yeh file awaaz pack ki nahin hai. Page se phir download karein.</string>
     <string name="pack_no_space">Is phone par awaaz pack ke liye jagah nahin hai.</string>
-    <string name="pack_privacy">ClearMovie internet isi download ke liye use karta hai, aur Gemini awaazon ke liye sirf tab jab aap unhe chalu karein. Aapki recordings aur videos kabhi is phone se bahar nahin jaate.</string>
+    <string name="pack_privacy">ClearMovie internet is download ke liye, Help ke liye, aur Gemini awaazon ke liye sirf tab use karta hai jab aap unhe chalu karein. Aapki recordings aur videos kabhi is phone se bahar nahin jaate.</string>
     <string name="pack_mobile_data">Aap mobile data par hain. Yeh download usme se lagbhag %1$s lega.</string>
     <string name="pack_metered">Is connection par data ka paisa lag sakta hai. Yeh download lagbhag %1$s lega.</string>
     <string name="pack_offline">Abhi internet connection nahin hai. Phone connect hote hi download shuru hoga.</string>
