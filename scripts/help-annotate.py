@@ -66,6 +66,7 @@ RADIUS = 26
 SMALL = 20  # a smaller number, for the margin beside a box
 RING = 5
 GAP = 10
+INK = 200  # a screenshot pixel darker than this (grey level) is ink a halo must not cover
 CALM = 6  # the most a spot may vary (grey levels, standard deviation) and still be "empty"
 
 
@@ -214,16 +215,18 @@ def draw_marks(image, marks, fonts):
         l, t, r, b = box[:4]
         return (max(0, math.floor(l)), max(0, math.floor(t)), min(image.width, math.ceil(r)), min(image.height, math.ceil(b)))
 
-    # The white halo is drawn inward from each ring and reaches 3 px into the box it rings, and into a
-    # neighbour's box when two are close. Every ringed box is put back as the screenshot had it before
-    # any ring is drawn, so a halo never covers a target: a Hindi word's matras reach the very top of
-    # its box, and the halo erased them.
+    # The white halo is drawn inward from each ring and reaches 3 px into the box it rings (and into a
+    # neighbour's box when two are close). A Hindi word's matras reach the very top of its box, and the
+    # halo erased them. So after every halo, the screenshot's ink inside each ringed box (what stands
+    # out from the halo's white: letters, icons, a field's outline) is put back, and only then are the
+    # rings drawn: the halo still clears the background, as before, and never covers what was marked.
     kept = [at for at in map(inside, rings) if at[2] > at[0] and at[3] > at[1]]
-    targets = [(at, image.crop(at)) for at in kept]
+    before = [(at, image.crop(at)) for at in kept]
     for box in rings:
         d.rounded_rectangle(frame(box), radius=14, outline=HALO, width=RING + 4)
-    for at, pixels in targets:
-        image.paste(pixels, at[:2])
+    for at, pixels in before:
+        ink = pixels.convert("L").point(lambda v: 255 if v < INK else 0)
+        image.paste(pixels, at[:2], ink)
     for box in rings:
         d.rounded_rectangle(frame(box), radius=14, outline=MARK, width=RING)
     for box, number, ring in marks:
