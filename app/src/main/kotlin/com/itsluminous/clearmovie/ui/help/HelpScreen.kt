@@ -250,9 +250,11 @@ private fun openInBrowser(
  * showing [browser] for it when the screen's state is saved, with the address
  * that browser opened, and [take] hands it to the next browser once. A history
  * kept for another address (the app's language changed meanwhile) is dropped,
- * so the help opens in the app's new language (help/README.md).
+ * so the help opens in the app's new language (help/README.md). While the
+ * screen says the page's renderer stopped there is no history to keep, and
+ * Try again opens the start page.
  */
-private class HelpHistory(
+internal class HelpHistory(
     private var saved: Bundle? = null,
     private var savedFor: String? = null,
 ) {
@@ -262,8 +264,8 @@ private class HelpHistory(
     fun take(startUrl: String): Bundle? = saved.takeIf { savedFor == startUrl }.also { saved = null }
 
     companion object {
-        private const val PAGES = "pages"
-        private const val START_URL = "startUrl"
+        const val PAGES = "pages"
+        const val START_URL = "startUrl"
 
         val Saver: Saver<HelpHistory, Bundle> =
             Saver(

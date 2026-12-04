@@ -12,6 +12,7 @@ import android.os.LocaleList
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebResourceRequest
+import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatDelegate
@@ -206,32 +207,45 @@ class HelpDeviceTest {
     fun aLanguagePickedInTheHelpSurvivesTurningThePhone() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             setLanguage("en")
-            openHelpFromHome(stringsFor("en"))
-            assumeTrue("the help opens (the device is online)", livePageOpened())
-            assumeTrue("the published help knows app=1", js(scenario, "document.documentElement.hasAttribute('data-app')") == "true")
-            js(scenario, "localStorage.clear(), sessionStorage.clear(), 'ok'")
-            // Inside the app the page leaves out its own title and the link buttons; the language menu stays.
-            assertThat(js(scenario, "getComputedStyle(document.querySelector('.brand')).display")).isEqualTo("\"none\"")
-            assertThat(js(scenario, "getComputedStyle(document.querySelector('.hlink')).display")).isEqualTo("\"none\"")
-            assertThat(js(scenario, "getComputedStyle(document.getElementById('lang-select')).display")).isNotEqualTo("\"none\"")
+            val strings = stringsFor("en")
+            // A help with nothing kept from earlier runs: the storage is cleared, then the help is opened again
+            // from Home, so its first page starts from the app's address (?lang=en&app=1).
+            clearHelpStorage()
+            try {
+                openHelpFromHome(strings)
+                assumeTrue("the help opens (the device is online)", livePageOpened())
+                assumeTrue("the published help knows app=1", js(scenario, "document.documentElement.hasAttribute('data-app')") == "true")
+                // Inside the app the page leaves out its own title and the link buttons; the language menu stays.
+                assertThat(js(scenario, "getComputedStyle(document.querySelector('.brand')).display")).isEqualTo("\"none\"")
+                assertThat(js(scenario, "getComputedStyle(document.querySelector('.hlink')).display")).isEqualTo("\"none\"")
+                assertThat(js(scenario, "document.querySelector('.site-h1').getBoundingClientRect().width")).isEqualTo("1")
+                assertThat(js(scenario, "getComputedStyle(document.getElementById('lang-select')).display")).isNotEqualTo("\"none\"")
 
-            // Turned before the pick: the new web view has the address but not the visit's storage.
-            scenario.recreate()
-            assumeTrue(livePageOpened())
-            js(scenario, "var s = document.getElementById('lang-select'); s.value = 'hi-Latn'; s.dispatchEvent(new Event('change')); 'ok'")
-            assertThat(language(scenario)).isEqualTo("\"hi-Latn\"")
-            scenario.recreate()
-            assumeTrue(livePageOpened())
-            assertWithMessage("after turning").that(language(scenario)).isEqualTo("\"hi-Latn\"")
+                // Turned before the pick: the new web view has the address but not the visit's storage.
+                scenario.recreate()
+                assumeTrue(livePageOpened())
+                js(
+                    scenario,
+                    "var s = document.getElementById('lang-select'); s.value = 'hi-Latn'; s.dispatchEvent(new Event('change')); 'ok'",
+                )
+                assertThat(language(scenario)).isEqualTo("\"hi-Latn\"")
+                scenario.recreate()
+                assumeTrue(livePageOpened())
+                assertWithMessage("after turning").that(language(scenario)).isEqualTo("\"hi-Latn\"")
 
-            // Leaving the help and opening it again from Home (?lang=en): the pick made under English holds.
-            Espresso.pressBack()
-            openHelpFromHome(stringsFor("en"))
-            assumeTrue(livePageOpened())
-            assertWithMessage("opened again").that(language(scenario)).isEqualTo("\"hi-Latn\"")
-            js(scenario, "localStorage.clear(), sessionStorage.clear(), 'ok'")
+                // Leaving the help and opening it again from Home (?lang=en): the pick made under English holds.
+                Espresso.pressBack()
+                openHelpFromHome(strings)
+                assumeTrue(livePageOpened())
+                assertWithMessage("opened again").that(language(scenario)).isEqualTo("\"hi-Latn\"")
+            } finally {
+                clearHelpStorage()
+            }
         }
     }
+
+    /** Clears what the help keeps in the app's web view storage (the language picked in it). */
+    private fun clearHelpStorage() = instrumentation.runOnMainSync { WebStorage.getInstance().deleteAllData() }
 
     /** Waits for the page to finish loading; whether it opened (no "Can't open the help"). */
     private fun livePageOpened(): Boolean {
