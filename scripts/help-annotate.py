@@ -45,6 +45,7 @@ the screenshots come from the test fixtures (scripts/help-shots.sh).
 import argparse
 import glob
 import json
+import math
 import os
 import re
 import sys
@@ -202,13 +203,29 @@ def place(box, side, area, others, gray, forced=False):
 
 def draw_marks(image, marks, fonts):
     d = ImageDraw.Draw(image)
-    for box, number, ring in marks:
-        if ring:
-            l, t, r, b = box[:4]
-            pad = 6
-            rect = (l - pad, t - pad, r + pad, b + pad)
-            d.rounded_rectangle(rect, radius=14, outline=HALO, width=RING + 4)
-            d.rounded_rectangle(rect, radius=14, outline=MARK, width=RING)
+    rings = [box for box, number, ring in marks if ring]
+    pad = 6
+
+    def frame(box):
+        l, t, r, b = box[:4]
+        return (l - pad, t - pad, r + pad, b + pad)
+
+    def inside(box):
+        l, t, r, b = box[:4]
+        return (max(0, math.floor(l)), max(0, math.floor(t)), min(image.width, math.ceil(r)), min(image.height, math.ceil(b)))
+
+    # The white halo is drawn inward from each ring and reaches 3 px into the box it rings, and into a
+    # neighbour's box when two are close. Every ringed box is put back as the screenshot had it before
+    # any ring is drawn, so a halo never covers a target: a Hindi word's matras reach the very top of
+    # its box, and the halo erased them.
+    kept = [at for at in map(inside, rings) if at[2] > at[0] and at[3] > at[1]]
+    targets = [(at, image.crop(at)) for at in kept]
+    for box in rings:
+        d.rounded_rectangle(frame(box), radius=14, outline=HALO, width=RING + 4)
+    for at, pixels in targets:
+        image.paste(pixels, at[:2])
+    for box in rings:
+        d.rounded_rectangle(frame(box), radius=14, outline=MARK, width=RING)
     for box, number, ring in marks:
         if number is None:
             continue
