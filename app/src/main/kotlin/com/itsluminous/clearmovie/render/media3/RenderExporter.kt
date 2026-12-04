@@ -5,6 +5,7 @@ import android.media.metrics.LogSessionId
 import android.os.Looper
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.annotation.VisibleForTesting
 import androidx.media3.common.C
 import androidx.media3.common.ColorInfo
 import androidx.media3.common.Format
@@ -173,10 +174,23 @@ class RenderExporter(
             preference: EncoderPreference = EncoderPreference.HARDWARE_FIRST,
             base: () -> Codec.EncoderFactory = { defaultEncoders(context, spec, preference) },
         ): Codec.EncoderFactory {
-            val encoders = base()
+            val encoders = PrimedAacEncoders(base())
             val measured = deviceColour.encoderName
             return if (deviceColour.encoderWritesBt601 && measured != null) Bt601TaggedEncoders(encoders, measured) else encoders
         }
+
+        /**
+         * The AAC encoder's priming that an export's edit list trims when the encoder does not say (frames). An
+         * encoder can report it (`KEY_ENCODER_DELAY`, Android 11 and later), and Android 16's emulator encoder says
+         * 1600; Android 10's says nothing, so its exports had no edit list and every player played about 43 ms of
+         * priming before the sound, against about 9 ms on Android 16. The same 1600 frames are trimmed there, less
+         * than the 2048 Android's software AAC encoder primes (CI measured 42.8 ms on Android 10), so no sound is
+         * cut. Only that encoder ([PRIMED_AAC_ENCODERS]) gets it: another one's priming is not known.
+         */
+        const val AAC_ENCODER_DELAY_FRAMES = 1600
+
+        /** Android's software AAC encoder (Codec2, then the older OMX name), whose 2048-frame priming was measured. */
+        val PRIMED_AAC_ENCODERS = setOf("c2.android.aac.encoder", "OMX.google.aac.encoder")
 
         /** Media3's encoder factory, with fallback to a supported size and rate, choosing encoders by [preference]. */
         fun defaultEncoders(
@@ -202,6 +216,49 @@ class RenderExporter(
                     EncoderPreference.SOFTWARE_ONLY -> ImmutableList.copyOf(software)
                 }
             }
+    }
+
+    /**
+     * Gives Android's software AAC encoder ([PRIMED_AAC_ENCODERS]) an encoder delay ([AAC_ENCODER_DELAY_FRAMES]) when it reports none, so
+     * Media3 trims its priming with an edit list as it does for an encoder that reports one. Video passes through.
+     */
+    @VisibleForTesting
+    internal class PrimedAacEncoders(
+        private val delegate: Codec.EncoderFactory,
+    ) : Codec.EncoderFactory {
+        override fun createForAudioEncoding(
+            format: Format,
+            logSessionId: LogSessionId?,
+        ): Codec = PrimedAacCodec(delegate.createForAudioEncoding(format, logSessionId))
+
+        override fun createForVideoEncoding(
+            format: Format,
+            logSessionId: LogSessionId?,
+        ): Codec = delegate.createForVideoEncoding(format, logSessionId)
+
+        @OptIn(ExperimentalApi::class)
+        override fun isVideoFormatSupported(format: Format): Boolean = delegate.isVideoFormatSupported(format)
+
+        override fun audioNeedsEncoding(): Boolean = delegate.audioNeedsEncoding()
+
+        override fun videoNeedsEncoding(): Boolean = delegate.videoNeedsEncoding()
+    }
+
+    /** [codec], whose output format says the AAC priming when the encoder left it out. Every method is forwarded. */
+    private class PrimedAacCodec(
+        private val codec: Codec,
+    ) : Codec by codec {
+        private var said = false
+
+        override fun getMaxPendingFrameCount(): Int = codec.maxPendingFrameCount
+
+        override fun getOutputFormat(): Format? {
+            val format = codec.outputFormat ?: return null
+            if (format.sampleMimeType != MimeTypes.AUDIO_AAC || format.encoderDelay > 0 || codec.name !in PRIMED_AAC_ENCODERS) return format
+            if (!said) Log.i(TAG, "Audio encoder ${codec.name} reports no encoder delay: trimming $AAC_ENCODER_DELAY_FRAMES frames")
+            said = true
+            return format.buildUpon().setEncoderDelay(AAC_ENCODER_DELAY_FRAMES).build()
+        }
     }
 
     /**

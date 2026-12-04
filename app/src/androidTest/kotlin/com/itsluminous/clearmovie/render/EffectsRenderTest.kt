@@ -428,9 +428,9 @@ class EffectsRenderTest {
     fun soundCrossfadesAtConstantPowerAndStaysInStep() {
         // Dark 440 Hz into light 550 Hz over 2-3 s.
         val pcm = RenderHarness.decodeAudio(exported(TransitionKind.CROSSFADE).file)
-        // Where the first clip's sound starts in the decoded file. The clip starts at 0, but Android 10's
-        // decode keeps the AAC encoder's priming samples (CI measured the whole curve about 56 ms late
-        // there, about 10 ms on Android 16), so every window below is measured from the sound's own start.
+        // Where the first clip's sound starts in the decoded file. The clip starts at 0, but the export's edit
+        // list leaves part of the AAC encoder's priming in front of it (about 9 ms; before RenderExporter trimmed
+        // it on Android 10 too, about 43 ms there), so every window below is measured from the sound's own start.
         val lag = onsetS(pcm)
         report("audio crossfade: sound starts at %.4f s in the decoded file".format(Locale.ROOT, lag))
         val failures = mutableListOf<String>()

@@ -129,13 +129,64 @@ class RenderExporterEncodersTest {
     }
 
     @Test
-    fun `a device whose encoder is right, or was not named, gets the plain factory`() {
-        val fake = Fake(ArrayDeque(listOf("x")), mutableListOf()) { codec(it, mutableListOf()) }
-        assertThat(RenderExporter.encoderFactory(context, EncodeSpec(1_000_000), DeviceColour(true, false)) { fake }).isSameInstanceAs(fake)
+    fun `a device whose encoder is right, or was not named, gets the requested tag`() {
+        for (colour in listOf(DeviceColour(true, false), DeviceColour(false, true, encoderName = null))) {
+            val fake = Fake(ArrayDeque(listOf("x")), mutableListOf()) { codec(it, mutableListOf()) }
+            val factory = RenderExporter.encoderFactory(context, EncodeSpec(1_000_000), colour) { fake }
+            assertThat(factory.createForVideoEncoding(sdr, null).name).isEqualTo("x")
+            assertThat(fake.requested.single().colorInfo).isEqualTo(ColorInfo.SDR_BT709_LIMITED)
+        }
+    }
+
+    /** An audio encoder whose output format is [output]. */
+    private fun audioEncoders(
+        output: Format?,
+        name: String = "OMX.google.aac.encoder",
+    ): Codec.EncoderFactory {
+        val audio =
+            Proxy.newProxyInstance(Codec::class.java.classLoader, arrayOf(Codec::class.java)) { _, method, _ ->
+                when (method.name) {
+                    "getName" -> name
+                    "getOutputFormat" -> output
+                    "getMaxPendingFrameCount" -> 7
+                    else -> null
+                }
+            } as Codec
+        val fake = Fake(ArrayDeque(), mutableListOf()) { audio }
+        return RenderExporter.encoderFactory(context, EncodeSpec(1_000_000), DeviceColour(true, false)) { fake }
+    }
+
+    private val aac =
+        Format
+            .Builder()
+            .setSampleMimeType(MimeTypes.AUDIO_AAC)
+            .setSampleRate(48_000)
+            .setChannelCount(2)
+            .build()
+
+    @Test
+    fun `an AAC encoder that reports no delay gets the priming Android 16's reports, for the edit list`() {
+        val codec = audioEncoders(aac).createForAudioEncoding(aac, null)
+        assertThat(codec.outputFormat!!.encoderDelay).isEqualTo(RenderExporter.AAC_ENCODER_DELAY_FRAMES)
+        assertThat(RenderExporter.AAC_ENCODER_DELAY_FRAMES).isEqualTo(1600)
+        assertThat(codec.name).isEqualTo("OMX.google.aac.encoder")
+        assertThat(codec.maxPendingFrameCount).isEqualTo(7)
+    }
+
+    @Test
+    fun `a reported delay, and audio that is not AAC, are kept as they are`() {
+        val reported = aac.buildUpon().setEncoderDelay(2112).build()
+        assertThat(audioEncoders(reported).createForAudioEncoding(aac, null).outputFormat).isSameInstanceAs(reported)
+        val opus = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_OPUS).build()
+        assertThat(audioEncoders(opus).createForAudioEncoding(opus, null).outputFormat).isSameInstanceAs(opus)
+        assertThat(audioEncoders(null).createForAudioEncoding(aac, null).outputFormat).isNull()
+    }
+
+    @Test
+    fun `another AAC encoder's unknown priming is left to it`() {
+        assertThat(audioEncoders(aac, "c2.vendor.aac.encoder").createForAudioEncoding(aac, null).outputFormat).isSameInstanceAs(aac)
         assertThat(
-            RenderExporter.encoderFactory(context, EncodeSpec(1_000_000), DeviceColour(false, true, encoderName = null)) {
-                fake
-            },
-        ).isSameInstanceAs(fake)
+            audioEncoders(aac, "c2.android.aac.encoder").createForAudioEncoding(aac, null).outputFormat!!.encoderDelay,
+        ).isEqualTo(RenderExporter.AAC_ENCODER_DELAY_FRAMES)
     }
 }
