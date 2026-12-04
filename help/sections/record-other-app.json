@@ -199,7 +199,7 @@
           },
           "result": {
             "en": "The sound is on the voice row. To record another piece, tap [[other_app_record_action]] again: it goes right after the last one.",
-            "hi": "आवाज़ [[timeline_row_voice]] वाली पंक्ति पर है। एक और टुकड़ा रिकॉर्ड करना हो, तो फिर से [[other_app_record_action]] दबाइए: वह पिछले टुकड़े के ठीक बाद जाएगा।",
+            "hi": "रिकॉर्डिंग [[timeline_row_voice]] वाली पंक्ति पर है। एक और टुकड़ा रिकॉर्ड करना हो, तो फिर से [[other_app_record_action]] दबाइए: वह पिछले टुकड़े के ठीक बाद जाएगा।",
             "hi-Latn": "Awaaz voice wali row par hai. Ek aur tukda record karna ho, toh phir se [[other_app_record_action]] dabaiye: woh pichhle tukde ke theek baad jaayega."
           }
         },
@@ -211,7 +211,7 @@
           },
           "result": {
             "en": "ClearMovie opens again, with your sound on the voice row, and the recording from the other app ends.",
-            "hi": "ClearMovie फिर से खुलेगा, आपकी आवाज़ [[timeline_row_voice]] वाली पंक्ति पर होगी, और दूसरे ऐप से रिकॉर्डिंग बंद हो जाएगी।",
+            "hi": "ClearMovie फिर से खुलेगा, रिकॉर्डिंग [[timeline_row_voice]] वाली पंक्ति पर होगी, और दूसरे ऐप से रिकॉर्डिंग बंद हो जाएगी।",
             "hi-Latn": "ClearMovie phir se khulega, aapki awaaz voice wali row par hogi, aur doosre app se recording band ho jaayegi."
           }
         }

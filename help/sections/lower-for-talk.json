@@ -7,7 +7,7 @@
   },
   "summary": {
     "en": "While a voice on a voice row speaks, or a video plays its own sound, ClearMovie makes the music softer by itself, so the words are heard. Here you choose how soft, or turn it off.",
-    "hi": "जब [[timeline_row_voice]] वाली पंक्ति पर कोई आवाज़ बोलती है, या कोई वीडियो अपनी आवाज़ चलाता है, ClearMovie संगीत को अपने आप धीमा कर देता है, ताकि बातें सुनाई दें। यहाँ आप चुनते हैं कि कितना धीमा हो, या इसे बंद कर सकते हैं।",
+    "hi": "जब [[timeline_row_voice]] वाली पंक्ति पर कोई बोलता है, या कोई वीडियो अपनी आवाज़ चलाता है, ClearMovie संगीत को अपने आप धीमा कर देता है, ताकि बातें सुनाई दें। यहाँ आप चुनते हैं कि कितना धीमा हो, या इसे बंद कर सकते हैं।",
     "hi-Latn": "Jab voice wali row par koi awaaz bolti hai, ya koi video apni awaaz chalata hai, ClearMovie music ko apne aap dheema kar deta hai, taaki baatein sunai dein. Yahan aap chunte hain ki kitna dheema ho, ya ise band kar sakte hain."
   },
   "keywords": {
@@ -96,7 +96,7 @@
       "type": "note",
       "text": {
         "en": "A video with its own sound has [[bar_lower_music]] among its buttons too. There the switch is called [[action_lower_video_sound]]: it lowers the videos' own sound while a voice speaks.",
-        "hi": "जिस वीडियो में अपनी आवाज़ हो, उसके बटनों में भी [[bar_lower_music]] होता है। वहाँ स्विच का नाम [[action_lower_video_sound]] है: यह आवाज़ बोलते समय वीडियो की अपनी आवाज़ धीमी करता है।",
+        "hi": "जिस वीडियो में अपनी आवाज़ हो, उसके बटनों में भी [[bar_lower_music]] होता है। वहाँ स्विच का नाम [[action_lower_video_sound]] है: यह किसी के बोलते समय वीडियो की अपनी आवाज़ धीमी करता है।",
         "hi-Latn": "Jis video me apni awaaz ho, uske buttons me bhi [[bar_lower_music]] hota hai. Wahan switch ka naam [[action_lower_video_sound]] hai: yeh awaaz bolte time videos ki apni awaaz dheemi karta hai."
       }
     }
