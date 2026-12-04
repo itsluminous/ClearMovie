@@ -8,7 +8,7 @@
   "summary": {
     "en": "Speak while your video plays, as if you were telling the story. Your words go on a voice row, at the right moment of the video.",
     "hi": "वीडियो चलते समय बोलिए, जैसे आप कहानी सुना रहे हों। आपकी बातें [[timeline_row_voice]] वाली पंक्ति पर, वीडियो के सही पल पर जाती हैं।",
-    "hi-Latn": "Video chalte time boliye, jaise aap kahani suna rahe hon. Aapki baatein awaaz wali row par, video ke sahi pal par jaati hain."
+    "hi-Latn": "Video chalte time boliye, jaise aap kahani suna rahe hon. Aapki baatein [[timeline_row_voice]] wali row par, video ke sahi pal par jaati hain."
   },
   "keywords": {
     "en": "record voice microphone mic speak talk narrate commentary words",
@@ -121,7 +121,7 @@
           "result": {
             "en": "[[record_saving]] shows for a moment. Then your words are on the voice row, as a green bar with a microphone.",
             "hi": "एक पल के लिए [[record_saving]] दिखेगा। फिर आपकी बातें [[timeline_row_voice]] वाली पंक्ति पर, माइक्रोफ़ोन वाली हरी पट्टी की तरह दिखेंगी।",
-            "hi-Latn": "Ek pal ke liye [[record_saving]] dikhega. Phir aapki baatein awaaz wali row par, microphone wali hari patti ki tarah dikhengi."
+            "hi-Latn": "Ek pal ke liye [[record_saving]] dikhega. Phir aapki baatein [[timeline_row_voice]] wali row par, microphone wali hari patti ki tarah dikhengi."
           },
           "image": "record-voice-recording"
         }
@@ -140,7 +140,7 @@
       "text": {
         "en": "Next time the voice row is already there: tap the plus [[icon:add]] at the right end of the voice row, then [[record_voice]].",
         "hi": "अगली बार [[timeline_row_voice]] वाली पंक्ति पहले से होगी: उस पंक्ति के दाएँ सिरे पर प्लस [[icon:add]] दबाइए, फिर [[record_voice]]।",
-        "hi-Latn": "Agli baar awaaz wali row pehle se hogi: us row ke right end par plus [[icon:add]] dabaiye, phir [[record_voice]]."
+        "hi-Latn": "Agli baar [[timeline_row_voice]] wali row pehle se hogi: us row ke right end par plus [[icon:add]] dabaiye, phir [[record_voice]]."
       }
     },
     {
