@@ -373,9 +373,9 @@
     <string name="timeline_add_frame_other_row">%1$s se naya frame uski apni row me add karein</string>
     <string name="timeline_colour_card">Colour card</string>
     <string name="timeline_text_card">Text card</string>
-    <string name="timeline_item_description">%1$s, %3$d me se %2$d, %4$s ka</string>
-    <string name="timeline_item_missing_description">%1$s, %3$d me se %2$d, %4$s ka, nahi mila. Dobara chunne ke liye Replace dabayein.</string>
-    <string name="timeline_part_description">%1$s, %2$s ka</string>
+    <string name="timeline_item_description">%1$s, %3$d me se %2$d, lambai %4$s</string>
+    <string name="timeline_item_missing_description">%1$s, %3$d me se %2$d, lambai %4$s, nahi mila. Dobara chunne ke liye Replace dabayein.</string>
+    <string name="timeline_part_description">%1$s, lambai %2$s</string>
     <string name="timeline_playhead">Abhi %1$s par</string>
     <string name="timeline_row_text">Text</string>
     <string name="timeline_row_frame">Frame</string>
@@ -388,7 +388,7 @@
     <string name="trim_title">Trim karein</string>
     <string name="trim_from">%1$s se shuru</string>
     <string name="trim_to">%1$s par khatam</string>
-    <string name="trim_length">%1$s ka</string>
+    <string name="trim_length">Lambai %1$s</string>
     <string name="volume_title">Awaaz</string>
     <string name="volume_value">%1$d%%</string>
     <string name="volume_mute">Awaaz band</string>
