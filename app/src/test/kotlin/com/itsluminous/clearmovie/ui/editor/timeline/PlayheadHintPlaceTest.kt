@@ -20,8 +20,8 @@ class PlayheadHintPlaceTest {
     }
 
     @Test
-    fun `the arrow on the left hides a label starting under its box or within 4 dp of it, and no other`() {
-        // The 0:00 label starts at 9 dp (6 dp of room, 3 dp in from its tick): under the 32 dp box.
+    fun `the arrow on the left hides a label starting under its box or within 8 dp of it, and no other`() {
+        // The 0:00 label starts at 9 dp (6 dp of room, 3 dp in from its tick): under the 28 dp box.
         assertThat(hides(PlayheadSide.BEFORE, 9.0)).isTrue()
         assertThat(hides(PlayheadSide.BEFORE, 35.9)).isTrue()
         assertThat(hides(PlayheadSide.BEFORE, 36.0)).isFalse()
@@ -32,7 +32,7 @@ class PlayheadHintPlaceTest {
 
     @Test
     fun `the arrow on the right hides a label that would reach under it, whatever its width`() {
-        // The box starts 32 dp from the right (331 dp); a label must end 4 dp before it, at 327 dp.
+        // The box starts 28 dp from the right (335 dp); a label must end 8 dp before it, at 327 dp.
         assertThat(hides(PlayheadSide.AFTER, 305.0)).isFalse()
         assertThat(hides(PlayheadSide.AFTER, 305.1)).isTrue()
         // A wider label (larger text, or 10:00) gives way sooner.
@@ -41,5 +41,14 @@ class PlayheadHintPlaceTest {
         assertThat(hides(PlayheadSide.AFTER, 315.0)).isTrue()
         // Labels on the left stay.
         assertThat(hides(PlayheadSide.AFTER, 9.0)).isFalse()
+    }
+
+    @Test
+    fun `a touch is on the arrow only within its 28 dp at its own edge, and never with no arrow`() {
+        for (x in listOf(0.0, 14.0, 27.9)) assertThat(PlayheadHintPlace.tapsHint(PlayheadSide.BEFORE, x, box)).isTrue()
+        for (x in listOf(-0.1, 28.0, 200.0, 350.0)) assertThat(PlayheadHintPlace.tapsHint(PlayheadSide.BEFORE, x, box)).isFalse()
+        for (x in listOf(335.1, 350.0, 363.0)) assertThat(PlayheadHintPlace.tapsHint(PlayheadSide.AFTER, x, box)).isTrue()
+        for (x in listOf(0.0, 14.0, 335.0, 363.1)) assertThat(PlayheadHintPlace.tapsHint(PlayheadSide.AFTER, x, box)).isFalse()
+        for (x in listOf(0.0, 14.0, 350.0)) assertThat(PlayheadHintPlace.tapsHint(null, x, box)).isFalse()
     }
 }

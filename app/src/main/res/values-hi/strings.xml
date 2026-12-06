@@ -369,6 +369,8 @@
     <string name="timeline_item_missing_description">%1$s, %3$d में से %2$d, अवधि %4$s, नहीं मिला। दोबारा चुनने के लिए बदलें दबाएँ।</string>
     <string name="timeline_part_description">%1$s, अवधि %2$s</string>
     <string name="timeline_playhead">अभी %1$s पर</string>
+    <string name="timeline_show_playhead">लकीर पर वापस जाइए, अभी %1$s पर</string>
+    <string name="timeline_show_playhead_playing">लकीर पर वापस जाइए</string>
     <string name="timeline_row_text">लिखावट</string>
     <string name="timeline_row_frame">फ़्रेम</string>
     <string name="timeline_row_pip">तस्वीर में तस्वीर</string>

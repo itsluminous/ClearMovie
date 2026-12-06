@@ -417,6 +417,8 @@
     <string name="timeline_item_missing_description">%1$s, %2$d of %3$d, %4$s long, missing. Choose Replace to pick it again.</string>
     <string name="timeline_part_description">%1$s, %2$s long</string>
     <string name="timeline_playhead">Now at %1$s</string>
+    <string name="timeline_show_playhead">Back to the line, now at %1$s</string>
+    <string name="timeline_show_playhead_playing">Back to the line</string>
     <string name="timeline_row_text">Text</string>
     <string name="timeline_row_frame">Frame</string>
     <string name="timeline_row_pip">Picture in picture</string>

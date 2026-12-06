@@ -774,6 +774,7 @@ fun EditorScreen(
                         playing = playhead.playing,
                         zoom = state.zoom,
                         onZoom = { state.zoom = it },
+                        storedZoom = { state.zoom },
                         onSpanWidth = { state.spanWidth = it },
                         thumbnail = thumbnail,
                         actions = timelineActions,

@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -44,6 +45,7 @@ import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_PLAYHEAD_HINT_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_PLAYHEAD_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_RULER_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_TAG
+import com.itsluminous.clearmovie.ui.editor.timeline.TimelineGeometry
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -58,9 +60,10 @@ import java.io.FileOutputStream
  * of view (cm-playhead-offscreen-hint), on a phone held upright, on a video
  * about 40 s long that opens at the normal scale (about 10 s across): swiped
  * on, the playhead at 0:00 goes off to the left and the arrow shows at the
- * left edge of the ruler, beside the row icons; a tap on the ruler brings the
- * playhead into view and the arrow goes; swiped back to the start, a playhead
- * further on is off to the right, with the arrow at the right edge.
+ * left edge of the ruler, beside the row icons; a tap on the arrow brings the
+ * playhead into view without moving it, and the arrow goes; the playhead moved
+ * near the end with the view at the start is off to the right, with the arrow
+ * at the right edge, and a tap on that one brings it back the same way.
  *
  * With `-e screenshots <prefix>` it also saves the timeline in each of the
  * three states to the app's files (screens/<prefix>-playhead-*.png).
@@ -112,24 +115,58 @@ class PlayheadHintDeviceTest {
             expectHint(PlayheadSide.BEFORE)
             shot("left")
 
-            // A tap on the ruler near the right of the view: the playhead comes there, in view, and the arrow goes.
-            val timeline = read { bounds(TIMELINE_TAG) }
-            val ruler = read { bounds(TIMELINE_RULER_TAG) }
-            compose.onNodeWithTag(TIMELINE_TAG).performTouchInput {
-                val x = ruler.left + (ruler.right - ruler.left) * 0.8f - timeline.left
-                click(Offset(x.toPx(), ((ruler.top + ruler.bottom) / 2 - timeline.top).toPx()))
-            }
+            // A tap on the arrow: the view goes back to the playhead, which stays at 0:00, and the arrow goes.
+            tapHint()
             compose.waitUntil(TIMEOUT_MS) { notYetIfBusy { playheadOff() == null } }
             expectHint(null)
+            assertThat(read { playheadSeconds() }).isEqualTo(0)
             shot("in-view")
 
-            // Swiped back to the start: the playhead further on is off to the right.
-            swipeAlong(towardsLater = false)
-            swipeAlong(towardsLater = false)
+            // The playhead moved near the end (the ruler's accessibility action), the view left at the start: it is off
+            // to the right, and its arrow there brings it back the same way.
+            read { node(TIMELINE_RULER_TAG).performSemanticsAction(SemanticsActions.SetProgress) { it(0.9f) } }
             compose.waitUntil(TIMEOUT_MS) { notYetIfBusy { playheadOff() == PlayheadSide.AFTER } }
             expectHint(PlayheadSide.AFTER)
             shot("right")
+            val at = read { playheadSeconds() }
+            tapHint()
+            compose.waitUntil(TIMEOUT_MS) { notYetIfBusy { playheadOff() == null } }
+            expectHint(null)
+            assertThat(read { playheadSeconds() }).isEqualTo(at)
+            // Brought in from the right, the side the arrow pointed to: about three quarters of the way across.
+            read {
+                val timeline = bounds(TIMELINE_TAG)
+                val line = bounds(TIMELINE_PLAYHEAD_TAG).let { (it.left + it.right) / 2 }
+                // Over the time span: after the row icons and the 6 dp beside them, before the 28 dp at the right end.
+                val span = timeline.right - timeline.left - HEADER - START_ROOM - END_ROOM
+                val share = (line - timeline.left - HEADER - START_ROOM) / span
+                Log.i(ExportHarness.TAG, "playhead after the right-hand arrow: $share of the way across")
+                assertWithMessage("where the playhead is brought").that(share).isWithin(0.05f).of(0.75f)
+            }
+            shot("right-shown")
         }
+    }
+
+    /** A real tap on the middle of the arrow, through the timeline's own touch handler. */
+    private fun tapHint() {
+        val timeline = read { bounds(TIMELINE_TAG) }
+        val hint = read { bounds(TIMELINE_PLAYHEAD_HINT_TAG) }
+        compose.onNodeWithTag(TIMELINE_TAG).performTouchInput {
+            click(Offset(((hint.left + hint.right) / 2 - timeline.left).toPx(), ((hint.top + hint.bottom) / 2 - timeline.top).toPx()))
+        }
+        compose.waitForIdle()
+    }
+
+    /** The playhead's time, whole seconds, from what the ruler tells TalkBack ("Now at 0:17"). */
+    private fun playheadSeconds(): Int {
+        val state =
+            node(TIMELINE_RULER_TAG)
+                .fetchSemanticsNode()
+                .config
+                .getOrNull(SemanticsProperties.StateDescription)
+                .orEmpty()
+        val (m, sec) = Regex("""(\d+):(\d\d)""").find(state)?.destructured ?: error("no time in the ruler's state \"$state\"")
+        return m.toInt() * 60 + sec.toInt()
     }
 
     /**
@@ -161,7 +198,7 @@ class PlayheadHintDeviceTest {
             Log.i(ExportHarness.TAG, "playhead hint $side: ${hint.left}-${hint.right} x ${hint.top}-${hint.bottom}, ruler $ruler")
             assertWithMessage("hint on the ruler").that(hint.top.value).isWithin(1f).of(ruler.top.value)
             assertWithMessage("hint on the ruler").that(hint.bottom.value).isWithin(1f).of(ruler.bottom.value)
-            assertWithMessage("hint width").that((hint.right - hint.left).value).isWithin(1f).of(32f)
+            assertWithMessage("hint width").that((hint.right - hint.left).value).isWithin(1f).of(28f)
             if (side == PlayheadSide.BEFORE) {
                 assertWithMessage("hint beside the row icons").that((hint.left - ruler.left).value).isWithin(1f).of(HEADER.value)
             } else {
@@ -247,5 +284,9 @@ class PlayheadHintDeviceTest {
 
         /** The row icons' width, left of the ruler's time span. */
         val HEADER: Dp = 48.dp
+
+        /** The room before the time span (beside the row icons) and after it (under the rows' own "+"). */
+        val START_ROOM: Dp = TimelineGeometry.START_ROOM_DP.dp
+        val END_ROOM: Dp = TimelineGeometry.END_ROOM_DP.dp
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,12 +18,20 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.itsluminous.clearmovie.R
+import com.itsluminous.clearmovie.ui.components.durationText
 
 /** The arrow on the ruler that shows which way the playhead is, while it is scrolled out of view. */
 const val TIMELINE_PLAYHEAD_HINT_TAG = "timeline_playhead_hint"
@@ -37,8 +46,12 @@ var SemanticsPropertyReceiver.playheadSide by PlayheadSideKey
  * ruler labels give way to it. Pure, so it is tested on the JVM.
  */
 object PlayheadHintPlace {
-    /** The arrow's box at its edge of the ruler, on the 8 dp grid: the arrow, and 8 dp before the labels' room. */
-    const val BOX_DP = 32.0
+    /**
+     * The arrow's box at its edge of the ruler, and what a tap on it takes: 28 dp across, as tall as the ruler (28 dp
+     * at the normal text size), so a tap meant for the ruler beside it still moves the playhead. Smaller than Material's
+     * 48 dp on purpose: kupraki's call (about 28 dp), so the ruler keeps most of its width for moving the playhead.
+     */
+    const val BOX_DP = 28.0
 
     /** The arrow: the timeline's one icon size, at the edge. */
     const val ICON_DP = 24.0
@@ -51,7 +64,7 @@ object PlayheadHintPlace {
     const val STROKE_DP = 3.0
 
     /** The room kept between the arrow's box and a ruler label beside it. */
-    const val LABEL_GAP_DP = 4.0
+    const val LABEL_GAP_DP = 8.0
 
     /**
      * Whether a ruler label from [startDp] to [startDp] + [widthDp] gives way
@@ -69,6 +82,21 @@ object PlayheadHintPlace {
             PlayheadSide.BEFORE -> startDp < BOX_DP + LABEL_GAP_DP
             PlayheadSide.AFTER -> startDp + widthDp > boxWidthDp - BOX_DP - LABEL_GAP_DP
         }
+
+    /**
+     * Whether a touch at [xDp] (from the left of the box [boxWidthDp] wide that the playhead is drawn in) is on the
+     * arrow on [side], at that edge of the ruler.
+     */
+    fun tapsHint(
+        side: PlayheadSide?,
+        xDp: Double,
+        boxWidthDp: Double,
+    ): Boolean =
+        when (side) {
+            null -> false
+            PlayheadSide.BEFORE -> xDp >= 0 && xDp < BOX_DP
+            PlayheadSide.AFTER -> xDp > boxWidthDp - BOX_DP && xDp <= boxWidthDp
+        }
 }
 
 /**
@@ -76,22 +104,34 @@ object PlayheadHintPlace {
  * chevron in its colour sits at that edge of the ruler, at the height of its
  * dot, pointing out of the screen: the playhead is that way
  * (cm-playhead-offscreen-hint). No circle or box round it, and no dot like
- * the playhead's, so it reads neither as a button nor as a place on the
- * ruler. It is drawn only: the timeline's one touch handler places every
- * touch by where it lands, so a tap here moves the playhead to this time as a
- * tap anywhere on the ruler does, and nothing under the arrow loses a tap.
- * TalkBack hears the playhead's time from the ruler, so the arrow is not a
- * stop of its own. In a right-to-left layout it is at the start edge and
+ * the playhead's, so it reads as neither a big button nor a place on the
+ * ruler. A tap on it ([PlayheadHintPlace.BOX_DP] across, the ruler's height)
+ * brings the playhead into view without moving it: the timeline's one touch
+ * handler sees the tap (Hit.OnPlayheadHint, GestureStart.HINT), and a longer
+ * move from it scrolls the view, never scrubs. TalkBack offers the same as a
+ * button, [onShow]. In a right-to-left layout it is at the start edge and
  * points that way, as the playhead's own offset is mirrored.
  */
 @Composable
 internal fun PlayheadHint(
     side: PlayheadSide?,
+    /** The playhead's time, for TalkBack; null while playing, when it would change every second. */
+    playheadMs: Long?,
     metrics: RowMetrics,
+    onShow: () -> Unit,
 ) {
     if (side == null) return
     val before = side == PlayheadSide.BEFORE
     val color = MaterialTheme.colorScheme.primary
+    // Named after the time it shows, as the ruler says it ("Now at 0:34"), or without the time while playing.
+    val label =
+        if (playheadMs != null) {
+            stringResource(R.string.timeline_show_playhead, durationText(playheadMs * 1000))
+        } else {
+            stringResource(R.string.timeline_show_playhead_playing)
+        }
+    // Only the right-hand arrow is at the window's edge, where the system's Back gesture would take a drag from it.
+    val atRightEdge = !before && LocalLayoutDirection.current == LayoutDirection.Ltr
     val edge = if (before) Alignment.CenterStart else Alignment.CenterEnd
     Box(Modifier.padding(start = metrics.headerDp.dp).fillMaxWidth().height(metrics.rulerDp.dp)) {
         Box(
@@ -100,7 +140,17 @@ internal fun PlayheadHint(
                 .width(PlayheadHintPlace.BOX_DP.dp)
                 .fillMaxHeight()
                 .testTag(TIMELINE_PLAYHEAD_HINT_TAG)
-                .clearAndSetSemantics { playheadSide = side },
+                // At the screen's edge: a touch here is the arrow's, never the system's Back gesture.
+                .then(if (atRightEdge) Modifier.systemGestureExclusion() else Modifier)
+                .clearAndSetSemantics {
+                    playheadSide = side
+                    contentDescription = label
+                    role = Role.Button
+                    onClick {
+                        onShow()
+                        true
+                    }
+                },
         ) {
             Canvas(Modifier.align(edge).size(PlayheadHintPlace.ICON_DP.dp)) {
                 // Pointing out of the screen: left for the start edge, mirrored in a right-to-left layout.

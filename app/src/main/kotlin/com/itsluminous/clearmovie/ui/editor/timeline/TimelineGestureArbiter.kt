@@ -6,9 +6,12 @@ import kotlin.math.hypot
 /**
  * Where a gesture started, from [TimelineGeometry.hitTest] (or a row header).
  * [ROW] is a row other than MAIN away from its items: a long-press there opens
- * the row menu, anything else on it scrolls.
+ * the row menu, anything else on it scrolls. [HINT] is the playhead's arrow on
+ * the ruler (cm-playhead-offscreen-hint): a tap, even one that moves a little,
+ * brings the playhead into view; a longer move scrolls, never scrubs, so a
+ * touch on the arrow never moves the playhead.
  */
-enum class GestureStart { CLIP, TRIM_START, TRIM_END, RULER, PLUS, HEADER, ROW, EMPTY }
+enum class GestureStart { CLIP, TRIM_START, TRIM_END, RULER, PLUS, HEADER, ROW, EMPTY, HINT }
 
 /** Which way a scroll moves: along the time (the zoom's scroll) or up and down the rows. */
 enum class ScrollAxis { TIME, ROWS }
@@ -124,8 +127,10 @@ class TimelineGestureArbiter(
         tick(timeMs)
         if (id != firstId) return mode
         val distance = hypot(x - downX, y - downY)
-        // Once held, a hand that shakes a little still opens the menu: a drag needs twice the slop.
-        val slop = if (mode == GestureMode.LONG_PRESSED) touchSlopDp * HELD_SLOP_FACTOR else touchSlopDp
+        // Once held, a hand that shakes a little still opens the menu: a drag needs twice the slop. So does a move from
+        // the playhead's arrow, a small target, so a tap on it that shakes a little is still a tap.
+        val wide = mode == GestureMode.LONG_PRESSED || (mode == GestureMode.PENDING && start == GestureStart.HINT)
+        val slop = if (wide) touchSlopDp * HELD_SLOP_FACTOR else touchSlopDp
         if (distance <= slop) return mode
         val dx = abs(x - downX)
         val dy = abs(y - downY)

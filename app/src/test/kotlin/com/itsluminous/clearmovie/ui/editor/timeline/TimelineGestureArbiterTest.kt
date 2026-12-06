@@ -228,4 +228,21 @@ class TimelineGestureArbiterTest {
         a.move(1, 100.0, 170.0, 40)
         assertThat(a.down(2, 200.0, 200.0, 80, GestureStart.ROW)).isEqualTo(GestureMode.PINCH)
     }
+
+    @Test
+    fun `on the playhead's arrow a shake under twice the slop is a tap, and a longer move scrolls, never scrubs`() {
+        val a = arbiter()
+        a.down(1, 20.0, 14.0, 0, GestureStart.HINT)
+        assertThat(a.move(1, 32.0, 14.0, 40)).isEqualTo(GestureMode.PENDING)
+        assertThat(a.up(1, 80)).isEqualTo(GestureMode.TAP)
+        val b = arbiter()
+        b.down(1, 20.0, 14.0, 0, GestureStart.HINT)
+        assertThat(b.move(1, 40.0, 14.0, 40)).isEqualTo(GestureMode.SCROLL)
+        assertThat(b.axis).isEqualTo(ScrollAxis.TIME)
+        // Held, it never opens a menu or drags: let go, it is still a tap.
+        val c = arbiter()
+        c.down(1, 20.0, 14.0, 0, GestureStart.HINT)
+        assertThat(c.tick(900)).isEqualTo(GestureMode.PENDING)
+        assertThat(c.up(1, 950)).isEqualTo(GestureMode.TAP)
+    }
 }

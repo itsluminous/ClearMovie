@@ -2,6 +2,8 @@ package com.itsluminous.clearmovie.ui.editor.timeline
 
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -45,6 +47,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -68,6 +71,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -97,6 +101,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.itsluminous.clearmovie.R
@@ -114,6 +119,8 @@ import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
 import com.itsluminous.clearmovie.ui.components.durationText
 import com.itsluminous.clearmovie.ui.theme.LocalMediaColors
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -380,6 +387,11 @@ fun TimelineView(
     busy: ClipId? = null,
     /** What is being done to [busy], said by TalkBack as the item's state. */
     busyLabel: String? = null,
+    /**
+     * The zoom as stored now, read when called (EditorScreenState's): the slide to the playhead stops as soon as
+     * anything else stores one, even between frames (a zoom button, Fit all, an edit).
+     */
+    storedZoom: () -> ZoomState?,
 ) {
     val totalMs = slots.lastOrNull()?.endMs ?: 0L
     // The cursor the row-end "+" buttons describe, and act at for TalkBack: while playing, the time play started from,
@@ -594,8 +606,95 @@ fun TimelineView(
             if (target != null) rowScroll.animateScrollTo(target.coerceAtMost(rowScroll.maxValue))
             revealing = 0
         }
+        // Scrolled out of view, the playhead has an arrow at that edge of the ruler (cm-playhead-offscreen-hint).
+        // Never while the view follows it (playing): the view brings it back by the next frame, so no arrow
+        // flickers at a page turn.
+        val hintSide =
+            TimelineZoom.playheadSide(
+                z,
+                playheadMs.toDouble(),
+                spanWidth,
+                START_PAD_DP,
+                END_PAD_DP,
+                following = playing && !touching && !followPaused,
+            )
+
         // The handler outlives recompositions: it always calls the latest callbacks.
         val latestOnZoom by rememberUpdatedState(onZoom)
+        // A tap on the playhead's arrow (or TalkBack's click on it): the view slides to show the playhead, which stays at
+        // its time, arriving from the side the arrow points to, and the view follows it again while playing.
+        val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
+        val toShow by rememberUpdatedState(ShowPlayhead(z, playheadMs, totalMs, spanWidth, playing, hintSide, ltr))
+        // The zoom as stored: the slide stops as soon as anything else changes it (a zoom button, Fit all, an edit).
+        val readZoom by rememberUpdatedState(storedZoom)
+        val zoomNow = { readZoom() }
+        val sliding = remember { SlideJob() }
+        val scope = rememberCoroutineScope()
+        // [windowEndsMs]: until when (pointer uptime) the arrow's box still takes another tap, from this tap's own time;
+        // null for TalkBack's click, which has no box to take.
+        val showPlayhead: (Long?) -> Unit =
+            remember {
+                { windowEndsMs ->
+                    val a = toShow
+                    // A tap the window took (the arrow already gone) or a repeat during the slide keeps the window
+                    // open from its own time, so a third or fourth quick tap never lands on the ruler either.
+                    if (windowEndsMs != null && sliding.side != null) sliding.untilMs = windowEndsMs
+                    // A tap on the arrow always means "bring it back and keep it there": while playing, the view
+                    // follows again even when the playhead came into view during the press (no arrow left to act on).
+                    followPaused = false
+                    val side = a.side
+                    // A second tap while a slide to the same place is under way changes nothing (no stutter).
+                    val running = sliding.job?.isActive == true && sliding.towards == side
+                    if (side != null && !running) {
+                        val target =
+                            TimelineZoom.reveal(
+                                a.zoom,
+                                a.playheadMs.toDouble(),
+                                a.totalMs,
+                                a.spanWidth,
+                                atFraction = if (side == PlayheadSide.AFTER) 1 - SHOW_AT_FRACTION else SHOW_AT_FRACTION,
+                            )
+                        sliding.job?.cancel()
+                        sliding.towards = side
+                        // The arrow's box stays the arrow's until a moment after the tap (the playhead comes into view
+                        // early in the slide), so a second tap, quick or doubled, is not a tap on the ruler. A deadline,
+                        // not a coroutine, so it always ends.
+                        sliding.side = side.takeIf { a.ltr && windowEndsMs != null }
+                        sliding.untilMs = windowEndsMs ?: 0L
+                        if (a.playing) {
+                            latestOnZoom(target)
+                        } else {
+                            // No zoom stored yet (the opening one is only laid out): store it first, so the first step
+                            // is not what turns the stored zoom from none to some (the effects keyed on that would run).
+                            if (zoomNow() == null) latestOnZoom(a.zoom)
+                            sliding.written = zoomNow()
+                            sliding.job =
+                                scope.launch {
+                                    // Stopped, not finished, once the zoom, the video's length, its width or play
+                                    // changes under it: the slide never writes over what the user did since.
+                                    fun step(next: ZoomState) {
+                                        val now = toShow
+                                        val moved = zoomNow() != sliding.written || now.playing
+                                        if (moved || now.totalMs != a.totalMs || now.spanWidth != a.spanWidth) {
+                                            sliding.job?.cancel()
+                                            return
+                                        }
+                                        sliding.written = next
+                                        latestOnZoom(next)
+                                    }
+                                    animate(
+                                        a.zoom.scrollMs.toFloat(),
+                                        target.scrollMs.toFloat(),
+                                        animationSpec = tween(SHOW_MS),
+                                    ) { v, _ ->
+                                        step(target.copy(scrollMs = v.toDouble()))
+                                    }
+                                    step(target)
+                                }
+                        }
+                    }
+                }
+            }
         val latestActionsState = rememberUpdatedState(actions)
         val latestActions = remember { LatestActions { latestActionsState.value } }
         val current by rememberUpdatedState(
@@ -616,21 +715,11 @@ fun TimelineView(
                 selected,
                 photoMs,
                 playing,
+                // A tap on the arrow is placed in the screen's own left-to-right x; in a right-to-left layout the arrow
+                // is drawn at the other end, so there a tap stays a tap on the ruler (TalkBack still offers the arrow).
+                hintSide.takeIf { ltr },
             ),
         )
-
-        // Scrolled out of view, the playhead has an arrow at that edge of the ruler (cm-playhead-offscreen-hint).
-        // Never while the view follows it (playing): the view brings it back by the next frame, so no arrow
-        // flickers at a page turn.
-        val hintSide =
-            TimelineZoom.playheadSide(
-                z,
-                playheadMs.toDouble(),
-                spanWidth,
-                START_PAD_DP,
-                END_PAD_DP,
-                following = playing && !touching && !followPaused,
-            )
 
         Column(Modifier.fillMaxWidth()) {
             Box(
@@ -657,8 +746,12 @@ fun TimelineView(
                                     timedTrim = { timedTrim.value = it },
                                 ),
                             touched = { touching = it },
+                            // A finger on the timeline, anywhere but the arrow, stops the slide to the playhead where it is.
+                            stopSlide = { sliding.job?.cancel() },
+                            recentHint = { nowMs -> sliding.side.takeIf { nowMs < sliding.untilMs } },
                             heldOrMoved = { if (latestPlaying) followPaused = true },
                             followAgain = { followPaused = false },
+                            showPlayhead = { showPlayhead(it) },
                         )
                     },
             ) {
@@ -766,7 +859,8 @@ fun TimelineView(
                     }
                 }
                 Playhead(z, playheadMs, metrics)
-                PlayheadHint(hintSide, metrics)
+                // While playing the time changes every second: TalkBack hears the arrow's name without it.
+                PlayheadHint(hintSide, playheadMs.takeIf { !playing }, metrics) { showPlayhead(null) }
                 // The "+" points over everything, the playhead line included, on every row. They fade out
                 // while anything is dragged (a trim included) and come back at the new edges on release.
                 // The layer reaches above the rows for a "+" lifted to MAIN's top edge over a transition marker.
@@ -872,6 +966,41 @@ fun TimelineView(
         }
     }
 }
+
+/** What a tap on the playhead's arrow works from: the latest of each, read when tapped. */
+private data class ShowPlayhead(
+    val zoom: ZoomState,
+    val playheadMs: Long,
+    val totalMs: Long,
+    val spanWidth: Double,
+    val playing: Boolean,
+    val side: PlayheadSide?,
+    val ltr: Boolean,
+)
+
+/** The slide to the playhead under way, if any (not state). */
+private class SlideJob {
+    var job: Job? = null
+
+    /** The side of the arrow last tapped: its box still takes taps after the arrow goes, until [untilMs]. */
+    var side: PlayheadSide? = null
+    var untilMs = 0L
+
+    /** The side the slide under way came from. */
+    var towards: PlayheadSide? = null
+
+    /** The zoom the slide last stored (or found when it began): anything else stored since stops it. */
+    var written: ZoomState? = null
+}
+
+/** Where a tap on the arrow brings the playhead: this far in from the side the arrow points to. */
+private const val SHOW_AT_FRACTION = 0.25
+
+/** What a touch on the arrow's box turns into when it is the user's own move (a tap is the arrow's). */
+private val MOVED_FROM_HINT = setOf(GestureMode.SCROLL, GestureMode.PINCH)
+
+/** How long the slide to the playhead takes. */
+private const val SHOW_MS = 300
 
 /** The room the rows were last kept in view for (not state: changing it recomposes nothing). */
 private class RevealRoom {
@@ -1063,6 +1192,8 @@ private data class Current(
     val selectedId: ClipId?,
     val photoMs: Long,
     val playing: Boolean,
+    /** The side the playhead's arrow is on, if it shows: a tap on it brings the playhead into view. */
+    val hint: PlayheadSide?,
 ) {
     fun row(key: String): TimelineRow? = shown.firstOrNull { it.key == key }
 
@@ -1091,6 +1222,9 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
     touched: (Boolean) -> Unit,
     heldOrMoved: () -> Unit,
     followAgain: () -> Unit,
+    showPlayhead: (windowEndsMs: Long) -> Unit,
+    stopSlide: () -> Unit,
+    recentHint: (nowMs: Long) -> PlayheadSide?,
 ) {
     awaitPointerEventScope {
         while (true) {
@@ -1099,8 +1233,11 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
             val d = density()
 
             fun dp(px: Float) = (px / d).toDouble()
-            val c0 = current()
+            // Just after a tap on the playhead's arrow, its box is still the arrow's (see showPlayhead in TimelineView).
+            val c0 =
+                current().let { c -> if (c.hint == null) recentHint(first.uptimeMillis)?.let { c.copy(hint = it) } ?: c else c }
             val start = hit(c0, metrics, dp(first.position.x), dp(first.position.y), rowScroll.value / d)
+            if (start !is Hit.OnPlayheadHint) stopSlide()
             val arbiter = TimelineGestureArbiter(dp(viewConfiguration.touchSlop), rowsScroll = rowScroll.maxValue > 0)
             // A row dragged by its icon moves with the rows when they scroll under it (an edge of the rows).
             val scrollAtDown = rowScroll.value
@@ -1184,6 +1321,12 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                         }
                     }
                     if (arbiter.mode == GestureMode.DRAG) dragged = true
+                    // A move from the arrow's box (a scroll, a pinch) is the user's own: the slide to the playhead stops,
+                    // and the move starts from where the slide got to, never from the zoom at the down (a jump back).
+                    if (start is Hit.OnPlayheadHint && before == GestureMode.PENDING && arbiter.mode in MOVED_FROM_HINT) {
+                        stopSlide()
+                        live = current().zoom
+                    }
                     if (arbiter.mode in ACTED) acted = true
                     if (before == GestureMode.PENDING && arbiter.mode in LIFTED && waiting) longPressed()
                     val c = current()
@@ -1401,6 +1544,12 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                                     val t = c.zoom.timeAt(dp(first.position.x) - metrics.headerDp - START_PAD_DP)
                                     actions.seek(t.coerceIn(0.0, c.totalMs.toDouble()).toLong())
                                     followAgain()
+                                }
+
+                                // The playhead's arrow: the view moves to show the playhead, which stays where it is.
+                                Hit.OnPlayheadHint -> {
+                                    // From the time the finger lifted, for the phone's own double-tap time.
+                                    showPlayhead(now + viewConfiguration.doubleTapTimeoutMillis)
                                 }
 
                                 // A tap on a trim handle keeps the item selected (it is about to be dragged), and is a
@@ -1677,6 +1826,14 @@ private sealed interface Hit {
         override val kind get() = GestureStart.RULER
     }
 
+    /**
+     * The playhead's arrow at an end of the ruler, while the playhead is out of view (cm-playhead-offscreen-hint): a tap
+     * brings the playhead into view; a longer move scrolls the view, never moving the playhead.
+     */
+    data object OnPlayheadHint : Hit {
+        override val kind get() = GestureStart.HINT
+    }
+
     data class OnHeader(
         val key: String,
     ) : Hit {
@@ -1929,7 +2086,13 @@ private fun hitBelow(
             if (t is HitTarget.Plus) return Hit.OnPlus(t.point)
         }
     }
-    if (yDp < metrics.rulerDp) return if (xDp < metrics.headerDp) Hit.Elsewhere else Hit.OnRuler
+    if (yDp < metrics.rulerDp) {
+        return when {
+            xDp < metrics.headerDp -> Hit.Elsewhere
+            PlayheadHintPlace.tapsHint(c.hint, xDp - metrics.headerDp, START_PAD_DP + c.spanWidth + END_PAD_DP) -> Hit.OnPlayheadHint
+            else -> Hit.OnRuler
+        }
+    }
     val inRows = yDp - metrics.rulerDp + rowScrollDp
     val i = c.bands.indexOfFirst { inRows >= it.topDp && inRows < it.bottomDp }
     if (i < 0) return Hit.Elsewhere

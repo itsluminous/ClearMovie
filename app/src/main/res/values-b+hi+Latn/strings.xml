@@ -377,6 +377,8 @@
     <string name="timeline_item_missing_description">%1$s, %3$d me se %2$d, lambai %4$s, nahi mila. Dobara chunne ke liye Replace dabayein.</string>
     <string name="timeline_part_description">%1$s, lambai %2$s</string>
     <string name="timeline_playhead">Abhi %1$s par</string>
+    <string name="timeline_show_playhead">Lakeer par wapas jaiye, abhi %1$s par</string>
+    <string name="timeline_show_playhead_playing">Lakeer par wapas jaiye</string>
     <string name="timeline_row_text">Text</string>
     <string name="timeline_row_frame">Frame</string>
     <string name="timeline_row_pip">Picture in picture</string>
