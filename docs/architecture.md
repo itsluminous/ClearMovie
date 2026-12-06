@@ -666,6 +666,9 @@ the screen; the playhead is saved by `EditorViewModel`.
   a loaded picture within half a picture's step of its time, from the part
   still shown (`ThumbPlan.reuse`), and only a cell with none asks for one,
   once the item has held still for 150 ms; until then it shows the nearest.
+  A new item for a file already shown (a split's second part, a duplicate, a
+  deleted item brought back) starts with the pictures the timeline loaded
+  lately for that file (`StripPool`, 96 at most), so it never starts blank.
   The editor opens at a normal scale (`TimelineZoom.opening`, cm-timeline-default-zoom):
   32 dp a second from 0:00, so a 3 s photo is 96 dp, one whole picture (a
   strip has the nearest whole number of pictures, each stretched a little to
