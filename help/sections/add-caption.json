@@ -39,8 +39,8 @@
           },
           "result": {
             "en": "A box opens: [[caption_title]]. Pale sample letters on the big picture show where your words will go.",
-            "hi": "एक डिब्बा खुलेगा: [[caption_title]]। बड़ी तस्वीर पर हल्के अक्षर दिखाते हैं कि आपके शब्द कहाँ आएँगे।",
-            "hi-Latn": "Ek dabba khulega: [[caption_title]]. Badi tasveer par halke akshar dikhate hain ki aapke shabd kahan aayenge."
+            "hi": "एक डिब्बा खुलेगा: [[caption_title]]। बड़ी तस्वीर पर, जहाँ आपके शब्द आएँगे, वहाँ हल्के अक्षर दिखते हैं।",
+            "hi-Latn": "Ek dabba khulega: [[caption_title]]. Badi tasveer par, jahan aapke shabd aayenge, wahan halke akshar dikhte hain."
           },
           "image": "add-caption-button"
         },
