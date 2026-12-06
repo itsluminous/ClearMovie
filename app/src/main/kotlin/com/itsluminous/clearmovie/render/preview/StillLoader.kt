@@ -47,9 +47,11 @@ class StillLoader(
                 else -> return null
             }
         cache.get(key)?.let { return it }
-        val bitmap =
-            withContext(dispatcher) {
-                val uri = runCatching { resolver.resolve(key.media) }.getOrNull() ?: return@withContext null
+        return withContext(dispatcher) {
+            // Asked for again while an earlier request decoded it (a strip that started over).
+            cache.get(key)?.let { return@withContext it }
+            val uri = runCatching { resolver.resolve(key.media) }.getOrNull() ?: return@withContext null
+            val bitmap =
                 try {
                     if (key.atUs == null) photo(uri) else frame(uri, key.atUs)
                 } catch (e: CancellationException) {
@@ -57,9 +59,10 @@ class StillLoader(
                 } catch (e: Exception) {
                     null
                 }
-            } ?: return null
-        cache.put(key, bitmap)
-        return bitmap
+            // Kept here, not after the switch back: a caller cancelled meanwhile (a trim handle still moving)
+            // has the picture decoded for nothing otherwise, and the strip asking again decodes it again.
+            bitmap?.also { cache.put(key, it) }
+        }
     }
 
     private fun photo(uri: Uri): Bitmap {

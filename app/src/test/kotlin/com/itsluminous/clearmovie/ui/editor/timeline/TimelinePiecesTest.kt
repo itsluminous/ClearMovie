@@ -230,6 +230,38 @@ class TimelinePiecesTest {
     }
 
     @Test
+    fun `a trimmed video's cells keep the pictures loaded for the part still shown`() {
+        // As the strip plans a 30 s video at the opening zoom, on the 64 dp strip of a phone held upright.
+        val msPerDp = TimelineZoom.openingScaleMsPerDp
+        val settled = ThumbPlan.msPerDpOf(ThumbPlan.bucketOf(msPerDp))
+
+        fun plan(v: VideoClip): Pair<List<Long>, ThumbPlan.Window?> {
+            val cells = ThumbPlan.cells(v.durationMs / msPerDp, 64 * 4.0 / 3)
+            val cellDp = v.durationMs / settled / cells
+            return ThumbPlan.frameTimes(v, cells, cellDp, settled) to ThumbPlan.window(v, cellDp, settled)
+        }
+        val v = VideoClip(ClipId("v"), Fixtures.media("v"), sourceDurationMs = 30_000)
+        val loaded = plan(v).first.toSet()
+        for (cut in 250L..6_000L step 250) {
+            for (trimmed in listOf(v.copy(trimStartMs = cut), v.copy(trimEndMs = 30_000 - cut))) {
+                val (times, window) = plan(trimmed)
+                val step = window!!.stepMs
+                val missing = times.distinct().filter { ThumbPlan.reuse(it, window, loaded) == null }
+                assertWithMessage("$trimmed: needs $missing of ${times.distinct()}").that(missing.size).isAtMost(2)
+                for (t in times) {
+                    val kept = ThumbPlan.reuse(t, window, loaded) ?: continue
+                    // Never a picture the trim cut off, and as close as the cell's own would be.
+                    assertThat(kept).isIn(trimmed.trimStartMs until trimmed.trimEndMs)
+                    assertThat(abs(kept - t).toDouble()).isLessThan(step / 2)
+                }
+            }
+        }
+        // A photo has its one picture, and no other.
+        assertThat(ThumbPlan.reuse(0, null, setOf(0L))).isEqualTo(0L)
+        assertThat(ThumbPlan.reuse(0, null, emptySet())).isNull()
+    }
+
+    @Test
     fun `volume percent and decibels map both ways`() {
         assertThat(dbToPercent(0.0)).isWithin(0.01f).of(100f)
         assertThat(percentToDb(100f)).isWithin(1e-9).of(0.0)

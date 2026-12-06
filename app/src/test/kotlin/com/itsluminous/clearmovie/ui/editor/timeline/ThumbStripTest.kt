@@ -1,0 +1,132 @@
+package com.itsluminous.clearmovie.ui.editor.timeline
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.unit.dp
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import com.itsluminous.clearmovie.domain.model.ClipId
+import com.itsluminous.clearmovie.domain.model.Fixtures
+import com.itsluminous.clearmovie.domain.model.MainClip
+import com.itsluminous.clearmovie.domain.model.VideoClip
+import kotlinx.coroutines.awaitCancellation
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/**
+ * A trimmed item keeps its pictures (cm-trim-thumb-delay): the strip never goes blank (the tile's own blue)
+ * while the pictures for its new part are loaded, and asks only for the cells no loaded picture covers.
+ */
+@RunWith(RobolectricTestRunner::class)
+class ThumbStripTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    /** Answers at once while open; while held, a request waits for ever, as a slow file does. */
+    private class Loader {
+        var held = false
+        val asked = mutableListOf<Pair<MainClip, Long>>()
+
+        suspend fun load(
+            clip: MainClip,
+            ms: Long,
+        ): Bitmap? {
+            asked += clip to ms
+            if (held) awaitCancellation()
+            return Bitmap.createBitmap(4, 3, Bitmap.Config.ARGB_8888)
+        }
+    }
+
+    private val msPerDp = TimelineZoom.openingScaleMsPerDp
+    private val video = VideoClip(ClipId("v"), Fixtures.media("v"), sourceDurationMs = 30_000)
+
+    private fun show(loader: Loader): (MainClip) -> Unit {
+        var clip by mutableStateOf<MainClip>(video)
+        compose.setContent {
+            val widthDp = clip.durationMs / msPerDp
+            ThumbStripContent(clip, widthDp, msPerDp, loader::load, Modifier.requiredSize(widthDp.dp, 64.dp).testTag("strip"))
+        }
+        compose.waitForIdle()
+        return { clip = it }
+    }
+
+    private fun blank(): Int =
+        compose
+            .onAllNodesWithTag("strip", useUnmergedTree = true)[0]
+            .fetchSemanticsNode()
+            .let { node -> (listOf(node) + node.children).firstNotNullOf { it.config.getOrElseNullable(ThumbBlankKey) { null } } }
+
+    @Test
+    fun `a trimmed video keeps its pictures while the new ones load`() {
+        val loader = Loader()
+        val set = show(loader)
+        assertThat(blank()).isEqualTo(0)
+        val first = loader.asked.map { it.second }.toSet()
+        for (trimmed in listOf(video.copy(trimStartMs = 2_300), video.copy(trimStartMs = 2_300, trimEndMs = 24_100))) {
+            loader.held = true
+            loader.asked.clear()
+            set(trimmed)
+            compose.mainClock.advanceTimeBy(ThumbPlan.SETTLE_MS * 4)
+            compose.waitForIdle()
+            // Before the fix every cell was blank here: the loaded pictures belonged to the untrimmed item.
+            assertWithMessage("cells drawn with no picture after $trimmed").that(blank()).isEqualTo(0)
+            // Every picture asked for is a new one, from the part still shown.
+            for ((clip, ms) in loader.asked) {
+                assertThat(ms).isNotIn(first)
+                assertThat(ms).isIn(trimmed.trimStartMs until trimmed.trimEndMs)
+                assertThat(clip).isEqualTo(trimmed)
+            }
+        }
+    }
+
+    @Test
+    fun `a trim asks only for the cells no loaded picture covers`() {
+        val loader = Loader()
+        val set = show(loader)
+        val before = loader.asked.size
+        loader.asked.clear()
+        val trimmed = video.copy(trimStartMs = 2_300)
+        set(trimmed)
+        compose.mainClock.advanceTimeBy(ThumbPlan.SETTLE_MS * 4)
+        compose.waitForIdle()
+        // A 2.3 s trim of a 30 s video moves every cell's time; at most a cell or two show a part not loaded yet.
+        assertWithMessage("asked ${loader.asked.map { it.second }} of $before").that(loader.asked.size).isAtMost(2)
+        assertThat(blank()).isEqualTo(0)
+    }
+
+    @Test
+    fun `an item moved in time keeps its pictures without asking again`() {
+        val loader = Loader()
+        val set = show(loader)
+        loader.asked.clear()
+        // The items before it got longer: only its start on the timeline changes.
+        set(video.copy(startMs = 5_000))
+        compose.mainClock.advanceTimeBy(ThumbPlan.SETTLE_MS * 4)
+        compose.waitForIdle()
+        assertThat(loader.asked).isEmpty()
+        assertThat(blank()).isEqualTo(0)
+    }
+
+    @Test
+    fun `a replaced file gets its own pictures`() {
+        val loader = Loader()
+        val set = show(loader)
+        loader.asked.clear()
+        val replaced = video.copy(media = Fixtures.media("other"))
+        set(replaced)
+        compose.mainClock.advanceTimeBy(ThumbPlan.SETTLE_MS * 4)
+        compose.waitForIdle()
+        // Never the old file's pictures: everything is asked for again, from the new file.
+        assertThat(loader.asked).isNotEmpty()
+        assertThat(loader.asked.map { it.first }.toSet()).containsExactly(replaced)
+    }
+}

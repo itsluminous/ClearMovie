@@ -41,6 +41,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -2698,20 +2699,24 @@ private fun MainRowContent(
             val x = START_PAD_DP + zoom.xOf(start) + if (dragged) drag.dxDp else 0.0
             val w = slot.durationMs / zoom.msPerDp
             val contentIndex = contentBefore[i]
-            ClipTile(
-                playing = playheadMs in slot.startMs until slot.endMs,
-                slot = slot,
-                xDp = x,
-                widthDp = w,
-                msPerDp = zoom.msPerDp,
-                selected = i == selectedIndex,
-                lifted = dragged,
-                missing = slot.clip.id in missing,
-                thumbnail = thumbnail,
-                position = contentIndex + 1,
-                count = contentCount,
-                actions = actions,
-            )
+            // Keyed by the item, so its loaded pictures stay with it when an item before it scrolls out of view or
+            // is trimmed, moved or deleted, rather than passing to whichever item is drawn in its place.
+            key(slot.clip.id) {
+                ClipTile(
+                    playing = playheadMs in slot.startMs until slot.endMs,
+                    slot = slot,
+                    xDp = x,
+                    widthDp = w,
+                    msPerDp = zoom.msPerDp,
+                    selected = i == selectedIndex,
+                    lifted = dragged,
+                    missing = slot.clip.id in missing,
+                    thumbnail = thumbnail,
+                    position = contentIndex + 1,
+                    count = contentCount,
+                    actions = actions,
+                )
+            }
         }
         if (drag == null) {
             selectedIndex?.let { sel ->

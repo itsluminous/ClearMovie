@@ -41,9 +41,12 @@ import com.itsluminous.clearmovie.domain.model.EndingClip
 import com.itsluminous.clearmovie.domain.model.EndingKind
 import com.itsluminous.clearmovie.domain.model.IntroClip
 import com.itsluminous.clearmovie.domain.model.MainClip
+import com.itsluminous.clearmovie.domain.model.MediaClip
+import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.PhotoClip
 import com.itsluminous.clearmovie.domain.model.VideoClip
 import kotlinx.coroutines.delay
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.pow
@@ -86,24 +89,67 @@ object ThumbPlan {
         cellDp: Double,
         msPerDp: Double,
     ): List<Long> {
-        val range: Triple<Long, Long, Double> =
-            when (clip) {
-                is VideoClip -> Triple(clip.trimStartMs, clip.trimEndMs, clip.speed.numerator.toDouble() / clip.speed.denominator)
-                is IntroClip -> Triple(0L, clip.durationMs, 1.0)
-                is EndingClip -> if (clip.kind == EndingKind.VIDEO) Triple(0L, clip.durationMs, 1.0) else return List(cells) { 0L }
-                else -> return List(cells) { 0L }
-            }
-        val (from, to, speed) = range
-        val length = (to - from).coerceAtLeast(1)
+        val window = window(clip, cellDp, msPerDp) ?: return List(cells) { 0L }
+        val from = window.fromMs
+        val length = window.toMs - from
+        val speed = window.speed
         val loops = (clip as? VideoClip)?.loops ?: 1
         val loopTimeline = clip.durationMs.toDouble() / loops
-        val quantum = maxOf(100.0, cellDp * msPerDp * speed, length.toDouble() / MAX_FRAMES)
+        val quantum = window.stepMs
         return List(cells) { i ->
             val timeline = ((i + 0.5) * cellDp * msPerDp) % loopTimeline
             val source = (timeline * speed).coerceIn(0.0, length - 1.0)
             val q = floor(source / quantum) * quantum + quantum / 2
             from + q.coerceAtMost(length - 1.0).toLong()
         }
+    }
+
+    /**
+     * The part of its file a strip's pictures come from ([fromMs] up to [toMs], file time), the item's [speed],
+     * and the file time one picture stands for at this zoom ([stepMs]: one cell, at least 100 ms, and long enough
+     * for at most [MAX_FRAMES] pictures). Null for a photo, a card or a spoken ending, which show one picture.
+     */
+    data class Window(
+        val fromMs: Long,
+        val toMs: Long,
+        val speed: Double,
+        val stepMs: Double,
+    )
+
+    fun window(
+        clip: MainClip,
+        cellDp: Double,
+        msPerDp: Double,
+    ): Window? {
+        val (from, to, speed) =
+            when (clip) {
+                is VideoClip -> Triple(clip.trimStartMs, clip.trimEndMs, clip.speed.numerator.toDouble() / clip.speed.denominator)
+                is IntroClip -> Triple(0L, clip.durationMs, 1.0)
+                is EndingClip -> if (clip.kind == EndingKind.VIDEO) Triple(0L, clip.durationMs, 1.0) else return null
+                else -> return null
+            }
+        val length = (to - from).coerceAtLeast(1)
+        return Window(from, from + length, speed, maxOf(100.0, cellDp * msPerDp * speed, length.toDouble() / MAX_FRAMES))
+    }
+
+    /**
+     * The loaded picture a cell planned for file time [target] shows (cm-trim-thumb-delay): its own, or else
+     * the one nearest it within half a step and inside the part of the file shown, which is as close as a picture
+     * planned for it would be. So a trim, which moves every cell's time a little, keeps the pictures of the part
+     * still shown and asks only for the cells that now show a part no picture was loaded for. Null when the cell
+     * needs a picture of its own.
+     */
+    fun reuse(
+        target: Long,
+        window: Window?,
+        loaded: Collection<Long>,
+    ): Long? {
+        if (target in loaded) return target
+        if (window == null) return null
+        val half = window.stepMs / 2
+        return loaded
+            .filter { it >= window.fromMs && it < window.toMs && abs(it - target) < half }
+            .minByOrNull { abs(it - target) }
     }
 }
 
@@ -112,6 +158,14 @@ object ThumbPlan {
  * pictures already loaded (for the previous zoom) are drawn stretched; once
  * the zoom has held still for [ThumbPlan.SETTLE_MS] the strip asks for the
  * pictures of the new zoom.
+ *
+ * The pictures loaded belong to the item and its file, not to its other
+ * settings, so a trim, a new length or speed, or the items before it moving
+ * never blank the tile (cm-trim-thumb-delay). Each cell keeps a loaded
+ * picture close enough to its time ([ThumbPlan.reuse]); one that has none
+ * shows the nearest loaded picture until its own arrives, which the strip
+ * asks for once the item has held still for [ThumbPlan.SETTLE_MS] (a trim
+ * handle moves it on every frame).
  */
 @Composable
 fun ThumbStripContent(
@@ -150,19 +204,38 @@ fun ThumbStripContent(
         // video's last cells would otherwise show pictures from its first part.
         val drawnCellDp = clip.durationMs / settledMsPerDp / cells
         val times = remember(clip, cells, settled) { ThumbPlan.frameTimes(clip, cells, drawnCellDp, settledMsPerDp) }
-        val loaded = remember(clip) { mutableStateMapOf<Long, Bitmap>() }
-        LaunchedEffect(clip, times) {
+        val window = remember(clip, cells, settled) { ThumbPlan.window(clip, drawnCellDp, settledMsPerDp) }
+        val media = clip.stripMedia()
+        val loaded = remember(clip.id, media) { mutableStateMapOf<Long, Bitmap>() }
+        // The item as it is when a picture is asked for (its file never changes under this strip).
+        val latestClip by rememberUpdatedState(clip)
+        LaunchedEffect(clip.id, media, times, window) {
+            // A strip with pictures waits for the item to hold still: a trim handle changes the times on every
+            // frame, and each start over would leave the picture being decoded unused.
+            if (loaded.isNotEmpty()) delay(ThumbPlan.SETTLE_MS)
             for (t in times.distinct()) {
-                if (t !in loaded) thumbnail(clip, t)?.let { loaded[t] = it }
+                if (ThumbPlan.reuse(t, window, loaded.keys) == null) thumbnail(latestClip, t)?.let { loaded[t] = it }
             }
-            // Only this zoom's pictures are kept (the loader's own cache holds recent ones).
-            loaded.keys.retainAll(times.toSet())
+            // Only the pictures the cells show now are kept (the loader's own cache holds recent ones).
+            val shown = times.mapNotNull { ThumbPlan.reuse(it, window, loaded.keys) }.toSet()
+            loaded.keys.retainAll(shown)
         }
         val plan = "$settled:$cells"
-        Row(Modifier.fillMaxSize().semantics { thumbPlan = plan }) {
+        val pictures =
+            List(cells) { i ->
+                ThumbPlan.reuse(times[i], window, loaded.keys)?.let { loaded[it] }
+                    ?: nearest(loaded, times[i], window)
+            }
+        val blank = pictures.count { it == null }
+        Row(
+            Modifier.fillMaxSize().semantics {
+                thumbPlan = plan
+                thumbBlank = blank
+            },
+        ) {
             val cellWidth = (widthDp / cells).coerceAtLeast(1.0)
             for (i in 0 until cells) {
-                val bitmap = loaded[times[i]] ?: nearest(loaded, times[i])
+                val bitmap = pictures[i]
                 Box(Modifier.width(cellWidth.dp).fillMaxHeight()) {
                     if (bitmap != null) {
                         Image(
@@ -178,11 +251,27 @@ fun ThumbStripContent(
     }
 }
 
-/** The loaded picture nearest [t]: the coarser strip drawn until the new one arrives. */
+/** The file a strip's pictures come from; null for a card, which has none. */
+private fun MainClip.stripMedia(): MediaRef? =
+    when (this) {
+        is MediaClip -> media
+        is IntroClip -> media
+        is EndingClip -> media
+        else -> null
+    }
+
+/**
+ * The loaded picture nearest [t], from the part of the file shown when there is one there: the picture drawn
+ * until the cell's own arrives (a coarser zoom's, or one a trim has just cut off).
+ */
 private fun nearest(
     loaded: Map<Long, Bitmap>,
     t: Long,
-): Bitmap? = loaded.minByOrNull { kotlin.math.abs(it.key - t) }?.value
+    window: ThumbPlan.Window?,
+): Bitmap? {
+    val inside = window?.let { w -> loaded.filterKeys { it >= w.fromMs && it < w.toMs } }.orEmpty()
+    return (inside.ifEmpty { loaded }).minByOrNull { abs(it.key - t) }?.value
+}
 
 @Composable
 private fun CardThumb(
@@ -210,3 +299,7 @@ private fun CardThumb(
 /** The zoom step and cell count a strip is drawn for ("bucket:cells"): for tests, never read aloud. */
 val ThumbPlanKey = SemanticsPropertyKey<String>("ThumbPlan")
 var SemanticsPropertyReceiver.thumbPlan by ThumbPlanKey
+
+/** How many of a strip's cells are drawn with no picture, so the tile's own colour shows: for tests, never read aloud. */
+val ThumbBlankKey = SemanticsPropertyKey<Int>("ThumbBlank")
+var SemanticsPropertyReceiver.thumbBlank by ThumbBlankKey
