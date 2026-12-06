@@ -13,6 +13,7 @@ import com.itsluminous.clearmovie.render.plan.Source
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -22,12 +23,19 @@ import java.io.File
  * full size, review F8), and held video frames. A few are kept, so stepping
  * back and forth does not decode again ([cacheSize] pictures; the timeline's
  * thumbnail strips keep more, smaller ones). Null when the file can't be read.
+ *
+ * With [keepCancelled] a picture whose caller was cancelled while it was
+ * decoded is kept all the same: the timeline's strips start over each time a
+ * trim moves an item, and ask for the same pictures again
+ * (cm-trim-thumb-delay). The preview's few pictures are kept only for a
+ * caller still waiting, so a quick scrub never pushes out the one on screen.
  */
 class StillLoader(
     private val context: Context,
     private val maxSide: Int = DEFAULT_MAX_SIDE,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     cacheSize: Int = CACHE_SIZE,
+    private val keepCancelled: Boolean = false,
 ) {
     private val cache = LruCache<Key, Bitmap>(cacheSize)
 
@@ -48,7 +56,7 @@ class StillLoader(
             }
         cache.get(key)?.let { return it }
         return withContext(dispatcher) {
-            // Asked for again while an earlier request decoded it (a strip that started over).
+            // An earlier request may have finished decoding it while this one waited for a thread.
             cache.get(key)?.let { return@withContext it }
             val uri = runCatching { resolver.resolve(key.media) }.getOrNull() ?: return@withContext null
             val bitmap =
@@ -59,9 +67,8 @@ class StillLoader(
                 } catch (e: Exception) {
                     null
                 }
-            // Kept here, not after the switch back: a caller cancelled meanwhile (a trim handle still moving)
-            // has the picture decoded for nothing otherwise, and the strip asking again decodes it again.
-            bitmap?.also { cache.put(key, it) }
+            // Kept here, before the switch back, which a cancelled caller never gets past.
+            bitmap?.also { if (keepCancelled || isActive) cache.put(key, it) }
         }
     }
 

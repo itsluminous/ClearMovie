@@ -2699,8 +2699,8 @@ private fun MainRowContent(
             val x = START_PAD_DP + zoom.xOf(start) + if (dragged) drag.dxDp else 0.0
             val w = slot.durationMs / zoom.msPerDp
             val contentIndex = contentBefore[i]
-            // Keyed by the item, so its loaded pictures stay with it when an item before it scrolls out of view or
-            // is trimmed, moved or deleted, rather than passing to whichever item is drawn in its place.
+            // Keyed by the item, so its loaded pictures stay with it, rather than passing to whichever item is drawn
+            // in its place, when an item before it scrolls out of view or is trimmed, moved or deleted.
             key(slot.clip.id) {
                 ClipTile(
                     playing = playheadMs in slot.startMs until slot.endMs,

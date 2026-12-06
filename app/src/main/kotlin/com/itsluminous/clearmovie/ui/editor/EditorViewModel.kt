@@ -382,7 +382,7 @@ class EditorViewModel
         val stills = StillLoader(context)
 
         /** The timeline's thumbnail strips: many small pictures. */
-        private val strips = StillLoader(context, maxSide = STRIP_SIDE, cacheSize = STRIP_CACHE)
+        private val strips = StillLoader(context, maxSide = STRIP_SIDE, cacheSize = STRIP_CACHE, keepCancelled = true)
 
         /**
          * The resolver of the media last loaded, for the waveforms, which wait for the first. Made before any init

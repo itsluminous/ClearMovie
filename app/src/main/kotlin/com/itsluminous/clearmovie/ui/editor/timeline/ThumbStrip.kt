@@ -163,9 +163,9 @@ object ThumbPlan {
  * settings, so a trim, a new length or speed, or the items before it moving
  * never blank the tile (cm-trim-thumb-delay). Each cell keeps a loaded
  * picture close enough to its time ([ThumbPlan.reuse]); one that has none
- * shows the nearest loaded picture until its own arrives, which the strip
- * asks for once the item has held still for [ThumbPlan.SETTLE_MS] (a trim
- * handle moves it on every frame).
+ * shows the nearest loaded picture until its own arrives. After a trim the
+ * strip asks for those once the item has held still for
+ * [ThumbPlan.SETTLE_MS], since a trim handle moves it on every frame.
  */
 @Composable
 fun ThumbStripContent(
@@ -207,35 +207,37 @@ fun ThumbStripContent(
         val window = remember(clip, cells, settled) { ThumbPlan.window(clip, drawnCellDp, settledMsPerDp) }
         val media = clip.stripMedia()
         val loaded = remember(clip.id, media) { mutableStateMapOf<Long, Bitmap>() }
+        // The part of the file the pictures were last asked for (not state: nothing is drawn from it).
+        val askedFor = remember(clip.id, media) { arrayOfNulls<LongRange>(1) }
         // The item as it is when a picture is asked for (its file never changes under this strip).
         val latestClip by rememberUpdatedState(clip)
         LaunchedEffect(clip.id, media, times, window) {
-            // A strip with pictures waits for the item to hold still: a trim handle changes the times on every
-            // frame, and each start over would leave the picture being decoded unused.
-            if (loaded.isNotEmpty()) delay(ThumbPlan.SETTLE_MS)
-            for (t in times.distinct()) {
-                if (ThumbPlan.reuse(t, window, loaded.keys) == null) thumbnail(latestClip, t)?.let { loaded[t] = it }
+            val range = window?.let { it.fromMs until it.toMs }
+            // After a trim the strip waits for the item to hold still: a trim handle changes the times on every
+            // frame, and each start over would leave the picture being decoded unused. A new zoom has waited already.
+            if (askedFor[0] != null && askedFor[0] != range) delay(ThumbPlan.SETTLE_MS)
+            askedFor[0] = range
+            try {
+                for (t in times.distinct()) {
+                    if (ThumbPlan.reuse(t, window, loaded.keys) == null) thumbnail(latestClip, t)?.let { loaded[t] = it }
+                }
+            } finally {
+                // Only the pictures the cells draw now are kept, also when the item changed again before all came
+                // (the loader's own cache holds recent ones).
+                loaded.keys.retainAll(drawnTimes(times, window, loaded.keys).filterNotNull().toSet())
             }
-            // Only the pictures the cells show now are kept (the loader's own cache holds recent ones).
-            val shown = times.mapNotNull { ThumbPlan.reuse(it, window, loaded.keys) }.toSet()
-            loaded.keys.retainAll(shown)
         }
         val plan = "$settled:$cells"
-        val pictures =
-            List(cells) { i ->
-                ThumbPlan.reuse(times[i], window, loaded.keys)?.let { loaded[it] }
-                    ?: nearest(loaded, times[i], window)
-            }
-        val blank = pictures.count { it == null }
+        val drawn = drawnTimes(times, window, loaded.keys)
         Row(
             Modifier.fillMaxSize().semantics {
                 thumbPlan = plan
-                thumbBlank = blank
+                thumbDrawn = drawn
             },
         ) {
             val cellWidth = (widthDp / cells).coerceAtLeast(1.0)
             for (i in 0 until cells) {
-                val bitmap = pictures[i]
+                val bitmap = drawn[i]?.let { loaded[it] }
                 Box(Modifier.width(cellWidth.dp).fillMaxHeight()) {
                     if (bitmap != null) {
                         Image(
@@ -260,17 +262,25 @@ private fun MainClip.stripMedia(): MediaRef? =
         else -> null
     }
 
+/** The file time of the picture each cell draws: its own or a reused one, else the nearest loaded one. */
+private fun drawnTimes(
+    times: List<Long>,
+    window: ThumbPlan.Window?,
+    loaded: Collection<Long>,
+): List<Long?> = times.map { t -> ThumbPlan.reuse(t, window, loaded) ?: nearestTime(loaded, t, window) }
+
 /**
- * The loaded picture nearest [t], from the part of the file shown when there is one there: the picture drawn
- * until the cell's own arrives (a coarser zoom's, or one a trim has just cut off).
+ * The time of the loaded picture nearest [t], from the part of the file shown when there is one there: the
+ * picture drawn until the cell's own arrives (a coarser zoom's, or, when none is inside, one a trim has just cut
+ * off, which is still the closest likeness of that part).
  */
-private fun nearest(
-    loaded: Map<Long, Bitmap>,
+private fun nearestTime(
+    loaded: Collection<Long>,
     t: Long,
     window: ThumbPlan.Window?,
-): Bitmap? {
-    val inside = window?.let { w -> loaded.filterKeys { it >= w.fromMs && it < w.toMs } }.orEmpty()
-    return (inside.ifEmpty { loaded }).minByOrNull { abs(it.key - t) }?.value
+): Long? {
+    val inside = window?.let { w -> loaded.filter { it >= w.fromMs && it < w.toMs } }.orEmpty()
+    return inside.ifEmpty { loaded }.minByOrNull { abs(it - t) }
 }
 
 @Composable
@@ -300,6 +310,9 @@ private fun CardThumb(
 val ThumbPlanKey = SemanticsPropertyKey<String>("ThumbPlan")
 var SemanticsPropertyReceiver.thumbPlan by ThumbPlanKey
 
-/** How many of a strip's cells are drawn with no picture, so the tile's own colour shows: for tests, never read aloud. */
-val ThumbBlankKey = SemanticsPropertyKey<Int>("ThumbBlank")
-var SemanticsPropertyReceiver.thumbBlank by ThumbBlankKey
+/**
+ * The file time of the picture each cell of a strip draws, null where it draws none and the tile's own colour
+ * shows: for tests, never read aloud.
+ */
+val ThumbDrawnKey = SemanticsPropertyKey<List<Long?>>("ThumbDrawn")
+var SemanticsPropertyReceiver.thumbDrawn by ThumbDrawnKey

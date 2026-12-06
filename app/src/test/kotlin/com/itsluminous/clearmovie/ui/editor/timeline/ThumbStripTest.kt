@@ -24,7 +24,8 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * A trimmed item keeps its pictures (cm-trim-thumb-delay): the strip never goes blank (the tile's own blue)
- * while the pictures for its new part are loaded, and asks only for the cells no loaded picture covers.
+ * while the pictures for its new part are loaded, draws only pictures of the part still shown, and asks only for
+ * the cells no loaded picture covers.
  */
 @RunWith(RobolectricTestRunner::class)
 class ThumbStripTest {
@@ -59,11 +60,21 @@ class ThumbStripTest {
         return { clip = it }
     }
 
-    private fun blank(): Int =
+    /** The file time each cell draws, null where it draws nothing. */
+    private fun drawn(): List<Long?> =
         compose
             .onAllNodesWithTag("strip", useUnmergedTree = true)[0]
             .fetchSemanticsNode()
-            .let { node -> (listOf(node) + node.children).firstNotNullOf { it.config.getOrElseNullable(ThumbBlankKey) { null } } }
+            .let { node -> (listOf(node) + node.children).firstNotNullOf { it.config.getOrElseNullable(ThumbDrawnKey) { null } } }
+
+    private fun blank(): Int = drawn().count { it == null }
+
+    /** Lets the strip see the change, then moves the clock past its waits. */
+    private fun settle() {
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(ThumbPlan.SETTLE_MS * 4)
+        compose.waitForIdle()
+    }
 
     @Test
     fun `a trimmed video keeps its pictures while the new ones load`() {
@@ -75,10 +86,11 @@ class ThumbStripTest {
             loader.held = true
             loader.asked.clear()
             set(trimmed)
-            compose.mainClock.advanceTimeBy(ThumbPlan.SETTLE_MS * 4)
-            compose.waitForIdle()
+            settle()
             // Before the fix every cell was blank here: the loaded pictures belonged to the untrimmed item.
             assertWithMessage("cells drawn with no picture after $trimmed").that(blank()).isEqualTo(0)
+            // And every cell draws a picture of the part still shown, never one the trim cut off.
+            for (t in drawn()) assertThat(t).isIn(trimmed.trimStartMs until trimmed.trimEndMs)
             // Every picture asked for is a new one, from the part still shown.
             for ((clip, ms) in loader.asked) {
                 assertThat(ms).isNotIn(first)
@@ -96,8 +108,7 @@ class ThumbStripTest {
         loader.asked.clear()
         val trimmed = video.copy(trimStartMs = 2_300)
         set(trimmed)
-        compose.mainClock.advanceTimeBy(ThumbPlan.SETTLE_MS * 4)
-        compose.waitForIdle()
+        settle()
         // A 2.3 s trim of a 30 s video moves every cell's time; at most a cell or two show a part not loaded yet.
         assertWithMessage("asked ${loader.asked.map { it.second }} of $before").that(loader.asked.size).isAtMost(2)
         assertThat(blank()).isEqualTo(0)
@@ -110,8 +121,7 @@ class ThumbStripTest {
         loader.asked.clear()
         // The items before it got longer: only its start on the timeline changes.
         set(video.copy(startMs = 5_000))
-        compose.mainClock.advanceTimeBy(ThumbPlan.SETTLE_MS * 4)
-        compose.waitForIdle()
+        settle()
         assertThat(loader.asked).isEmpty()
         assertThat(blank()).isEqualTo(0)
     }
@@ -120,13 +130,18 @@ class ThumbStripTest {
     fun `a replaced file gets its own pictures`() {
         val loader = Loader()
         val set = show(loader)
+        loader.held = true
         loader.asked.clear()
         val replaced = video.copy(media = Fixtures.media("other"))
         set(replaced)
-        compose.mainClock.advanceTimeBy(ThumbPlan.SETTLE_MS * 4)
-        compose.waitForIdle()
-        // Never the old file's pictures: everything is asked for again, from the new file.
+        settle()
+        // Never the old file's pictures, even while the new file's load: everything is asked for again, from it.
+        assertThat(blank()).isEqualTo(drawn().size)
         assertThat(loader.asked).isNotEmpty()
         assertThat(loader.asked.map { it.first }.toSet()).containsExactly(replaced)
+        loader.held = false
+        set(replaced.copy(trimStartMs = 1))
+        settle()
+        assertThat(blank()).isEqualTo(0)
     }
 }
