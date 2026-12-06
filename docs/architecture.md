@@ -544,9 +544,10 @@ screen stays on while it shows over another app, from the moment it appears
 until the session ends and it is removed. So that a session nobody records
 in does not hold the screen and the share forever, `endWhenIdle` ends it
 once the button has waited 5 minutes at Record (`Ready`). The wait starts
-again after each clip, and there is none while it records or saves. Without "Display over other apps"
-there is no button, and the phone's screen timeout applies (and turning the
-screen off ends the session). The export runs on in the background as before.
+again after each clip, and there is none while it records or saves. Without
+"Display over other apps" there is no button, and the phone's screen timeout
+applies (and turning the screen off ends the session). The export runs on in
+the background as before.
 
 The gallery name comes from the project's name (`ExportFileName`): path and
 reserved characters become spaces, invisible and direction-changing

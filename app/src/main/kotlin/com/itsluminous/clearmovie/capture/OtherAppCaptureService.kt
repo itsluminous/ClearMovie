@@ -218,8 +218,8 @@ class OtherAppCaptureService : Service() {
                 scope.launch {
                     endWhenIdle(recorder.state) {
                         Log.i(TAG, "No recording for ${IDLE_END_MS / 60_000} minutes: the session ends")
-                        Toast.makeText(context, R.string.other_app_idle_ended, Toast.LENGTH_LONG).show()
                         recorder.end()
+                        runCatching { Toast.makeText(context, R.string.other_app_idle_ended, Toast.LENGTH_LONG).show() }
                     }
                 }
         }

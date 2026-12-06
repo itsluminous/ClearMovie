@@ -186,7 +186,7 @@ What ClearMovie on `main` does:
   When notifications are allowed, the notification has Record, Stop and End as well. Each
   clip goes on a voice row at the playhead, one after another, and coming back to ClearMovie
   or turning the screen off ends the session. While the Record button shows, the screen does
-  not turn off by itself. When nothing is recorded for 5 minutes, the session ends by itself.
+  not turn off by itself, and if nothing is recorded for 5 minutes, the session ends by itself.
   Android lets no app record the Gemini app's own speech, calls or some apps' sound, and
   ClearMovie says so when a clip hears nothing.
 - **Change voice, only if you want it** - Settings > Voice > Change voice. Off, every
@@ -355,13 +355,12 @@ What has shipped, and what is still to come:
   never the picture. While it records, it hears every app that plays sound and allows it, not
   only the one on the screen. Android shows that the screen is shared for as long as the
   session lasts. While the small Record button shows, the phone does not turn its screen off or
-  lock by itself, so end the session when you are done. If nothing is recorded for 5 minutes, it
-  ends by itself. The clips stay inside the app and never
-  leave the phone. For this, ClearMovie
-  has two more permissions. One keeps the session running, with its notification, while
-  ClearMovie is in the background. The other, Display over other apps, shows the small Record
-  button. While ClearMovie's notifications are on, you can skip it and use the notification
-  instead.
+  lock by itself until nothing has been recorded for 5 minutes, and then the session ends. So
+  end the session when you are done. The clips stay inside the app and never leave the phone.
+  For this, ClearMovie has two more permissions. One keeps the session running, with its
+  notification, while ClearMovie is in the background. The other, Display over other apps,
+  shows the small Record button. While ClearMovie's notifications are on, you can skip it and
+  use the notification instead.
 - **No proprietary dependencies.** It is built on AndroidX and Jetpack Media3, with no Firebase or Play Services.
   Gemini voices use Google's web API directly, with no Google library in the app.
   The voice pack uses open-source engines: Vosk finds spoken words, and Kokoro (run by

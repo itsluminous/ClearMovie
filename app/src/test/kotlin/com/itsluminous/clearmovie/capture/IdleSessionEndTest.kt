@@ -39,6 +39,7 @@ class IdleSessionEndTest {
             assertThat(ends()).isEqualTo(1)
             // Ended, it never ends it again, whatever the state does afterwards.
             state.value = OtherAppState.Off
+            runCurrent()
             state.value = ready
             advanceTimeBy(20 * minute)
             assertThat(ends()).isEqualTo(1)
