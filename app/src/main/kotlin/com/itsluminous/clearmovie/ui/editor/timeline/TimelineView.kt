@@ -313,6 +313,9 @@ private const val CARD_TEXT_SPOKEN = 60
  */
 private const val START_PAD_DP = TimelineGeometry.START_ROOM_DP
 
+/** How far right of its tick a ruler label starts. */
+private const val LABEL_INSET_DP = 3.0
+
 /** The room after the video's end, under the rows' own floating "+" (TimelineGeometry.endPlusX). */
 private const val END_PAD_DP = TimelineGeometry.END_ROOM_DP
 
@@ -615,6 +618,19 @@ fun TimelineView(
             ),
         )
 
+        // Scrolled out of view, the playhead has an arrow at that edge of the ruler (cm-playhead-offscreen-hint).
+        // Never while the view follows it (playing): the view brings it back by the next frame, so no arrow
+        // flickers at a page turn.
+        val hintSide =
+            TimelineZoom.playheadSide(
+                z,
+                playheadMs.toDouble(),
+                spanWidth,
+                START_PAD_DP,
+                END_PAD_DP,
+                following = playing && !touching && !followPaused,
+            )
+
         Column(Modifier.fillMaxWidth()) {
             Box(
                 Modifier
@@ -646,7 +662,7 @@ fun TimelineView(
                     },
             ) {
                 Column(Modifier.fillMaxWidth()) {
-                    Ruler(z, totalMs, playheadMs, playing, metrics, spanWidth, latestActions)
+                    Ruler(z, totalMs, playheadMs, playing, metrics, spanWidth, latestActions, hintSide)
                     // Scrolled by the pointer handler above (a vertical swipe), so a scroll never fights a trim, a drag
                     // or a pinch; TalkBack scrolls it through these semantics.
                     Column(
@@ -749,6 +765,7 @@ fun TimelineView(
                     }
                 }
                 Playhead(z, playheadMs, metrics)
+                PlayheadHint(hintSide, metrics)
                 // The "+" points over everything, the playhead line included, on every row. They fade out
                 // while anything is dragged (a trim included) and come back at the new edges on release.
                 // The layer reaches above the rows for a "+" lifted to MAIN's top edge over a transition marker.
@@ -1971,6 +1988,8 @@ private fun Ruler(
     metrics: RowMetrics,
     spanWidth: Double,
     actions: TimelineActions,
+    /** The side the playhead's arrow is on, if it shows: the labels it would cover give way to it. */
+    hint: PlayheadSide?,
 ) {
     // While playing, TalkBack is not told the time every frame: it hears the time play started from.
     var spokenMs by remember { mutableStateOf(playheadMs) }
@@ -2002,32 +2021,52 @@ private fun Ruler(
     ) {
         Spacer(Modifier.width(metrics.headerDp.dp))
         Box(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
+            val firstTick = (zoom.scrollMs.coerceAtLeast(0.0) / tick).toLong() * tick
+            val end = zoom.timeAt(spanWidth + END_PAD_DP)
+            val style = MaterialTheme.typography.labelSmall
+            val measurer = rememberTextMeasurer()
+            val local = LocalDensity.current
+            // Each label's width (dp), measured once per text at this style and text size, not on every frame.
+            val widths = remember(style, local) { HashMap<String, Double>() }
+            // The labels at each tick, as text so they scale with the font. A label the playhead's arrow would
+            // cover is left out whole, with its tick (cm-playhead-offscreen-hint).
+            val labels = mutableListOf<Pair<Double, String>>()
+            val covered = mutableSetOf<Long>()
+            var t = firstTick
+            while (t <= minOf(end, totalMs.toDouble())) {
+                val x = START_PAD_DP + zoom.xOf(t.toDouble())
+                val text = durationText(t * 1000)
+                val hidden =
+                    hint != null &&
+                        PlayheadHintPlace.hidesLabel(
+                            hint,
+                            x + LABEL_INSET_DP,
+                            widths.getOrPut(text) { measurer.measure(text, style).size.width / local.density.toDouble() },
+                            START_PAD_DP + spanWidth + END_PAD_DP,
+                        )
+                if (hidden) covered += t else labels += x to text
+                t += tick
+            }
             Canvas(Modifier.fillMaxSize()) {
                 val pad = START_PAD_DP.dp.toPx()
                 drawLine(line, Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f), 1.dp.toPx())
-                val firstTick = (zoom.scrollMs.coerceAtLeast(0.0) / tick).toLong() * tick
-                var t = firstTick
-                val end = zoom.timeAt(spanWidth + END_PAD_DP)
-                while (t <= minOf(end, totalMs.toDouble() + tick)) {
-                    val x = pad + (zoom.xOf(t.toDouble()) * density).toFloat()
-                    drawLine(color, Offset(x, size.height * 0.55f), Offset(x, size.height), 1.dp.toPx())
-                    t += tick
+                var mark = firstTick
+                while (mark <= minOf(end, totalMs.toDouble() + tick)) {
+                    if (mark !in covered) {
+                        val x = pad + (zoom.xOf(mark.toDouble()) * density).toFloat()
+                        drawLine(color, Offset(x, size.height * 0.55f), Offset(x, size.height), 1.dp.toPx())
+                    }
+                    mark += tick
                 }
             }
-            // Labels at each tick, as text so they scale with the font.
-            val firstTick = (zoom.scrollMs.coerceAtLeast(0.0) / tick).toLong() * tick
-            var t = firstTick
-            val end = zoom.timeAt(spanWidth + END_PAD_DP)
-            while (t <= minOf(end, totalMs.toDouble())) {
-                val x = START_PAD_DP + zoom.xOf(t.toDouble())
+            for ((x, text) in labels) {
                 Text(
-                    durationText(t * 1000),
-                    style = MaterialTheme.typography.labelSmall,
+                    text,
+                    style = style,
                     color = color,
                     maxLines = 1,
-                    modifier = Modifier.offset(x = (x + 3).dp, y = 0.dp),
+                    modifier = Modifier.offset(x = (x + LABEL_INSET_DP).dp, y = 0.dp),
                 )
-                t += tick
             }
         }
     }

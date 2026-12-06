@@ -254,4 +254,65 @@ class TimelineZoomTest {
         assertThat(laid.fitAll).isTrue()
         assertThat(laid.scrollMs).isEqualTo(0.0)
     }
+
+    /** At 50 ms a dp from 10 s, 300 dp across: the time span shows 10 s to 25 s, with 6 dp before it and 28 dp after. */
+    private val scrolled = ZoomState(msPerDp = 50.0, scrollMs = 10_000.0, fitAll = false)
+
+    private fun side(
+        playheadMs: Double,
+        state: ZoomState = scrolled,
+        following: Boolean = false,
+    ) = TimelineZoom.playheadSide(state, playheadMs, width, startRoomDp = 6.0, endRoomDp = 28.0, following = following)
+
+    @Test
+    fun `the playhead's side is before the view when it is left of it, after when right, and none while it shows`() {
+        // Well left and well right of the view.
+        assertThat(side(0.0)).isEqualTo(PlayheadSide.BEFORE)
+        assertThat(side(50_000.0)).isEqualTo(PlayheadSide.AFTER)
+        // In the time span, and at both of its ends.
+        assertThat(side(17_000.0)).isNull()
+        assertThat(side(10_000.0)).isNull()
+        assertThat(side(25_000.0)).isNull()
+    }
+
+    @Test
+    fun `the playhead still shows in the room beside the row icons and under the rows' own plus, and not one dp past it`() {
+        // 6 dp before the span (300 ms) is the room beside the row icons: the line is drawn there, whole.
+        assertThat(side(10_000.0 - 6 * 50)).isNull()
+        assertThat(side(10_000.0 - 7 * 50)).isEqualTo(PlayheadSide.BEFORE)
+        // 28 dp after it (1.4 s) is the room under the rows' own "+": the line shows there too, on the ruler.
+        assertThat(side(25_000.0 + 28 * 50)).isNull()
+        assertThat(side(25_000.0 + 29 * 50)).isEqualTo(PlayheadSide.AFTER)
+    }
+
+    @Test
+    fun `no side while the view follows the playhead, which brings it back by the next frame`() {
+        // Playing, the page turns when the playhead nears the right edge: the frame before it does is never an arrow.
+        assertThat(side(50_000.0, following = true)).isNull()
+        assertThat(side(0.0, following = true)).isNull()
+        // The view it turns to shows the playhead, so there is no arrow after it either.
+        val turned = TimelineZoom.reveal(scrolled, 50_000.0, total, width)
+        assertThat(side(50_000.0, turned)).isNull()
+    }
+
+    @Test
+    fun `fit all always shows the playhead, at every zoom it shows once revealed, and a view past the start counts it`() {
+        val fit = TimelineZoom.fitAll(total, width)
+        for (t in listOf(0.0, 1.0, 30_000.0, total.toDouble())) assertThat(side(t, fit)).isNull()
+        // From fit all to the closest zoom, the playhead at the video's end and start: off one side, then shown once revealed.
+        var z = fit
+        repeat(12) {
+            z = TimelineZoom.zoomAround(z, 1.5, 0.0, total, width)
+            assertThat(side(total.toDouble(), z)).isAnyOf(PlayheadSide.AFTER, null)
+            assertThat(side(total.toDouble(), TimelineZoom.reveal(z, total.toDouble(), total, width))).isNull()
+            val atEnd = z.copy(scrollMs = TimelineZoom.maxScrollMs(z.msPerDp, total, width))
+            assertThat(side(0.0, atEnd)).isAnyOf(PlayheadSide.BEFORE, null)
+            assertThat(side(0.0, TimelineZoom.reveal(atEnd, 0.0, total, width))).isNull()
+        }
+        assertThat(side(total.toDouble(), z)).isEqualTo(PlayheadSide.AFTER)
+        // A view moved past the video's start for a selected first item's "+": 0:00 is in view, so no arrow.
+        val pastStart = TimelineZoom.nudgePastEnds(z, -40.0, 48.0, total, width)
+        assertThat(pastStart.scrollMs).isLessThan(0.0)
+        assertThat(side(0.0, pastStart)).isNull()
+    }
 }

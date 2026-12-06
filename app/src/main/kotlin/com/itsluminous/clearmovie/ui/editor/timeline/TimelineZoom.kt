@@ -28,6 +28,13 @@ data class ZoomState(
 }
 
 /**
+ * Which way the playhead is from the view, when it is scrolled out of it
+ * (cm-playhead-offscreen-hint): [BEFORE] is earlier in the video (the left
+ * edge; the start edge in a right-to-left layout), [AFTER] later.
+ */
+enum class PlayheadSide { BEFORE, AFTER }
+
+/**
  * Zoom maths, pure so it is tested on the JVM. Widths are of the time span
  * only (the row headers and edge padding are left out by the caller).
  *
@@ -267,6 +274,29 @@ object TimelineZoom {
         val fitted = scale >= fitAllMsPerDp(totalMs, widthDp) * (1 - EPSILON)
         if (fitted) return fitAll(totalMs, widthDp)
         return ZoomState(scale, state.scrollMs.coerceIn(0.0, maxScrollMs(scale, totalMs, widthDp)), fitAll = false)
+    }
+
+    /**
+     * Which side of the view the playhead is on when it is out of it, or null while it shows (or while [following]:
+     * playing, the view follows it, and a hint drawn for the one frame before the view turns its page would flicker).
+     * The playhead shows while its line is anywhere from [startRoomDp] before the time span's left (the room beside the
+     * row icons) to [endRoomDp] after its right (the room under the rows' own "+"), the box it is drawn in.
+     */
+    fun playheadSide(
+        state: ZoomState,
+        playheadMs: Double,
+        widthDp: Double,
+        startRoomDp: Double,
+        endRoomDp: Double,
+        following: Boolean = false,
+    ): PlayheadSide? {
+        if (following) return null
+        val x = state.xOf(playheadMs)
+        return when {
+            x < -startRoomDp - EPSILON -> PlayheadSide.BEFORE
+            x > widthDp + endRoomDp + EPSILON -> PlayheadSide.AFTER
+            else -> null
+        }
     }
 
     /** Ruler label spacing for [msPerDp]: labels at least [MIN_TICK_DP] apart, times the font scale. */
