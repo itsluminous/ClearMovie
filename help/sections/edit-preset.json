@@ -6,9 +6,9 @@
     "hi-Latn": "Preset badaliye"
   },
   "summary": {
-    "en": "Change a preset's name, the style its new captions start with, and how new photos and videos start in its videos.",
-    "hi": "प्रीसेट का नाम बदलिए, नए कैप्शन किस स्टाइल से शुरू हों, और उसके वीडियो में नई फ़ोटो और वीडियो कैसे शुरू हों।",
-    "hi-Latn": "Preset ka naam badaliye, naye captions kis style se shuru hon, aur uske videos me nayi photos aur videos kaise shuru hon."
+    "en": "Change a preset's name, the words and style its new captions start with, and how new photos and videos start in its videos.",
+    "hi": "प्रीसेट का नाम बदलिए, नए कैप्शन किन शब्दों और किस स्टाइल से शुरू हों, और उसके वीडियो में नई फ़ोटो और वीडियो कैसे शुरू हों।",
+    "hi-Latn": "Preset ka naam badaliye, naye captions kin shabdon aur kis style se shuru hon, aur uske videos me nayi photos aur videos kaise shuru hon."
   },
   "keywords": {
     "en": "edit preset change name caption style font colour fill fit animation transition files",
@@ -46,9 +46,9 @@
             "hi-Latn": "[[preset_caption_title]] ke neeche [[preset_caption_change]] dabaiye."
           },
           "result": {
-            "en": "A picture of the frame with a caption on it, and the tabs [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] and [[action_animation]].",
-            "hi": "फ़्रेम की तस्वीर, उस पर एक कैप्शन, और टैब [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] और [[action_animation]]।",
-            "hi-Latn": "Frame ki tasveer, us par ek caption, aur tabs [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] aur [[action_animation]]."
+            "en": "A picture of the frame with a caption on it, and the tabs [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] and [[action_animation]]. When the preset has no words, the caption shows as pale letters.",
+            "hi": "फ़्रेम की तस्वीर, उस पर एक कैप्शन, और टैब [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] और [[action_animation]]। प्रीसेट के अपने शब्द न हों, तो कैप्शन हल्के अक्षरों में दिखता है।",
+            "hi-Latn": "Frame ki tasveer, us par ek caption, aur tabs [[caption_tab_words]], [[caption_tab_place]], [[caption_tab_size]], [[caption_tab_font]], [[caption_tab_colour]] aur [[action_animation]]. Preset ke apne shabd na hon, toh caption halke aksharon me dikhta hai."
           },
           "image": "edit-preset-top"
         },
@@ -100,6 +100,14 @@
           "image": "edit-preset-end"
         }
       ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "In [[caption_tab_words]], type the words each new caption starts with. Leave it empty, and new captions start with no words, ready for yours.",
+        "hi": "[[caption_tab_words]] में वे शब्द लिखिए जिनसे हर नया कैप्शन शुरू हो। इसे खाली छोड़ें, तो नए कैप्शन बिना शब्दों के शुरू होंगे, आपके शब्दों के लिए तैयार।",
+        "hi-Latn": "[[caption_tab_words]] me woh shabd likhiye jinse har naya caption shuru ho. Ise khaali chhodein, toh naye caption bina shabdon ke shuru honge, aapke shabdon ke liye taiyaar."
+      }
     },
     {
       "type": "note",

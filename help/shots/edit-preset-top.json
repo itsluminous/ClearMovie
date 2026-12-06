@@ -2,9 +2,9 @@
   "source": "mp-preset-edit",
   "display": "screen",
   "alt": {
-    "en": "[[preset_edit]]: the name, then [[preset_caption_title]] with a picture of the frame and a caption on it. [[preset_caption_change]] is ringed, with the number 3.",
-    "hi": "[[preset_edit]]: नाम, फिर [[preset_caption_title]], फ़्रेम की तस्वीर और उस पर एक कैप्शन के साथ। [[preset_caption_change]] पर घेरा है, साथ में नंबर 3।",
-    "hi-Latn": "[[preset_edit]]: naam, phir [[preset_caption_title]], frame ki tasveer aur us par ek caption ke saath. [[preset_caption_change]] par ghera hai, saath me number 3."
+    "en": "[[preset_edit]]: the name, then [[preset_caption_title]] with a picture of the frame and a caption's pale letters on it. [[preset_caption_change]] is ringed, with the number 3.",
+    "hi": "[[preset_edit]]: नाम, फिर [[preset_caption_title]], फ़्रेम की तस्वीर और उस पर कैप्शन के हल्के अक्षरों के साथ। [[preset_caption_change]] पर घेरा है, साथ में नंबर 3।",
+    "hi-Latn": "[[preset_edit]]: naam, phir [[preset_caption_title]], frame ki tasveer aur us par caption ke halke aksharon ke saath. [[preset_caption_change]] par ghera hai, saath me number 3."
   },
   "marks": [
     {
@@ -16,9 +16,9 @@
     }
   ],
   "takenFrom": {
-    "commit": "80a83a714a69532f884b144451b84f3b24c55003",
+    "commit": "b4177e428469d042d045c7ad36bdc1330e6bb0f3",
     "main": "2d37ff5202be92d8da6a04814a774b96ce3d312a",
-    "taken": "2026-12-06T14:22Z",
+    "taken": "2026-12-06T15:19Z",
     "inputs": "77fd44f3fd613351"
   }
 }

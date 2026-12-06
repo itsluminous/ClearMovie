@@ -2,13 +2,12 @@
   "source": "captions-words",
   "display": "screen",
   "alt": {
-    "en": "The box [[caption_title]] at the bottom, with the words typed in [[caption_text_hint]], ringed with the number 3. The big picture shows the words over the photo.",
-    "hi": "नीचे डिब्बा [[caption_title]], [[caption_text_hint]] में लिखे शब्दों के साथ, उस पर घेरा और नंबर 3। बड़ी तस्वीर पर फ़ोटो के ऊपर शब्द दिख रहे हैं।",
-    "hi-Latn": "Neeche dabba [[caption_title]], [[caption_text_hint]] me likhe shabdon ke saath, us par ghera aur number 3. Badi tasveer par photo ke upar shabd dikh rahe hain."
+    "en": "The box [[caption_title]] at the bottom, with the words typed in [[caption_text_hint]], which is ringed. The big picture shows the words over the photo.",
+    "hi": "नीचे डिब्बा [[caption_title]], [[caption_text_hint]] में लिखे शब्दों के साथ, उस पर घेरा है। बड़ी तस्वीर पर फ़ोटो के ऊपर शब्द दिख रहे हैं।",
+    "hi-Latn": "Neeche dabba [[caption_title]], [[caption_text_hint]] me likhe shabdon ke saath, us par ghera hai. Badi tasveer par photo ke upar shabd dikh rahe hain."
   },
   "marks": [
     {
-      "n": 3,
       "target": {
         "string": "caption_text_hint"
       },
@@ -16,9 +15,9 @@
     }
   ],
   "takenFrom": {
-    "commit": "a49666206d8ac881d33cf46eb14197a988bf358e",
-    "main": "66fa389ddca98f6e1cf1b21a6efd3a3d16d6f94f",
-    "taken": "2026-12-04T02:01Z",
-    "inputs": "c871440b02840a1a"
+    "commit": "b4177e428469d042d045c7ad36bdc1330e6bb0f3",
+    "main": "2d37ff5202be92d8da6a04814a774b96ce3d312a",
+    "taken": "2026-12-06T15:19Z",
+    "inputs": "20837192c7999dfe"
   }
 }

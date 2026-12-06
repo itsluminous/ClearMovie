@@ -38,9 +38,9 @@
             "hi-Latn": "Neeche [[action_add_caption]] dabaiye."
           },
           "result": {
-            "en": "A box opens: [[caption_title]]. Pale sample letters on the big picture show where your words will go.",
-            "hi": "एक डिब्बा खुलेगा: [[caption_title]]। बड़ी तस्वीर पर, जहाँ आपके शब्द आएँगे, वहाँ हल्के अक्षर दिखते हैं।",
-            "hi-Latn": "Ek dabba khulega: [[caption_title]]. Badi tasveer par, jahan aapke shabd aayenge, wahan halke akshar dikhte hain."
+            "en": "A box opens: [[caption_title]]. Pale letters on the big picture show where your words will go. If your preset has words of its own, those show there instead.",
+            "hi": "एक डिब्बा खुलेगा: [[caption_title]]। बड़ी तस्वीर पर, जहाँ आपके शब्द आएँगे, वहाँ हल्के अक्षर दिखते हैं। अगर आपके प्रीसेट के अपने शब्द हैं, तो वहाँ वही दिखेंगे।",
+            "hi-Latn": "Ek dabba khulega: [[caption_title]]. Badi tasveer par, jahan aapke shabd aayenge, wahan halke akshar dikhte hain. Agar aapke preset ke apne shabd hain, toh wahan wahi dikhenge."
           },
           "image": "add-caption-button"
         },
@@ -54,8 +54,14 @@
             "en": "The keyboard opens.",
             "hi": "कीबोर्ड खुलेगा।",
             "hi-Latn": "Keyboard khulega."
-          },
-          "image": "add-caption-words"
+          }
+        },
+        {
+          "text": {
+            "en": "If there are words in the box already, take them out with the keyboard's delete key.",
+            "hi": "अगर डिब्बे में पहले से शब्द हैं, तो उन्हें कीबोर्ड की मिटाने वाली कुंजी से मिटाइए।",
+            "hi-Latn": "Agar dabbe me pehle se shabd hain, toh unhe keyboard ki mitane wali key se mitaiye."
+          }
         },
         {
           "text": {
@@ -67,7 +73,8 @@
             "en": "The big picture shows your words as you type.",
             "hi": "आप जैसे-जैसे लिखेंगे, बड़ी तस्वीर पर आपके शब्द दिखते जाएँगे।",
             "hi-Latn": "Aap jaise-jaise likhenge, badi tasveer par aapke shabd dikhte jaayenge."
-          }
+          },
+          "image": "add-caption-words"
         },
         {
           "text": {
@@ -82,14 +89,6 @@
           }
         }
       ]
-    },
-    {
-      "type": "note",
-      "text": {
-        "en": "A preset can give new words a start of its own. Then those words are in [[caption_text_hint]] already: take them out with the keyboard's delete key, then type yours.",
-        "hi": "कोई प्रीसेट नए शब्दों के लिए अपने शब्द दे सकता है। तब वे शब्द [[caption_text_hint]] में पहले से होंगे: उन्हें कीबोर्ड की मिटाने वाली कुंजी से मिटाइए, फिर अपने शब्द लिखिए।",
-        "hi-Latn": "Koi preset naye shabdon ke liye apne shabd de sakta hai. Tab woh shabd [[caption_text_hint]] me pehle se honge: unhe keyboard ki mitane wali key se mitaiye, phir apne shabd likhiye."
-      }
     },
     {
       "type": "note",
