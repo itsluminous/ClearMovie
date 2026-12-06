@@ -96,7 +96,7 @@ class PresetParserTest {
     fun `the bundled preset contains no personal text`() {
         val p = ok(bundled).preset
         // Its name is a string resource, present in all three languages; it has no literal name, and no caption
-        // words: a new caption starts with the app's own (CaptionWords.DEFAULT).
+        // words: a new caption starts empty.
         assertThat(p.displayName).isNull()
         assertThat(p.defaultText).isNull()
         assertThat(p.displayNameRes).isEqualTo("preset_event_frame_name")

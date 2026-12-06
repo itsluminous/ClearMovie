@@ -25,7 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.DpSize
@@ -36,7 +36,6 @@ import com.google.common.truth.Truth.assertWithMessage
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.domain.model.AudioClip
 import com.itsluminous.clearmovie.domain.model.AudioRole
-import com.itsluminous.clearmovie.domain.model.CaptionWords
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.Fixtures
 import com.itsluminous.clearmovie.domain.model.OverlayClip
@@ -381,8 +380,8 @@ class TracksScreenTest {
             compose.waitForIdle()
             assertThat(h.state!!.panel).isEqualTo(OpenPanel(Panel.INSERT, anchor, side))
             compose.onNodeWithTag(insertOptionTag("text")).performClick()
-            // A new caption starts with the app's own words; the user's replace them.
-            compose.onNodeWithTag(TEXT_FIELD_TAG).performTextReplacement(words)
+            // A new caption starts empty (the preset sets no words); the user types theirs.
+            compose.onNodeWithTag(TEXT_FIELD_TAG).performTextInput(words)
             compose.onNodeWithTag(PANEL_DONE_TAG).performClick()
             compose.waitForIdle()
             return h.project.tracks
@@ -674,14 +673,14 @@ class TracksScreenTest {
         assertThat(h.state!!.panel).isEqualTo(OpenPanel(Panel.INSERT, trackId = row, atMs = 4000))
         compose.onNodeWithTag(insertOptionTag("text")).performClick()
         compose.waitForIdle()
-        // The preset sets no words of its own: the new caption starts with the app's.
+        // The preset sets no words of its own: the new caption starts empty (cm-caption-blank-default).
         assertThat(
             h.project
                 .track(row)!!
                 .clips
                 .map { (it as TextClip).text },
-        ).containsExactly(CaptionWords.DEFAULT)
-        compose.onNodeWithTag(TEXT_FIELD_TAG).performTextReplacement("here")
+        ).containsExactly("")
+        compose.onNodeWithTag(TEXT_FIELD_TAG).performTextInput("here")
         compose.onNodeWithTag(PANEL_DONE_TAG).performClick()
         compose.waitForIdle()
         val made =

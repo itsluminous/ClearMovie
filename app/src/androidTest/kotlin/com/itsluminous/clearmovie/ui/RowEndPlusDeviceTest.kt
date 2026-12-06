@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
@@ -46,6 +47,7 @@ import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.export.ExportHarness
 import com.itsluminous.clearmovie.ui.editor.PANEL_DONE_TAG
+import com.itsluminous.clearmovie.ui.editor.TEXT_FIELD_TAG
 import com.itsluminous.clearmovie.ui.editor.UNDO_TAG
 import com.itsluminous.clearmovie.ui.editor.insertOptionTag
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_PLAYHEAD_TAG
@@ -158,6 +160,8 @@ class RowEndPlusDeviceTest {
             // Through its accessibility action: the row may be scrolled below the rows' view on a small screen.
             read { node(rowEndPlusTag(names.value)).performSemanticsAction(SemanticsActions.OnClick) }
             read { node(insertOptionTag("text")).performClick() }
+            // A new caption starts empty (cm-caption-blank-default), and an empty one goes when its editor closes.
+            read { node(TEXT_FIELD_TAG).performTextInput("Hello") }
             read { node(PANEL_DONE_TAG).performClick() }
             val atCursor = hasAnyAncestor(hasTestTag(rowTag(names.value))) and hasContentDescription("from 0:00 to 0:03", substring = true)
             compose.waitUntil(TIMEOUT_MS) {

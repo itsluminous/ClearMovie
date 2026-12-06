@@ -38,9 +38,9 @@
             "hi-Latn": "Neeche [[action_add_caption]] dabaiye."
           },
           "result": {
-            "en": "A box opens: [[caption_title]]. Some words are already on the big picture, to start from.",
-            "hi": "एक डिब्बा खुलेगा: [[caption_title]]। शुरुआत के लिए बड़ी तस्वीर पर पहले से कुछ शब्द होंगे।",
-            "hi-Latn": "Ek dabba khulega: [[caption_title]]. Shuruaat ke liye badi tasveer par pehle se kuch shabd honge."
+            "en": "A box opens: [[caption_title]]. Pale sample letters on the big picture show where your words will go.",
+            "hi": "एक डिब्बा खुलेगा: [[caption_title]]। बड़ी तस्वीर पर हल्के अक्षर दिखाते हैं कि आपके शब्द कहाँ आएँगे।",
+            "hi-Latn": "Ek dabba khulega: [[caption_title]]. Badi tasveer par halke akshar dikhate hain ki aapke shabd kahan aayenge."
           },
           "image": "add-caption-button"
         },
@@ -56,13 +56,6 @@
             "hi-Latn": "Keyboard khulega."
           },
           "image": "add-caption-words"
-        },
-        {
-          "text": {
-            "en": "Take out the words that are there, with the keyboard's delete key.",
-            "hi": "जो शब्द पहले से हैं, उन्हें कीबोर्ड की मिटाने वाली कुंजी से मिटाइए।",
-            "hi-Latn": "Jo shabd pehle se hain, unhe keyboard ki mitane wali key se mitaiye."
-          }
         },
         {
           "text": {
@@ -89,6 +82,14 @@
           }
         }
       ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A preset can give new words a start of its own. Then those words are in [[caption_text_hint]] already: take them out with the keyboard's delete key, then type yours.",
+        "hi": "कोई प्रीसेट नए शब्दों के लिए अपने शब्द दे सकता है। तब वे शब्द [[caption_text_hint]] में पहले से होंगे: उन्हें कीबोर्ड की मिटाने वाली कुंजी से मिटाइए, फिर अपने शब्द लिखिए।",
+        "hi-Latn": "Koi preset naye shabdon ke liye apne shabd de sakta hai. Tab woh shabd [[caption_text_hint]] me pehle se honge: unhe keyboard ki mitane wali key se mitaiye, phir apne shabd likhiye."
+      }
     },
     {
       "type": "note",

@@ -374,6 +374,26 @@ class RenderPlanBuilderTest {
     }
 
     @Test
+    fun `an empty caption, as a new one starts without preset words, is valid and draws nothing`() {
+        val ids = SequentialIds("c")
+        val project =
+            Fixtures
+                .blankWith(photo("a", 6000), ids = ids)
+                .addTimedClip(TextClip(ClipId("t1"), 1000, 2000, ""), ids = ids)
+                .addTimedClip(TextClip(ClipId("t2"), 4000, 1000, " \n "), ids = ids)
+        assertThat(project.isValid).isTrue()
+        val plan = RenderPlanBuilder().build(project)
+        plan.assertGapFree()
+        // No caption picture, so no empty box or band is drawn either.
+        val captions =
+            plan.visual
+                .flatMap { it.segments }
+                .filterIsInstance<VisualSegment.Picture>()
+                .filter { it.source is Source.Caption }
+        assertThat(captions).isEmpty()
+    }
+
+    @Test
     fun `output size is 16 by 9 with an even width`() {
         assertThat(RenderPlanBuilder.evenWidthFor(1080)).isEqualTo(1920)
         assertThat(RenderPlanBuilder.evenWidthFor(720)).isEqualTo(1280)

@@ -67,6 +67,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.asImageBitmap
@@ -92,7 +93,6 @@ import com.itsluminous.clearmovie.domain.model.AnimKind
 import com.itsluminous.clearmovie.domain.model.AnimSlot
 import com.itsluminous.clearmovie.domain.model.CanvasShape
 import com.itsluminous.clearmovie.domain.model.CaptionStyle
-import com.itsluminous.clearmovie.domain.model.CaptionWords
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.EffectDefaults
 import com.itsluminous.clearmovie.domain.model.Fit
@@ -192,7 +192,7 @@ fun PresetEditRoute(
 
 /**
  * The preset's own words for a new caption, in the app's language, as the words field shows them; empty when it
- * has none, and the field's placeholder and the picture then show the app's own ([CaptionWords.DEFAULT]).
+ * has none (a new caption then starts empty), and the picture shows a faint sample in the caption's style.
  */
 @Composable
 private fun shownWords(preset: Preset): String {
@@ -734,6 +734,7 @@ private fun PresetCaptionPreview(
     onBox: (NormRect) -> Unit,
 ) {
     val media = LocalMediaColors.current
+    val sample = stringResource(R.string.caption_font_sample)
     BoxWithConstraints(
         modifier
             .aspectRatio(LocalCanvasShape.current.aspect.toFloat())
@@ -750,12 +751,15 @@ private fun PresetCaptionPreview(
             )
         }
         val box = style.box
-        // Empty words: a new caption starts with the app's own, so the picture shows those.
+        // No words: a new caption starts empty, and a faint sample shows its place, size, font and colour (as in the
+        // caption editor).
+        val shown = words.isNotBlank()
         Box(
             Modifier
                 .offset(maxWidth * box.x.toFloat(), maxHeight * box.y.toFloat())
-                .size(maxWidth * box.w.toFloat(), maxHeight * box.h.toFloat()),
-        ) { CaptionImage(words.ifBlank { CaptionWords.DEFAULT }, style) }
+                .size(maxWidth * box.w.toFloat(), maxHeight * box.h.toFloat())
+                .alpha(if (shown) 1f else SAMPLE_ALPHA),
+        ) { CaptionImage(if (shown) words else sample, style) }
         if (editing) {
             CaptionBoxDrag(
                 style = style,
@@ -764,12 +768,15 @@ private fun PresetCaptionPreview(
                 inner = inner,
                 showSample = false,
                 dragKey = presetKey,
-                text = words.ifBlank { CaptionWords.DEFAULT },
+                text = if (shown) words else sample,
                 onBox = onBox,
             )
         }
     }
 }
+
+/** How strongly the sample shows when the preset has no words: as faint as a new caption's in the editor. */
+private const val SAMPLE_ALPHA = 0.6f
 
 /** A caption to show the start animations on (only its kind matters: tiles draw it as a plain block). */
 private val SAMPLE_CAPTION = TextClip(ClipId("preset-caption-sample"), 0, Limits.DEFAULT_TEXT_MS, "")
@@ -853,7 +860,7 @@ private fun ColumnScope.CaptionStyleTabs(
     val usual = refitBox(preset.caption.box, preset.shape, shape)
     val fit =
         rememberCaptionFit(
-            words.ifBlank { CaptionWords.DEFAULT },
+            words.ifBlank { stringResource(R.string.caption_font_sample) },
             usual,
             CaptionPlaces.safeArea(frameWindow, usual, shape.aspect),
             CaptionPlaces.safeArea(frameWindow, null, shape.aspect),
@@ -894,8 +901,8 @@ private fun ColumnScope.CaptionStyleTabs(
                     value = words,
                     onValueChange = { onWords(usableCaptionText(it)) },
                     label = { Text(stringResource(R.string.caption_text_hint)) },
-                    // Empty words mean the app's own: a new caption starts with those.
-                    placeholder = { Text(CaptionWords.DEFAULT) },
+                    // Empty words: a new caption starts empty.
+                    placeholder = { Text(stringResource(R.string.preset_caption_no_words)) },
                     supportingText = { Text(stringResource(R.string.preset_caption_words_label)) },
                     minLines = 2,
                     maxLines = 4,
@@ -926,7 +933,8 @@ private fun ColumnScope.CaptionStyleTabs(
 
             CaptionTab.SIZE -> {
                 // 100% is the app's usual caption size, so a size chosen here reads the same when opened again.
-                SizeTab(preset.id.value, words.ifBlank { CaptionWords.DEFAULT }, style, CaptionStyle.STANDARD, restyle)
+                val sized = words.ifBlank { stringResource(R.string.caption_font_sample) }
+                SizeTab(preset.id.value, sized, style, CaptionStyle.STANDARD, restyle)
             }
 
             CaptionTab.FONT -> {

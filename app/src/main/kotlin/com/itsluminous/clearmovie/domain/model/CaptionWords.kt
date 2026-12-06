@@ -1,14 +1,14 @@
 package com.itsluminous.clearmovie.domain.model
 
-/** The words a new caption starts with when its preset (or the lack of one) sets none of its own. */
+/**
+ * Caption words a preset's file can hold but the app reads as none. A preset with no words of its own (and a video
+ * without a preset) starts each new caption empty, so the user types the words without first deleting any.
+ */
 object CaptionWords {
-    /** The same English words in every app language; the user changes them in the caption editor. */
-    const val DEFAULT = "The image caption"
-
     /**
      * The Event frame preset's caption words in 0.0.2 and 0.0.3, meant for screenshots only and retired since.
      * An install can still hold them: in an edited copy of that preset (saved with its words left as they were)
-     * or in a video made from it. They are read as no words, so new captions there start with [DEFAULT]; words
+     * or in a video made from it. They are read as no words, so new captions there start empty; words
      * the user typed are stored in every language ([LocalizedText.same]), so they never match and are kept.
      * Written as escapes so the source no longer spells them out.
      */

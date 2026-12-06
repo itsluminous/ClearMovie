@@ -23,7 +23,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.intent.Intents
@@ -36,7 +35,6 @@ import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.data.media.MediaPermissions
 import com.itsluminous.clearmovie.data.preset.SlotBindResult
 import com.itsluminous.clearmovie.data.preset.SlotStatus
-import com.itsluminous.clearmovie.domain.model.CaptionWords
 import com.itsluminous.clearmovie.domain.model.PresetId
 import com.itsluminous.clearmovie.domain.model.PresetSlot
 import com.itsluminous.clearmovie.domain.model.Speed
@@ -283,9 +281,9 @@ class FlowDeviceTest {
             waitFor(hasTestTag(barActionTag(EditAction.ADD_CAPTION)))
             compose.onNodeWithTag(barActionTag(EditAction.ADD_CAPTION)).performClick()
             waitFor(hasTestTag(TEXT_FIELD_TAG))
-            // A new caption starts with the app's own words (cm-caption-default); the user's replace them.
-            compose.waitUntil(TIMEOUT_MS) { captionText() == CaptionWords.DEFAULT }
-            compose.onNodeWithTag(TEXT_FIELD_TAG).performTextReplacement("नमस्ते")
+            // A video without a preset starts a new caption empty (cm-caption-blank-default); the user types theirs.
+            compose.waitUntil(TIMEOUT_MS) { captionText() == "" }
+            compose.onNodeWithTag(TEXT_FIELD_TAG).performTextInput("नमस्ते")
             compose.waitUntil(TIMEOUT_MS) { captionText() == "नमस्ते" }
 
             scenario.recreate()

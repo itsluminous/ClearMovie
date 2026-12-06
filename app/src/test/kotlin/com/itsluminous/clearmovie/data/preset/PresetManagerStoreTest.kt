@@ -356,7 +356,7 @@ class PresetManagerStoreTest {
             assertThat(caption.caption.background).isNull()
             assertThat(caption.caption.outline).isNull()
             assertThat(caption.caption.color).isEqualTo(ArgbColor.WHITE)
-            // A new caption starts with the app's own words (CaptionWords.DEFAULT).
+            // A new caption starts empty (cm-caption-blank-default).
             assertThat(caption.defaultText).isNull()
         }
 
