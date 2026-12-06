@@ -16,7 +16,10 @@ import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.Fixtures
 import com.itsluminous.clearmovie.domain.model.MainClip
 import com.itsluminous.clearmovie.domain.model.VideoClip
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.withContext
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,9 +35,14 @@ class ThumbStripTest {
     @get:Rule
     val compose = createComposeRule()
 
-    /** Answers at once while open; while held, a request waits for ever, as a slow file does. */
+    /**
+     * Answers at once while open; while [held], a request waits for ever, as a slow file does. While [stuck], a
+     * request waits for [release] and cannot be cancelled meanwhile, as a frame being decoded cannot.
+     */
     private class Loader {
         var held = false
+        var stuck = false
+        val release = CompletableDeferred<Unit>()
         val asked = mutableListOf<Pair<MainClip, Long>>()
 
         suspend fun load(
@@ -43,6 +51,7 @@ class ThumbStripTest {
         ): Bitmap? {
             asked += clip to ms
             if (held) awaitCancellation()
+            if (stuck) withContext(NonCancellable) { release.await() }
             return Bitmap.createBitmap(4, 3, Bitmap.Config.ARGB_8888)
         }
     }
@@ -89,7 +98,8 @@ class ThumbStripTest {
             settle()
             // Before the fix every cell was blank here: the loaded pictures belonged to the untrimmed item.
             assertWithMessage("cells drawn with no picture after $trimmed").that(blank()).isEqualTo(0)
-            // And every cell draws a picture of the part still shown, never one the trim cut off.
+            // And every cell draws a picture of the part still shown, never one the trim cut off (a stand-in may be
+            // one only when no loaded picture is inside the part, which a 2.3 s trim of 30 s never leaves).
             for (t in drawn()) assertThat(t).isIn(trimmed.trimStartMs until trimmed.trimEndMs)
             // Every picture asked for is a new one, from the part still shown.
             for ((clip, ms) in loader.asked) {
@@ -112,6 +122,38 @@ class ThumbStripTest {
         // A 2.3 s trim of a 30 s video moves every cell's time; at most a cell or two show a part not loaded yet.
         assertWithMessage("asked ${loader.asked.map { it.second }} of $before").that(loader.asked.size).isAtMost(2)
         assertThat(blank()).isEqualTo(0)
+    }
+
+    @Test
+    fun `a picture that finishes decoding after the item changed again leaves the new pictures alone`() {
+        val loader = Loader()
+        val set = show(loader)
+        val untrimmed = drawn()
+        // A trim past the first picture that needs a picture no loaded one covers, planned as the strip plans it.
+        val cellDp = 64 * 4.0 / 3
+        val settledMsPerDp = ThumbPlan.msPerDpOf(ThumbPlan.bucketOf(msPerDp))
+        val trimmed =
+            (1_000L..10_000L step 100).map { video.copy(trimStartMs = it) }.first { v ->
+                val cells = ThumbPlan.cells(v.durationMs / msPerDp, cellDp)
+                val drawnCellDp = v.durationMs / settledMsPerDp / cells
+                val window = ThumbPlan.window(v, drawnCellDp, settledMsPerDp)
+                ThumbPlan.frameTimes(v, cells, drawnCellDp, settledMsPerDp).any {
+                    ThumbPlan.reuse(it, window, untrimmed.filterNotNull()) ==
+                        null
+                }
+            }
+        assertThat(untrimmed.first()).isLessThan(trimmed.trimStartMs)
+        loader.stuck = true
+        set(trimmed)
+        settle()
+        // The trim's new picture is still being decoded when the trim is undone.
+        assertThat(loader.asked.last().first).isEqualTo(trimmed)
+        set(video)
+        settle()
+        loader.release.complete(Unit)
+        settle()
+        // The trimmed plan's late clean-up kept the untrimmed item's own pictures, its first part's among them.
+        assertThat(drawn()).isEqualTo(untrimmed)
     }
 
     @Test

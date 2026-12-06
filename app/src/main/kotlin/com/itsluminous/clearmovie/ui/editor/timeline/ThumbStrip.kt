@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -209,8 +210,11 @@ fun ThumbStripContent(
         val loaded = remember(clip.id, media) { mutableStateMapOf<Long, Bitmap>() }
         // The part of the file the pictures were last asked for (not state: nothing is drawn from it).
         val askedFor = remember(clip.id, media) { arrayOfNulls<LongRange>(1) }
-        // The item as it is when a picture is asked for (its file never changes under this strip).
+        // The item as it is when a picture is asked for (its file never changes under this strip), and the plan
+        // as it is when an effect ends: one cancelled while a picture decoded ends after the next has started.
         val latestClip by rememberUpdatedState(clip)
+        val latestTimes by rememberUpdatedState(times)
+        val latestWindow by rememberUpdatedState(window)
         LaunchedEffect(clip.id, media, times, window) {
             val range = window?.let { it.fromMs until it.toMs }
             // After a trim the strip waits for the item to hold still: a trim handle changes the times on every
@@ -224,11 +228,11 @@ fun ThumbStripContent(
             } finally {
                 // Only the pictures the cells draw now are kept, also when the item changed again before all came
                 // (the loader's own cache holds recent ones).
-                loaded.keys.retainAll(drawnTimes(times, window, loaded.keys).filterNotNull().toSet())
+                loaded.keys.retainAll(drawnTimes(latestTimes, latestWindow, loaded.keys).filterNotNull().toSet())
             }
         }
         val plan = "$settled:$cells"
-        val drawn = drawnTimes(times, window, loaded.keys)
+        val drawn by remember(loaded, times, window) { derivedStateOf { drawnTimes(times, window, loaded.keys) } }
         Row(
             Modifier.fillMaxSize().semantics {
                 thumbPlan = plan
