@@ -729,8 +729,11 @@ the screen; the playhead is saved by `EditorViewModel`.
   While the playhead is out of view, a bold chevron in its colour sits at
   that edge of the ruler, pointing out of the screen (`PlayheadHint`,
   `TimelineZoom.playheadSide`), never while the view follows it; ruler labels
-  under it are left out whole. It is drawn only: a tap there is a tap on the
-  ruler.
+  under it are left out whole. A tap on it (28 dp across, the ruler's
+  height) slides the view to the playhead without moving it and starts the
+  following again; a move from it under twice the touch slop is still a tap,
+  a longer one scrolls (`GestureStart.HINT`, never a scrub), and TalkBack
+  offers it as a button.
 - **Edits.** The bar's actions and the panels change the model through
   `EditSession` (one undo step each, 50 kept; a change from elsewhere is a
   step too). "+" opens a chooser: photos and videos from the gallery, a text
