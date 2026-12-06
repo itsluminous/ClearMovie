@@ -332,9 +332,9 @@ What has shipped, and what is still to come:
   and never goes into a backup, and Settings removes it at any time. When you tap the
   question mark on Home, or Help in the editor's More options, ClearMovie opens the help's
   pages from this repository's website on GitHub Pages (itsluminous.github.io). The address
-  it opens names only the page and the app's language. The help screen loads nothing from
-  any other site, and a link to another site opens in your browser. A language you pick in
-  the help is kept on the phone. Like any website,
+  it opens names only the page and the app's language, and says that the app opened it.
+  The help screen loads nothing from any other site, and a link to another site opens in
+  your browser. A language you pick in the help is kept on the phone. Like any website,
   GitHub and Google see your phone's internet address, model and Android version when they
   answer. Nothing else is ever uploaded. ClearMovie has no servers, no accounts, no
   telemetry, no analytics and no ads. CI fails any build in which other code uses the
