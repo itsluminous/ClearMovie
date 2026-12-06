@@ -921,6 +921,7 @@
     <string name="other_app_no_room">Pehle video mein thoda peeche jaayein: yahan awaaz daalne ke liye video nahin bacha hai.</string>
     <string name="other_app_cut">Recording ka sirf %1$s video mein aata hai. Aur photos ya videos jodein, phir baaki sunne ke liye use trim karein.</string>
     <string name="other_app_silent_short">Kuch sunai nahin diya, isliye nahin joda gaya.</string>
+    <string name="other_app_idle_ended">5 minute tak kuch record nahi hua, isliye doosre app se recording band ho gayi.</string>
     <string name="other_app_mic_off_body">Doosre app ki awaaz record karne ke liye Android chahta hai ki ClearMovie ko microphone ki permission ho, halaanki microphone band hi rehta hai. Settings kholein, Permissions par tap karein, phir Microphone, aur app use karte samay ise allow karein.</string>
     <string name="other_app_overlay_needed_body">ClearMovie ki notifications band hain, isliye record karne ke liye doosre app ke upar chhota Record button chahiye. Agli screen par ClearMovie dhoondhein aur Display over other apps chalu karein.</string>
     <string name="other_app_mic_needed_body">Doosre app ki awaaz record karne se pehle Android chahta hai ki ClearMovie ko microphone ki permission ho, halaanki microphone band hi rehta hai.</string>

@@ -980,6 +980,7 @@
     <string name="other_app_no_room">Go back a little in the video first: there is no video left here to put the sound on.</string>
     <string name="other_app_cut">Only %1$s of the recording fits in the video. Add more photos or videos, then trim it to hear the rest.</string>
     <string name="other_app_silent_short">Nothing was heard, so it was not added.</string>
+    <string name="other_app_idle_ended">Nothing was recorded for 5 minutes, so recording from the other app ended.</string>
     <string name="other_app_mic_off_body">To record another app\'s sound, Android asks that ClearMovie may use the microphone, though the microphone stays off. Open Settings, tap Permissions, then Microphone, and allow it while using the app.</string>
     <string name="other_app_overlay_needed_body">Notifications are off for ClearMovie, so a small Record button over the other app is the way to record. On the next screen, find ClearMovie and turn on Display over other apps.</string>
     <string name="other_app_mic_needed_body">Android asks that ClearMovie may use the microphone before it can record another app\'s sound, though the microphone stays off.</string>

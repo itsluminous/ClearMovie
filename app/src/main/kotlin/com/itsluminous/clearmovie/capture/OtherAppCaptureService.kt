@@ -35,6 +35,7 @@ import com.itsluminous.clearmovie.data.record.PlaybackCaptureMic
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -49,8 +50,9 @@ import javax.inject.Inject
  * virtual display is ever made.
  *
  * The session ends, keeping a clip being recorded, on End, when ClearMovie
- * comes back to the front, when the screen turns off, and when Android ends
- * the share (the status bar's Stop sharing, or the system); the service then
+ * comes back to the front, when the screen turns off, when Android ends the
+ * share (the status bar's Stop sharing, or the system), and when the floating
+ * button has waited 5 minutes without recording ([endWhenIdle]); the service then
  * lets go of the share and stops. It is never restarted by Android
  * (START_NOT_STICKY), and a Record, Stop or End with no session does nothing,
  * so nothing is captured outside a session the user started.
@@ -70,6 +72,7 @@ class OtherAppCaptureService : Service() {
     private lateinit var notifications: OtherAppNotifications
     private var screenOff: BroadcastReceiver? = null
     private var watching: DefaultLifecycleObserver? = null
+    private var idle: Job? = null
     private var foreground = false
 
     override fun attachBaseContext(base: Context) {
@@ -208,6 +211,18 @@ class OtherAppCaptureService : Service() {
                     onBack = ::backToApp,
                 ).also { if (!it.show()) floating = null }
         }
+        // While the button shows the screen stays on (cm-screen-always-on), so a session nobody records in ends by
+        // itself after a while. Without the button the phone's screen timeout ends it, as before.
+        if (floating != null) {
+            idle =
+                scope.launch {
+                    endWhenIdle(recorder.state) {
+                        Log.i(TAG, "No recording for ${IDLE_END_MS / 60_000} minutes: the session ends")
+                        Toast.makeText(context, R.string.other_app_idle_ended, Toast.LENGTH_LONG).show()
+                        recorder.end()
+                    }
+                }
+        }
     }
 
     /** The screen turning off and ClearMovie coming back both end the session. */
@@ -259,6 +274,8 @@ class OtherAppCaptureService : Service() {
     }
 
     private fun tearDown() {
+        idle?.cancel()
+        idle = null
         floating?.hide()
         floating = null
         screenOff?.let { runCatching { unregisterReceiver(it) } }
