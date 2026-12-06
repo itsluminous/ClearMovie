@@ -1,8 +1,10 @@
 package com.itsluminous.clearmovie.ui.editor.timeline
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -154,6 +156,86 @@ class ThumbStripTest {
         settle()
         // The trimmed plan's late clean-up kept the untrimmed item's own pictures, its first part's among them.
         assertThat(drawn()).isEqualTo(untrimmed)
+    }
+
+    /** Strips for [clips], one row, sharing one pool as the timeline's do; returns a setter for the items. */
+    private fun showRow(
+        loader: Loader,
+        pool: StripPool?,
+    ): (List<MainClip>) -> Unit {
+        var clips by mutableStateOf<List<MainClip>>(listOf(video))
+        compose.setContent {
+            Column {
+                for (c in clips) {
+                    key(c.id) {
+                        val widthDp = c.durationMs / msPerDp
+                        ThumbStripContent(
+                            c,
+                            widthDp,
+                            msPerDp,
+                            loader::load,
+                            Modifier.requiredSize(widthDp.dp, 64.dp).testTag("strip-${c.id.value}"),
+                            pool,
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        return { clips = it }
+    }
+
+    private fun drawn(id: String): List<Long?> =
+        compose
+            .onAllNodesWithTag("strip-$id", useUnmergedTree = true)[0]
+            .fetchSemanticsNode()
+            .let { node -> (listOf(node) + node.children).firstNotNullOf { it.config.getOrElseNullable(ThumbDrawnKey) { null } } }
+
+    /** Splits [video] at 12 s and duplicates it while no new picture can load. */
+    private fun splitAndDuplicate(pool: StripPool?): Loader {
+        val loader = Loader()
+        val set = showRow(loader, pool)
+        loader.held = true
+        loader.asked.clear()
+        // The item keeps its id and first part; the second part and the copy are new items.
+        set(listOf(video.copy(trimEndMs = 12_000), video.copy(id = ClipId("v2"), trimStartMs = 12_000), video.copy(id = ClipId("v3"))))
+        settle()
+        return loader
+    }
+
+    @Test
+    fun `a split's second part and a duplicate start with the pictures already loaded`() {
+        val loader = splitAndDuplicate(StripPool())
+        // Every cell of both new strips draws a picture of its own part, while nothing new has loaded.
+        assertThat(drawn("v2")).doesNotContain(null)
+        for (t in drawn("v2")) assertThat(t).isIn(12_000L until 30_000L)
+        assertThat(drawn("v3")).doesNotContain(null)
+        // The duplicate has the same pictures, so it asks for none.
+        assertThat(loader.asked.map { it.first.id }).doesNotContain(ClipId("v3"))
+    }
+
+    @Test
+    fun `without the pool a split's second part and a duplicate start blank, as before`() {
+        splitAndDuplicate(null)
+        assertThat(drawn("v2").toSet()).containsExactly(null)
+        assertThat(drawn("v3").toSet()).containsExactly(null)
+    }
+
+    @Test
+    fun `the pool keeps only its capacity, the least lately used dropped`() {
+        val pool = StripPool(capacity = 2)
+        val m = Fixtures.media("v")
+        val b = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        pool.put(m, 100, b)
+        pool.put(m, 200, b)
+        pool.put(m, 300, b)
+        val into = mutableMapOf<Long, Bitmap>()
+        pool.seed(m, listOf(100, 200, 300), null, into)
+        assertThat(into.keys).containsExactly(200L, 300L)
+        // Another file's pictures are never used.
+        val other = mutableMapOf<Long, Bitmap>()
+        pool.seed(Fixtures.media("w"), listOf(200, 300), null, other)
+        assertThat(other).isEmpty()
     }
 
     @Test

@@ -175,6 +175,7 @@ fun ThumbStripContent(
     msPerDp: Double,
     thumbnail: ThumbSource,
     modifier: Modifier,
+    pool: StripPool? = null,
 ) {
     if (clip is CardClip) {
         CardThumb(clip, modifier)
@@ -207,7 +208,12 @@ fun ThumbStripContent(
         val times = remember(clip, cells, settled) { ThumbPlan.frameTimes(clip, cells, drawnCellDp, settledMsPerDp) }
         val window = remember(clip, cells, settled) { ThumbPlan.window(clip, drawnCellDp, settledMsPerDp) }
         val media = clip.stripMedia()
-        val loaded = remember(clip.id, media) { mutableStateMapOf<Long, Bitmap>() }
+        // A new strip (a split's second part, a duplicate, a deleted item brought back) starts from the pictures
+        // already loaded for its file, so it never starts blank.
+        val loaded =
+            remember(clip.id, media) {
+                mutableStateMapOf<Long, Bitmap>().apply { if (media != null) pool?.seed(media, times, window, this) }
+            }
         // The part of the file the pictures were last asked for (not state: nothing is drawn from it).
         val askedFor = remember(clip.id, media) { arrayOfNulls<LongRange>(1) }
         // The item as it is when a picture is asked for (its file never changes under this strip), and the plan
@@ -223,7 +229,12 @@ fun ThumbStripContent(
             askedFor[0] = range
             try {
                 for (t in times.distinct()) {
-                    if (ThumbPlan.reuse(t, window, loaded.keys) == null) thumbnail(latestClip, t)?.let { loaded[t] = it }
+                    if (ThumbPlan.reuse(t, window, loaded.keys) == null) {
+                        thumbnail(latestClip, t)?.let {
+                            loaded[t] = it
+                            if (media != null) pool?.put(media, t, it)
+                        }
+                    }
                 }
             } finally {
                 // Only the pictures the cells draw now are kept, also when the item changed again before all came
@@ -254,6 +265,46 @@ fun ThumbStripContent(
                 }
             }
         }
+    }
+}
+
+/**
+ * The pictures the timeline's strips have loaded lately, by file (cm-trim-thumb-delay): a new strip for a file
+ * already shown fills its cells from here before it asks for any. At most [capacity] pictures, the least lately
+ * used dropped first; the loader keeps these too, so they cost no more memory while it does. Main thread only.
+ */
+class StripPool(
+    private val capacity: Int = CAPACITY,
+) {
+    private val pictures = LinkedHashMap<Pair<MediaRef, Long>, Bitmap>(capacity, 0.75f, true)
+
+    fun put(
+        media: MediaRef,
+        ms: Long,
+        bitmap: Bitmap,
+    ) {
+        pictures[media to ms] = bitmap
+        while (pictures.size > capacity) pictures.remove(pictures.keys.first())
+    }
+
+    /** Puts into [into] the pooled picture each of [times] would reuse ([ThumbPlan.reuse]) for [media]. */
+    fun seed(
+        media: MediaRef,
+        times: List<Long>,
+        window: ThumbPlan.Window?,
+        into: MutableMap<Long, Bitmap>,
+    ) {
+        val pooled = pictures.keys.filter { it.first == media }.map { it.second }
+        if (pooled.isEmpty()) return
+        for (t in times.distinct()) {
+            val at = ThumbPlan.reuse(t, window, pooled) ?: continue
+            pictures[media to at]?.let { into[at] = it }
+        }
+    }
+
+    companion object {
+        /** As many as the editor's strip loader keeps. */
+        const val CAPACITY = 96
     }
 }
 

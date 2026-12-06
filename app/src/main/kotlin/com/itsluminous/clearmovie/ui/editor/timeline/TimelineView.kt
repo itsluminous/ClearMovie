@@ -2745,6 +2745,8 @@ private fun MainRowContent(
     val contentCount = slots.count { it.clip.isContent() }
     // Each item's place among the photos, videos and cards, worked out once rather than per item.
     val contentBefore = remember(slots) { slots.runningFold(0) { n, sl -> if (sl.clip.isContent()) n + 1 else n } }
+    // The pictures the strips loaded lately, so a split's second part or a duplicate starts with them.
+    val pool = remember { StripPool() }
     Box(Modifier.fillMaxSize().testTag(TIMELINE_MAIN_ROW_TAG)) {
         val visible = geometry.visible()
         for (i in slots.indices) {
@@ -2769,6 +2771,7 @@ private fun MainRowContent(
                     lifted = dragged,
                     missing = slot.clip.id in missing,
                     thumbnail = thumbnail,
+                    pool = pool,
                     position = contentIndex + 1,
                     count = contentCount,
                     actions = actions,
@@ -2794,6 +2797,7 @@ private fun ClipTile(
     lifted: Boolean,
     missing: Boolean,
     thumbnail: ThumbSource,
+    pool: StripPool,
     position: Int,
     count: Int,
     actions: TimelineActions,
@@ -2857,7 +2861,7 @@ private fun ClipTile(
             .background(if (missing) MaterialTheme.colorScheme.errorContainer else media.visualClip)
             .then(if (selected) Modifier.border(BorderStroke(3.dp, primary), RoundedCornerShape(8.dp)) else Modifier),
     ) {
-        if (!missing) ThumbStripContent(clip, widthDp, msPerDp, thumbnail, Modifier.fillMaxSize().testTag(thumbTag(clip.id)))
+        if (!missing) ThumbStripContent(clip, widthDp, msPerDp, thumbnail, Modifier.fillMaxSize().testTag(thumbTag(clip.id)), pool)
         val onFill = if (missing) MaterialTheme.colorScheme.onErrorContainer else media.onVisualClip
         Row(
             Modifier
