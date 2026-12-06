@@ -535,9 +535,10 @@ playing or not. Android honours the flag only while the window is shown, so
 the phone's own screen timeout applies again the moment the app goes to the
 background, and nothing has to clear it. The dialogs and sheets are windows
 of their own but translucent, so the activity window beneath them still
-counts. A screen of another app that ClearMovie opens (the photo picker, a
-file picker, Android's settings) covers that window, so there the phone's
-own screen timeout applies. The floating Record button of Record from another app
+counts. Android's photo picker is a sheet over ClearMovie, so the hold goes
+on there too. A full screen of another app that ClearMovie opens, such as
+Android's settings, covers that window, and there the phone's own screen
+timeout applies. The floating Record button of Record from another app
 (`FloatingRecordButton`) gives its overlay window the same flag, so the
 screen stays on while it shows over another app, from the moment it appears
 until the session ends and it is removed. Without "Display over other apps"

@@ -239,6 +239,8 @@ class FloatingRecordButtonDeviceTest {
         // While it records, too.
         state.value = OtherAppState.Recording(OtherAppTarget(ProjectId("p"), TrackId("v"), 0), SystemClock.elapsedRealtime())
         SystemClock.sleep(500)
+        assertThat(keepsScreenOn(requireNotNull(barWindow()).second)).isTrue()
+        eventually { ScreenHold.heldFor(barName, uid) }
         assertWithMessage(ScreenHold.describe()).that(ScreenHold.heldFor(barName, uid)).isTrue()
 
         // Gone: nothing of ClearMovie holds the screen on any more.

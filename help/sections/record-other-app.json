@@ -236,9 +236,9 @@
     {
       "type": "note",
       "text": {
-        "en": "While the small button shows, the screen stays on. Without the small button, the screen turns off after the phone's usual time, and that ends the recording from the other app too.",
-        "hi": "जब तक छोटा बटन दिखता है, स्क्रीन चालू रहती है। छोटे बटन के बिना, फ़ोन के अपने तय समय के बाद स्क्रीन बंद हो जाती है, और उससे दूसरे ऐप से रिकॉर्डिंग भी बंद हो जाती है।",
-        "hi-Latn": "Jab tak chhota button dikhta hai, screen chalu rehti hai. Chhote button ke bina, phone ke apne tay samay ke baad screen band ho jaati hai, aur usse doosre app se recording bhi band ho jaati hai."
+        "en": "While the small button shows, the screen does not turn off by itself. Without the small button, the screen can turn off after the phone's usual time, as with any app, and that ends the recording from the other app too.",
+        "hi": "जब तक छोटा बटन दिखता है, स्क्रीन अपने-आप बंद नहीं होती। छोटे बटन के बिना, किसी भी ऐप की तरह, फ़ोन के अपने तय समय के बाद स्क्रीन बंद हो सकती है, और उससे दूसरे ऐप से रिकॉर्डिंग भी बंद हो जाती है।",
+        "hi-Latn": "Jab tak chhota button dikhta hai, screen apne-aap band nahi hoti. Chhote button ke bina, kisi bhi app ki tarah, phone ke apne tay samay ke baad screen band ho sakti hai, aur usse doosre app se recording bhi band ho jaati hai."
       }
     },
     {

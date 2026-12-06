@@ -44,16 +44,25 @@ object ScreenHold {
                 .map { it.trim() }
                 .firstOrNull { it.startsWith(HOLD_LINE) }
         if (line != null) return line.contains(window)
-        return windowManagerLock()?.contains("WorkSource{$uid") == true
+        val lock = windowManagerLock() ?: return false
+        // The uid whole, wherever it stands in the work source (`ws=WorkSource{10157 com.example}`, or with others).
+        return Regex("WorkSource\\{([^}]*[ ,])?$uid[ ,}]").containsMatchIn(lock)
     }
 
-    /** The window manager's screen wake lock in the list of locks held now (not the log of past ones). */
-    private fun windowManagerLock(): String? =
-        shell("dumpsys power")
-            .lineSequence()
-            .dropWhile { !it.startsWith("Wake Locks:") }
-            .drop(1)
-            .takeWhile { it.isNotBlank() }
-            .map { it.trim() }
-            .firstOrNull { it.contains("'WindowManager") }
+    /**
+     * The window manager's screen wake lock in the list of locks held now (not the log of past ones): the
+     * phone's own display's (`WindowManager/displayId:0` since Android 14), else the only one there is.
+     */
+    private fun windowManagerLock(): String? {
+        val locks =
+            shell("dumpsys power")
+                .lineSequence()
+                .dropWhile { !it.startsWith("Wake Locks:") }
+                .drop(1)
+                .takeWhile { it.isNotBlank() }
+                .map { it.trim() }
+                .filter { it.contains("'WindowManager") }
+                .toList()
+        return locks.firstOrNull { it.contains("displayId:0'") } ?: locks.firstOrNull()
+    }
 }
