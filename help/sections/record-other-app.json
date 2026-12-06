@@ -236,6 +236,14 @@
     {
       "type": "note",
       "text": {
+        "en": "While the small button shows, the screen stays on. Without the small button, the screen turns off after the phone's usual time, and that ends the recording from the other app too.",
+        "hi": "जब तक छोटा बटन दिखता है, स्क्रीन चालू रहती है। छोटे बटन के बिना, फ़ोन के अपने तय समय के बाद स्क्रीन बंद हो जाती है, और उससे दूसरे ऐप से रिकॉर्डिंग भी बंद हो जाती है।",
+        "hi-Latn": "Jab tak chhota button dikhta hai, screen chalu rehti hai. Chhote button ke bina, phone ke apne tay samay ke baad screen band ho jaati hai, aur usse doosre app se recording bhi band ho jaati hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
         "en": "While it records, ClearMovie hears every app that plays sound, not only the one on the screen. Android does not let any app record the Gemini app's own speech, calls or some apps' sound. Then ClearMovie says nothing was heard, and adds nothing.",
         "hi": "रिकॉर्ड करते समय ClearMovie हर उस ऐप की आवाज़ सुनता है जो आवाज़ चलाता है, सिर्फ़ स्क्रीन वाले ऐप की नहीं। Android किसी भी ऐप को Gemini ऐप की अपनी बोली, कॉल या कुछ ऐप्स की आवाज़ रिकॉर्ड नहीं करने देता। तब ClearMovie बताता है कि कुछ सुनाई नहीं दिया, और कुछ नहीं जोड़ता।",
         "hi-Latn": "Record karte time ClearMovie har us app ki awaaz sunta hai jo awaaz chalata hai, sirf screen wale app ki nahi. Android kisi bhi app ko Gemini app ki apni boli, calls ya kuch apps ki awaaz record nahi karne deta. Tab ClearMovie batata hai ki kuch sunai nahi diya, aur kuch nahi jodta."

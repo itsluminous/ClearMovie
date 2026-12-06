@@ -530,12 +530,14 @@ killed, WorkManager runs it again from the start and the sheet says so.
 
 **Keeping the screen on** (cm-screen-always-on). `MainActivity` sets
 `FLAG_KEEP_SCREEN_ON` on its own window in `onCreate` (no wake lock, no
-permission), so the screen stays on on every screen while ClearMovie shows,
+permission), so the screen stays on whichever screen ClearMovie shows,
 playing or not. Android honours the flag only while the window is shown, so
 the phone's own screen timeout applies again the moment the app goes to the
 background, and nothing has to clear it. The dialogs and sheets are windows
 of their own but translucent, so the activity window beneath them still
-counts. The floating Record button of Record from another app
+counts. A screen of another app that ClearMovie opens (the photo picker, a
+file picker, Android's settings) covers that window, so there the phone's
+own screen timeout applies. The floating Record button of Record from another app
 (`FloatingRecordButton`) gives its overlay window the same flag, so the
 screen stays on while it shows over another app, from the moment it appears
 until the session ends and it is removed. Without "Display over other apps"

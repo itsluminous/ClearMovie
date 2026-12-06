@@ -9,6 +9,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.itsluminous.clearmovie.R
+import com.itsluminous.clearmovie.ScreenHold
 import com.itsluminous.clearmovie.capture.FloatingRecordButton
 import com.itsluminous.clearmovie.data.record.OtherAppState
 import com.itsluminous.clearmovie.data.record.OtherAppTarget
@@ -210,9 +211,6 @@ class FloatingRecordButtonDeviceTest {
         return hex and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON.toLong() != 0L
     }
 
-    /** `dumpsys window`'s hold line (the window Android keeps the screen on for); null when the dump has none. */
-    private fun holdLine(): String? = shell("dumpsys window").lines().map { it.trim() }.firstOrNull { it.startsWith("mHoldScreenWindow=") }
-
     /** Polls [check] for up to 10 s: the system applies a window change on its next layout pass. */
     private fun eventually(check: () -> Boolean): Boolean {
         val until = SystemClock.uptimeMillis() + 10_000
@@ -226,32 +224,29 @@ class FloatingRecordButtonDeviceTest {
     @Test
     fun theScreenStaysOnWhileItShowsOverAnotherApp() {
         val title = context.getString(R.string.other_app_record)
-        // Over the home screen (another app): its window asks Android to keep the screen on.
+        // The bar's window as the hold line names it.
+        val barName = " $title}"
+        val uid = context.applicationInfo.uid
+        // Over the home screen (another app; no ClearMovie activity is open): its window asks Android to keep the screen on.
         show()
         val window = requireNotNull(barWindow()) { "the bar's window is not listed" }
         Log.i("KeepScreenOnTest", "bar shown: ${window.first} ${window.second}")
         assertWithMessage("the bar's flags: ${window.second}").that(keepsScreenOn(window.second)).isTrue()
-        // And Android holds the screen on for it, where the dump says which window it holds it for.
-        holdLine()?.let { first ->
-            var line = first
-            eventually { holdLine().also { line = it ?: "" }?.contains(" $title}") == true }
-            Log.i("KeepScreenOnTest", "bar shown: $line")
-            assertWithMessage(line).that(line).contains(" $title}")
-        }
+        // And Android holds the screen on for it.
+        eventually { ScreenHold.heldFor(barName, uid) }
+        Log.i("KeepScreenOnTest", "bar shown: ${ScreenHold.describe()}")
+        assertWithMessage(ScreenHold.describe()).that(ScreenHold.heldFor(barName, uid)).isTrue()
         // While it records, too.
         state.value = OtherAppState.Recording(OtherAppTarget(ProjectId("p"), TrackId("v"), 0), SystemClock.elapsedRealtime())
         SystemClock.sleep(500)
-        assertThat(keepsScreenOn(requireNotNull(barWindow()).second)).isTrue()
+        assertWithMessage(ScreenHold.describe()).that(ScreenHold.heldFor(barName, uid)).isTrue()
 
-        // Gone: no window of ClearMovie holds the screen on any more.
+        // Gone: nothing of ClearMovie holds the screen on any more.
         instrumentation.runOnMainSync { bar?.hide() }
         assertWithMessage("the bar's window is still listed").that(eventually { barWindow() == null }).isTrue()
-        holdLine()?.let { first ->
-            var line = first
-            eventually { holdLine().also { line = it ?: "" }?.contains(" $title}") != true }
-            Log.i("KeepScreenOnTest", "bar hidden: $line")
-            assertWithMessage(line).that(line).doesNotContain(" $title}")
-            assertWithMessage(line).that(line).doesNotContain(context.packageName)
-        }
+        eventually { !ScreenHold.heldFor(barName, uid) }
+        Log.i("KeepScreenOnTest", "bar hidden: ${ScreenHold.describe()}")
+        assertWithMessage(ScreenHold.describe()).that(ScreenHold.heldFor(barName, uid)).isFalse()
+        assertWithMessage(ScreenHold.describe()).that(ScreenHold.heldFor(context.packageName, uid)).isFalse()
     }
 }

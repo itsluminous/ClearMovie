@@ -16,9 +16,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertWithMessage
 import com.itsluminous.clearmovie.MainActivity
+import com.itsluminous.clearmovie.ScreenHold
 import com.itsluminous.clearmovie.ui.editor.EDITOR_EXPORT_TAG
 import com.itsluminous.clearmovie.ui.editor.PLAY_TAG
 import com.itsluminous.clearmovie.ui.export.EXPORT_CLOSE_TAG
@@ -34,7 +34,7 @@ import org.junit.runner.RunWith
 /**
  * cm-screen-always-on: the activity window carries FLAG_KEEP_SCREEN_ON on
  * every screen while ClearMovie shows, idle or not (Home, the editor paused
- * or playing, a sheet open over it), and Android holds the screen on for it.
+ * or playing, a sheet open over it, made again), and Android holds the screen on for it.
  * In the background Android no longer holds the screen for it, and back on
  * screen it does again. Each step is also logged under the tag KeepScreenOnTest.
  */
@@ -45,7 +45,6 @@ class KeepScreenOnDeviceTest {
         const val TAG = "KeepScreenOnTest"
         const val HOLD_MS = 1_500L
         const val NO_NODE = "could not find any node"
-        const val HOLD_LINE = "mHoldScreenWindow="
     }
 
     @get:Rule
@@ -95,31 +94,18 @@ class KeepScreenOnDeviceTest {
         Log.i(TAG, "$step: FLAG_KEEP_SCREEN_ON=set for $HOLD_MS ms")
     }
 
-    /**
-     * The window Android holds the screen on for, from `dumpsys window`'s hold line; null when the dump
-     * has no such line (it is not part of Android's API), so then only the window's own flag is checked.
-     */
-    private fun heldFor(): String? {
-        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        val dump =
-            android.os.ParcelFileDescriptor
-                .AutoCloseInputStream(automation.executeShellCommand("dumpsys window"))
-                .use { it.readBytes().decodeToString() }
-        return dump.lineSequence().map { it.trim() }.firstOrNull { it.startsWith(HOLD_LINE) }
-    }
-
-    /** Android holds the screen on for ClearMovie's own activity window ([ours]) or not. */
+    /** Android holds the screen on for ClearMovie's own activity window ([ours]) or not, as the system reports it. */
     private fun expectHeld(
         ours: Boolean,
         step: String,
     ) {
         val activity = "${h.context.packageName}/${MainActivity::class.java.name}"
-        var line: String? = null
-        // The dump is read again until it agrees: the system applies a window change on its next layout pass.
-        runCatching { compose.waitUntil(10_000) { heldFor().also { line = it }.let { it == null || it.contains(activity) == ours } } }
-        Log.i(TAG, "$step: ${line ?: "dumpsys window has no hold line, the flag alone is checked"}")
-        val held = line ?: return
-        assertWithMessage("$step: $held").that(held.contains(activity)).isEqualTo(ours)
+        val uid = h.context.applicationInfo.uid
+        // Read again until it agrees: the system applies a window change on its next layout pass.
+        runCatching { compose.waitUntil(10_000) { ScreenHold.heldFor(activity, uid) == ours } }
+        val now = ScreenHold.describe()
+        Log.i(TAG, "$step: $now")
+        assertWithMessage("$step: $now").that(ScreenHold.heldFor(activity, uid)).isEqualTo(ours)
     }
 
     private fun openFromMyVideos(name: String) {
@@ -180,6 +166,12 @@ class KeepScreenOnDeviceTest {
             scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             waitFor(hasTestTag(HOME_LIST_TAG))
             holdsFlag(scenario, step = "back on Home")
+
+            // Made again (as when the phone turns, or the language changes): still on.
+            scenario.recreate()
+            waitFor(hasTestTag(HOME_LIST_TAG))
+            holdsFlag(scenario, step = "activity made again")
+            expectHeld(ours = true, step = "activity made again")
 
             // In the background the window is not shown, so Android no longer holds the screen on for it.
             scenario.moveToState(Lifecycle.State.CREATED)

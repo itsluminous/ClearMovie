@@ -183,8 +183,8 @@ What ClearMovie on `main` does:
   floats over the other app. Drag it anywhere on the screen and it stays there, next time too.
   When notifications are allowed, the notification has Record, Stop and End as well. Each
   clip goes on a voice row at the playhead, one after another, and coming back to ClearMovie
-  or turning the screen off ends the session. While the Record button shows, the screen stays
-  on.
+  or turning the screen off ends the session. While the Record button shows, the screen does
+  not turn off by itself.
   Android lets no app record the Gemini app's own speech, calls or some apps' sound, and
   ClearMovie says so when a clip hears nothing.
 - **Change voice, only if you want it** - Settings > Voice > Change voice. Off, every
@@ -241,8 +241,8 @@ What ClearMovie on `main` does:
 - **Portrait and landscape** - in the editor, landscape puts the preview on the left and the
   timeline on the right. The home and preset screens use the extra width too. A wide window
   on a tablet, foldable or in split-screen gets the same layout.
-- **The screen stays on** - while ClearMovie is open, the screen does not turn off by itself,
-  on any screen. In the background, the phone's own screen timeout applies.
+- **The screen stays on** - while ClearMovie is open, on any of its screens, the screen does
+  not turn off by itself. In the background, the phone's own screen timeout applies.
 - **Autosave** - work is saved as you go and recovered after a crash. After a crash
   ClearMovie starts at Home, and Settings > About offers to share what went wrong;
   nothing is sent unless you share it. Your videos are
@@ -351,7 +351,9 @@ What has shipped, and what is still to come:
   you start, from your Record until your Stop or the end of the session, and only the sound,
   never the picture. While it records, it hears every app that plays sound and allows it, not
   only the one on the screen. Android shows that the screen is shared for as long as the
-  session lasts. The clips stay inside the app and never leave the phone. For this, ClearMovie
+  session lasts. While the small Record button shows, the phone does not turn its screen off or
+  lock by itself, so end the session when you are done. The clips stay inside the app and never
+  leave the phone. For this, ClearMovie
   has two more permissions. One keeps the session running, with its notification, while
   ClearMovie is in the background. The other, Display over other apps, shows the small Record
   button. While ClearMovie's notifications are on, you can skip it and use the notification
