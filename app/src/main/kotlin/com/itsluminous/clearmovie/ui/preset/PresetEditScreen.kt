@@ -109,6 +109,8 @@ import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.domain.model.refitBox
 import com.itsluminous.clearmovie.ui.components.AutoSizeLabel
 import com.itsluminous.clearmovie.ui.editor.AnimationChoices
+import com.itsluminous.clearmovie.ui.editor.BLANK_SAMPLE_ALPHA
+import com.itsluminous.clearmovie.ui.editor.CAPTION_BLANK_SAMPLE_TAG
 import com.itsluminous.clearmovie.ui.editor.CaptionBoxDrag
 import com.itsluminous.clearmovie.ui.editor.CaptionImage
 import com.itsluminous.clearmovie.ui.editor.CaptionPlace
@@ -501,7 +503,11 @@ private fun PresetEditContent(
             }
             val captions: @Composable () -> Unit = {
                 // An upright or square picture is narrower than the card, so it never fills the screen on its own.
-                CaptionsCard(preview = { preview(false, Modifier.fillMaxWidth(minOf(1f, aspect))) }, onChange = openCaption)
+                CaptionsCard(
+                    words.isNotBlank(),
+                    preview = { preview(false, Modifier.fillMaxWidth(minOf(1f, aspect))) },
+                    onChange = openCaption,
+                )
             }
             val shapeCard: @Composable () -> Unit = {
                 // The kept Event frame is made for its frame's shape: no choice is shown.
@@ -542,7 +548,7 @@ private fun PresetEditContent(
                     ) {
                         nameField()
                         shapeCard()
-                        CaptionsCard(preview = null, onChange = openCaption)
+                        CaptionsCard(words.isNotBlank(), preview = null, onChange = openCaption)
                         fitCard()
                         motionCard()
                         voiceCard()
@@ -633,8 +639,10 @@ private fun ConfirmDialog(
     )
 }
 
+/** The captions card: what a new caption starts with ([hasWords]: the preset's words, else none), its picture, Change. */
 @Composable
 private fun CaptionsCard(
+    hasWords: Boolean,
     preview: (@Composable () -> Unit)?,
     onChange: () -> Unit,
 ) {
@@ -642,7 +650,8 @@ private fun CaptionsCard(
         Column(Modifier.padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.preset_caption_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                stringResource(R.string.preset_caption_body),
+                // With no words the picture shows a faint sample, and the words say so, so it is never taken for words.
+                stringResource(if (hasWords) R.string.preset_caption_body else R.string.preset_caption_body_empty),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -758,7 +767,7 @@ private fun PresetCaptionPreview(
             Modifier
                 .offset(maxWidth * box.x.toFloat(), maxHeight * box.y.toFloat())
                 .size(maxWidth * box.w.toFloat(), maxHeight * box.h.toFloat())
-                .alpha(if (shown) 1f else SAMPLE_ALPHA),
+                .then(if (shown) Modifier else Modifier.alpha(BLANK_SAMPLE_ALPHA).testTag(CAPTION_BLANK_SAMPLE_TAG)),
         ) { CaptionImage(if (shown) words else sample, style) }
         if (editing) {
             CaptionBoxDrag(
@@ -774,9 +783,6 @@ private fun PresetCaptionPreview(
         }
     }
 }
-
-/** How strongly the sample shows when the preset has no words: as faint as a new caption's in the editor. */
-private const val SAMPLE_ALPHA = 0.6f
 
 /** A caption to show the start animations on (only its kind matters: tiles draw it as a plain block). */
 private val SAMPLE_CAPTION = TextClip(ClipId("preset-caption-sample"), 0, Limits.DEFAULT_TEXT_MS, "")
@@ -902,7 +908,7 @@ private fun ColumnScope.CaptionStyleTabs(
                     onValueChange = { onWords(usableCaptionText(it)) },
                     label = { Text(stringResource(R.string.caption_text_hint)) },
                     // Empty words: a new caption starts empty.
-                    placeholder = { Text(stringResource(R.string.preset_caption_no_words)) },
+                    placeholder = { Text(stringResource(R.string.preset_caption_words_empty)) },
                     supportingText = { Text(stringResource(R.string.preset_caption_words_label)) },
                     minLines = 2,
                     maxLines = 4,

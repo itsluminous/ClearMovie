@@ -156,6 +156,8 @@ class CaptionEditorTest {
     private fun EditorHarness.startsBlank() {
         assertThat(caption().text).isEmpty()
         assertThat(fieldWords()).isEmpty()
+        // The picture shows where it goes, with a faint sample, until words are typed.
+        compose.onNodeWithTag(CAPTION_BLANK_SAMPLE_TAG).assertExists()
     }
 
     /** The words the caption editor's field shows. */
@@ -438,22 +440,23 @@ class CaptionEditorTest {
         h.select("p1")
         tapBar(EditAction.ADD_CAPTION)
         h.startsBlank()
-        // While it is empty the picture still shows where it goes: the box, with a faint sample.
         compose.onNodeWithTag(CAPTION_BOX_TAG).assertExists()
         panel(PANEL_DONE_TAG).performClick()
         compose.waitForIdle()
         assertThat(h.state!!.panel).isNull()
-        assertThat(h.project.captions()).isEmpty()
-        // Closed by a tap on another item, too, and nothing empty is left to undo.
+        // The video is as it was, with no undo step left behind.
+        assertThat(h.project).isEqualTo(project)
+        // Closed by a tap on another item, too.
         h.select("p3")
         tapBar(EditAction.ADD_CAPTION)
         h.startsBlank()
         h.select("v2")
         compose.waitForIdle()
-        assertThat(h.project.captions()).isEmpty()
+        assertThat(h.project).isEqualTo(project)
+        // Undo has nothing of these to take back: it leaves the video as it was.
         h.actions.undo()
         compose.waitForIdle()
-        assertThat(h.project.captions()).isEmpty()
+        assertThat(h.project).isEqualTo(project)
     }
 
     @Test
@@ -463,6 +466,7 @@ class CaptionEditorTest {
         tapBar(EditAction.ADD_CAPTION)
         assertThat(h.caption().text).isEqualTo("Happy birthday")
         assertThat(fieldWords()).isEqualTo("Happy birthday")
+        compose.onNodeWithTag(CAPTION_BLANK_SAMPLE_TAG).assertDoesNotExist()
         panel(TEXT_FIELD_TAG).performTextReplacement("Dadi")
         panel(PANEL_DONE_TAG).performClick()
         compose.waitForIdle()

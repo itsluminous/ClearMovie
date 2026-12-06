@@ -126,6 +126,9 @@ const val CAPTION_BACKGROUND_TAG = "caption_background"
 const val CAPTION_RESET_TAG = "caption_reset"
 const val CAPTION_BOX_TAG = "caption_box"
 
+/** The faint sample a caption with no words shows, on the preview and on the preset's caption picture. */
+const val CAPTION_BLANK_SAMPLE_TAG = "caption_blank_sample"
+
 fun captionTabTag(tab: CaptionTab) = "caption_tab_${tab.name}"
 
 fun captionPlaceTag(place: CaptionPlace) = "caption_place_${place.name}"
@@ -183,8 +186,8 @@ private val TAB_LABEL_ROOM = 16.dp
 /** A chip's padding around its label (16 dp each side), plus a little air. */
 private val CHIP_LABEL_ROOM = 36.dp
 
-/** How strongly a caption with no words shows its sample in the preview. */
-private const val BLANK_SAMPLE_ALPHA = 0.6f
+/** How faint the sample is on a caption with no words, in the preview and on the preset's caption picture. */
+internal const val BLANK_SAMPLE_ALPHA = 0.6f
 
 private val CHECKER_LIGHT = Color(0xFFBDBDBD)
 private val CHECKER_DARK = Color(0xFF8A8A8A)
@@ -1096,7 +1099,8 @@ internal fun CaptionBoxDrag(
                 Modifier
                     .offset(w * box.x.toFloat(), h * box.y.toFloat())
                     .size(w * box.w.toFloat(), h * box.h.toFloat())
-                    .alpha(BLANK_SAMPLE_ALPHA),
+                    .alpha(BLANK_SAMPLE_ALPHA)
+                    .testTag(CAPTION_BLANK_SAMPLE_TAG),
             ) { CaptionImage(sample, style) }
         }
         // The box as TalkBack and tests find it (at least 48 dp tall); the touches go to the handles below.

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -44,6 +45,7 @@ import com.itsluminous.clearmovie.domain.model.VoiceChoice
 import com.itsluminous.clearmovie.testing.AtSize
 import com.itsluminous.clearmovie.testing.ScreenSize
 import com.itsluminous.clearmovie.ui.components.shapeOptionTag
+import com.itsluminous.clearmovie.ui.editor.CAPTION_BLANK_SAMPLE_TAG
 import com.itsluminous.clearmovie.ui.editor.CaptionTab
 import com.itsluminous.clearmovie.ui.editor.animationTileTag
 import com.itsluminous.clearmovie.ui.editor.captionTabTag
@@ -215,6 +217,35 @@ class PresetEditScreenTest {
         compose.onNodeWithContentDescription(s(R.string.action_back)).performClick()
         compose.onNodeWithText(s(R.string.preset_discard)).performClick()
         assertThat(calls.back).isEqualTo(2)
+    }
+
+    @Test
+    fun `a preset without words says new captions start with none, shows a faint sample, and its field says so`() {
+        // cm-caption-blank-default: no preset words means a new caption starts empty.
+        assertThat(own.defaultText).isNull()
+        val calls = show(PresetDefinition(own, PresetDefinition.Source.USER))
+        compose.onNodeWithText(s(R.string.preset_caption_body_empty)).performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText(s(R.string.preset_caption_body)).assertCountEquals(0)
+        assertThat(compose.onAllNodesWithTag(CAPTION_BLANK_SAMPLE_TAG).fetchSemanticsNodes()).isNotEmpty()
+        compose.onNodeWithTag(PRESET_CAPTION_CHANGE_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(PRESET_WORDS_TAG).performClick()
+        compose.waitForIdle()
+        assertThat(compose.onAllNodesWithText(s(R.string.preset_caption_words_empty)).fetchSemanticsNodes()).isNotEmpty()
+        // Typed words show in full, with no sample; taken out again, the sample is back and the words are none.
+        compose.onNodeWithTag(PRESET_WORDS_TAG).performTextReplacement("Happy birthday")
+        assertThat(calls.words).isEqualTo("Happy birthday")
+        compose.onAllNodesWithTag(CAPTION_BLANK_SAMPLE_TAG).assertCountEquals(0)
+        compose.onNodeWithTag(PRESET_WORDS_TAG).performTextReplacement("")
+        assertThat(calls.words).isEmpty()
+        assertThat(compose.onAllNodesWithTag(CAPTION_BLANK_SAMPLE_TAG).fetchSemanticsNodes()).isNotEmpty()
+    }
+
+    @Test
+    fun `a preset with words shows them, with no sample`() {
+        show(PresetDefinition(own.copy(defaultText = LocalizedText.same("Happy birthday")), PresetDefinition.Source.USER))
+        compose.onNodeWithText(s(R.string.preset_caption_body)).performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText(s(R.string.preset_caption_body_empty)).assertCountEquals(0)
+        compose.onAllNodesWithTag(CAPTION_BLANK_SAMPLE_TAG).assertCountEquals(0)
     }
 
     @Test

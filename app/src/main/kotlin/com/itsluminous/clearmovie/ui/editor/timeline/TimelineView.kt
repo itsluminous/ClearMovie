@@ -91,6 +91,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.verticalScrollAxisRange
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -2480,6 +2481,7 @@ private fun TimedRowContent(
                         Text(
                             words,
                             style = MaterialTheme.typography.labelMedium,
+                            fontStyle = if (clip.isEmptyCaption()) FontStyle.Italic else null,
                             color = on,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -2643,10 +2645,25 @@ private fun timedItemLabel(
     return if (words != null) stringResource(R.string.timeline_named_item, kind, words) else kind
 }
 
-/** What an item on a row other than MAIN says on it: a caption's words, or the closing message's name, the Ending. */
+/**
+ * What an item on a row other than MAIN says on it: a caption's words, "No words" on a caption that has none yet (a new
+ * caption starts empty, cm-caption-blank-default), or the closing message's name, the Ending.
+ */
 @Composable
 private fun clipWords(clip: RowClip): String? =
-    clip.text?.takeIf { it.isNotBlank() }?.take(TEXT_SHOWN) ?: if (clip.ending) stringResource(R.string.preset_slot_ending) else null
+    when {
+        clip.isEmptyCaption() -> {
+            stringResource(R.string.timeline_caption_empty)
+        }
+
+        else -> {
+            clip.text?.takeIf { it.isNotBlank() }?.take(TEXT_SHOWN)
+                ?: if (clip.ending) stringResource(R.string.preset_slot_ending) else null
+        }
+    }
+
+/** A caption with no words: it draws nothing, so its item says so, in italics, to set it apart from words typed. */
+private fun RowClip.isEmptyCaption(): Boolean = kind == RowClipKind.TEXT && text != null && text.isBlank()
 
 /** A MAIN item as a "+" names it: "Video 2", its place among the photos, videos and cards, so every "+" reads differently. */
 @Composable

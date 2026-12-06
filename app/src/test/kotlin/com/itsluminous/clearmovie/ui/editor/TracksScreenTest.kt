@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -680,6 +681,11 @@ class TracksScreenTest {
                 .clips
                 .map { (it as TextClip).text },
         ).containsExactly("")
+        // Its item on the row says it has no words, so it can still be found and tapped.
+        val text = context.getString(R.string.timeline_row_text)
+        val empty = context.getString(R.string.timeline_named_item, text, context.getString(R.string.timeline_caption_empty))
+        // The item itself (its plus buttons name it too).
+        compose.onNode(hasContentDescription("$empty,", substring = true)).assertExists()
         compose.onNodeWithTag(TEXT_FIELD_TAG).performTextInput("here")
         compose.onNodeWithTag(PANEL_DONE_TAG).performClick()
         compose.waitForIdle()
