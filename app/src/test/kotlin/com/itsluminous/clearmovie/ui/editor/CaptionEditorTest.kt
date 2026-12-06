@@ -460,6 +460,36 @@ class CaptionEditorTest {
     }
 
     @Test
+    fun `an empty caption brought back by Redo stays, says Empty on its row, and can be deleted`() {
+        val h = show()
+        h.select("p1")
+        tapBar(EditAction.ADD_CAPTION)
+        h.startsBlank()
+        // Undo with the editor open takes the new caption away; Redo brings it back with the editor closed.
+        h.actions.undo()
+        compose.waitForIdle()
+        h.actions.redo()
+        compose.waitForIdle()
+        assertThat(h.project.captions().map { it.text }).containsExactly("")
+        // It draws nothing, so its item says it is empty, and it can be found, selected and deleted.
+        val context =
+            androidx.test.core.app.ApplicationProvider
+                .getApplicationContext<android.content.Context>()
+        val text = context.getString(R.string.timeline_row_text)
+        val label = context.getString(R.string.timeline_named_item, text, context.getString(R.string.timeline_caption_empty))
+        compose
+            .onNode(
+                androidx.compose.ui.test
+                    .hasContentDescription("$label,", substring = true),
+            ).assertExists()
+            .performClick()
+        compose.waitForIdle()
+        assertThat(h.state!!.selected).isEqualTo(h.caption().id)
+        tapBar(EditAction.DELETE)
+        assertThat(h.project.captions()).isEmpty()
+    }
+
+    @Test
     fun `a new caption starts with the preset's words when it has some, and they can be changed and undone`() {
         val h = show(project.copy(captionDefaultText = LocalizedText.same("Happy birthday")))
         h.select("p1")

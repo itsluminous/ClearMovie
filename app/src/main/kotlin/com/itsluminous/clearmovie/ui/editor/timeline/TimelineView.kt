@@ -2646,8 +2646,9 @@ private fun timedItemLabel(
 }
 
 /**
- * What an item on a row other than MAIN says on it: a caption's words, "No words" on a caption that has none yet (a new
- * caption starts empty, cm-caption-blank-default), or the closing message's name, the Ending.
+ * What an item on a row other than MAIN says on it: a caption's words, "Empty" on a caption that has none yet (a new
+ * caption starts empty, cm-caption-blank-default; one short word, so it still reads when cut), or the closing message's
+ * name, the Ending.
  */
 @Composable
 private fun clipWords(clip: RowClip): String? =

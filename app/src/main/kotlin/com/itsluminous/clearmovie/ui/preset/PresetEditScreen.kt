@@ -504,7 +504,7 @@ private fun PresetEditContent(
             val captions: @Composable () -> Unit = {
                 // An upright or square picture is narrower than the card, so it never fills the screen on its own.
                 CaptionsCard(
-                    words.isNotBlank(),
+                    hasWords = usableCaptionText(words).isNotBlank(),
                     preview = { preview(false, Modifier.fillMaxWidth(minOf(1f, aspect))) },
                     onChange = openCaption,
                 )
@@ -548,7 +548,7 @@ private fun PresetEditContent(
                     ) {
                         nameField()
                         shapeCard()
-                        CaptionsCard(words.isNotBlank(), preview = null, onChange = openCaption)
+                        CaptionsCard(hasWords = usableCaptionText(words).isNotBlank(), preview = null, onChange = openCaption)
                         fitCard()
                         motionCard()
                         voiceCard()
@@ -762,7 +762,8 @@ private fun PresetCaptionPreview(
         val box = style.box
         // No words: a new caption starts empty, and a faint sample shows its place, size, font and colour (as in the
         // caption editor).
-        val shown = words.isNotBlank()
+        // As a new caption gets them (newCaptionWords): words of only left-out characters are none.
+        val shown = usableCaptionText(words).isNotBlank()
         Box(
             Modifier
                 .offset(maxWidth * box.x.toFloat(), maxHeight * box.y.toFloat())

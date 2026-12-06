@@ -497,7 +497,7 @@
     <string name="row_off">Band hai</string>
     <string name="row_muted">Awaaz band</string>
     <string name="list_separator">", "</string>
-    <string name="timeline_caption_empty">Koi shabd nahi</string>
+    <string name="timeline_caption_empty">Khaali</string>
     <string name="timeline_named_item">%1$s: %2$s</string>
     <string name="timeline_timed_item_description">%1$s, %2$s se %3$s tak</string>
     <string name="timeline_timed_item_missing_description">%1$s, %2$s se %3$s tak, file nahi khul sakti</string>
@@ -654,7 +654,7 @@
     <string name="preset_caption_body">Naya caption inhi shabdon ke saath, isi jagah aur isi style me shuru hoga.</string>
     <string name="preset_caption_body_empty">Naya caption bina shabdon ke, isi jagah aur isi style me shuru hoga. Halke akshar dikhate hain ki uske shabd kaise dikhenge.</string>
     <string name="preset_caption_change">Caption ka style badlein</string>
-    <string name="preset_caption_words_empty">Khaali chhodein, toh naye caption bina shabdon ke shuru honge</string>
+    <string name="preset_caption_words_empty">Bina shabdon ke liye khaali chhodein</string>
     <string name="preset_caption_words_label">Naya caption in shabdon se shuru hoga</string>
     <string name="preset_save">Save karein</string>
     <string name="preset_delete">Preset delete karein</string>

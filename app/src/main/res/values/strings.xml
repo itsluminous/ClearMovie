@@ -542,7 +542,7 @@
     <string name="row_off">Turned off</string>
     <string name="row_muted">Muted</string>
     <string name="list_separator">", "</string>
-    <string name="timeline_caption_empty">No words</string>
+    <string name="timeline_caption_empty">Empty</string>
     <string name="timeline_named_item">%1$s: %2$s</string>
     <string name="timeline_timed_item_description">%1$s, from %2$s to %3$s</string>
     <!-- %1$s is the item's name, %2$s and %3$s its start and end, as in timeline_timed_item_description. -->
@@ -701,7 +701,7 @@
     <string name="preset_caption_body">A new caption starts with these words, in this place and style.</string>
     <string name="preset_caption_body_empty">A new caption starts with no words, in this place and style. The pale letters show how its words will look.</string>
     <string name="preset_caption_change">Change caption style</string>
-    <string name="preset_caption_words_empty">Leave empty to start new captions with no words</string>
+    <string name="preset_caption_words_empty">Leave empty for no words</string>
     <string name="preset_caption_words_label">Words a new caption starts with</string>
     <string name="preset_save">Save</string>
     <string name="preset_delete">Delete preset</string>
