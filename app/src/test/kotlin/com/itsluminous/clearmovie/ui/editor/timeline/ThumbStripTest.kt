@@ -210,8 +210,10 @@ class ThumbStripTest {
         assertThat(drawn("v2")).doesNotContain(null)
         for (t in drawn("v2")) assertThat(t).isIn(12_000L until 30_000L)
         assertThat(drawn("v3")).doesNotContain(null)
-        // The duplicate has the same pictures, so it asks for none.
+        // The duplicate has the same pictures, so it asks for none; the second part asks only where its own times
+        // fall between the pictures loaded (a 12 s cut of 30 s: at most two).
         assertThat(loader.asked.map { it.first.id }).doesNotContain(ClipId("v3"))
+        assertThat(loader.asked.count { it.first.id == ClipId("v2") }).isAtMost(2)
     }
 
     @Test

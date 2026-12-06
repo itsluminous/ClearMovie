@@ -44,6 +44,9 @@ class EditorHarness(
 ) {
     val calls = mutableListOf<String>()
 
+    /** The timeline's thumbnails: none unless a test gives its own. */
+    var thumbnail: com.itsluminous.clearmovie.ui.editor.timeline.ThumbSource = { _, _ -> null }
+
     /** How many times the screen asked the preview to pause (kept apart from [calls], which tests compare whole). */
     var pauses = 0
 
@@ -339,7 +342,7 @@ class EditorHarness(
             title = project.name ?: title,
             playhead = PlayheadUi(playheadUs, (ui.slots.lastOrNull()?.endMs ?: 0) * 1000, playing),
             preview = { m -> Box(m.background(Color.Black).testTag(PREVIEW_TAG)) },
-            thumbnail = { _, _ -> null },
+            thumbnail = thumbnail,
             actions = actions,
             state = screen,
         )

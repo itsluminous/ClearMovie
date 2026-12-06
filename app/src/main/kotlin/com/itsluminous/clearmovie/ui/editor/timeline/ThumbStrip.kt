@@ -271,7 +271,9 @@ fun ThumbStripContent(
 /**
  * The pictures the timeline's strips have loaded lately, by file (cm-trim-thumb-delay): a new strip for a file
  * already shown fills its cells from here before it asks for any. At most [capacity] pictures, the least lately
- * used dropped first; the loader keeps these too, so they cost no more memory while it does. Main thread only.
+ * used dropped first. They are the loader's own pictures, but the two drop theirs on their own, so the pool can
+ * hold up to [capacity] pictures the loader no longer does (about 7 MB at the strips' size). Main thread only:
+ * the strips use it from composition and from their effects, which resume on the main thread.
  */
 class StripPool(
     private val capacity: Int = CAPACITY,
