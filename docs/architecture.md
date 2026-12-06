@@ -657,6 +657,11 @@ the screen; the playhead is saved by `EditorViewModel`.
   its type icon and name. MAIN shows each item with a thumbnail strip
   (re-planned per zoom step by `ThumbPlan`, the old pictures drawn until the
   new ones load), its type and length, and trim handles on the selected item.
+  An item keeps the pictures loaded for its file through a trim, a new length
+  or speed, or the items before it moving (cm-trim-thumb-delay): a cell shows
+  a loaded picture within half a picture's step of its time, from the part
+  still shown (`ThumbPlan.reuse`), and only a cell with none asks for one,
+  once the item has held still for 150 ms; until then it shows the nearest.
   The editor opens at a normal scale (`TimelineZoom.opening`, cm-timeline-default-zoom):
   32 dp a second from 0:00, so a 3 s photo is 96 dp, one whole picture (a
   strip has the nearest whole number of pictures, each stretched a little to
