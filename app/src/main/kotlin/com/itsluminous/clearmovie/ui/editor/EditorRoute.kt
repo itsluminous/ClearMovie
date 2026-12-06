@@ -31,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,7 +75,6 @@ import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.closingMessage
 import com.itsluminous.clearmovie.domain.waveform.Peaks
-import com.itsluminous.clearmovie.ui.components.KeepScreenOnWhile
 import com.itsluminous.clearmovie.ui.components.PlayFileDialog
 import com.itsluminous.clearmovie.ui.editor.timeline.InsertSide
 import com.itsluminous.clearmovie.ui.editor.timeline.LocalWaveforms
@@ -335,15 +333,6 @@ fun EditorRoute(
     BackHandler(enabled = atTop && screen.panel != null) { screen.panel = null }
     // While a voice is recorded, Back is Stop: what was said is kept (cm-record-voice).
     BackHandler(enabled = recording != null, onBack = viewModel::stopRecording)
-    // The screen stays on while the preview plays (not while the system holds it back, as when another app takes
-    // the sound for a moment), and through a whole recording, its countdown too, so a long commentary is never cut
-    // off by the screen going dark (cm-keep-screen-on). Paused, it may go dark.
-    // Read without the lifecycle (unlike `preview` and `recording`): the pause or the stopped recording made by going
-    // to the background reaches them while the app is away, so on the return nothing that was holds the screen for
-    // a frame (reviews R2-F3, R5-F1).
-    val live by viewModel.engine.state.collectAsState()
-    val recordingNow by viewModel.recording.collectAsState()
-    KeepScreenOnWhile((live.playing && !live.suppressed) || recordingNow != null)
     val askToRecord = rememberRecordVoice { row, atMs -> viewModel.recordVoice(row, atMs) }
     val latestAskToRecord by rememberUpdatedState(askToRecord)
     val askToRecordOtherApp = rememberRecordOtherApp(viewModel::prepareOtherApp, viewModel::otherAppDeclined, viewModel::startOtherApp)

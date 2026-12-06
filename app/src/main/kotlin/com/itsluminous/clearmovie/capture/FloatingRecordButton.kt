@@ -79,6 +79,10 @@ const val FLOATING_BACK_TAG = "other_app_floating_back"
  * finger are then cancelled, so a drag never records or stops); a tap still
  * presses them. It is kept wholly on the screen, clear of the status and
  * navigation bars, and its last place is remembered for the next session.
+ *
+ * While it shows, the screen stays on (cm-screen-always-on): its window
+ * carries FLAG_KEEP_SCREEN_ON, so no wake lock or permission is needed, and
+ * the phone's own screen timeout applies again once it is gone.
  */
 class FloatingRecordButton(
     private val context: Context,
@@ -111,7 +115,10 @@ class FloatingRecordButton(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 // Screen coordinates (not below the status bar), so FloatingPosition keeps it clear of the bars itself.
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                // The screen stays on while it shows, so a long sound is not cut off by the screen timing out.
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
                 PixelFormat.TRANSLUCENT,
             ).apply {
                 gravity = Gravity.TOP or Gravity.START

@@ -2,10 +2,13 @@ package com.itsluminous.clearmovie.record
 
 import android.content.Context
 import android.os.SystemClock
+import android.util.Log
+import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.capture.FloatingRecordButton
 import com.itsluminous.clearmovie.data.record.OtherAppState
 import com.itsluminous.clearmovie.data.record.OtherAppTarget
@@ -22,7 +25,8 @@ import java.util.concurrent.atomic.AtomicInteger
 /**
  * The floating Record / Stop bar over other apps (cm-record-other-app): a tap presses its
  * button, a drag moves it and presses nothing, it stays wholly on the screen clear of the
- * system bars, and it comes back where it was left. Real touches through `input`.
+ * system bars, and it comes back where it was left. Real touches through `input`. While it
+ * shows over another app, the screen stays on for it (cm-screen-always-on).
  */
 @RunWith(AndroidJUnit4::class)
 class FloatingRecordButtonDeviceTest {
@@ -50,12 +54,11 @@ class FloatingRecordButtonDeviceTest {
         prefs.edit().clear().commit()
     }
 
-    /** Runs [command] and waits for it to finish (closing its output early would cut a swipe short). */
-    private fun shell(command: String) {
+    /** Runs [command] and waits for it to finish (closing its output early would cut a swipe short); its output. */
+    private fun shell(command: String): String =
         android.os.ParcelFileDescriptor
             .AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command))
-            .use { it.readBytes() }
-    }
+            .use { it.readBytes().decodeToString() }
 
     private fun show(): FloatingRecordButton {
         lateinit var b: FloatingRecordButton
@@ -187,5 +190,68 @@ class FloatingRecordButtonDeviceTest {
         SystemClock.sleep(800)
         assertThat(stops.get()).isEqualTo(1)
         assertThat(records.get()).isEqualTo(0)
+    }
+
+    /** The bar's window as Android lists it in `dumpsys window windows`: its header line and its flags line. */
+    private fun barWindow(): Pair<String, String>? {
+        val title = context.getString(R.string.other_app_record)
+        val lines = shell("dumpsys window windows").lines().map { it.trim() }
+        val at = lines.indexOfFirst { it.startsWith("Window #") && it.contains(" $title}") }
+        if (at < 0) return null
+        val flags = lines.drop(at + 1).takeWhile { !it.startsWith("Window #") }.firstOrNull { it.startsWith("fl=") || it.contains(" fl=") }
+        return lines[at] to (flags ?: "")
+    }
+
+    /** Whether a `dumpsys window` flags line has FLAG_KEEP_SCREEN_ON: by name (newer Android) or as hex (`fl=#...`). */
+    private fun keepsScreenOn(flags: String): Boolean {
+        val words = flags.split(" ", "\t").map { it.trim() }.filter { it.isNotEmpty() }
+        if ("KEEP_SCREEN_ON" in words || "fl=KEEP_SCREEN_ON" in words) return true
+        val hex = words.firstOrNull { it.startsWith("fl=#") }?.removePrefix("fl=#")?.toLongOrNull(16) ?: return false
+        return hex and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON.toLong() != 0L
+    }
+
+    /** `dumpsys window`'s hold line (the window Android keeps the screen on for); null when the dump has none. */
+    private fun holdLine(): String? = shell("dumpsys window").lines().map { it.trim() }.firstOrNull { it.startsWith("mHoldScreenWindow=") }
+
+    /** Polls [check] for up to 10 s: the system applies a window change on its next layout pass. */
+    private fun eventually(check: () -> Boolean): Boolean {
+        val until = SystemClock.uptimeMillis() + 10_000
+        while (SystemClock.uptimeMillis() < until) {
+            if (check()) return true
+            SystemClock.sleep(200)
+        }
+        return check()
+    }
+
+    @Test
+    fun theScreenStaysOnWhileItShowsOverAnotherApp() {
+        val title = context.getString(R.string.other_app_record)
+        // Over the home screen (another app): its window asks Android to keep the screen on.
+        show()
+        val window = requireNotNull(barWindow()) { "the bar's window is not listed" }
+        Log.i("KeepScreenOnTest", "bar shown: ${window.first} ${window.second}")
+        assertWithMessage("the bar's flags: ${window.second}").that(keepsScreenOn(window.second)).isTrue()
+        // And Android holds the screen on for it, where the dump says which window it holds it for.
+        holdLine()?.let { first ->
+            var line = first
+            eventually { holdLine().also { line = it ?: "" }?.contains(" $title}") == true }
+            Log.i("KeepScreenOnTest", "bar shown: $line")
+            assertWithMessage(line).that(line).contains(" $title}")
+        }
+        // While it records, too.
+        state.value = OtherAppState.Recording(OtherAppTarget(ProjectId("p"), TrackId("v"), 0), SystemClock.elapsedRealtime())
+        SystemClock.sleep(500)
+        assertThat(keepsScreenOn(requireNotNull(barWindow()).second)).isTrue()
+
+        // Gone: no window of ClearMovie holds the screen on any more.
+        instrumentation.runOnMainSync { bar?.hide() }
+        assertWithMessage("the bar's window is still listed").that(eventually { barWindow() == null }).isTrue()
+        holdLine()?.let { first ->
+            var line = first
+            eventually { holdLine().also { line = it ?: "" }?.contains(" $title}") != true }
+            Log.i("KeepScreenOnTest", "bar hidden: $line")
+            assertWithMessage(line).that(line).doesNotContain(" $title}")
+            assertWithMessage(line).that(line).doesNotContain(context.packageName)
+        }
     }
 }

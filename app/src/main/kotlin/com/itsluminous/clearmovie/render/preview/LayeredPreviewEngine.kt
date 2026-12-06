@@ -32,15 +32,6 @@ data class PreviewState(
     val positionUs: Long = 0,
     val durationUs: Long = 0,
     val playing: Boolean = false,
-    /**
-     * Playing, but MAIN (the clock, and the only player that asks for audio
-     * focus) is held back by the system: the video does not move on, so the
-     * screen need not stay on (cm-keep-screen-on). Never true while paused.
-     * Audio focus lost for a moment (a call, an assistant) pauses the
-     * preview instead (cm-call-preview-freeze), so for that it is true at
-     * most for the moment before the pause.
-     */
-    val suppressed: Boolean = false,
     /** Index into [PreviewSchedule.main], or -1 with nothing to play. */
     val mainIndex: Int = -1,
     /**
@@ -727,8 +718,6 @@ class LayeredPreviewEngine(
                 positionUs = t,
                 durationUs = s.durationUs,
                 playing = playing,
-                // ExoPlayer keeps the reason while paused through a call; only playing can be held back.
-                suppressed = playing && p.playbackSuppressed,
                 mainIndex = p?.currentMediaItemIndex ?: -1,
                 overlayVisible = overlayShown,
             )

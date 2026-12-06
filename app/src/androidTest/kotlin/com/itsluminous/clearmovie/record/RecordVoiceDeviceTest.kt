@@ -204,32 +204,15 @@ class RecordVoiceDeviceTest {
             openRecordVoice()
             // The countdown, then Stop once it is recording.
             waitFor(hasTestTag(RECORDING_PANEL_TAG))
-            // The screen is kept on from the countdown to the end of the recording (cm-keep-screen-on): already
-            // during the countdown, while the preview is still paused and Stop is not shown yet.
-            var duringCountdown = false
-            compose.waitUntil(COUNTDOWN_TIMEOUT_MS) {
-                // A lookup while the panel recomposes can find Compose busy, as in waitFor: that sample is skipped.
-                val stopShown =
-                    try {
-                        compose.onAllNodes(hasTestTag(RECORDING_STOP_TAG)).fetchSemanticsNodes().isNotEmpty()
-                    } catch (e: ComposeNotIdleException) {
-                        return@waitUntil false
-                    } catch (e: IllegalStateException) {
-                        if (e.message?.startsWith("No compose hierarchies found") != true) throw e
-                        return@waitUntil false
-                    }
-                if (!stopShown && screenKeptOn(scenario)) duringCountdown = true
-                duringCountdown || stopShown
-            }
-            assertThat(duringCountdown).isTrue()
             waitFor(hasTestTag(RECORDING_STOP_TAG), COUNTDOWN_TIMEOUT_MS)
             assertThat(mic.started).isTrue()
+            // The whole app keeps the screen on (cm-screen-always-on), through a recording too.
             assertThat(screenKeptOn(scenario)).isTrue()
             Thread.sleep(RECORD_MS)
             compose.onNodeWithTag(RECORDING_STOP_TAG).performSemanticsAction(SemanticsActions.OnClick)
             compose.waitUntil(TIMEOUT_MS) { clipOnVoiceRow() != null }
-            // Saved, the preview paused: the screen may turn off again.
-            compose.waitUntil(TIMEOUT_MS) { !screenKeptOn(scenario) }
+            // Saved, the preview paused: still on, as on every screen.
+            assertThat(screenKeptOn(scenario)).isTrue()
             val clip = clipOnVoiceRow()!!
             Log.i(ExportHarness.TAG, "Recorded ${clip.durationMs} ms at ${clip.startMs} ms: ${clip.media}")
             assertThat(clip.startMs).isEqualTo(0)
@@ -316,8 +299,8 @@ class RecordVoiceDeviceTest {
                 assertThat(clip.durationMs).isAtLeast(RECORD_MS - 500)
                 assertThat(clip.durationMs).isAtMost(RECORD_MS + 1_500)
                 assertThat(mic.released).isTrue()
-                // The preview paused with it: the screen may turn off again.
-                compose.waitUntil(TIMEOUT_MS) { !screenKeptOn(scenario) }
+                // The preview paused with it: the screen stays on all the same, as on every screen (cm-screen-always-on).
+                assertThat(screenKeptOn(scenario)).isTrue()
             }
         } finally {
             audio.abandonAudioFocusRequest(ring)

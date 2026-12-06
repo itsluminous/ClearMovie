@@ -183,7 +183,8 @@ What ClearMovie on `main` does:
   floats over the other app. Drag it anywhere on the screen and it stays there, next time too.
   When notifications are allowed, the notification has Record, Stop and End as well. Each
   clip goes on a voice row at the playhead, one after another, and coming back to ClearMovie
-  or turning the screen off ends the session.
+  or turning the screen off ends the session. While the Record button shows, the screen stays
+  on.
   Android lets no app record the Gemini app's own speech, calls or some apps' sound, and
   ClearMovie says so when a clip hears nothing.
 - **Change voice, only if you want it** - Settings > Voice > Change voice. Off, every
@@ -240,6 +241,8 @@ What ClearMovie on `main` does:
 - **Portrait and landscape** - in the editor, landscape puts the preview on the left and the
   timeline on the right. The home and preset screens use the extra width too. A wide window
   on a tablet, foldable or in split-screen gets the same layout.
+- **The screen stays on** - while ClearMovie is open, the screen does not turn off by itself,
+  on any screen. In the background, the phone's own screen timeout applies.
 - **Autosave** - work is saved as you go and recovered after a crash. After a crash
   ClearMovie starts at Home, and Settings > About offers to share what went wrong;
   nothing is sent unless you share it. Your videos are
@@ -248,7 +251,7 @@ What ClearMovie on `main` does:
   already saved to the gallery stay there.
 - **Hardware-accelerated export** - tap Export in the play bar under the preview, then choose Best
   (1080p), Good (720p) or Small (480p). The video is saved to your gallery, ready to play
-  or share. While ClearMovie is open, the screen stays on as a video plays or saves.
+  or share.
 
 ## Feature checklist
 
@@ -303,13 +306,13 @@ What has shipped, and what is still to come:
 - [x] Delete a video from More options; what you saved to the gallery stays
 - [x] Export at Best, Good or Small size with hardware encoding; keeps running if you rotate or leave the app
 - [x] Saved to Movies/ClearMovie, then Play and Share buttons
-- [x] The screen stays on while a video plays or saves
 
 **Everywhere**
 - [ ] Portrait and landscape on every screen; tablets and foldables
 - [x] Light and dark themes, wallpaper colours (Android 12+), themed icon
 - [x] English, Hindi and Hinglish, with an in-app language picker
 - [x] Help with pictures in English, Hindi and Hinglish, opened from Home's question mark or the editor's More options
+- [x] The screen stays on while ClearMovie is open, and while the floating Record button shows
 
 ## Privacy Principles
 

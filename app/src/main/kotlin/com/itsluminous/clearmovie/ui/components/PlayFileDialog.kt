@@ -53,7 +53,6 @@ import kotlinx.coroutines.delay
  * Plays one file in a dialog: a preset part on the review screen or in the
  * editor. It starts playing at once; Play/Pause and Close are large
  * labelled buttons. [audioOnly] shows a sound icon instead of a picture.
- * While it plays, the screen is kept on (cm-keep-screen-on).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,9 +73,6 @@ fun PlayFileDialog(
             }
         }
     var playing by remember(player) { mutableStateOf(savedPlaying) }
-    // From the player itself, never the button's label: paused, ended or a file that fails lets the screen go dark.
-    var awake by remember(player) { mutableStateOf(false) }
-    KeepScreenOnWhile(awake)
     // The picture's own shape (cm-aspect-ratio: an upright or square video too), so it is never stretched.
     var videoAspect by remember(player) { mutableFloatStateOf(16f / 9f) }
     // Kept up to date while it plays: the saved state is written before the dialog goes away.
@@ -92,13 +88,6 @@ fun PlayFileDialog(
             object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     playing = isPlaying || (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING)
-                }
-
-                override fun onEvents(
-                    player: Player,
-                    events: Player.Events,
-                ) {
-                    awake = KeepScreenOn.playing(player.isPlaying, player.playWhenReady, player.playbackState == Player.STATE_BUFFERING)
                 }
 
                 override fun onVideoSizeChanged(videoSize: VideoSize) {

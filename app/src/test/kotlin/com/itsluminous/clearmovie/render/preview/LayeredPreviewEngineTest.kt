@@ -255,7 +255,7 @@ class LayeredPreviewEngineTest {
         holdBack(Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS)
         idle()
         // Paused as Pause pauses: MAIN and the sounds at once, the frame once its paused picture is up (as Pause
-        // does), the state the button and the screen-on hold read, and the flag.
+        // does), the state the button reads, and the flag.
         assertThat(main().playWhenReady).isFalse()
         assertThat(sounds().none { it.playWhenReady }).isTrue()
         frame.firstFrame()
@@ -264,8 +264,6 @@ class LayeredPreviewEngineTest {
         assertThat(live().none { it.playWhenReady }).isTrue()
         assertThat(engine.isPlaying).isFalse()
         assertThat(engine.state.value.playing).isFalse()
-        // ExoPlayer keeps the reason while paused through the call (as the fake does); paused is not held back.
-        assertThat(engine.state.value.suppressed).isFalse()
         assertThat(engine.pausedBySystem).isTrue()
         // While the call goes on nothing is moved back to MAIN again and again (the repeated moment).
         val seeks = live().sumOf { it.seeks.size }
@@ -360,13 +358,11 @@ class LayeredPreviewEngineTest {
         idle()
         // Not paused (that reason is not a call), but no follower plays on while the clock stands.
         assertThat(engine.state.value.playing).isTrue()
-        assertThat(engine.state.value.suppressed).isTrue()
         assertThat(frame.playWhenReady).isFalse()
         assertThat(sounds().none { it.playWhenReady }).isTrue()
         // The hold lifts: they play on with MAIN.
         holdBack(Player.PLAYBACK_SUPPRESSION_REASON_NONE)
         idle()
-        assertThat(engine.state.value.suppressed).isFalse()
         assertThat(frame.playWhenReady).isTrue()
     }
 

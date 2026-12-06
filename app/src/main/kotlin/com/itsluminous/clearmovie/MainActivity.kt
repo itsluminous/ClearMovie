@@ -3,7 +3,6 @@ package com.itsluminous.clearmovie
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import android.util.Log
 import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -12,34 +11,19 @@ import androidx.activity.viewModels
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.util.UnstableApi
-import androidx.work.WorkManager
 import com.itsluminous.clearmovie.data.media.ShareHandoff
 import com.itsluminous.clearmovie.data.media.ShareLinks
-import com.itsluminous.clearmovie.ui.components.KeepScreenOn
-import com.itsluminous.clearmovie.ui.components.LocalScreenAwake
-import com.itsluminous.clearmovie.ui.components.ScreenAwake
 import com.itsluminous.clearmovie.ui.navigation.ClearMovieApp
 import com.itsluminous.clearmovie.ui.share.ShareViewModel
 import com.itsluminous.clearmovie.ui.theme.ClearMovieTheme
 import com.itsluminous.clearmovie.ui.theme.applyNightMode
-import com.itsluminous.clearmovie.work.ExportWorker
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * The single, edge-to-edge activity.
@@ -48,8 +32,10 @@ import javax.inject.Inject
  * unaffected) because AppCompat applies the in-app language on Android 10-12
  * (AppCompatDelegate.setApplicationLocales).
  *
- * It keeps its window's screen on (FLAG_KEEP_SCREEN_ON, no wake lock) while
- * it is on screen and an export runs or a screen plays ([ScreenAwake]).
+ * Its window keeps the screen on, on every screen (FLAG_KEEP_SCREEN_ON, no
+ * wake lock, no permission). Android honours the flag only while the window
+ * shows, so the phone's own screen timeout applies again the moment the app
+ * goes to the background.
  */
 @OptIn(UnstableApi::class)
 @AndroidEntryPoint
@@ -58,15 +44,6 @@ class MainActivity : AppCompatActivity() {
 
     /** The share flow; the same instance the app's screens use (activity scope, default key). */
     private val share: ShareViewModel by viewModels()
-
-    @Inject lateinit var workManager: WorkManager
-
-    /** The screen-on flag of this window (cm-keep-screen-on); cleared the moment the activity stops. */
-    private val awake =
-        ScreenAwake { on ->
-            if (on) window.addFlags(KEEP_SCREEN_ON) else window.clearFlags(KEEP_SCREEN_ON)
-            Log.i(KEEP_SCREEN_ON_TAG, "FLAG_KEEP_SCREEN_ON ${if (on) "set" else "cleared"}")
-        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Before super.onCreate: swaps Theme.ClearMovie.Starting for the app theme.
@@ -79,7 +56,8 @@ class MainActivity : AppCompatActivity() {
         // A share that started the app. After a rotation or a process death the
         // share's own saved state carries on instead, so it is never taken twice.
         if (savedInstanceState == null) receiveShare(intent)
-        keepScreenOnWhileNeeded()
+        // While ClearMovie shows, the screen never turns off by itself (cm-screen-always-on).
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -99,39 +77,8 @@ class MainActivity : AppCompatActivity() {
                 onDispose {}
             }
 
-            CompositionLocalProvider(LocalScreenAwake provides awake) {
-                ClearMovieTheme(themeMode = loaded.themeMode, dynamicColor = loaded.dynamicColor) {
-                    ClearMovieApp(launchDecision = viewModel::launchDecision, share = share)
-                }
-            }
-        }
-    }
-
-    /**
-     * Follows the lifecycle directly, not through Compose, whose recomposer is
-     * paused once the activity stops: the flag goes the moment the app leaves
-     * the screen. An export of any video counts while it waits or saves; the
-     * export itself runs in the background as before, whatever this says.
-     */
-    private fun keepScreenOnWhileNeeded() {
-        lifecycle.addObserver(
-            object : DefaultLifecycleObserver {
-                override fun onStart(owner: LifecycleOwner) {
-                    awake.visible = true
-                }
-
-                override fun onStop(owner: LifecycleOwner) {
-                    awake.visible = false
-                }
-            },
-        )
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                workManager
-                    .getWorkInfosForUniqueWorkFlow(ExportWorker.UNIQUE_NAME)
-                    .map { works -> KeepScreenOn.exporting(works.map { it.state.isFinished }) }
-                    .distinctUntilChanged()
-                    .collect { awake.exporting = it }
+            ClearMovieTheme(themeMode = loaded.themeMode, dynamicColor = loaded.dynamicColor) {
+                ClearMovieApp(launchDecision = viewModel::launchDecision, share = share)
             }
         }
     }
@@ -156,9 +103,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
-        const val KEEP_SCREEN_ON_TAG = "KeepScreenOn"
-        const val KEEP_SCREEN_ON = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-
         // The scrims androidx.activity uses by default for three-button navigation.
         val LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
         val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
