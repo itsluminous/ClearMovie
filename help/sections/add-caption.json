@@ -38,9 +38,9 @@
             "hi-Latn": "Neeche [[action_add_caption]] dabaiye."
           },
           "result": {
-            "en": "A box opens: [[caption_title]]. Pale letters on the big picture show where your words will go. If your preset has words of its own, those show there instead.",
-            "hi": "एक डिब्बा खुलेगा: [[caption_title]]। बड़ी तस्वीर पर, जहाँ आपके शब्द आएँगे, वहाँ हल्के अक्षर दिखते हैं। अगर आपके प्रीसेट के अपने शब्द हैं, तो वहाँ वही दिखेंगे।",
-            "hi-Latn": "Ek dabba khulega: [[caption_title]]. Badi tasveer par, jahan aapke shabd aayenge, wahan halke akshar dikhte hain. Agar aapke preset ke apne shabd hain, toh wahan wahi dikhenge."
+            "en": "A box opens: [[caption_title]]. Pale letters on the big picture show where your words will go and how they will look. If your preset has words of its own, those show there instead.",
+            "hi": "एक डिब्बा खुलेगा: [[caption_title]]। बड़ी तस्वीर पर हल्के अक्षर दिखाते हैं कि आपके शब्द कहाँ आएँगे और कैसे दिखेंगे। अगर आपके प्रीसेट के अपने शब्द हैं, तो वहाँ वही दिखेंगे।",
+            "hi-Latn": "Ek dabba khulega: [[caption_title]]. Badi tasveer par halke akshar dikhate hain ki aapke shabd kahan aayenge aur kaise dikhenge. Agar aapke preset ke apne shabd hain, toh wahan wahi dikhenge."
           },
           "image": "add-caption-button"
         },
@@ -58,9 +58,9 @@
         },
         {
           "text": {
-            "en": "If there are words in the box already, take them out with the keyboard's delete key.",
-            "hi": "अगर डिब्बे में पहले से शब्द हैं, तो उन्हें कीबोर्ड की मिटाने वाली कुंजी से मिटाइए।",
-            "hi-Latn": "Agar dabbe me pehle se shabd hain, toh unhe keyboard ki mitane wali key se mitaiye."
+            "en": "If there are words in the long box already, take them out with the keyboard's delete key.",
+            "hi": "अगर लंबे खाने में पहले से शब्द हैं, तो उन्हें कीबोर्ड की मिटाने वाली कुंजी से मिटाइए।",
+            "hi-Latn": "Agar lambe khaane me pehle se shabd hain, toh unhe keyboard ki mitane wali key se mitaiye."
           }
         },
         {

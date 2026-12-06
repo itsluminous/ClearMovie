@@ -2,18 +2,11 @@
   "source": "captions-words",
   "display": "screen",
   "alt": {
-    "en": "The box [[caption_title]] at the bottom, with the words typed in [[caption_text_hint]], which is ringed. The big picture shows the words over the photo.",
-    "hi": "नीचे डिब्बा [[caption_title]], [[caption_text_hint]] में लिखे शब्दों के साथ, उस पर घेरा है। बड़ी तस्वीर पर फ़ोटो के ऊपर शब्द दिख रहे हैं।",
-    "hi-Latn": "Neeche dabba [[caption_title]], [[caption_text_hint]] me likhe shabdon ke saath, us par ghera hai. Badi tasveer par photo ke upar shabd dikh rahe hain."
+    "en": "The box [[caption_title]] at the bottom, with the words typed in [[caption_text_hint]]. The big picture shows the words over the photo.",
+    "hi": "नीचे डिब्बा [[caption_title]], [[caption_text_hint]] में लिखे शब्दों के साथ। बड़ी तस्वीर पर फ़ोटो के ऊपर शब्द दिख रहे हैं।",
+    "hi-Latn": "Neeche dabba [[caption_title]], [[caption_text_hint]] me likhe shabdon ke saath. Badi tasveer par photo ke upar shabd dikh rahe hain."
   },
-  "marks": [
-    {
-      "target": {
-        "string": "caption_text_hint"
-      },
-      "box": true
-    }
-  ],
+  "marks": [],
   "takenFrom": {
     "commit": "b4177e428469d042d045c7ad36bdc1330e6bb0f3",
     "main": "2d37ff5202be92d8da6a04814a774b96ce3d312a",
