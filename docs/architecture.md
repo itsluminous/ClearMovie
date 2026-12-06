@@ -719,6 +719,11 @@ the screen; the playhead is saved by `EditorViewModel`.
   on the ruler) starts the following again. A selection made while the view
   follows gets its "+" brought into view when playing stops. A seek with the
   video stopped at its end leaves it paused there (`LayeredPreviewEngine`).
+  While the playhead is out of view, a bold chevron in its colour sits at
+  that edge of the ruler, pointing out of the screen (`PlayheadHint`,
+  `TimelineZoom.playheadSide`), never while the view follows it; ruler labels
+  under it are left out whole. It is drawn only: a tap there is a tap on the
+  ruler.
 - **Edits.** The bar's actions and the panels change the model through
   `EditSession` (one undo step each, 50 kept; a change from elsewhere is a
   step too). "+" opens a chooser: photos and videos from the gallery, a text

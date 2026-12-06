@@ -120,7 +120,9 @@ What ClearMovie on `main` does:
   icon, rows can be rearranged, and you choose which one shows on top. The timeline opens at
   the start, with about 10 seconds across a phone held upright, so a 3-second photo shows as
   one whole picture. Pinch to zoom, or use the zoom buttons, and Fit all shows the whole
-  video. Each row, the frame row too, has a "+" at its right end to add to it. Every music,
+  video. When the upright line that marks the playhead is scrolled off the screen, a small
+  arrow at that end of the times above the rows points to it. Each row,
+  the frame row too, has a "+" at its right end to add to it. Every music,
   sound and voice item, and every frame with sound, shows a waveform of what it plays, with
   its trim, volume and fades, or a warning sign when its file can't be opened.
   A selected photo or video has a "+" before and after it to add something right there, and
@@ -275,6 +277,7 @@ What has shipped, and what is still to come:
 - [x] "+" at the end of each row, and before and after a selected photo or video, to insert photos, videos, text cards or music
 - [x] Timeline that opens with about 10 seconds across a phone held upright, with pinch to zoom, zoom buttons and Fit all
 - [x] Tap an item on the timeline to go to that moment
+- [x] An arrow on the times shows which side the playhead is on when it is scrolled off the screen
 - [x] Transitions between items and animations on items
 - [x] Trim, split (videos, music, sounds, voice items and frames), join, speed (0.25x-4x), loop
 - [x] Rotate on every photo, video and frame, picture in picture too

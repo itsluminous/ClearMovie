@@ -11,9 +11,9 @@
     "hi-Latn": "Badi tasveer ke neeche aapki photos aur videos ek ke baad ek row me hain, upar unka time likha hai. Lamba video ek baar me screen par nahi aata: row ko khiskaiye, ya use chhota karke dekhiye."
   },
   "keywords": {
-    "en": "timeline scroll zoom fit all pinch row times ruler",
-    "hi": "टाइमलाइन खिसकाना ज़ूम पूरा दिखाएँ पंक्ति समय",
-    "hi-Latn": "timeline scroll zoom sab dekhein row time khiskana"
+    "en": "timeline scroll zoom fit all pinch row times ruler line arrow off screen playhead",
+    "hi": "टाइमलाइन खिसकाना ज़ूम पूरा दिखाएँ पंक्ति समय लकीर तीर",
+    "hi-Latn": "timeline scroll zoom sab dekhein row time khiskana lakeer arrow"
   },
   "blocks": [
     {
@@ -89,6 +89,14 @@
           }
         }
       ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If the upright line is off the screen, a small arrow at the left or right end of the times points to it. To see the line again, slide the row the other way: to the right when the arrow points left, to the left when it points right. With nothing chosen, [[zoom_in]] or [[zoom_out]] also brings the line back, near the middle. A tap on the times moves the line to the time you tap.",
+        "hi": "अगर खड़ी लकीर स्क्रीन से बाहर चली जाए, तो पंक्तियों के ऊपर लिखे समय के बाएँ या दाएँ सिरे पर एक छोटा तीर उसकी तरफ़ इशारा करेगा। लकीर फिर से देखने के लिए पंक्ति को दूसरी तरफ़ खिसकाइए: तीर बाईं तरफ़ इशारा करे तो दाईं तरफ़, दाईं तरफ़ इशारा करे तो बाईं तरफ़। जब कुछ चुना न हो, तब [[zoom_in]] या [[zoom_out]] दबाने से भी लकीर वापस बीच के पास आ जाती है। समय पर दबाने से लकीर उसी समय पर आ जाती है।",
+        "hi-Latn": "Agar khadi lakeer screen se bahar chali jaaye, toh rows ke upar likhe time ke left ya right kinaare par ek chhota arrow uski taraf ishaara karega. Lakeer phir se dekhne ke liye row ko doosri taraf khiskaiye: arrow left ki taraf ishaara kare toh right side ko, right ki taraf ishaara kare toh left side ko. Jab kuch chuna na ho, tab [[zoom_in]] ya [[zoom_out]] dabane se bhi lakeer wapas beech ke paas aa jaati hai. Time par dabane se lakeer usi time par aa jaati hai."
+      }
     },
     {
       "type": "note",
