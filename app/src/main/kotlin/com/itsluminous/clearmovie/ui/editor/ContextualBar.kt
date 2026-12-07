@@ -288,6 +288,7 @@ fun barLabel(action: EditAction): Int =
         EditAction.ZOOM_OUT -> R.string.zoom_out
         EditAction.ZOOM_IN -> R.string.zoom_in
         EditAction.FIT_ALL -> R.string.zoom_fit_all
+        EditAction.SPREAD_ALL -> R.string.zoom_spread_all
         EditAction.ADD_ROW -> R.string.action_add_row
         EditAction.ADD_HERE -> R.string.bar_add_here
         EditAction.SHOW_ON_TOP -> R.string.bar_show_on_top
@@ -338,6 +339,7 @@ fun barIcon(action: EditAction): Int =
         EditAction.ZOOM_OUT -> R.drawable.ic_zoom_out
         EditAction.ZOOM_IN -> R.drawable.ic_zoom_in
         EditAction.FIT_ALL -> R.drawable.ic_fit_screen
+        EditAction.SPREAD_ALL -> R.drawable.ic_spread_all
         EditAction.ADD_ROW -> R.drawable.ic_playlist_add
         EditAction.ADD_HERE -> R.drawable.ic_add
         EditAction.SHOW_ON_TOP -> R.drawable.ic_flip_to_front

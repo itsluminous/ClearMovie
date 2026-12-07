@@ -119,8 +119,9 @@ What ClearMovie on `main` does:
   plus as many text, music, voice, picture-in-picture and frame rows as you want. Each row has an
   icon, rows can be rearranged, and you choose which one shows on top. The timeline opens at
   the start, with about 10 seconds across a phone held upright, so a 3-second photo shows as
-  one whole picture. Pinch to zoom, or use the zoom buttons, and Fit all shows the whole
-  video. When the upright line that marks the playhead is scrolled off the screen, a small
+  one whole picture. Pinch to zoom, or use the zoom buttons. Fit all shows the whole video,
+  and Spread all, which then takes its place, goes back to the zoom the video opened with.
+  When the upright line that marks the playhead is scrolled off the screen, a small
   arrow at that end of the times above the rows points to it. Tap the arrow to bring the
   line back. Each row, the frame row too, has a "+" at its right end to add to it. Every
   music, sound and voice item, and every frame with sound, shows a waveform of what it
@@ -275,7 +276,7 @@ What has shipped, and what is still to come:
 - [x] Drag-to-reorder main row, with Move left and Move right buttons as well
 - [x] Several rows of each kind (text, music, picture in picture, frame), with type icons, rearranging, and "Show on top" / "Send backward"
 - [x] "+" at the end of each row, and before and after a selected photo or video, to insert photos, videos, text cards or music
-- [x] Timeline that opens with about 10 seconds across a phone held upright, with pinch to zoom, zoom buttons and Fit all
+- [x] Timeline that opens with about 10 seconds across a phone held upright, with pinch to zoom, zoom buttons, Fit all, and Spread all back to that opening zoom
 - [x] Tap an item on the timeline to go to that moment
 - [x] An arrow on the times shows which side the playhead is on when it is scrolled off the screen, and a tap on it scrolls back to the playhead
 - [x] Transitions between items and animations on items

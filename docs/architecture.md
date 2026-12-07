@@ -641,7 +641,8 @@ wait instead while an export of the video is waiting or running
 project through `ProjectRepository.delete` and goes Home. It is not an undo
 step, and no edit, undo or autosave can write the video back afterwards. Below the
 bar come the preview with Play, the time and Export, the timeline, and the
-contextual bar (with Zoom out / Zoom in / Fit all) or, while one is open, the panel of the
+contextual bar (with Zoom out / Zoom in / Fit all, or Spread all after Fit all)
+or, while one is open, the panel of the
 action in use. Its on-screen state (`EditorScreenState`: selection, open panel,
 zoom and scroll, "Show all rows", the floating preview's corner) is saved with
 the screen; the playhead is saved by `EditorViewModel`.
@@ -682,6 +683,13 @@ the screen; the playhead is saved by `EditorViewModel`.
   so media taken in after the editor shows, or a long video added later, is
   not squeezed to fit. Every opening of a video starts there; the zoom is not
   kept with the project, only with the screen (a rotation, a process death).
+  Fit all sets `ZoomState.fitAllPressed` (cm-spread-all), kept until a zoom
+  changes the scale. While it is set, the whole video is on screen and the
+  opening zoom would show it wider (`TimelineZoom.canSpread`), the bar shows
+  Spread all in Fit all's place, one button there, never both: it goes back
+  to the opening zoom with the playhead where it is on screen
+  (`TimelineZoom.spread`). A video that fits at the opening zoom never shows
+  it, as it would change nothing.
   Every row has its own "+" floating over its right edge, its 48 dp touch
   area flush with the timeline's edge, the same place on every row; items
   run on under it, and held or dragged there they are still the item. It

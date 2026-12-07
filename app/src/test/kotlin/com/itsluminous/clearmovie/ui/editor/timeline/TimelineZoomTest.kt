@@ -315,4 +315,80 @@ class TimelineZoomTest {
         assertThat(pastStart.scrollMs).isLessThan(0.0)
         assertThat(side(0.0, pastStart)).isNull()
     }
+
+    // ---------------------------------------------------------------- Spread all (cm-spread-all)
+
+    @Test
+    fun `Spread all shows after Fit all is pressed, and not when the widest scale was reached any other way`() {
+        // 60 s in 300 dp: wider than the timeline at the opening scale (32 dp a second shows about 9 s).
+        val pressed = TimelineZoom.fitAll(total, width, pressed = true)
+        assertThat(TimelineZoom.canSpread(pressed, total, width)).isTrue()
+        // Fit all kept for a new width or length (a rotation, an edit) is still the user's Fit all.
+        val wider = width + 100
+        assertThat(TimelineZoom.canSpread(TimelineZoom.reclamp(pressed, total + 9_000, wider), total + 9_000, wider)).isTrue()
+        assertThat(TimelineZoom.canSpread(TimelineZoom.forLayout(pressed, total, width), total, width)).isTrue()
+        // The widest scale by pinching or by Zoom out, or the fit all a short video opens with: Fit all, greyed.
+        val pinchedOut = TimelineZoom.zoomAround(TimelineZoom.opening(total, width), 0.01, 100.0, total, width)
+        assertThat(pinchedOut.fitAll).isTrue()
+        assertThat(TimelineZoom.canSpread(pinchedOut, total, width)).isFalse()
+        assertThat(TimelineZoom.canSpread(TimelineZoom.fitAll(total, width), total, width)).isFalse()
+    }
+
+    @Test
+    fun `a video that already fits at the opening zoom never shows Spread all, as it would change nothing`() {
+        // 8 s fits 300 dp at 32 dp a second: the opening zoom is fit all, so Fit all and Spread all would look alike.
+        val short = 8_000L
+        assertThat(TimelineZoom.opening(short, width).fitAll).isTrue()
+        assertThat(TimelineZoom.canSpread(TimelineZoom.fitAll(short, width, pressed = true), short, width)).isFalse()
+        // A video made short enough after Fit all (items deleted) loses it too.
+        val pressed = TimelineZoom.fitAll(total, width, pressed = true)
+        assertThat(TimelineZoom.canSpread(TimelineZoom.reclamp(pressed, short, width), short, width)).isFalse()
+    }
+
+    @Test
+    fun `any zoom that changes the scale turns Spread all back into Fit all, and one that changes nothing does not`() {
+        val pressed = TimelineZoom.fitAll(total, width, pressed = true)
+        val zoomedIn = TimelineZoom.zoomButton(pressed, zoomIn = true, playheadMs = 10_000.0, totalMs = total, widthDp = width)
+        assertThat(zoomedIn.fitAllPressed).isFalse()
+        assertThat(TimelineZoom.canSpread(zoomedIn, total, width)).isFalse()
+        // Zooming back out to the widest by hand: still Fit all (greyed), not Spread all.
+        val back = TimelineZoom.zoomButton(zoomedIn, zoomIn = false, playheadMs = 10_000.0, totalMs = total, widthDp = width)
+        assertThat(back.fitAll).isTrue()
+        assertThat(TimelineZoom.canSpread(back, total, width)).isFalse()
+        // A pinch in, even a small one, is a zoom.
+        assertThat(TimelineZoom.zoomAround(pressed, 1.01, 150.0, total, width).fitAllPressed).isFalse()
+        // A pinch out at the widest, which the clamp turns into no change, leaves it as it was.
+        val noChange = TimelineZoom.zoomAround(pressed, 0.5, 150.0, total, width)
+        assertThat(TimelineZoom.same(noChange.msPerDp, pressed.msPerDp)).isTrue()
+        assertThat(TimelineZoom.canSpread(noChange, total, width)).isTrue()
+        // Following the playhead while playing, or a scroll, is not a zoom.
+        assertThat(TimelineZoom.canSpread(TimelineZoom.reveal(pressed, 59_000.0, total, width), total, width)).isTrue()
+        assertThat(TimelineZoom.canSpread(TimelineZoom.scrollBy(pressed, 40.0, total, width), total, width)).isTrue()
+    }
+
+    @Test
+    fun `Spread all goes back to the opening zoom, with the playhead where it was on screen`() {
+        val pressed = TimelineZoom.fitAll(total, width, pressed = true)
+        val opening = TimelineZoom.opening(total, width)
+        for (playhead in listOf(0.0, 12_000.0, 30_000.0, 47_500.0, 60_000.0)) {
+            val spread = TimelineZoom.spread(pressed, playhead, total, width)
+            // The opening zoom, the one a new video opens with: its scale, and it stays the opening zoom.
+            assertThat(spread.msPerDp).isWithin(1e-9).of(opening.msPerDp)
+            assertThat(spread.opening).isTrue()
+            assertThat(spread.fitAll).isFalse()
+            assertThat(spread.fitAllPressed).isFalse()
+            assertThat(TimelineZoom.canSpread(spread, total, width)).isFalse()
+            // The playhead is in view, at the same x as at Fit all (within the video's ends).
+            assertThat(spread.xOf(playhead)).isWithin(1e-6).of(pressed.xOf(playhead))
+            assertThat(spread.scrollMs).isAtLeast(0.0)
+            assertThat(spread.scrollMs).isAtMost(TimelineZoom.maxScrollMs(spread.msPerDp, total, width) + 1e-6)
+        }
+        // From the start, it is exactly the zoom a new video opens with.
+        assertThat(TimelineZoom.spread(pressed, 0.0, total, width)).isEqualTo(opening)
+        // A playhead off the view (a view moved past an end for a "+") is brought to the middle.
+        val moved = pressed.copy(scrollMs = -9_000.0, fitAll = false)
+        val spread = TimelineZoom.spread(moved, 59_000.0, total, width)
+        assertThat(spread.xOf(59_000.0)).isAtLeast(0.0)
+        assertThat(spread.xOf(59_000.0)).isAtMost(width)
+    }
 }

@@ -27,6 +27,9 @@ enum class EditAction {
     ZOOM_IN,
     FIT_ALL,
 
+    /** cm-spread-all: in Fit all's place after Fit all, back to the zoom a new video opens with. */
+    SPREAD_ALL,
+
     // cm-tracks: rows, and items on rows other than MAIN.
     ADD_ROW,
     ADD_HERE,
@@ -194,6 +197,7 @@ object ClipActions {
         hasNext: Boolean = true,
         canZoomIn: Boolean = true,
         canZoomOut: Boolean = true,
+        canSpread: Boolean = false,
         lowerWhenTalking: Boolean? = true,
         canSplit: Boolean = true,
     ): List<BarAction> {
@@ -202,12 +206,13 @@ object ClipActions {
         val list =
             when (kind) {
                 SelectionKind.NOTHING -> {
-                    // The one place for zoom (with pinching): next to Fit all.
+                    // The one place for zoom (with pinching): next to Fit all, which after it is pressed gives its place to
+                    // Spread all while the whole video shows (cm-spread-all): one button there, never both.
                     listOf(
                         BarAction(EditAction.ADD_MEDIA),
                         BarAction(EditAction.ZOOM_OUT, canZoomOut),
                         BarAction(EditAction.ZOOM_IN, canZoomIn),
-                        BarAction(EditAction.FIT_ALL, canZoomOut),
+                        if (canSpread) BarAction(EditAction.SPREAD_ALL) else BarAction(EditAction.FIT_ALL, canZoomOut),
                         BarAction(EditAction.ADD_ROW),
                     )
                 }

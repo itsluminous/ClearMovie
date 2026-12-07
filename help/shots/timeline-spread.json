@@ -1,0 +1,23 @@
+{
+  "source": "arrange-fit-all",
+  "display": "detail",
+  "alt": {
+    "en": "The buttons at the bottom after [[zoom_fit_all]]: in its place is [[zoom_spread_all]], ringed, with the number 6.",
+    "hi": "[[zoom_fit_all]] के बाद नीचे के बटन: उसकी जगह [[zoom_spread_all]] है, उस पर घेरा है, साथ में नंबर 6।",
+    "hi-Latn": "[[zoom_fit_all]] ke baad neeche ke buttons: uski jagah [[zoom_spread_all]] hai, us par ghera hai, saath me number 6."
+  },
+  "marks": [
+    {
+      "n": 6,
+      "target": {
+        "string": "zoom_spread_all"
+      },
+      "box": true,
+      "side": "above"
+    }
+  ],
+  "crop": {
+    "top": 0.8,
+    "bottom": 0.98
+  }
+}

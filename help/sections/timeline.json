@@ -11,9 +11,9 @@
     "hi-Latn": "Badi tasveer ke neeche aapki photos aur videos ek ke baad ek row me hain, upar unka time likha hai. Lamba video ek baar me screen par nahi aata: row ko khiskaiye, ya use chhota karke dekhiye."
   },
   "keywords": {
-    "en": "timeline scroll zoom fit all pinch row times ruler line arrow off screen playhead",
-    "hi": "टाइमलाइन खिसकाना ज़ूम पूरा दिखाएँ पंक्ति समय लकीर तीर",
-    "hi-Latn": "timeline scroll zoom sab dekhein row time khiskana lakeer arrow"
+    "en": "timeline scroll zoom fit all spread all pinch row times ruler line arrow off screen playhead",
+    "hi": "टाइमलाइन खिसकाना ज़ूम पूरा दिखाएँ फैलाएँ पंक्ति समय लकीर तीर",
+    "hi-Latn": "timeline scroll zoom sab dekhein phailayein row time khiskana lakeer arrow"
   },
   "blocks": [
     {
@@ -70,11 +70,24 @@
             "hi-Latn": "Poora video ek saath dekhne ke liye [[zoom_fit_all]] dabaiye."
           },
           "result": {
-            "en": "Every photo and video fits in the row, from the start to the end.",
-            "hi": "हर फ़ोटो और वीडियो, शुरू से आख़िर तक, पंक्ति में आ जाएगा।",
-            "hi-Latn": "Har photo aur video, shuru se aakhir tak, row me aa jaayega."
+            "en": "Every photo and video fits in the row, from the start to the end. In the place of [[zoom_fit_all]] there is now [[zoom_spread_all]].",
+            "hi": "हर फ़ोटो और वीडियो, शुरू से आख़िर तक, पंक्ति में आ जाएगा। अब [[zoom_fit_all]] की जगह [[zoom_spread_all]] है।",
+            "hi-Latn": "Har photo aur video, shuru se aakhir tak, row me aa jaayega. Ab [[zoom_fit_all]] ki jagah [[zoom_spread_all]] hai."
           },
           "image": "timeline-whole"
+        },
+        {
+          "text": {
+            "en": "Tap [[zoom_spread_all]] to see the photos and videos wide again, as they were when the video opened.",
+            "hi": "फ़ोटो और वीडियो को फिर से चौड़ा देखने के लिए, जैसे वीडियो खुलने पर थे, [[zoom_spread_all]] दबाइए।",
+            "hi-Latn": "Photos aur videos ko phir se chauda dekhne ke liye, jaise video khulne par the, [[zoom_spread_all]] dabaiye."
+          },
+          "result": {
+            "en": "The photos and videos are as wide as when the video opened, and the upright line stays on the screen. [[zoom_fit_all]] is back in its place. [[zoom_in]] or [[zoom_out]] brings it back too.",
+            "hi": "फ़ोटो और वीडियो उतने ही चौड़े हो जाएँगे जितने वीडियो खुलने पर थे, और खड़ी लकीर स्क्रीन पर रहेगी। [[zoom_fit_all]] वापस अपनी जगह आ जाएगा। [[zoom_in]] या [[zoom_out]] दबाने पर भी वह वापस आ जाता है।",
+            "hi-Latn": "Photos aur videos utne hi chaude ho jaayenge jitne video khulne par the, aur khadi lakeer screen par rahegi. [[zoom_fit_all]] wapas apni jagah aa jaayega. [[zoom_in]] ya [[zoom_out]] dabane par bhi woh wapas aa jaata hai."
+          },
+          "image": "timeline-spread"
         },
         {
           "text": {
@@ -96,6 +109,14 @@
         "en": "If the upright line is off the screen, a small arrow at the left or right end of the times points to it. Tap the arrow, and the row moves back to show the line. The line keeps its time. You can also slide the row yourself: to the right when the arrow points left, to the left when it points right. With nothing chosen, [[zoom_in]] or [[zoom_out]] also brings the line back, near the middle. A tap on the times away from the arrow moves the line to the time you tap.",
         "hi": "अगर खड़ी लकीर स्क्रीन से बाहर चली जाए, तो पंक्तियों के ऊपर लिखे समय के बाएँ या दाएँ सिरे पर एक छोटा तीर उसकी तरफ़ इशारा करेगा। तीर दबाइए, पंक्ति वापस खिसककर लकीर दिखा देगी। लकीर उसी समय पर रहेगी। आप पंक्ति ख़ुद भी खिसका सकते हैं: तीर बाईं तरफ़ इशारा करे तो दाईं तरफ़, दाईं तरफ़ इशारा करे तो बाईं तरफ़। जब कुछ चुना न हो, तब [[zoom_in]] या [[zoom_out]] दबाने से भी लकीर वापस, बीच के पास, आ जाती है। तीर से हटकर समय पर दबाने से लकीर उसी समय पर आ जाती है।",
         "hi-Latn": "Agar khadi lakeer screen se bahar chali jaaye, toh rows ke upar likhe time ke left ya right kinaare par ek chhota arrow uski taraf ishaara karega. Arrow dabaiye, row wapas khisak kar lakeer dikha degi. Lakeer usi time par rahegi. Aap row khud bhi khiska sakte hain: arrow left ki taraf ishaara kare toh right side ko, right ki taraf ishaara kare toh left side ko. Jab kuch chuna na ho, tab [[zoom_in]] ya [[zoom_out]] dabane se bhi lakeer wapas, beech ke paas, aa jaati hai. Arrow se hat kar time par dabane se lakeer usi time par aa jaati hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A short video fits on the screen as soon as it opens. Then [[zoom_fit_all]] is greyed out, and [[zoom_spread_all]] does not show, because the photos and videos are already as wide as when the video opened.",
+        "hi": "छोटा वीडियो खुलते ही पूरा स्क्रीन पर आ जाता है। तब [[zoom_fit_all]] हल्का दिखता है और दबता नहीं, और [[zoom_spread_all]] नहीं दिखता, क्योंकि फ़ोटो और वीडियो पहले से उतने ही चौड़े हैं जितने वीडियो खुलने पर होते हैं।",
+        "hi-Latn": "Chhota video khulte hi poora screen par aa jaata hai. Tab [[zoom_fit_all]] halka dikhta hai aur dabta nahi, aur [[zoom_spread_all]] nahi dikhta, kyunki photos aur videos pehle se utne hi chaude hain jitne video khulne par hote hain."
       }
     },
     {

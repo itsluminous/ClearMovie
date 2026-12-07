@@ -414,9 +414,13 @@ class EditorScreenTest {
             assertThat(fit.fitAll).isTrue()
             assertThat(fit.opening).isFalse()
             bar(EditAction.ZOOM_OUT).assertIsNotEnabled()
+            // Fit all gives its place to Spread all (cm-spread-all); a zoom brings Fit all back.
+            compose.onNodeWithTag(barActionTag(EditAction.FIT_ALL)).assertDoesNotExist()
+            bar(EditAction.SPREAD_ALL).assertIsEnabled()
             bar(EditAction.ZOOM_IN).performClick()
             val zoomed = h.state!!.zoom!!
             assertThat(fit.msPerDp / zoomed.msPerDp).isWithin(1e-6).of(TimelineZoom.BUTTON_FACTOR)
+            compose.onNodeWithTag(barActionTag(EditAction.SPREAD_ALL)).assertDoesNotExist()
             bar(EditAction.ZOOM_IN).performClick()
             bar(EditAction.ZOOM_OUT).assertIsEnabled().performClick()
             assertThat(h.state!!.zoom!!.msPerDp).isWithin(1e-6).of(zoomed.msPerDp)
@@ -425,6 +429,43 @@ class EditorScreenTest {
             assertThat(h.state!!.zoom!!.fitAll).isTrue()
             assertThat(h.state!!.zoom!!.msPerDp).isWithin(1e-6).of(fit.msPerDp)
         }
+    }
+
+    @Test
+    fun `Spread all after Fit all goes back to the zoom the video opened with, and then Fit all is back`() {
+        forEachSize { _, h ->
+            val opened = h.state!!.zoom!!
+            bar(EditAction.FIT_ALL).performClick()
+            compose.waitForIdle()
+            assertThat(h.state!!.zoom!!.fitAll).isTrue()
+            // One button in that place, never both.
+            compose.onNodeWithTag(barActionTag(EditAction.FIT_ALL)).assertDoesNotExist()
+            bar(EditAction.SPREAD_ALL).assertIsEnabled().performClick()
+            compose.waitForIdle()
+            val spread = h.state!!.zoom!!
+            // The playhead is at 0:00, so this is exactly the zoom the video opened with.
+            assertThat(spread).isEqualTo(opened)
+            compose.onNodeWithTag(barActionTag(EditAction.SPREAD_ALL)).assertDoesNotExist()
+            bar(EditAction.FIT_ALL).assertIsEnabled()
+            bar(EditAction.ZOOM_OUT).assertIsEnabled()
+        }
+    }
+
+    @Test
+    fun `Spread all keeps a playhead later in the video on screen`() {
+        val h = show(ScreenSize.COMPACT)
+        bar(EditAction.FIT_ALL).performClick()
+        compose.waitForIdle()
+        val playhead = h.project.totalDurationMs() - 2_000
+        compose.runOnIdle { h.playheadUs = playhead * 1000 }
+        compose.waitForIdle()
+        bar(EditAction.SPREAD_ALL).performClick()
+        compose.waitForIdle()
+        val z = h.state!!.zoom!!
+        val width = h.state!!.spanWidth!!
+        assertThat(1000 / z.msPerDp).isWithin(1e-6).of(TimelineZoom.OPENING_DP_PER_SECOND)
+        assertThat(z.xOf(playhead.toDouble())).isAtLeast(0.0)
+        assertThat(z.xOf(playhead.toDouble())).isAtMost(width)
     }
 
     /** A bar button, scrolled into view first (the bar scrolls sideways in a narrow pane). */
@@ -514,6 +555,27 @@ class EditorScreenTest {
         assertThat(h.state!!.panel).isEqualTo(OpenPanel(Panel.SPEED, ClipId("v2")))
         assertThat(h.state!!.layout.corner).isEqualTo(PopupCorner.TOP_START)
         compose.onNodeWithTag(PANEL_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun `Spread all after Fit all comes back after a restore and after turning the phone`() {
+        val h = harness()
+        val tester = StateRestorationTester(compose)
+        var size by androidx.compose.runtime.mutableStateOf(ScreenSize.COMPACT)
+        tester.setContent { AtSize(size, 1f) { ClearMovieTheme(dynamicColor = false) { h.Content() } } }
+        bar(EditAction.FIT_ALL).performClick()
+        compose.waitForIdle()
+        bar(EditAction.SPREAD_ALL).assertIsEnabled()
+        tester.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertThat(h.state!!.zoom!!.fitAllPressed).isTrue()
+        bar(EditAction.SPREAD_ALL).assertIsEnabled()
+        // Turned: still the whole video, still Spread all.
+        size = ScreenSize.MEDIUM
+        compose.waitForIdle()
+        assertThat(h.state!!.zoom!!.fitAll).isTrue()
+        bar(EditAction.SPREAD_ALL).assertIsEnabled()
+        compose.onNodeWithTag(barActionTag(EditAction.FIT_ALL)).assertDoesNotExist()
     }
 
     @Test

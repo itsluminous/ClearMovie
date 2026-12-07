@@ -397,6 +397,7 @@
     <string name="zoom_in">Zoom in</string>
     <string name="zoom_out">Zoom out</string>
     <string name="zoom_fit_all">Sab dekhein</string>
+    <string name="zoom_spread_all">Phailayein</string>
     <string name="duration_minutes_seconds_tenths">%1$d:%2$02d.%3$d</string>
     <plurals name="loop_times">
         <item quantity="one">%1$d baar chalega</item>

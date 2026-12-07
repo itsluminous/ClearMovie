@@ -51,6 +51,7 @@ import com.itsluminous.clearmovie.ui.editor.EDITOR_POPUP_TAG
 import com.itsluminous.clearmovie.ui.editor.PLAY_TAG
 import com.itsluminous.clearmovie.ui.editor.TIME_TAG
 import com.itsluminous.clearmovie.ui.editor.ZOOM_FIT_TAG
+import com.itsluminous.clearmovie.ui.editor.ZOOM_SPREAD_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_MAIN_ROW_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_ROWS_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_ROWS_TOGGLE_TAG
@@ -228,12 +229,13 @@ class TapSeekDeviceTest {
     /**
      * Fit all, from the bar shown with nothing selected (a click through semantics: it needs no idle screen, and a
      * second one changes nothing), then waits until the timeline is at its widest, the whole video across it, so
-     * playing never turns the page. The bar turns Fit all off exactly then (EditorScreen's atWidest), so that is what
-     * is waited for; on a screen wide enough for the whole video it is off from the start.
+     * playing never turns the page. The bar shows that exactly then: Fit all gives its place to Spread all
+     * (cm-spread-all), or, on a screen wide enough for the whole video at the opening zoom, Fit all is off from the
+     * start (EditorScreen's atWidest), so that is what is waited for.
      */
     private fun fitAll() {
-        fun widest() = live(ZOOM_FIT_TAG)?.config?.contains(SemanticsProperties.Disabled) == true
-        poll { live(ZOOM_FIT_TAG) != null }
+        fun widest() = live(ZOOM_SPREAD_TAG) != null || live(ZOOM_FIT_TAG)?.config?.contains(SemanticsProperties.Disabled) == true
+        poll { live(ZOOM_FIT_TAG) != null || live(ZOOM_SPREAD_TAG) != null }
         if (!widest()) read { node(ZOOM_FIT_TAG).performSemanticsAction(SemanticsActions.OnClick) }
         if (runCatching { poll { widest() } }.isFailure) error("Fit all did not bring the whole video onto the timeline")
     }

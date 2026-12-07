@@ -182,6 +182,7 @@ const val EDITOR_POPUP_MOVE_TAG = "editor_preview_popup_move"
 const val ZOOM_IN_TAG = "bar_action_ZOOM_IN"
 const val ZOOM_OUT_TAG = "bar_action_ZOOM_OUT"
 const val ZOOM_FIT_TAG = "bar_action_FIT_ALL"
+const val ZOOM_SPREAD_TAG = "bar_action_SPREAD_ALL"
 const val TRANSPORT_TAG = "editor_transport"
 const val PLAY_TAG = "editor_play"
 const val TIME_TAG = "editor_time"
@@ -589,6 +590,10 @@ fun EditorScreen(
 
             action == EditAction.FIT_ALL -> {
                 fitAll(state, slots)
+            }
+
+            action == EditAction.SPREAD_ALL -> {
+                spreadAll(state, slots, playheadMs)
             }
 
             action == EditAction.ZOOM_IN || action == EditAction.ZOOM_OUT -> {
@@ -1037,16 +1042,27 @@ private fun atWidest(
     spanWidth: Double?,
 ): Boolean {
     val width = spanWidth ?: return false
-    return zoom.msPerDp >= TimelineZoom.fitAllMsPerDp(slots.lastOrNull()?.endMs ?: 0L, width) * (1 - 1e-4)
+    return zoom.msPerDp >= TimelineZoom.fitAllMsPerDp(slots.lastOrNull()?.endMs ?: 0L, width) * (1 - TimelineZoom.WIDEST_TOLERANCE)
 }
 
-/** Fit all: the whole video across the timeline. */
+/** Fit all: the whole video across the timeline, until the next zoom with Spread all in its place (cm-spread-all). */
 private fun fitAll(
     state: EditorScreenState,
     slots: List<MainSlot>,
 ) {
     val width = state.spanWidth ?: return
-    state.zoom = TimelineZoom.fitAll(slots.lastOrNull()?.endMs ?: 0L, width)
+    state.zoom = TimelineZoom.fitAll(slots.lastOrNull()?.endMs ?: 0L, width, pressed = true)
+}
+
+/** Spread all: back to the zoom a new video opens with, the playhead kept in view (cm-spread-all). */
+private fun spreadAll(
+    state: EditorScreenState,
+    slots: List<MainSlot>,
+    playheadMs: Long,
+) {
+    val z = state.zoom ?: return
+    val width = state.spanWidth ?: return
+    state.zoom = TimelineZoom.spread(z, playheadMs.toDouble(), slots.lastOrNull()?.endMs ?: 0L, width)
 }
 
 /** Insets for one of the two panes: the left pane takes the start edge, the right pane the end edge; both take the top and bottom. */
@@ -1101,6 +1117,11 @@ private fun barActions(
                 kind,
                 canZoomIn = zoom?.let { it.msPerDp > closestMsPerDp(slots, spanWidth) * 1.0001 } ?: true,
                 canZoomOut = zoom == null || (!zoom.fitAll && !atWidest(slots, zoom, spanWidth)),
+                // After Fit all, while the whole video shows: Spread all in its place (cm-spread-all).
+                canSpread =
+                    zoom != null &&
+                        spanWidth != null &&
+                        TimelineZoom.canSpread(zoom, slots.lastOrNull()?.endMs ?: 0L, spanWidth),
             )
         // A video with no photos or videos yet shows one big "Add photos and videos" over the timeline:
         // the bar leaves out its own, so there is one control for it, not two.

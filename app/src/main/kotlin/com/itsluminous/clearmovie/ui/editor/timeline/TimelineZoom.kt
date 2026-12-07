@@ -13,12 +13,16 @@ import kotlin.math.min
  * ([TimelineZoom.opening]): until the user zooms, a new length or width works
  * it out again, so photos added to a video, or a long video added to an empty
  * one, are shown at that normal scale rather than squeezed to fit.
+ * [fitAllPressed] is set by the Fit all button and kept until the user zooms
+ * (cm-spread-all): while it is set and the whole video is on screen, the
+ * button's place holds Spread all ([TimelineZoom.canSpread]).
  */
 data class ZoomState(
     val msPerDp: Double,
     val scrollMs: Double = 0.0,
     val fitAll: Boolean = true,
     val opening: Boolean = false,
+    val fitAllPressed: Boolean = false,
 ) {
     /** The x (dp, from the left of the time span) of [timeMs]. */
     fun xOf(timeMs: Double): Double = (timeMs - scrollMs) / msPerDp
@@ -89,6 +93,9 @@ object TimelineZoom {
 
     private const val EPSILON = 1e-6
 
+    /** How near the widest scale counts as at it, for the bar's buttons (EditorScreen's atWidest uses the same). */
+    const val WIDEST_TOLERANCE = 1e-4
+
     val closeUpMsPerDp: Double get() = 1000.0 / CLOSE_UP_DP_PER_SECOND
 
     val openingScaleMsPerDp: Double get() = 1000.0 / OPENING_DP_PER_SECOND
@@ -126,11 +133,42 @@ object TimelineZoom {
         widthDp: Double,
     ): Double = max(0.0, totalMs - widthDp * msPerDp)
 
-    /** The whole video on screen. */
+    /** The whole video on screen; [pressed] when the Fit all button asked for it ([ZoomState.fitAllPressed]). */
     fun fitAll(
         totalMs: Long,
         widthDp: Double,
-    ): ZoomState = ZoomState(fitAllMsPerDp(totalMs, widthDp), 0.0, fitAll = true)
+        pressed: Boolean = false,
+    ): ZoomState = ZoomState(fitAllMsPerDp(totalMs, widthDp), 0.0, fitAll = true, fitAllPressed = pressed)
+
+    /**
+     * Whether the Fit all button's place shows Spread all (cm-spread-all): Fit all was pressed, nothing has zoomed
+     * since, the whole video is still on screen at its widest scale, and the opening zoom ([opening]) would show it
+     * wider. A video that already fits at the opening zoom has nothing to spread, so it never shows there.
+     */
+    fun canSpread(
+        state: ZoomState,
+        totalMs: Long,
+        widthDp: Double,
+    ): Boolean =
+        state.fitAllPressed &&
+            state.msPerDp >= fitAllMsPerDp(totalMs, widthDp) * (1 - WIDEST_TOLERANCE) &&
+            !opening(totalMs, widthDp).fitAll
+
+    /**
+     * Spread all (cm-spread-all): back to the zoom a new video opens with ([opening]), the playhead kept where it is
+     * on screen (or brought to the middle when it is off it), within the video's ends.
+     */
+    fun spread(
+        state: ZoomState,
+        playheadMs: Double,
+        totalMs: Long,
+        widthDp: Double,
+    ): ZoomState {
+        val scale = opening(totalMs, widthDp).msPerDp
+        val x = state.xOf(playheadMs)
+        val focusX = if (x in 0.0..widthDp) x else widthDp / 2
+        return opening(totalMs, widthDp, playheadMs - focusX * scale)
+    }
 
     /**
      * The zoom the editor opens with: [OPENING_DP_PER_SECOND] from 0:00, or fit
@@ -169,7 +207,9 @@ object TimelineZoom {
         // A pinch the clamp turns into no change (a pinch out at fit all, in at the closest) is not the user's own
         // zoom: the opening zoom stays the opening zoom, so a long video added next is not squeezed.
         val kept = state.opening && same(scale, state.msPerDp)
-        return ZoomState(scale, if (fitted) 0.0 else scroll, fitAll = fitted, opening = kept)
+        // The same for Fit all pressed: only a zoom that changes the scale turns Spread all back into Fit all.
+        val pressed = state.fitAllPressed && same(scale, state.msPerDp)
+        return ZoomState(scale, if (fitted) 0.0 else scroll, fitAll = fitted, opening = kept, fitAllPressed = pressed)
     }
 
     /** Zoom in or out by [BUTTON_FACTOR] around [playheadMs] (kept where it is on screen, or brought to the middle if it is off it). */
@@ -253,7 +293,7 @@ object TimelineZoom {
             val opened = opening(totalMs, widthDp, state.scrollMs)
             return if (opened.msPerDp == state.msPerDp) state else opened
         }
-        if (state.fitAll) return fitAll(totalMs, widthDp).copy(scrollMs = state.scrollMs)
+        if (state.fitAll) return fitAll(totalMs, widthDp, state.fitAllPressed).copy(scrollMs = state.scrollMs)
         val scale = clampScale(state.msPerDp, totalMs, widthDp)
         return if (scale == state.msPerDp) state else state.copy(msPerDp = scale)
     }
@@ -269,10 +309,10 @@ object TimelineZoom {
         widthDp: Double,
     ): ZoomState {
         if (state.opening) return opening(totalMs, widthDp, state.scrollMs)
-        if (state.fitAll) return fitAll(totalMs, widthDp)
+        if (state.fitAll) return fitAll(totalMs, widthDp, state.fitAllPressed)
         val scale = clampScale(state.msPerDp, totalMs, widthDp)
         val fitted = scale >= fitAllMsPerDp(totalMs, widthDp) * (1 - EPSILON)
-        if (fitted) return fitAll(totalMs, widthDp)
+        if (fitted) return fitAll(totalMs, widthDp, state.fitAllPressed)
         return ZoomState(scale, state.scrollMs.coerceIn(0.0, maxScrollMs(scale, totalMs, widthDp)), fitAll = false)
     }
 
