@@ -470,10 +470,8 @@ fun TimelineView(
             val room = if (mainClip is IntroClip) null else outward + TimelineGeometry.PLUS_HIT_DP / 2 - START_PAD_DP
             val endRoom = if (mainClip is EndingClip) null else outward + TimelineGeometry.PLUS_HIT_DP / 2 - END_PAD_DP
             val left = base.xOf(span.first.toDouble())
-            val right =
-                base.xOf(span.second.toDouble()).let { r ->
-                    if (outward > TimelineGeometry.PLUS_HIT_DP / 2) TimelineGeometry.shownRight(base.xOf(span.first.toDouble()), r) else r
-                }
+            // After the part of it that shows: a narrow selected item is laid out a little wider (MIN_SHOWN_DP).
+            val right = TimelineGeometry.shownRight(base.xOf(span.first.toDouble()), base.xOf(span.second.toDouble()))
             // Only a small shift: a "+" well off screen (a long item) is left for the item's menu.
             val reach = 2 * maxOf(room ?: 0.0, endRoom ?: 0.0, TimelineGeometry.PLUS_HIT_DP / 2) + NUDGE_SLACK_DP
             // The intro has no "+" before it, but its "+" after it, on its end, is cut by the row icons when the intro
@@ -1287,6 +1285,9 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
 
                         else -> false
                     }
+                // A hold on a handle's touch area over a neighbour gives no "picked up" buzz: moved, it trims the selected
+                // item, and let go, it opens the neighbour's menu (cm-handles-outside).
+                val buzzes = start !is Hit.OnTrim && start !is Hit.OnTimedTrim
                 var lastSpread: Double? = null
                 var lastCentroid: Offset? = null
                 var lastScroll = first.position
@@ -1320,7 +1321,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                         // Timed out once: the long-press fired or never will; no more timed waits.
                         waiting = false
                         now = downAt + TimelineGestureArbiter.LONG_PRESS_MS
-                        if (arbiter.tick(now) == GestureMode.LONG_PRESSED) longPressed()
+                        if (arbiter.tick(now) == GestureMode.LONG_PRESSED && buzzes) longPressed()
                         continue
                     }
                     now = event.changes.maxOf { it.uptimeMillis }
@@ -1353,7 +1354,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                         live = current().zoom
                     }
                     if (arbiter.mode in ACTED) acted = true
-                    if (before == GestureMode.PENDING && arbiter.mode in LIFTED && waiting) longPressed()
+                    if (before == GestureMode.PENDING && arbiter.mode in LIFTED && waiting && buzzes) longPressed()
                     val c = current()
                     val pressed = event.changes.filter { it.pressed }
                     when (arbiter.mode) {
@@ -1904,7 +1905,8 @@ private fun Hit.held(): Hit =
 
         this is Hit.OnRowEnd && under != null -> under
 
-        // A trim handle's touch area over a neighbour, held: the neighbour's menu, or a drag of it (cm-handles-outside).
+        // A trim handle's touch area over a neighbour, held and let go: the neighbour's menu (cm-handles-outside). Held
+        // and then moved it trims the selected item (TimelineGestureArbiter), so this is never dragged.
         this is Hit.OnTrim && under != null -> Hit.OnClip(under)
 
         this is Hit.OnTimedTrim && under != null -> Hit.OnTimedClip(key, under)
@@ -2631,7 +2633,8 @@ private fun TimedRowContent(
                     .offset { IntOffset((left * density).roundToInt(), 0) }
                     // An item can be wider than the screen when zoomed in: never squeezed to the row's width.
                     .wrapContentWidth(Alignment.Start, unbounded = true)
-                    .width(laid.coerceAtLeast(if (ringed) TimelineGeometry.MIN_SHOWN_DP else 2.0).dp)
+                    // While it is trimmed, at its true width: its edges stay under the finger and the other edge stays put.
+                    .width(laid.coerceAtLeast(if (ringed && !trimming) TimelineGeometry.MIN_SHOWN_DP else 2.0).dp)
                     .fillMaxHeight()
                     // The selected item over its neighbours, so its glow shows on both sides (cm-selection-glow).
                     .zIndex(
@@ -2764,7 +2767,7 @@ private fun TimedRowContent(
                 // At the item's true edges, wherever its laid-out part ends.
                 val itemLeft = zoom.xOf(shownStart.toDouble())
                 if (clip.resize != null) {
-                    TrimHandlePair(itemLeft, itemLeft + w, outside = ringed, vertical = 5.dp, corner = TIMED_CORNER)
+                    TrimHandlePair(itemLeft, itemLeft + w, outside = ringed, trimming = trimming, vertical = 5.dp, corner = TIMED_CORNER)
                 } else if (ringed) {
                     SelectionRing(
                         START_PAD_DP + itemLeft,
@@ -3066,6 +3069,8 @@ private fun MainRowContent(
                     msPerDp = zoom.msPerDp,
                     selected = i == selectedIndex,
                     outlined = i == selectedIndex && !ringed,
+                    // While it is trimmed, at its true width: its edges stay under the finger and the other edge stays put.
+                    widened = i == selectedIndex && ringed && !trimming,
                     handlesInside = i == selectedIndex && !ringed && geometry.selectedTrimmable,
                     lifted = dragged,
                     missing = slot.clip.id in missing,
@@ -3082,7 +3087,7 @@ private fun MainRowContent(
                 val left = geometry.left(sel)
                 val right = geometry.right(sel)
                 if (geometry.selectedTrimmable) {
-                    TrimHandlePair(left, right, outside = ringed, vertical = 4.dp, corner = MAIN_CORNER)
+                    TrimHandlePair(left, right, outside = ringed, trimming = trimming, vertical = 4.dp, corner = MAIN_CORNER)
                 } else if (ringed) {
                     // The intro or the ending, which have no handles: the outline alone, round it. Its inner keyline
                     // falls on the item's 1 dp gaps.
@@ -3109,6 +3114,8 @@ private fun ClipTile(
     selected: Boolean,
     /** Whether the item draws its own selection outline: not when it is drawn round it ([SelectionRing]). */
     outlined: Boolean,
+    /** Whether it is laid out at least [TimelineGeometry.MIN_SHOWN_DP] wide, inside an outline drawn round it. */
+    widened: Boolean,
     /** Whether its trim handles are drawn on its inner edges: its length chip then starts right of the start one. */
     handlesInside: Boolean,
     lifted: Boolean,
@@ -3141,7 +3148,7 @@ private fun ClipTile(
             // Zoomed in, an item is often wider than the screen: never squeezed to the row's width.
             .wrapContentWidth(Alignment.Start, unbounded = true)
             // Never so narrow inside an outline drawn round it that nothing of it shows (MIN_SHOWN_DP).
-            .width(widthDp.coerceAtLeast(if (selected && !outlined) TimelineGeometry.MIN_SHOWN_DP else 2.0).dp)
+            .width(widthDp.coerceAtLeast(if (widened) TimelineGeometry.MIN_SHOWN_DP else 2.0).dp)
             .fillMaxHeight()
             // The selected item over its neighbours (a lifted one over all), so its outline and glow show on both sides
             // (cm-selection-glow); its trim handles are drawn over it. Touches go through the timeline's own handler
@@ -3265,11 +3272,13 @@ private fun TrimHandlePair(
     leftDp: Double,
     rightDp: Double,
     outside: Boolean,
+    /** While a handle is dragged: the item at its true width ([TimelineGeometry.handleXs]). */
+    trimming: Boolean,
     vertical: Dp,
     corner: Dp,
 ) {
     val media = LocalMediaColors.current
-    val (startX, endX) = TimelineGeometry.handleXs(leftDp, rightDp, outside)
+    val (startX, endX) = TimelineGeometry.handleXs(leftDp, rightDp, outside, widen = !trimming)
     val gap = ITEM_GAP.value.toDouble()
     val handle = TimelineGeometry.HANDLE_DP
     // Each handle is drawn 1 dp in from where handleXs puts it, so it meets the item's own colour (the item leaves a

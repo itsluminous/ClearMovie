@@ -681,9 +681,11 @@ the screen; the playhead is saved by `EditorViewModel`.
   at Fit all on a long video an item is a few dp) has its handles drawn
   just outside its edges and the outline drawn round it and them
   (`SelectionRing`), with the item's own corners square, so all of the
-  item shows; one without handles (the intro, the ending) gets the outline
-  alone round it. `TimelineGeometry.handleXs` places the handles for both
-  the drawing and the touch areas, and never over the item: at the very
+  item shows, laid out at least 5 dp wide (`MIN_SHOWN_DP`; under 1 dp at
+  Fit all on a 20-minute video) except while a handle is dragged; one
+  without handles (the intro, the ending) gets the outline alone round
+  it. `TimelineGeometry.handleXs` places the handles for both the drawing
+  and the touch areas, and never over the item: at the very
   start of the video the row icons hide part of an outside start handle
   until selecting the item moves the view for its "+", and its touch area
   moves in off the icons. Its "+" points move out by a handle more
@@ -755,10 +757,10 @@ the screen; the playhead is saved by `EditorViewModel`.
   item selected and is a tap on the item (on a narrow item the handles' touch
   areas cover it). Where a handle's touch area reaches past the drawn
   handle over a neighbouring item, a tap there selects the neighbour, a
-  hold opens its menu (moved after, it drags the neighbour) and a drag
-  trims (cm-handles-outside); on the drawn handle itself, outside the item
-  too, a touch is only the handle. A "+" never shares a spot with a touch
-  area.
+  hold and release opens its menu (with no "picked up" buzz), and a drag,
+  held first or not, trims (cm-handles-outside); on the drawn handle
+  itself, outside the item too, a touch is only the handle. A "+" never
+  shares a spot with a touch area.
   TalkBack's click only selects (it has no point to move to). While
   playing the view follows the playhead until the view is moved along the
   time by hand (a swipe, a pinch) or an item is moved or held (a drag, a

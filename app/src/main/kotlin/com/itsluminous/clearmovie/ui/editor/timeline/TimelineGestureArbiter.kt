@@ -164,13 +164,20 @@ class TimelineGestureArbiter(
                 GestureMode.LONG_PRESSED -> {
                     when (start) {
                         // A row's empty space has nothing to drag: held then moved, it scrolls as it always did.
-                        GestureStart.ROW -> GestureMode.SCROLL
+                        GestureStart.ROW -> {
+                            GestureMode.SCROLL
+                        }
 
-                        // A handle's touch area over a neighbour, held then moved: it trims, as a handle always
-                        // does when its finger moves, so a press, a pause and a slide never moves the neighbour.
-                        GestureStart.TRIM_START, GestureStart.TRIM_END -> GestureMode.TRIM
+                        // A handle's touch area over a neighbour, held then moved: it trims (or, clearly upright,
+                        // scrolls the rows), as a handle does when its finger moves, so a press, a pause and a slide
+                        // never moves the neighbour.
+                        GestureStart.TRIM_START, GestureStart.TRIM_END -> {
+                            if (rowsScroll && dy > UPRIGHT * dx) GestureMode.SCROLL else GestureMode.TRIM
+                        }
 
-                        else -> GestureMode.DRAG
+                        else -> {
+                            GestureMode.DRAG
+                        }
                     }
                 }
 

@@ -101,16 +101,11 @@ object TimedRowGeometry {
                 listOfNotNull(
                     TimedPlus(c.id, InsertSide.BEFORE, zoom.xOf(c.startMs.toDouble()) - outward).kept(),
                     // Nothing goes after the closing message: it ends with the video.
+                    // After the part of it that shows: a narrow item is laid out a little wider (MIN_SHOWN_DP).
                     TimedPlus(
                         c.id,
                         InsertSide.AFTER,
-                        (
-                            if (handles != null) {
-                                TimelineGeometry.shownRight(zoom.xOf(c.startMs.toDouble()), zoom.xOf(c.endMs.toDouble()))
-                            } else {
-                                zoom.xOf(c.endMs.toDouble())
-                            }
-                        ) + outward,
+                        TimelineGeometry.shownRight(zoom.xOf(c.startMs.toDouble()), zoom.xOf(c.endMs.toDouble())) + outward,
                     ).kept().takeUnless { c.ending },
                 ).filter(::clear)
         }

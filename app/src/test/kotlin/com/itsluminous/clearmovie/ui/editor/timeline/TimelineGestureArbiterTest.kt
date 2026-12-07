@@ -252,7 +252,7 @@ class TimelineGestureArbiterTest {
         val moved = arbiter()
         moved.down(1, 100.0, 50.0, 0, GestureStart.TRIM_END, holdable = true)
         assertThat(moved.move(1, 130.0, 50.0, 80)).isEqualTo(GestureMode.TRIM)
-        // Held still, it is a long-press (the neighbour's menu, or a drag of it); released early, a tap.
+        // Held still, it is a long-press (the neighbour's menu; moved after, it trims); released early, a tap.
         val held = arbiter()
         held.down(1, 100.0, 50.0, 0, GestureStart.TRIM_END, holdable = true)
         assertThat(held.tick(TimelineGestureArbiter.LONG_PRESS_MS)).isEqualTo(GestureMode.LONG_PRESSED)
@@ -262,6 +262,11 @@ class TimelineGestureArbiterTest {
         heldThenMoved.down(1, 100.0, 50.0, 0, GestureStart.TRIM_START, holdable = true)
         assertThat(heldThenMoved.tick(TimelineGestureArbiter.LONG_PRESS_MS)).isEqualTo(GestureMode.LONG_PRESSED)
         assertThat(heldThenMoved.move(1, 60.0, 50.0, 700)).isEqualTo(GestureMode.TRIM)
+        // Held, then moved clearly upright where the rows scroll: it scrolls them, as on any handle.
+        val heldThenUp = TimelineGestureArbiter(rowsScroll = true)
+        heldThenUp.down(1, 100.0, 50.0, 0, GestureStart.TRIM_END, holdable = true)
+        heldThenUp.tick(TimelineGestureArbiter.LONG_PRESS_MS)
+        assertThat(heldThenUp.move(1, 102.0, 120.0, 700)).isEqualTo(GestureMode.SCROLL)
         // A handle that is not over a neighbour never long-presses, as before.
         val plain = arbiter()
         plain.down(1, 100.0, 50.0, 0, GestureStart.TRIM_END)

@@ -206,7 +206,7 @@ class TimelineGeometry(
         if (sel != null) {
             val outward = if (selectedTrimmable) displace(width(sel)) else 0.0
             val before = left(sel) - outward
-            val after = (if (selectedTrimmable) shownRight(left(sel), right(sel)) else right(sel)) + outward
+            val after = shownRight(left(sel), right(sel)) + outward
             if (insertAllowed(sel) && onScreen(before)) out += PlusPoint(sel, sel, InsertSide.BEFORE, before, displaced = selectedTrimmable)
             if (insertAllowed(sel + 1) &&
                 onScreen(after)
@@ -383,16 +383,22 @@ class TimelineGeometry(
         /**
          * Where an item from [leftDp] to [rightDp] has its two trim handles drawn: the left x of each,
          * [HANDLE_DP] wide. Inside its edges, or with [outside] (by default, on an item narrower than
-         * [OUTSIDE_BELOW_DP]) just outside them, never over the item (laid out at least [MIN_SHOWN_DP] wide): at
-         * the very start of the video an outside start handle reaches under the row icons, which hide part of
-         * it, until TimelineView moves the view for the item's "+".
+         * [OUTSIDE_BELOW_DP]) just outside them, never over the item (laid out at least [MIN_SHOWN_DP] wide, or
+         * without [widen], while a handle is dragged, at its true width, so the other edge stays put): at the
+         * very start of the video an outside start handle reaches under the row icons, which hide part of it,
+         * until TimelineView moves the view for the item's "+".
          */
         fun handleXs(
             leftDp: Double,
             rightDp: Double,
             outside: Boolean = outside(rightDp - leftDp),
+            widen: Boolean = true,
         ): Pair<Double, Double> =
-            if (outside) leftDp - HANDLE_DP to maxOf(rightDp, leftDp + MIN_SHOWN_DP) else leftDp to rightDp - HANDLE_DP
+            if (outside) {
+                leftDp - HANDLE_DP to if (widen) maxOf(rightDp, leftDp + MIN_SHOWN_DP) else rightDp
+            } else {
+                leftDp to rightDp - HANDLE_DP
+            }
 
         /**
          * Whether [x] is on the selected item from [leftDp] to [rightDp] or on one of its drawn handles
