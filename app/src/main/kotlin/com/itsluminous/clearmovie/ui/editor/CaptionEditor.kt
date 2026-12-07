@@ -952,10 +952,11 @@ fun captionBoxMergeKey(id: ClipId) = "caption-box:${id.value}"
 /**
  * The caption's box over the preview: while its editor is open ([editing],
  * part of the visit's undo step), or while it is selected and shows at the
- * playhead (each drag one undo step). A dashed outline the user drags to
- * move the caption, inside the frame window's safe area, snapping to the
- * preset's place, with handles on its edges and corners to change its size
- * (cm-caption-box). The Place tab moves it without dragging.
+ * playhead (each drag one undo step). A cream outline, as the selected item
+ * has on the timeline, that the user drags to move the caption, inside the
+ * frame window's safe area, snapping to the preset's place, with handles
+ * on its edges and corners to change its size (cm-caption-box). The Place
+ * tab moves it without dragging.
  */
 @Composable
 internal fun CaptionBoxOverlay(
@@ -1125,7 +1126,8 @@ internal fun CaptionBoxDrag(
         ResizableRect(
             rect = box,
             enabled = draggable,
-            dashed = true,
+            // Drawn as the selected item is on the timeline: an unbroken cream line with a glow (cm-selection-glow).
+            selection = true,
             gestureKey = dragKey,
             vertical = CaptionPlaces.dragBounds(box, RectGrip.BOTTOM, inner, safe, usual).h > box.h + 1e-4,
             onDragStart = {

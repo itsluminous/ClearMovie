@@ -14,13 +14,13 @@ import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.ui.theme.LocalMediaColors
 import kotlin.math.hypot
 
 /**
@@ -260,9 +261,9 @@ object RectDrag {
 
 /**
  * A rectangle over a picture that the user moves by its body and resizes by
- * the handles there is room for (see [RectDrag]): an outline (dashed with
- * [dashed]) and small round handles, each held from [RectDrag.REACH] away,
- * so every target is 48 dp. Put it over the picture, filling it. A touch
+ * the handles there is room for (see [RectDrag]): an outline and small
+ * round handles, each held from [RectDrag.REACH] away, so every target is
+ * 48 dp. Put it over the picture, filling it. A touch
  * elsewhere on the picture is not taken.
  *
  * [onDrag] gets the grip and how far the finger has gone since it went
@@ -271,7 +272,12 @@ object RectDrag {
  * every drag, finished or cancelled. Without [enabled] only the outline
  * shows. [corners] and [edges] choose the kinds of handle offered; without
  * [vertical] only the handles that change the width (left, right and the
- * corners) are offered, for a box whose height cannot change.
+ * corners) are offered, for a box whose height cannot change. With
+ * [selection] it is a selected item's box (the caption's): in the colours
+ * of the timeline's selection outline (cm-selection-glow), at this box's own
+ * thickness, a 2 dp cream line between 1 dp dark keylines with the soft
+ * glow outside, and handles with a dark ring round a cream centre;
+ * otherwise the theme's primary colour, as a tool's box.
  */
 @Composable
 fun ResizableRect(
@@ -281,7 +287,7 @@ fun ResizableRect(
     corners: Boolean = true,
     edges: Boolean = true,
     vertical: Boolean = true,
-    dashed: Boolean = false,
+    selection: Boolean = false,
     gestureKey: Any? = null,
     onDragStart: (RectGrip) -> Unit = {},
     onDragEnd: () -> Unit = {},
@@ -290,6 +296,12 @@ fun ResizableRect(
     val density = LocalDensity.current
     val primary = MaterialTheme.colorScheme.primary
     val handleFill = MaterialTheme.colorScheme.surface
+    val media = LocalMediaColors.current
+    // The glow's paint, made only for a selected item's box, and once.
+    val glow =
+        remember(media, density, selection) {
+            if (selection) glowPaint(media, with(density) { SelectionOutline.GLOW.toPx() }) else null
+        }
     val latestRect by rememberUpdatedState(rect)
     val start by rememberUpdatedState(onDragStart)
     val move by rememberUpdatedState(onDrag)
@@ -314,18 +326,34 @@ fun ResizableRect(
             val w = (rect.w * size.width).toFloat()
             val h = (rect.h * size.height).toFloat()
             val corner = CornerRadius(4.dp.toPx())
-            // A dark line under the coloured one, so the outline shows on light and dark pictures alike.
-            drawRoundRect(Color.Black.copy(alpha = 0.6f), Offset(l, t), Size(w, h), corner, style = Stroke(4.dp.toPx()))
-            val effect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 5.dp.toPx())) else null
-            drawRoundRect(primary, Offset(l, t), Size(w, h), corner, style = Stroke(2.dp.toPx(), pathEffect = effect))
+            if (selection) {
+                // The line on the box's edge, as before: 2 dp of cream over 4 dp of dark (a keyline each side), the
+                // glow outside it.
+                val line = 2.dp.toPx()
+                val key = SelectionOutline.KEYLINE.toPx()
+                val out = line / 2 + key
+                if (glow != null) drawSelectionGlow(Offset(l - out, t - out), Size(w + 2 * out, h + 2 * out), corner.x + out, glow)
+                drawRoundRect(media.selectionKeyline, Offset(l, t), Size(w, h), corner, style = Stroke(line + 2 * key))
+                drawRoundRect(media.selection, Offset(l, t), Size(w, h), corner, style = Stroke(line))
+            } else {
+                // A dark line under the coloured one, so the outline shows on light and dark pictures alike.
+                drawRoundRect(Color.Black.copy(alpha = 0.6f), Offset(l, t), Size(w, h), corner, style = Stroke(4.dp.toPx()))
+                drawRoundRect(primary, Offset(l, t), Size(w, h), corner, style = Stroke(2.dp.toPx()))
+            }
             if (enabled) {
                 val radius = HANDLE_DOT.toPx() / 2
                 for (g in shown) {
                     val (hx, hy) = RectDrag.handlePx(rect, g, size.width, size.height, inset)
                     val c = Offset(hx, hy)
-                    drawCircle(Color.Black.copy(alpha = 0.6f), radius + 1.dp.toPx(), c)
-                    drawCircle(handleFill, radius, c)
-                    drawCircle(primary, radius, c, style = Stroke(2.dp.toPx()))
+                    if (selection) {
+                        // As big as before; a 2 dp dark ring round a cream centre, so it shows on a light picture too.
+                        drawCircle(media.selectionKeyline, radius + 1.dp.toPx(), c)
+                        drawCircle(media.selection, radius - 1.dp.toPx(), c)
+                    } else {
+                        drawCircle(Color.Black.copy(alpha = 0.6f), radius + 1.dp.toPx(), c)
+                        drawCircle(handleFill, radius, c)
+                        drawCircle(primary, radius, c, style = Stroke(2.dp.toPx()))
+                    }
                 }
             }
         }

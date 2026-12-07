@@ -28,6 +28,15 @@ data class MediaColors(
     /** Frame / overlay clips (amber). */
     val frameClip: Color,
     val onFrameClip: Color,
+    /**
+     * The selected item's outline (cm-selection-glow): a warm cream line, a
+     * thin dark keyline on each side of it and a soft glow outside. The cream
+     * stands out on the dark fills, the keyline on the light ones and on a
+     * light row, so one of the two always does (SelectionColorsContrastTest).
+     */
+    val selection: Color,
+    val selectionKeyline: Color,
+    val selectionGlow: Color,
 ) {
     /** Every (fill, label) pair, for the contrast test. */
     val labelPairs: List<Pair<Color, Color>>
@@ -44,6 +53,8 @@ data class MediaColors(
         private val PreviewBackground = Color(0xFF101010)
         private val White = Color(0xFFFFFFFF)
         private val Black = Color(0xFF000000)
+        private val SelectionCream = Color(0xFFFFF1C1)
+        private val SelectionKeyline = Color(0xFF2B2000)
 
         val Light =
             MediaColors(
@@ -57,6 +68,10 @@ data class MediaColors(
                 onAudioClip = White,
                 frameClip = Color(0xFFFFB300),
                 onFrameClip = Black,
+                selection = SelectionCream,
+                selectionKeyline = SelectionKeyline,
+                // A deeper amber glow: a cream one would not show on the light rows.
+                selectionGlow = Color(0xFFFF8F00),
             )
 
         val Dark =
@@ -71,6 +86,10 @@ data class MediaColors(
                 onAudioClip = Black,
                 frameClip = Color(0xFFFFCA28),
                 onFrameClip = Black,
+                selection = SelectionCream,
+                selectionKeyline = SelectionKeyline,
+                // The cream itself: on the dark rows a warmer yellow reads as a brown haze.
+                selectionGlow = SelectionCream,
             )
     }
 }

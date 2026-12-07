@@ -415,8 +415,9 @@ lays it out for players:
   at once. While the caption editor is open, or a caption is selected and
   shows at the paused playhead, its box is outlined on the preview with
   handles (`ui/components/ResizableRect.kt`, shared with the preset's
-  caption style editor): the box moves inside the frame window's safe area
-  (`CaptionPlaces`), snapping to the preset's place, and a handle resizes it.
+  caption style editor), in the selected item's cream with its glow: the
+  box moves inside the frame window's safe area (`CaptionPlaces`), snapping
+  to the preset's place, and a handle resizes it.
   A resize keeps the text size: the box is never made shorter than its
   words need at the new width (`CaptionBitmapRenderer.boxHeightFor`, the
   export's own measurement), so the preview and every export size wrap it
@@ -666,6 +667,14 @@ the screen; the playhead is saved by `EditorViewModel`.
   its type icon and name. MAIN shows each item with a thumbnail strip
   (re-planned per zoom step by `ThumbPlan`, the old pictures drawn until the
   new ones load), its type and length, and trim handles on the selected item.
+  The selected item, on every row, has one outline
+  (`ui/components/SelectionOutline.kt`, cm-selection-glow): a 3 dp cream line
+  inside its edge, a 1 dp dark keyline on each side of it and a soft glow
+  outside, with its trim handles drawn in the same cream, so the outline runs
+  unbroken through them. The colours are fixed `MediaColors`, not the
+  theme's: the cream stands out on the dark items and rows, the keyline on
+  the light ones (`SelectionColorsContrastTest`). The selected item is drawn
+  over its neighbours, and its handles over it.
   An item keeps the pictures loaded for its file through a trim, a new length
   or speed, or the items before it moving (cm-trim-thumb-delay): a cell shows
   a loaded picture within half a picture's step of its time, from the part
