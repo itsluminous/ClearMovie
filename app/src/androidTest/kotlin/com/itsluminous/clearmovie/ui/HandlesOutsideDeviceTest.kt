@@ -81,7 +81,7 @@ class HandlesOutsideDeviceTest {
     @Before
     fun show() {
         compose.setContent {
-            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(320.dp, 640.dp))) {
                 ClearMovieTheme(themeMode = ThemeMode.LIGHT, dynamicColor = false) {
                     val p = project
                     val schedule = remember(p) { PreviewSchedule.of(RenderPlanBuilder(RenderHarness.preset).build(p)) }
@@ -103,8 +103,8 @@ class HandlesOutsideDeviceTest {
     private fun bounds(tag: String): DpRect = compose.onNodeWithTag(tag, useUnmergedTree = true).getBoundsInRoot()
 
     /**
-     * The editor's own density: ForcedSize shrinks it when the device's window is smaller than 411x891 dp (CI's
-     * 320x640 dp emulators), and bounds come in its dp, so every dp-to-pixel turn for a touch uses it.
+     * The editor's own density: ForcedSize (320x640 dp, CI's emulators) lowers it on a smaller window, and bounds
+     * come in its dp, so every dp-to-pixel turn for a touch uses it.
      */
     private val inner: Density
         get() =
@@ -116,6 +116,18 @@ class HandlesOutsideDeviceTest {
     private fun durationOf(id: ClipId) = project.requireClip(id).durationMs
 
     private fun startOf(id: ClipId) = project.requireClip(id).startMs
+
+    /**
+     * The timeline's scale, from where two photos start in time and on screen: a selected item that thin is laid out
+     * wider than its time (MIN_SHOWN_DP), so its own width does not give it.
+     */
+    private fun msPerDp(): Double {
+        val slots = project.mainLayout().associateBy { it.clip.id }
+        val a = ClipId("m10")
+        val b = ClipId("m50")
+        val ms = slots.getValue(b).startMs - slots.getValue(a).startMs
+        return ms / (bounds(clipTag(b)).left - bounds(clipTag(a)).left).value.toDouble()
+    }
 
     private fun select(id: ClipId) {
         compose.runOnIdle { state.selected = id }
@@ -140,8 +152,10 @@ class HandlesOutsideDeviceTest {
         val start = bounds(TRIM_START_TAG)
         val end = bounds(TRIM_END_TAG)
         assertWithMessage("the item is tiny at Fit all: ${item.width}").that(item.width.value).isLessThan(48f)
-        assertThat(start.width.value).isWithin(0.6f).of(12f)
-        assertThat(end.width.value).isWithin(0.6f).of(12f)
+        // 12 dp, give or take the pixel each edge is rounded to.
+        val onePixel = 1f / inner.density
+        assertThat(start.width.value).isWithin(onePixel + 0.01f).of(12f)
+        assertThat(end.width.value).isWithin(onePixel + 0.01f).of(12f)
         // Outside, leaving the item in sight: no more than its 1 dp side gap over it, and two pixels of rounding (the
         // item's place and width, and the handle's place, are each rounded to whole pixels).
         val pixel = 2f / inner.density
@@ -157,8 +171,8 @@ class HandlesOutsideDeviceTest {
     @Test
     fun draggingATinyPhotosOutsideHandlesTrimsEachSide() {
         val id = HandlesOutsideProject.MIDDLE_PHOTO
-        val item = assertHandlesOutside(id)
-        val msPerDp = durationOf(id) / item.width.value.toDouble()
+        assertHandlesOutside(id)
+        val msPerDp = msPerDp()
         val before = durationOf(id)
         // The end handle 30 dp right: the photo plays 30 dp longer.
         drag(bounds(TRIM_END_TAG).centrePx(), 30.dp)
@@ -181,8 +195,8 @@ class HandlesOutsideDeviceTest {
     fun draggingATinyCaptionsOutsideEndHandleTrimsItsEnd() {
         val id = HandlesOutsideProject.CAPTION
         select(id)
-        val item = assertHandlesOutside(id)
-        val msPerDp = durationOf(id) / item.width.value.toDouble()
+        assertHandlesOutside(id)
+        val msPerDp = msPerDp()
         val before = durationOf(id)
         drag(bounds(TRIM_END_TAG).centrePx(), 30.dp)
         assertWithMessage("caption end trimmed from $before ms by 30 dp")
@@ -259,7 +273,8 @@ class HandlesOutsideDeviceTest {
         // Held still on the drawn start handle, then slid left: it trims the photo's start; no neighbour moves.
         val order = project.mainLayout().map { it.clip.id }
         val from = bounds(TRIM_START_TAG).centrePx()
-        val px = with(inner) { 20.dp.toPx() }
+        // Past twice the touch slop, which a held finger must move to count as moved, on any density.
+        val px = with(inner) { 40.dp.toPx() }
         compose.onRoot().performTouchInput {
             down(from)
             advanceEventTime(700)
@@ -269,7 +284,7 @@ class HandlesOutsideDeviceTest {
         compose.waitForIdle()
         assertThat(state.selected).isEqualTo(id)
         assertThat(state.panel).isNull()
-        assertWithMessage("start dragged left 20 dp from $before ms").that(durationOf(id)).isGreaterThan(before)
+        assertWithMessage("start dragged left 40 dp from $before ms").that(durationOf(id)).isGreaterThan(before)
         assertThat(project.mainLayout().map { it.clip.id }).isEqualTo(order)
     }
 
@@ -280,9 +295,10 @@ class HandlesOutsideDeviceTest {
         val before = durationOf(id)
         val order = project.mainLayout().map { it.clip.id }
         val start = bounds(TRIM_START_TAG)
-        // 6 dp before the drawn start handle, on a neighbour: held still, then slid left 20 dp.
+        // The middle of a neighbour inside the start handle's touch area: held still, then slid left 40 dp.
         val from = with(inner) { Offset((start.left - 6.dp).toPx(), ((start.top + start.bottom) / 2).toPx()) }
-        val px = with(inner) { 20.dp.toPx() }
+        // Past twice the touch slop, which a held finger must move to count as moved, on any density.
+        val px = with(inner) { 40.dp.toPx() }
         compose.onRoot().performTouchInput {
             down(from)
             advanceEventTime(700)
@@ -292,7 +308,7 @@ class HandlesOutsideDeviceTest {
         compose.waitForIdle()
         assertThat(state.selected).isEqualTo(id)
         assertThat(state.panel).isNull()
-        assertWithMessage("start dragged left 20 dp from $before ms").that(durationOf(id)).isGreaterThan(before)
+        assertWithMessage("start dragged left 40 dp from $before ms").that(durationOf(id)).isGreaterThan(before)
         assertThat(project.mainLayout().map { it.clip.id }).isEqualTo(order)
     }
 }
