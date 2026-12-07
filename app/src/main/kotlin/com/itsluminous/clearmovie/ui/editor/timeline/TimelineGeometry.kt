@@ -54,12 +54,20 @@ sealed interface HitTarget {
         val point: PlusPoint,
     ) : HitTarget
 
+    /**
+     * A trim handle of the selected item [index]. [under] is the neighbouring
+     * item the touch also landed on (a handle's touch area reaches past the
+     * item's edge): a tap there selects that item, a drag trims (cm-handles-outside).
+     */
     data class TrimStart(
         val index: Int,
+        val under: Int? = null,
     ) : HitTarget
 
+    /** As [TrimStart], for the end handle. */
     data class TrimEnd(
         val index: Int,
+        val under: Int? = null,
     ) : HitTarget
 
     /** The ruler, or the playhead's handle on it: scrubs. */
@@ -82,8 +90,9 @@ sealed interface HitTarget {
  * - One "+" on each side of the selected item only (see [plusPoints]); the
  *   row's own "+" floats at its right edge ([RowEndPlus], [endPlusX]).
  *   Never before the intro or after the ending.
- * - On the selected item the trim handles take its inner edges, so its "+"
- *   points move outside it, [HANDLE_GAP_DP] clear of the handles' hit area.
+ * - On the selected item the trim handles take its inner edges, or sit just
+ *   outside them on an item too narrow to show between them ([handleXs]), so
+ *   its "+" points move outside it, [HANDLE_GAP_DP] clear of the handles' hit area.
  * - No two "+" hit areas overlap, and none overlaps a trim handle's.
  * - A junction with a transition has a marker in the middle of the overlap,
  *   on the row's centre line ([markerCentre]). It is drawn only: a touch on it is a touch
@@ -195,7 +204,7 @@ class TimelineGeometry(
 
         fun onScreen(x: Double) = x - half >= -START_ROOM_DP - EPS && x + half <= widthDp + END_ROOM_DP + EPS
         if (sel != null) {
-            val outward = if (selectedTrimmable) DISPLACE_DP else 0.0
+            val outward = if (selectedTrimmable) displace(width(sel)) else 0.0
             val before = left(sel) - outward
             val after = right(sel) + outward
             if (insertAllowed(sel) && onScreen(before)) out += PlusPoint(sel, sel, InsertSide.BEFORE, before, displaced = selectedTrimmable)
@@ -214,9 +223,7 @@ class TimelineGeometry(
     /** The trim handles' hit areas (x ranges) on the selected item, or null. */
     fun handleHitAreas(): Pair<ClosedFloatingPointRange<Double>, ClosedFloatingPointRange<Double>>? {
         val sel = selected?.takeIf { it in spans.indices && selectedTrimmable } ?: return null
-        val r = right(sel)
-        val outside = (HANDLE_HIT_DP - HANDLE_DP) / 2
-        return startHandleArea(left(sel)) to (r - HANDLE_DP - outside)..(r + outside)
+        return handleAreas(left(sel), right(sel))
     }
 
     /** What a touch at ([x], [y]) hits. */
@@ -245,11 +252,18 @@ class TimelineGeometry(
                 val inStart = x in start
                 val inEnd = x in end
                 val sel = selected!!
+                // Past the selected item's edge, on a neighbour: a tap there is that neighbour's (TimelineView).
+                val under =
+                    if (x >= left(sel) && x < right(sel)) {
+                        null
+                    } else {
+                        spans.indices.firstOrNull { it != sel && x >= left(it) && x < right(it) }
+                    }
                 if (inStart && inEnd) {
-                    return if (abs(x - left(sel)) <= abs(x - right(sel))) HitTarget.TrimStart(sel) else HitTarget.TrimEnd(sel)
+                    return if (abs(x - left(sel)) <= abs(x - right(sel))) HitTarget.TrimStart(sel, under) else HitTarget.TrimEnd(sel, under)
                 }
-                if (inStart) return HitTarget.TrimStart(sel)
-                if (inEnd) return HitTarget.TrimEnd(sel)
+                if (inStart) return HitTarget.TrimStart(sel, under)
+                if (inEnd) return HitTarget.TrimEnd(sel, under)
             }
             val i = spans.indices.firstOrNull { x >= left(it) && x < right(it) }
             if (i != null) return HitTarget.Clip(i)
@@ -260,7 +274,23 @@ class TimelineGeometry(
     companion object {
         const val PLUS_DP = 24.0
         const val PLUS_HIT_DP = 48.0
-        const val HANDLE_DP = 24.0
+
+        /**
+         * A trim handle's drawn width (cm-handles-outside: half the 24 dp it
+         * was, so more of the item shows). Its touch area stays
+         * [HANDLE_HIT_DP] wide.
+         */
+        const val HANDLE_DP = 12.0
+
+        /**
+         * An item narrower than this has its trim handles drawn just outside
+         * its edges, and its selection outline round it, so the whole item
+         * stays in sight (cm-handles-outside): inside, the two handles would
+         * leave it under 24 dp between them, and at fit all on a long video an
+         * item is a few dp wide. Every row and every kind of item, with or
+         * without handles.
+         */
+        const val OUTSIDE_BELOW_DP = 48.0
 
         /**
          * A transition marker's drawn size: a small status mark on the items (18 dp, its bow tie 14 dp, the
@@ -278,8 +308,39 @@ class TimelineGeometry(
         /** The clear space between a moved "+" hit area and a trim handle's. */
         const val HANDLE_GAP_DP = 12.0
 
-        /** How far a "+" moves off the selected item's edge: half a handle hit outside, the gap, half a "+" hit. */
-        const val DISPLACE_DP = (HANDLE_HIT_DP - HANDLE_DP) / 2 + HANDLE_GAP_DP + PLUS_HIT_DP / 2
+        /**
+         * How far a touch area reaches past the outer side of its drawn handle: past the item's edge for a handle
+         * inside it, past the handle for one outside it. The rest of its [HANDLE_HIT_DP] reaches inward.
+         */
+        const val HANDLE_REACH_DP = 12.0
+
+        /**
+         * How far a "+" moves off the edge of a selected item whose handles are inside it: the handle's touch
+         * area past its edge, the gap, half a "+" hit. See [displace] for one whose handles are outside.
+         */
+        const val DISPLACE_DP = HANDLE_REACH_DP + HANDLE_GAP_DP + PLUS_HIT_DP / 2
+
+        /** Whether an item [widthDp] wide shows its handles and outline outside it ([OUTSIDE_BELOW_DP]). */
+        fun outside(widthDp: Double): Boolean = widthDp < OUTSIDE_BELOW_DP
+
+        /** Narrower than this, an item's two handles drawn inside it (and their 1 dp gaps) would meet. */
+        const val INSIDE_MIN_DP = 2 * HANDLE_DP + 2
+
+        /**
+         * Whether an item [widthDp] wide shows its handles outside it while one is dragged: as it did when the trim
+         * began ([outsideAtStart]), so the handles do not jump to the other side of the edge under the finger at
+         * [OUTSIDE_BELOW_DP], unless they began inside and the item got too narrow for them ([INSIDE_MIN_DP]).
+         */
+        fun outsideWhileTrimming(
+            widthDp: Double,
+            outsideAtStart: Boolean,
+        ): Boolean = outsideAtStart || widthDp < INSIDE_MIN_DP
+
+        /**
+         * How far a "+" moves off the edge of a selected item [widthDp] wide that has handles: [DISPLACE_DP], and
+         * a handle's width more when its handles are outside it, so the "+" stays as clear of them.
+         */
+        fun displace(widthDp: Double): Double = DISPLACE_DP + if (outside(widthDp)) HANDLE_DP else 0.0
 
         private const val OFFSCREEN_DP = 64.0
 
@@ -295,7 +356,7 @@ class TimelineGeometry(
          * Where a marker whose overlap's middle is at [midDp] is drawn: there,
          * or moved right (by at most half its room, so one scrolled off is
          * never pulled back) until its 48 dp room is clear of the row icons,
-         * as [startHandleArea] does for a trim handle.
+         * as [handleAreas] does for a trim handle's touch area.
          */
         fun markerX(midDp: Double): Double = midDp + (MARKER_ROOM_DP / 2 - START_ROOM_DP - midDp).coerceIn(0.0, MARKER_ROOM_DP / 2)
 
@@ -303,17 +364,36 @@ class TimelineGeometry(
         const val END_ROOM_DP = 28.0
 
         /**
-         * A start trim handle's 48 dp touch area for an item starting at
-         * [leftDp]: 12 dp outside the item to 12 dp past the drawn handle,
-         * moved in (by at most those 12 dp, so it always covers the drawn
-         * handle) where it would reach past [START_ROOM_DP] onto the row
-         * icons, which take every touch left of the span. So the first item's
-         * handle keeps its full 48 dp at the very start of the video.
+         * Where an item from [leftDp] to [rightDp] has its two trim handles drawn: the left x of each,
+         * [HANDLE_DP] wide. Inside its edges, or with [outside] (by default, on an item narrower than
+         * [OUTSIDE_BELOW_DP]) just outside them, never over the item: at the very start of the video an
+         * outside start handle reaches under the row icons, which hide part of it, until TimelineView moves
+         * the view for the item's "+".
          */
-        fun startHandleArea(leftDp: Double): ClosedFloatingPointRange<Double> {
-            val outside = (HANDLE_HIT_DP - HANDLE_DP) / 2
-            val shift = (-START_ROOM_DP - (leftDp - outside)).coerceIn(0.0, outside)
-            return (leftDp - outside + shift)..(leftDp + HANDLE_DP + outside + shift)
+        fun handleXs(
+            leftDp: Double,
+            rightDp: Double,
+            outside: Boolean = outside(rightDp - leftDp),
+        ): Pair<Double, Double> = if (outside) leftDp - HANDLE_DP to rightDp else leftDp to rightDp - HANDLE_DP
+
+        /**
+         * The two handles' [HANDLE_HIT_DP] touch areas (start, end) of an item from [leftDp] to [rightDp]: each
+         * reaches [HANDLE_REACH_DP] past the outer side of its drawn handle ([handleXs]) and the rest of its
+         * 48 dp inward, over the handle and the item, as the 24 dp handles' did. A start area that would reach
+         * past [START_ROOM_DP] onto the row icons, which take every touch left of the span, is moved in, but
+         * never so far that it leaves out part of the drawn handle that shows (the row icons hide what is left
+         * of that line), so a first item's handle keeps its full 48 dp at the very start of the video, and one
+         * scrolled off is never moved onto the screen. Where the two overlap (a narrow item), the nearer edge wins.
+         */
+        fun handleAreas(
+            leftDp: Double,
+            rightDp: Double,
+        ): Pair<ClosedFloatingPointRange<Double>, ClosedFloatingPointRange<Double>> {
+            val (s, e) = handleXs(leftDp, rightDp)
+            val shown = if (s + HANDLE_DP > -START_ROOM_DP) maxOf(s, -START_ROOM_DP) else s
+            val startLo = maxOf(s - HANDLE_REACH_DP, minOf(-START_ROOM_DP, shown))
+            val endHi = e + HANDLE_DP + HANDLE_REACH_DP
+            return startLo..(startLo + HANDLE_HIT_DP) to (endHi - HANDLE_HIT_DP)..endHi
         }
 
         /**

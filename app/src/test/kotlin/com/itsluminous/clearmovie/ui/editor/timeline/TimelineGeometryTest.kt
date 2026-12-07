@@ -204,9 +204,9 @@ class TimelineGeometryTest {
         val g = geometry(10.0, selected = 2, playheadMs = -1e6)
         val y = g.mainCentre
         assertThat(g.hitTest(10.0, 5.0)).isEqualTo(HitTarget.Ruler)
-        // On the start handle of item 2 (x 500..524), and its outer part.
+        // On the start handle of item 2 (x 500..512), and its outer part over item 1, which a tap selects.
         assertThat(g.hitTest(505.0, y)).isEqualTo(HitTarget.TrimStart(2))
-        assertThat(g.hitTest(492.0, y)).isEqualTo(HitTarget.TrimStart(2))
+        assertThat(g.hitTest(492.0, y)).isEqualTo(HitTarget.TrimStart(2, under = 1))
         assertThat(g.hitTest(795.0, y)).isEqualTo(HitTarget.TrimEnd(2))
         // The moved plus before item 2.
         val before = g.plusPoints().single { it.boundary == 2 }
@@ -268,10 +268,10 @@ class TimelineGeometryTest {
 
     @Test
     fun `a start handle away from the edge keeps its usual area, and one off screen is never moved onto it`() {
-        assertThat(TimelineGeometry.startHandleArea(100.0)).isEqualTo(88.0..136.0)
+        assertThat(TimelineGeometry.handleAreas(100.0, 400.0).first).isEqualTo(88.0..136.0)
         // Moved in by at most the 12 dp outside the item: a handle scrolled off the left stays off it.
-        assertThat(TimelineGeometry.startHandleArea(-100.0)).isEqualTo(-100.0..-52.0)
-        assertThat(TimelineGeometry.startHandleArea(-6.0)).isEqualTo(-6.0..42.0)
+        assertThat(TimelineGeometry.handleAreas(-100.0, 400.0).first).isEqualTo(-100.0..-52.0)
+        assertThat(TimelineGeometry.handleAreas(-6.0, 400.0).first).isEqualTo(-6.0..42.0)
     }
 
     @Test
@@ -338,5 +338,100 @@ class TimelineGeometryTest {
         assertThat(TimelineGeometry.markerX(-10.0)).isWithin(1e-9).of(14.0)
         assertThat(h.markers().map { it.boundary }).containsExactly(2)
         assertThat(h.markers().single().xDp).isWithin(1e-9).of(18.0)
+    }
+
+    // ---------------------------------------------------------------- handles outside a narrow item (cm-handles-outside)
+
+    /** 60 items of 3 s at 0.6 s a dp (a 3-minute video at fit all on a phone): each item 5 dp wide. */
+    private val tiny = (0 until 60).map { SlotSpan("t$it", it * 3000L, (it + 1) * 3000L, content = true) }
+
+    private fun tinyGeometry(
+        sel: Int,
+        scroll: Double = 0.0,
+    ) = TimelineGeometry(tiny, ZoomState(600.0, scroll, fitAll = true), 330.0, 28.0, 72.0, sel, -1e6, selectedTrimmable = true)
+
+    @Test
+    fun `handles are half as wide as before, and stay inside an item wide enough to show between them`() {
+        assertThat(TimelineGeometry.HANDLE_DP).isEqualTo(12.0)
+        assertThat(TimelineGeometry.HANDLE_HIT_DP).isAtLeast(48.0)
+        // 48 dp and wider: inside its edges.
+        assertThat(TimelineGeometry.handleXs(100.0, 148.0)).isEqualTo(100.0 to 136.0)
+        // Narrower: just outside them, touching its edges.
+        assertThat(TimelineGeometry.handleXs(100.0, 147.0)).isEqualTo(88.0 to 147.0)
+        assertThat(TimelineGeometry.handleXs(100.0, 105.0)).isEqualTo(88.0 to 105.0)
+    }
+
+    @Test
+    fun `a tiny item at fit all has its handles outside it, each with a 48 dp touch area, the nearer edge winning`() {
+        val g = tinyGeometry(sel = 30)
+        val l = g.left(30)
+        val r = g.right(30)
+        assertThat(r - l).isWithin(1e-9).of(5.0)
+        val (start, end) = requireNotNull(g.handleHitAreas())
+        assertThat(start.endInclusive - start.start).isWithin(1e-9).of(TimelineGeometry.HANDLE_HIT_DP)
+        assertThat(end.endInclusive - end.start).isWithin(1e-9).of(TimelineGeometry.HANDLE_HIT_DP)
+        // Each covers its drawn handle, outside the item, and reaches outward past it.
+        assertThat(start.start).isAtMost(l - TimelineGeometry.HANDLE_DP - 6.0)
+        assertThat(end.endInclusive).isAtLeast(r + TimelineGeometry.HANDLE_DP + 6.0)
+        // On the drawn handles: the handles; on the item itself, the nearer edge.
+        assertThat(g.hitTest(l - 6.0, g.mainCentre)).isEqualTo(HitTarget.TrimStart(30, under = 28))
+        assertThat(g.hitTest(r + 6.0, g.mainCentre)).isEqualTo(HitTarget.TrimEnd(30, under = 32))
+        assertThat(g.hitTest(l + 1.0, g.mainCentre)).isEqualTo(HitTarget.TrimStart(30))
+        assertThat(g.hitTest(r - 1.0, g.mainCentre)).isEqualTo(HitTarget.TrimEnd(30))
+        // Further out over the neighbours, still the handle, with the neighbour under it for a tap.
+        assertThat(g.hitTest(l - 20.0, g.mainCentre)).isEqualTo(HitTarget.TrimStart(30, under = 26))
+        // Past the touch areas, before the "+" points: the neighbour itself.
+        assertThat(g.hitTest(l - 30.0, g.mainCentre)).isEqualTo(HitTarget.Clip(24))
+        assertThat(g.hitTest(r + 30.0, g.mainCentre)).isEqualTo(HitTarget.Clip(37))
+    }
+
+    @Test
+    fun `a tiny item's plus points move further out, clear of its outside handles`() {
+        val g = tinyGeometry(sel = 30)
+        val (start, end) = requireNotNull(g.handleHitAreas())
+        val plus = g.plusPoints()
+        assertThat(plus.map { it.side }).containsExactly(InsertSide.BEFORE, InsertSide.AFTER).inOrder()
+        val half = TimelineGeometry.PLUS_HIT_DP / 2
+        assertThat(start.start - (plus[0].xDp + half)).isAtLeast(TimelineGeometry.HANDLE_GAP_DP - 1e-9)
+        assertThat((plus[1].xDp - half) - end.endInclusive).isAtLeast(TimelineGeometry.HANDLE_GAP_DP - 1e-9)
+        assertThat(TimelineGeometry.displace(5.0)).isWithin(1e-9).of(TimelineGeometry.DISPLACE_DP + TimelineGeometry.HANDLE_DP)
+        assertThat(TimelineGeometry.displace(100.0)).isWithin(1e-9).of(TimelineGeometry.DISPLACE_DP)
+        // And a touch on either is the "+", over whatever item is under it.
+        assertThat(g.hitTest(plus[0].xDp, g.mainCentre)).isEqualTo(HitTarget.Plus(plus[0]))
+    }
+
+    @Test
+    fun `the first item at 0 00 keeps its outside start handle off the item, and a full touch area right of the row icons`() {
+        val g = tinyGeometry(sel = 0)
+        val (sx, ex) = TimelineGeometry.handleXs(g.left(0), g.right(0))
+        // Never over the item, even where the row icons hide part of it, until the view moves for its "+".
+        assertThat(sx + TimelineGeometry.HANDLE_DP).isWithin(1e-9).of(g.left(0))
+        assertThat(ex).isWithin(1e-9).of(g.right(0))
+        val (start, _) = requireNotNull(g.handleHitAreas())
+        assertThat(start.start).isWithin(1e-9).of(-TimelineGeometry.START_ROOM_DP)
+        assertThat(start.endInclusive - start.start).isWithin(1e-9).of(TimelineGeometry.HANDLE_HIT_DP)
+        // With the view moved for its "+" before it (TimelineView's nudge), the handle and its area are whole again.
+        val room = TimelineGeometry.displace(5.0) + TimelineGeometry.PLUS_HIT_DP / 2 - TimelineGeometry.START_ROOM_DP
+        val nudged = tinyGeometry(sel = 0, scroll = -room * 600.0)
+        val (nudgedStart, _) = requireNotNull(nudged.handleHitAreas())
+        assertThat(nudgedStart.start).isWithin(1e-9).of(nudged.left(0) - TimelineGeometry.HANDLE_DP - TimelineGeometry.HANDLE_REACH_DP)
+        assertThat(nudged.plusPoints().map { it.side }).contains(InsertSide.BEFORE)
+    }
+
+    @Test
+    fun `a trim keeps the handles on the side they began, unless inside ones would meet`() {
+        // Began outside: still outside when dragged wide.
+        assertThat(TimelineGeometry.outsideWhileTrimming(200.0, outsideAtStart = true)).isTrue()
+        // Began inside: inside across the 48 dp line, outside only once two handles would meet.
+        assertThat(TimelineGeometry.outsideWhileTrimming(30.0, outsideAtStart = false)).isFalse()
+        assertThat(TimelineGeometry.outsideWhileTrimming(TimelineGeometry.INSIDE_MIN_DP - 0.5, outsideAtStart = false)).isTrue()
+    }
+
+    @Test
+    fun `the last item's outside end handle fits in the room after the video's end`() {
+        val g = tinyGeometry(sel = 59, scroll = 180_000.0 - 330 * 600.0)
+        val (_, ex) = TimelineGeometry.handleXs(g.left(59), g.right(59))
+        assertThat(g.right(59)).isWithin(1e-6).of(330.0)
+        assertThat(ex + TimelineGeometry.HANDLE_DP).isAtMost(330.0 + TimelineGeometry.END_ROOM_DP)
     }
 }

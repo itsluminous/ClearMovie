@@ -54,7 +54,8 @@ enum class GestureMode {
  *    clearly upright move ([UPRIGHT] times more up than sideways) scrolls the
  *    rows; anything else trims.
  * 3. [LONG_PRESS_MS] without movement on an item, a row header or a row's
- *    empty space is a **long-press**; moving afterwards more than twice the
+ *    empty space (or a handle's touch area where it lies over a neighbouring
+ *    item, [down]'s holdable: cm-handles-outside) is a **long-press**; moving afterwards more than twice the
  *    slop **drags** (an item, or a row by its header; on a row's empty space
  *    it scrolls), releasing opens the **menu**.
  * 4. Releasing before that without moving is a **tap** on what was touched.
@@ -80,17 +81,23 @@ class TimelineGestureArbiter(
     private var downAt = 0L
     private var downX = 0.0
     private var downY = 0.0
+    private var holdable = false
     private val pointers = mutableSetOf<Long>()
 
     val isActive: Boolean get() = mode !in DONE
 
-    /** A finger went down. */
+    /**
+     * A finger went down on [target]. [holdable] says whether holding it still is a long-press: on an item, a row
+     * header or a row's empty space, and on a trim handle's touch area where it lies over a neighbouring item (held,
+     * that is the neighbour's; moved first, it trims).
+     */
     fun down(
         id: Long,
         x: Double,
         y: Double,
         timeMs: Long,
         target: GestureStart,
+        holdable: Boolean = target in LONG_PRESSABLE,
     ): GestureMode {
         if (!isActive) {
             pointers.clear()
@@ -100,6 +107,7 @@ class TimelineGestureArbiter(
             downX = x
             downY = y
             start = target
+            this.holdable = holdable
             axis = ScrollAxis.TIME
             mode = GestureMode.PENDING
             return mode
@@ -170,7 +178,7 @@ class TimelineGestureArbiter(
 
     /** Time passed with the finger still down: fires the long-press. */
     fun tick(timeMs: Long): GestureMode {
-        if (mode == GestureMode.PENDING && timeMs - downAt >= LONG_PRESS_MS && start in LONG_PRESSABLE) {
+        if (mode == GestureMode.PENDING && timeMs - downAt >= LONG_PRESS_MS && holdable) {
             mode = GestureMode.LONG_PRESSED
         }
         return mode

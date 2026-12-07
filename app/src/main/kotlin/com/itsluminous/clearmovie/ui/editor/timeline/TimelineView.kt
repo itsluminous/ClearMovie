@@ -320,7 +320,7 @@ private const val CARD_TEXT_SPOKEN = 60
  * playhead's dot (6 dp across each way) so it sits whole beside the icons.
  * Nothing else is kept clear here: a selected first item's "+" before it is
  * brought into view by moving the view past the start, and its trim handle's
- * touch area moves in off the icons (TimelineGeometry.startHandleArea).
+ * touch area moves in off the icons (TimelineGeometry.handleAreas).
  */
 private const val START_PAD_DP = TimelineGeometry.START_ROOM_DP
 
@@ -455,10 +455,12 @@ fun TimelineView(
             val mainClip = slots.firstOrNull { it.clip.id == sel }?.clip
             // Beyond the trim handles on MAIN's photos, videos and cards, and on any other row's item that has them;
             // on the edge of the intro and the ending, which have none.
+            // Further on an item so narrow that its handles are outside it (cm-handles-outside).
+            val widthDp = (span.second - span.first) / base.msPerDp
             val outward =
                 when {
-                    mainClip != null -> if (mainClip.isContent()) TimelineGeometry.DISPLACE_DP else 0.0
-                    timed?.resize != null -> TimelineGeometry.DISPLACE_DP
+                    mainClip != null -> if (mainClip.isContent()) TimelineGeometry.displace(widthDp) else 0.0
+                    timed?.resize != null -> TimelineGeometry.displace(widthDp)
                     else -> TimelineGeometry.PLUS_HIT_DP / 2
                 }
             // How far in from each end of the time span the item's edge must be for its "+" there to show (negative: it
@@ -821,6 +823,12 @@ fun TimelineView(
                                             thumbnail,
                                             actions,
                                             drag,
+                                            // Where the item being trimmed had its handles when the trim began: kept
+                                            // there through the drag (cm-handles-outside).
+                                            trimOutside =
+                                                trim?.let { t ->
+                                                    TimelineGeometry.outside((spans[t.index].endMs - spans[t.index].startMs) / z.msPerDp)
+                                                },
                                         )
                                     } else {
                                         TimedRowContent(
@@ -1244,7 +1252,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
             val arbiter = TimelineGestureArbiter(dp(viewConfiguration.touchSlop), rowsScroll = rowScroll.maxValue > 0)
             // A row dragged by its icon moves with the rows when they scroll under it (an edge of the rows).
             val scrollAtDown = rowScroll.value
-            arbiter.down(first.id.value, dp(first.position.x), dp(first.position.y), first.uptimeMillis, start.kind)
+            arbiter.down(first.id.value, dp(first.position.x), dp(first.position.y), first.uptimeMillis, start.kind, start.holdable())
             first.consume()
             touched(true)
             // Whether the gesture moved the view along the time or moved or held an item (see ACTED), which stops
@@ -1260,9 +1268,18 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                 var waiting =
                     when (start) {
                         is Hit.OnClip -> c0.slots.getOrNull(start.index) != null
+
                         is Hit.OnHeader, is Hit.OnTimedClip, is Hit.OnRowSpace -> true
+
                         is Hit.OnTimedPlus -> start.under != null
+
                         is Hit.OnRowEnd -> start.under != null
+
+                        // A handle's touch area over a neighbour: held, it is the neighbour (cm-handles-outside).
+                        is Hit.OnTrim -> start.under != null
+
+                        is Hit.OnTimedTrim -> start.under != null
+
                         else -> false
                     }
                 var lastSpread: Double? = null
@@ -1488,18 +1505,20 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                                 actions.seek(TapSeek.timeAt(c.zoom, x, startMs, endMs, c.totalMs))
                                 followAgain()
                             }
-                            when (start) {
+                            // A tap on a handle's touch area where it lies over a neighbour selects the neighbour (cm-handles-outside).
+                            val tapped = start.tapped()
+                            when (tapped) {
                                 is Hit.OnPlus -> {
-                                    val s = c.slots.getOrNull(start.point.anchorIndex)
-                                    if (s != null) actions.insert(s.clip.id, start.point.side)
+                                    val s = c.slots.getOrNull(tapped.point.anchorIndex)
+                                    if (s != null) actions.insert(s.clip.id, tapped.point.side)
                                 }
 
                                 is Hit.OnTimedPlus -> {
-                                    actions.insert(start.plus.anchor, start.plus.side)
+                                    actions.insert(tapped.plus.anchor, tapped.plus.side)
                                 }
 
                                 is Hit.OnRowEnd -> {
-                                    c.row(start.key)?.let { r ->
+                                    c.row(tapped.key)?.let { r ->
                                         rowPlus(r, c.slots, c.spans, c.selectedIndex, c.selectedId, c.playheadMs, c.totalMs, c.photoMs)
                                             ?.let {
                                                 // Where it goes is out of view: brought in, so what is added there is seen.
@@ -1520,16 +1539,16 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                                 }
 
                                 is Hit.OnClip -> {
-                                    c.slots.getOrNull(start.index)?.let { s ->
+                                    c.slots.getOrNull(tapped.index)?.let { s ->
                                         actions.select(s.clip.id)
                                         seekInItem(RowType.MAIN, true, s.startMs, s.endMs)
                                     }
                                 }
 
                                 is Hit.OnTimedClip -> {
-                                    actions.select(start.id)
-                                    val row = c.row(start.key)
-                                    row?.clips?.firstOrNull { it.id == start.id }?.let {
+                                    actions.select(tapped.id)
+                                    val row = c.row(tapped.key)
+                                    row?.clips?.firstOrNull { it.id == tapped.id }?.let {
                                         seekInItem(
                                             row.type,
                                             row.enabled,
@@ -1540,7 +1559,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                                 }
 
                                 is Hit.OnHeader -> {
-                                    actions.selectRow(start.key)
+                                    actions.selectRow(tapped.key)
                                 }
 
                                 Hit.OnRuler -> {
@@ -1556,7 +1575,8 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                                 }
 
                                 // A tap on a trim handle keeps the item selected (it is about to be dragged), and is a
-                                // tap on the item: on a narrow item the handles cover all of it.
+                                // tap on the item: on a narrow item the handles' touch areas cover all of it. One over a
+                                // neighbour was turned into a tap on the neighbour above.
                                 is Hit.OnTrim -> {
                                     c.selectedIndex?.let { c.slots.getOrNull(it) }?.let { s ->
                                         seekInItem(RowType.MAIN, true, s.startMs, s.endMs)
@@ -1564,8 +1584,8 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                                 }
 
                                 is Hit.OnTimedTrim -> {
-                                    val row = c.row(start.key)
-                                    row?.clips?.firstOrNull { it.id == start.id }?.let {
+                                    val row = c.row(tapped.key)
+                                    row?.clips?.firstOrNull { it.id == tapped.id }?.let {
                                         seekInItem(
                                             row.type,
                                             row.enabled,
@@ -1770,6 +1790,17 @@ private const val SCROLLBAR_INSET_DP = 2
 private const val SCROLLBAR_MIN_DP = 24
 private const val EDGE_STEP_DP = 4.0
 
+/**
+ * What a tap on this hit is a tap on: a trim handle's touch area over a neighbouring item is that item, so a tap on a
+ * neighbour always selects it (cm-handles-outside); a drag from there still trims.
+ */
+private fun Hit.tapped(): Hit =
+    when {
+        this is Hit.OnTrim && under != null -> Hit.OnClip(under)
+        this is Hit.OnTimedTrim && under != null -> Hit.OnTimedClip(key, under)
+        else -> this
+    }
+
 /** What a touch landed on, with the details the handler needs. */
 private sealed interface Hit {
     val kind: GestureStart
@@ -1814,15 +1845,21 @@ private sealed interface Hit {
         override val kind get() = GestureStart.CLIP
     }
 
+    /**
+     * A trim handle of MAIN's selected item. Its touch area reaches past the item's edge: where it lies over
+     * item [under], a tap selects that item, and a drag trims (cm-handles-outside).
+     */
     data class OnTrim(
         override val kind: GestureStart,
+        val under: Int? = null,
     ) : Hit
 
-    /** A trim handle of the selected item [id] on row [key], a row other than MAIN. */
+    /** A trim handle of the selected item [id] on row [key], a row other than MAIN; [under] as for [OnTrim]. */
     data class OnTimedTrim(
         val key: String,
         val id: ClipId,
         override val kind: GestureStart,
+        val under: ClipId? = null,
     ) : Hit
 
     data object OnRuler : Hit {
@@ -1859,9 +1896,25 @@ private sealed interface Hit {
 private fun Hit.held(): Hit =
     when {
         this is Hit.OnTimedPlus && under != null -> Hit.OnTimedClip(key, under)
+
         this is Hit.OnRowEnd && under != null -> under
+
+        // A trim handle's touch area over a neighbour, held: the neighbour's menu, or a drag of it (cm-handles-outside).
+        this is Hit.OnTrim && under != null -> Hit.OnClip(under)
+
+        this is Hit.OnTimedTrim && under != null -> Hit.OnTimedClip(key, under)
+
         else -> this
     }
+
+/**
+ * Whether holding this hit still is a long-press ([TimelineGestureArbiter.down]): on an item, a row header or a row's
+ * empty space, as before, and on a trim handle's touch area over a neighbour (cm-handles-outside).
+ */
+private fun Hit.holdable(): Boolean =
+    kind in HOLDABLE_STARTS || (this is Hit.OnTrim && under != null) || (this is Hit.OnTimedTrim && under != null)
+
+private val HOLDABLE_STARTS = setOf(GestureStart.CLIP, GestureStart.HEADER, GestureStart.ROW)
 
 /**
  * A row's own "+" floating at its right edge (cm-plus-position), as it
@@ -2121,7 +2174,7 @@ private fun hitBelow(
             }
 
             is TimedHit.Handle -> {
-                Hit.OnTimedTrim(row.key, t.id, if (t.start) GestureStart.TRIM_START else GestureStart.TRIM_END)
+                Hit.OnTimedTrim(row.key, t.id, if (t.start) GestureStart.TRIM_START else GestureStart.TRIM_END, t.under)
             }
 
             TimedHit.Space -> {
@@ -2133,9 +2186,9 @@ private fun hitBelow(
     return when (val t = c.geometry.hitTest(sx, metrics.rulerDp + mainY)) {
         is HitTarget.Plus -> Hit.OnPlus(t.point)
 
-        is HitTarget.TrimStart -> Hit.OnTrim(GestureStart.TRIM_START)
+        is HitTarget.TrimStart -> Hit.OnTrim(GestureStart.TRIM_START, t.under)
 
-        is HitTarget.TrimEnd -> Hit.OnTrim(GestureStart.TRIM_END)
+        is HitTarget.TrimEnd -> Hit.OnTrim(GestureStart.TRIM_END, t.under)
 
         is HitTarget.Clip -> Hit.OnClip(t.index)
 
@@ -2551,6 +2604,16 @@ private fun TimedRowContent(
                 )
             val playing = playheadMs in clip.startMs until clip.endMs
             val working = clip.id == busy
+            // Too narrow to show inside its outline or between its handles: they are drawn round it (cm-handles-outside).
+            // Through a trim they stay where they began.
+            val ringed =
+                isSelected &&
+                    !dragged &&
+                    if (preview != null && clip.resize != null) {
+                        TimelineGeometry.outsideWhileTrimming(w, TimelineGeometry.outside((clip.endMs - clip.startMs) / zoom.msPerDp))
+                    } else {
+                        TimelineGeometry.outside(w)
+                    }
             Box(
                 Modifier
                     .offset { IntOffset((left * density).roundToInt(), 0) }
@@ -2597,9 +2660,11 @@ private fun TimedRowContent(
                         }
                     }.padding(vertical = 5.dp, horizontal = ITEM_GAP)
                     // Before the clip, so the outline's outer keyline and glow are not cut off.
-                    .selectionOutline(isSelected, TIMED_CORNER, media)
+                    .selectionOutline(isSelected && !ringed, TIMED_CORNER, media)
                     .then(if (dragged) Modifier.shadow(8.dp, RoundedCornerShape(TIMED_CORNER)) else Modifier)
-                    .clip(RoundedCornerShape(TIMED_CORNER))
+                    // Square inside an outline drawn round it, so its corners meet the handles' square inner edges
+                    // with no row colour showing between them.
+                    .clip(RoundedCornerShape(if (ringed) 0.dp else TIMED_CORNER))
                     .background(if (row.enabled) fill else fill.copy(alpha = DISABLED_ALPHA)),
             ) {
                 // A sound's waveform, under its icon and words (cm-audio-waveform).
@@ -2626,8 +2691,9 @@ private fun TimedRowContent(
                         color = on.copy(alpha = if (row.heard) WAVE_ALPHA else WAVE_ALPHA * DISABLED_ALPHA),
                     )
                 }
-                // On the selected item the handles take its edges: its icon and words sit between them.
-                val inset = if (isSelected && clip.resize != null) TimelineGeometry.HANDLE_DP.dp + 4.dp else 6.dp
+                // On the selected item the handles take its edges: its icon and words sit between them (outside it, they
+                // take none of it).
+                val inset = if (isSelected && clip.resize != null && !ringed) TimelineGeometry.HANDLE_DP.dp + 4.dp else 6.dp
                 val chip = if (patched) LABEL_CHIP_PAD_DP.dp else 0.dp
                 Row(
                     Modifier
@@ -2682,10 +2748,20 @@ private fun TimedRowContent(
                     }
                 }
             }
-            if (isSelected && !dragged && clip.resize != null) {
+            if (isSelected && !dragged) {
                 // At the item's true edges, wherever its laid-out part ends.
-                val itemLeft = START_PAD_DP + zoom.xOf(shownStart.toDouble())
-                TrimHandlePair(itemLeft, itemLeft + w, vertical = 5.dp, corner = TIMED_CORNER)
+                val itemLeft = zoom.xOf(shownStart.toDouble())
+                if (clip.resize != null) {
+                    TrimHandlePair(itemLeft, itemLeft + w, outside = ringed, vertical = 5.dp, corner = TIMED_CORNER)
+                } else if (ringed) {
+                    SelectionRing(
+                        START_PAD_DP + itemLeft,
+                        START_PAD_DP + itemLeft + w,
+                        side = SelectionOutline.LINE.value.toDouble(),
+                        vertical = 5.dp,
+                        corner = TIMED_CORNER,
+                    )
+                }
             }
         }
     }
@@ -2901,8 +2977,22 @@ private fun MainRowContent(
     thumbnail: ThumbSource,
     actions: TimelineActions,
     drag: DragPreview?,
+    /** While an item is trimmed, whether its handles were outside it when the trim began; null otherwise. */
+    trimOutside: Boolean?,
 ) {
     val zoom = geometry.zoom
+    // A selected item too narrow to show inside its outline (or between its handles) has them drawn round it
+    // instead, by [SelectionRing] (cm-handles-outside); not while it is lifted and dragged. Through a trim they stay
+    // where they began.
+    val ringed =
+        selectedIndex?.takeIf { drag == null && it in slots.indices }?.let {
+            val w = geometry.width(it)
+            if (trimOutside != null && geometry.selectedTrimmable) {
+                TimelineGeometry.outsideWhileTrimming(w, trimOutside)
+            } else {
+                TimelineGeometry.outside(w)
+            }
+        } == true
     // While dragging, the other items make room where the dragged one will land.
     val order =
         if (drag == null) {
@@ -2949,6 +3039,8 @@ private fun MainRowContent(
                     widthDp = w,
                     msPerDp = zoom.msPerDp,
                     selected = i == selectedIndex,
+                    outlined = i == selectedIndex && !ringed,
+                    handlesInside = i == selectedIndex && !ringed && geometry.selectedTrimmable,
                     lifted = dragged,
                     missing = slot.clip.id in missing,
                     thumbnail = thumbnail,
@@ -2960,8 +3052,22 @@ private fun MainRowContent(
             }
         }
         if (drag == null) {
-            selectedIndex?.let { sel ->
-                if (geometry.selectedTrimmable) TrimHandles(geometry, sel)
+            selectedIndex?.takeIf { it in slots.indices }?.let { sel ->
+                val left = geometry.left(sel)
+                val right = geometry.right(sel)
+                if (geometry.selectedTrimmable) {
+                    TrimHandlePair(left, right, outside = ringed, vertical = 4.dp, corner = MAIN_CORNER)
+                } else if (ringed) {
+                    // The intro or the ending, which have no handles: the outline alone, round it. Its inner keyline
+                    // falls on the item's 1 dp gaps.
+                    SelectionRing(
+                        START_PAD_DP + left,
+                        START_PAD_DP + right,
+                        side = SelectionOutline.LINE.value.toDouble(),
+                        vertical = 4.dp,
+                        corner = MAIN_CORNER,
+                    )
+                }
             }
         }
     }
@@ -2975,6 +3081,10 @@ private fun ClipTile(
     widthDp: Double,
     msPerDp: Double,
     selected: Boolean,
+    /** Whether the item draws its own selection outline: not when it is drawn round it ([SelectionRing]). */
+    outlined: Boolean,
+    /** Whether its trim handles are drawn on its inner edges: its length chip then starts right of the start one. */
+    handlesInside: Boolean,
     lifted: Boolean,
     missing: Boolean,
     thumbnail: ThumbSource,
@@ -3050,17 +3160,21 @@ private fun ClipTile(
                 }
             }.padding(vertical = 4.dp, horizontal = ITEM_GAP)
             // Before the clip, so the outline's outer keyline and glow are not cut off.
-            .selectionOutline(selected, MAIN_CORNER, media)
+            .selectionOutline(outlined, MAIN_CORNER, media)
             .then(if (lifted) Modifier.shadow(8.dp, RoundedCornerShape(MAIN_CORNER)) else Modifier)
-            .clip(RoundedCornerShape(MAIN_CORNER))
+            // Square inside an outline drawn round it ([SelectionRing]), so its corners meet the handles' square inner
+            // edges with no row colour showing between them.
+            .clip(RoundedCornerShape(if (selected && !outlined) 0.dp else MAIN_CORNER))
             .background(if (missing) MaterialTheme.colorScheme.errorContainer else media.visualClip),
     ) {
         if (!missing) ThumbStripContent(clip, widthDp, msPerDp, thumbnail, Modifier.fillMaxSize().testTag(thumbTag(clip.id)), pool)
         val onFill = if (missing) MaterialTheme.colorScheme.onErrorContainer else media.onVisualClip
+        // Clear of the start handle on the selected item (cm-handles-outside), so the handle never cuts its icon.
+        val chipStart = if (handlesInside) (TimelineGeometry.HANDLE_DP + 3).dp else 3.dp
         Row(
             Modifier
                 .align(Alignment.BottomStart)
-                .padding(3.dp)
+                .padding(start = chipStart, top = 3.dp, end = 3.dp, bottom = 3.dp)
                 .clip(RoundedCornerShape(4.dp))
                 .background((if (missing) MaterialTheme.colorScheme.errorContainer else media.visualClip).copy(alpha = 0.85f))
                 .padding(horizontal = 3.dp),
@@ -3072,7 +3186,7 @@ private fun ClipTile(
                 tint = onFill,
                 modifier = Modifier.size(14.dp),
             )
-            if (widthDp >= 56) {
+            if (widthDp >= 56 + if (handlesInside) 2 * TimelineGeometry.HANDLE_DP else 0.0) {
                 Spacer(Modifier.width(2.dp))
                 Text(
                     length,
@@ -3104,77 +3218,44 @@ fun itemIcon(clip: MainClip): Int =
         is CardClip -> if (clip.text.isNullOrBlank()) R.drawable.ic_palette else R.drawable.ic_text_fields
     }
 
-@Composable
-private fun TrimHandles(
-    geometry: TimelineGeometry,
-    index: Int,
-) {
-    TrimHandlePair(START_PAD_DP + geometry.left(index), START_PAD_DP + geometry.right(index), vertical = 4.dp, corner = MAIN_CORNER)
-}
-
 /**
- * The two trim handles of the selected item, drawn on its inner edges from
- * [leftDp] to [rightDp] (in the row): 24 dp each, the item's height less
- * [vertical] at top and bottom. They are part of the selection outline
+ * The two trim handles of the selected item from [leftDp] to [rightDp] (on
+ * the time span), [TimelineGeometry.HANDLE_DP] (12 dp) each, the item's
+ * height less [vertical] at top and bottom, where
+ * [TimelineGeometry.handleXs] puts them: on its inner edges, or with
+ * [outside] just outside them, with the outline drawn round the item and
+ * both handles ([SelectionRing]) so the whole item stays in sight
+ * (cm-handles-outside). They are part of the selection outline
  * (cm-selection-glow): the same cream as its line, with the item's own
  * [corner] on the outside, so the outline runs unbroken through them, and a
- * dark keyline on the inside and a dark grip down the middle. Drawn over the
- * selected item, which is drawn over its neighbours. Drag targets only (the
- * timeline's handler hits them, 48 dp wide); TalkBack trims from the bar's
- * panels or the item's menu instead.
+ * dark keyline on the side towards the item and a dark grip down the middle.
+ * Drawn over the selected item, which is drawn over its neighbours. Drag
+ * targets only (the timeline's handler hits them, 48 dp wide); TalkBack
+ * trims from the bar's panels or the item's menu instead.
  */
 @Composable
 private fun TrimHandlePair(
     leftDp: Double,
     rightDp: Double,
+    outside: Boolean,
     vertical: Dp,
     corner: Dp,
 ) {
     val media = LocalMediaColors.current
-    // On an item narrower than a handle that starts in view (at 0:00, beside the row icons), the end handle is kept
-    // inside the row rather than drawn under the icons: the start room is only the playhead's dot.
-    val endX = (rightDp - TimelineGeometry.HANDLE_DP).let { if (leftDp >= 0) maxOf(it, 0.0) else it }
+    val (startX, endX) = TimelineGeometry.handleXs(leftDp, rightDp, outside)
     val gap = ITEM_GAP.value.toDouble()
-    // Each handle is drawn 1 dp inside its edge, where the item's own colour starts (the item leaves a 1 dp gap at
-    // its sides), so it sits inside the outline's outer keyline as the cream line does; its 24 dp and its hit area,
-    // centred on the item's edge (TimelineGeometry), are unchanged. Like the end handle itself, the drawn end handle
-    // of an item that starts in view stays right of the row's start.
-    val startDrawn = leftDp + gap
-    val endDrawn = (endX - gap).let { if (leftDp >= 0) maxOf(it, 0.0) else it }
-    val spanLeft = minOf(startDrawn, endDrawn)
-    val spanRight = maxOf(startDrawn, endDrawn) + TimelineGeometry.HANDLE_DP
-    // On an item narrower than two handles they overlap, or reach past it. Then the two are drawn as one cream block
-    // over their span, with the outline's keyline and glow round it and one grip in its middle, so the selection's
-    // edge still shows on a light row and no keyline or square corner shows inside it; the handles' own boxes below
-    // keep their tags only.
-    val spill =
-        startDrawn + TimelineGeometry.HANDLE_DP > endDrawn + 0.01 ||
-            spanLeft < leftDp + gap - 0.01 ||
-            spanRight > rightDp - gap + 0.01
-    if (spill) {
-        Box(
-            Modifier
-                .zIndex(1f)
-                .offset(x = spanLeft.dp)
-                .width((spanRight - spanLeft).dp)
-                .fillMaxHeight()
-                .padding(vertical = vertical)
-                .selectionOutline(true, corner, media, inner = false)
-                .clip(RoundedCornerShape(corner))
-                .background(media.selection)
-                .drawBehind {
-                    val half = 10.dp.toPx()
-                    drawLine(
-                        media.selectionKeyline,
-                        Offset(size.width / 2, size.height / 2 - half),
-                        Offset(size.width / 2, size.height / 2 + half),
-                        2.dp.toPx(),
-                    )
-                },
-        )
+    val handle = TimelineGeometry.HANDLE_DP
+    // Each handle is drawn 1 dp in from where handleXs puts it, so it meets the item's own colour (the item leaves a
+    // 1 dp gap at its sides): inside, it sits inside the outline's outer keyline as the cream line does; outside, it
+    // touches the item's edge, leaving none of the item under it. Its hit area (TimelineGeometry) is unchanged.
+    val startDrawn = START_PAD_DP + startX + gap
+    val endDrawn = START_PAD_DP + endX - gap
+    if (outside) {
+        // The outline round the item and its two handles: its cream line and keylines run along the item's top and
+        // bottom, and the handles below fill its sides.
+        SelectionRing(startDrawn + handle, endDrawn, side = handle, vertical = vertical, corner = corner)
     }
-    // The end one first, so on an item narrower than a handle the start one is drawn whole on top of it.
-    for ((edge, x) in listOf(TrimEdge.END to endX, TrimEdge.START to leftDp)) {
+    for ((edge, x) in listOf(TrimEdge.END to endDrawn, TrimEdge.START to startDrawn)) {
         val start = edge == TrimEdge.START
         val shape =
             if (start) {
@@ -3186,19 +3267,20 @@ private fun TrimHandlePair(
             Modifier
                 // With the selected item (1), drawn after it, so over it.
                 .zIndex(1f)
-                .offset(x = x.dp)
-                .width(TimelineGeometry.HANDLE_DP.dp)
+                // Rounded to whole pixels as the items are, so the handle meets the item's edge without a seam.
+                .offset { IntOffset((x * density).roundToInt(), 0) }
+                .width(handle.dp)
                 .fillMaxHeight()
                 .padding(vertical = vertical)
                 .testTag(if (start) TRIM_START_TAG else TRIM_END_TAG)
                 .clearAndSetSemantics { }
-                .offset(x = if (start) ITEM_GAP else -ITEM_GAP)
-                .then(if (spill) Modifier else Modifier.clip(shape).background(media.selection))
+                .clip(shape)
+                .background(media.selection)
                 .drawBehind {
-                    if (spill) return@drawBehind
                     val key = SelectionOutline.KEYLINE.toPx()
                     val line = SelectionOutline.LINE.toPx()
-                    // The inner keyline, joining the one inside the outline's cream line at the top and bottom.
+                    // The inner keyline, on the side towards the item, joining the one inside the outline's cream line
+                    // at the top and bottom.
                     val kx = if (start) size.width - key / 2 else key / 2
                     if (size.height > 2 * line) {
                         drawLine(media.selectionKeyline, Offset(kx, line), Offset(kx, size.height - line), key)
@@ -3206,13 +3288,41 @@ private fun TrimHandlePair(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            if (!spill) {
-                Canvas(Modifier.size(width = 4.dp, height = 20.dp)) {
-                    drawLine(media.selectionKeyline, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 2.dp.toPx())
-                }
+            Canvas(Modifier.size(width = 4.dp, height = 20.dp)) {
+                drawLine(media.selectionKeyline, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 2.dp.toPx())
             }
         }
     }
+}
+
+/**
+ * The selection outline drawn round a selected item rather than inside it,
+ * for an item narrower than [TimelineGeometry.OUTSIDE_BELOW_DP]
+ * (cm-handles-outside): its cream line, keylines and glow round a hole from
+ * [holeLeftDp] to [holeRightDp] (in the row, where the item shows), [side]
+ * wide at the sides (the trim handles' width, which [TrimHandlePair] draws
+ * over them, or the cream line alone), so all of the item shows in the hole.
+ */
+@Composable
+private fun SelectionRing(
+    holeLeftDp: Double,
+    holeRightDp: Double,
+    side: Double,
+    vertical: Dp,
+    corner: Dp,
+) {
+    val media = LocalMediaColors.current
+    val hole = (holeRightDp - holeLeftDp).coerceAtLeast(0.0)
+    Box(
+        Modifier
+            .zIndex(1f)
+            // Whole pixels, as the items and handles are.
+            .offset { IntOffset(((holeLeftDp - side) * density).roundToInt(), 0) }
+            .width((hole + 2 * side).dp)
+            .fillMaxHeight()
+            .padding(vertical = vertical)
+            .selectionOutline(true, corner, media),
+    )
 }
 
 /**

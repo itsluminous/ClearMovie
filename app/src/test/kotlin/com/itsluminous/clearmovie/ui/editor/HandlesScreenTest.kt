@@ -37,6 +37,7 @@ import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
 import com.itsluminous.clearmovie.ui.editor.timeline.TIMELINE_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TRIM_END_TAG
 import com.itsluminous.clearmovie.ui.editor.timeline.TRIM_START_TAG
+import com.itsluminous.clearmovie.ui.editor.timeline.TimelineGeometry
 import com.itsluminous.clearmovie.ui.editor.timeline.ZoomState
 import org.junit.Rule
 import org.junit.Test
@@ -127,8 +128,8 @@ class HandlesScreenTest {
             select(h, id)
             val start = bounds(TRIM_START_TAG)
             val end = bounds(TRIM_END_TAG)
-            // 24 dp drawn, on the item's inner edges.
-            assertThat(start.width / density).isWithin(0.5f).of(24f)
+            // 12 dp drawn (cm-handles-outside), on the item's inner edges or, on a narrow item, just outside them.
+            assertThat(start.width / density).isWithin(0.5f).of(TimelineGeometry.HANDLE_DP.toFloat())
             assertWithMessage("$id: $start $end, ${h.project.requireClip(id)}").that(end.left).isGreaterThan(start.right)
         }
     }

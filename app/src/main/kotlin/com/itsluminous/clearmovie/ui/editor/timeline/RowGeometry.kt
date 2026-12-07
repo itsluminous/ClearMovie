@@ -43,10 +43,14 @@ sealed interface TimedHit {
         val id: ClipId,
     ) : TimedHit
 
-    /** A trim handle of the selected item: [start] for its start, else its end. */
+    /**
+     * A trim handle of the selected item: [start] for its start, else its end. [under] is the neighbouring item
+     * the touch also landed on, past the selected item's edge: a tap there selects it, a drag trims.
+     */
     data class Handle(
         val id: ClipId,
         val start: Boolean,
+        val under: ClipId? = null,
     ) : TimedHit
 
     /** The row, away from its items. */
@@ -60,7 +64,8 @@ sealed interface TimedHit {
  * side, just outside it (beyond its trim handles, as on MAIN, when it has
  * them); none between unselected items. The row's own "+" floats at its
  * right edge, drawn by the timeline itself ([RowEndPlus], cm-plus-position). The selected item's trim handles take its inner edges,
- * 24 dp drawn and 48 dp to touch. Pure, so the rules are tested on the JVM.
+ * or sit just outside them on a narrow item ([TimelineGeometry.handleXs]), 12 dp drawn and 48 dp to touch. Pure, so the
+ * rules are tested on the JVM.
  */
 object TimedRowGeometry {
     fun plusPoints(
@@ -91,7 +96,7 @@ object TimedRowGeometry {
         // The selected item: one "+" on each side, just outside it (and its handles), so the item stays easy to touch.
         // One pulled in from past the view's edge onto a handle is left out, as on MAIN: the item's menu has Add before and after.
         sel?.let { c ->
-            val outward = if (handles != null) TimelineGeometry.DISPLACE_DP else half
+            val outward = if (handles != null) TimelineGeometry.displace((c.endMs - c.startMs) / zoom.msPerDp) else half
             out +=
                 listOfNotNull(
                     TimedPlus(c.id, InsertSide.BEFORE, zoom.xOf(c.startMs.toDouble()) - outward).kept(),
@@ -108,10 +113,7 @@ object TimedRowGeometry {
         zoom: ZoomState,
     ): Pair<ClosedFloatingPointRange<Double>, ClosedFloatingPointRange<Double>>? {
         if (clip.resize == null || clip.endMs <= clip.startMs) return null
-        val r = zoom.xOf(clip.endMs.toDouble())
-        val outside = (TimelineGeometry.HANDLE_HIT_DP - TimelineGeometry.HANDLE_DP) / 2
-        return TimelineGeometry.startHandleArea(zoom.xOf(clip.startMs.toDouble())) to
-            (r - TimelineGeometry.HANDLE_DP - outside)..(r + outside)
+        return TimelineGeometry.handleAreas(zoom.xOf(clip.startMs.toDouble()), zoom.xOf(clip.endMs.toDouble()))
     }
 
     /** What a touch at [x] (dp on the time span) hits on a row with [clips] and [points]. */
@@ -134,12 +136,21 @@ object TimedRowGeometry {
             val (start, end) = handleHitAreas(sel, zoom) ?: return@let
             val inStart = x in start
             val inEnd = x in end
+            // Past the selected item's edge, on a neighbour: a tap there is that neighbour's (TimelineView).
+            val under =
+                if (t >= sel.startMs &&
+                    t < sel.endMs
+                ) {
+                    null
+                } else {
+                    clips.firstOrNull { it.id != sel.id && t >= it.startMs && t < it.endMs }?.id
+                }
             if (inStart && inEnd) {
                 val nearStart = abs(x - zoom.xOf(sel.startMs.toDouble())) <= abs(x - zoom.xOf(sel.endMs.toDouble()))
-                return TimedHit.Handle(sel.id, nearStart)
+                return TimedHit.Handle(sel.id, nearStart, under)
             }
-            if (inStart) return TimedHit.Handle(sel.id, true)
-            if (inEnd) return TimedHit.Handle(sel.id, false)
+            if (inStart) return TimedHit.Handle(sel.id, true, under)
+            if (inEnd) return TimedHit.Handle(sel.id, false, under)
         }
         return if (clip != null) TimedHit.Clip(clip.id) else TimedHit.Space
     }

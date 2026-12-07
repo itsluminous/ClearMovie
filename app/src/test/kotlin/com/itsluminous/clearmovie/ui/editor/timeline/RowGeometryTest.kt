@@ -255,7 +255,7 @@ class RowGeometryTest {
         val clips = listOf(handled("a", 1000, 3000), handled("b", 5000, 6000))
         val points = plus(clips, selected = "a")
         val (start, end) = TimedRowGeometry.handleHitAreas(clips[0], zoom)!!
-        // 48 dp hit areas: 12 dp outside the item, 24 dp drawn inside, 12 dp more.
+        // 48 dp hit areas: 12 dp outside the item, 12 dp drawn inside (cm-handles-outside), 24 dp more.
         assertThat(start.start to start.endInclusive).isEqualTo(88.0 to 136.0)
         assertThat(end.start to end.endInclusive).isEqualTo(264.0 to 312.0)
         val half = TimelineGeometry.PLUS_HIT_DP / 2
@@ -332,5 +332,36 @@ class RowGeometryTest {
         // status and gesture bars (24 dp each), the 56 dp top and bottom bars and the 28 dp ruler.
         val room = 411.0 - 48 - 56 - 56 - sideways.rulerDp
         assertThat(sideways.mainDp + sideways.gapDp + 3 * (sideways.rowDp + sideways.gapDp)).isAtMost(room)
+    }
+
+    @Test
+    fun `a narrow item's handles are outside it, a tap past its edge is the neighbour's, and its plus stays clear`() {
+        // At 600 ms a dp (fit all on a long video): a 3 s caption is 5 dp, between two others.
+        val fit = ZoomState(msPerDp = 600.0, scrollMs = 0.0, fitAll = true)
+        val clips = listOf(handled("p", 57_000, 60_000), handled("n", 60_000, 63_000), handled("q", 63_000, 66_000))
+        val points = plus(clips, selected = "n", z = fit)
+        val (start, end) = TimedRowGeometry.handleHitAreas(clips[1], fit)!!
+        // Drawn 88..100 and 105..117; each touch area 48 dp, from 12 dp past its handle inward.
+        assertThat(start.start to start.endInclusive).isEqualTo(76.0 to 124.0)
+        assertThat(end.start to end.endInclusive).isEqualTo(81.0 to 129.0)
+        // Over the neighbour, past the item's edge: the handle, with the neighbour under it (a tap selects it).
+        assertThat(
+            TimedRowGeometry.hitTest(clips, points, fit, 97.0, ClipId("n")),
+        ).isEqualTo(TimedHit.Handle(ClipId("n"), true, ClipId("p")))
+        assertThat(
+            TimedRowGeometry.hitTest(clips, points, fit, 107.0, ClipId("n")),
+        ).isEqualTo(TimedHit.Handle(ClipId("n"), false, ClipId("q")))
+        // On the item itself: the nearer edge, nothing under it.
+        assertThat(TimedRowGeometry.hitTest(clips, points, fit, 101.0, ClipId("n"))).isEqualTo(TimedHit.Handle(ClipId("n"), true))
+        val half = TimelineGeometry.PLUS_HIT_DP / 2
+        for (p in points) {
+            for (h in listOf(start, end)) {
+                assertThat(
+                    p.xDp + half <= h.start - TimelineGeometry.HANDLE_GAP_DP + 1e-9 ||
+                        p.xDp - half >= h.endInclusive + TimelineGeometry.HANDLE_GAP_DP - 1e-9,
+                ).isTrue()
+            }
+        }
+        assertThat(points.map { it.side }).containsExactly(InsertSide.BEFORE, InsertSide.AFTER).inOrder()
     }
 }
