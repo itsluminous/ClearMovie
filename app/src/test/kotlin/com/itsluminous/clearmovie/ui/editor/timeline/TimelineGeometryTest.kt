@@ -373,13 +373,15 @@ class TimelineGeometryTest {
         // Each covers its drawn handle, outside the item, and reaches outward past it.
         assertThat(start.start).isAtMost(l - TimelineGeometry.HANDLE_DP - 6.0)
         assertThat(end.endInclusive).isAtLeast(r + TimelineGeometry.HANDLE_DP + 6.0)
-        // On the drawn handles: the handles; on the item itself, the nearer edge.
-        assertThat(g.hitTest(l - 6.0, g.mainCentre)).isEqualTo(HitTarget.TrimStart(30, under = 28))
-        assertThat(g.hitTest(r + 6.0, g.mainCentre)).isEqualTo(HitTarget.TrimEnd(30, under = 32))
+        // On the drawn handles (over the neighbours): only the handles, never the neighbour under them; on the item
+        // itself, the nearer edge.
+        assertThat(g.hitTest(l - 6.0, g.mainCentre)).isEqualTo(HitTarget.TrimStart(30))
+        assertThat(g.hitTest(r + 6.0, g.mainCentre)).isEqualTo(HitTarget.TrimEnd(30))
         assertThat(g.hitTest(l + 1.0, g.mainCentre)).isEqualTo(HitTarget.TrimStart(30))
         assertThat(g.hitTest(r - 1.0, g.mainCentre)).isEqualTo(HitTarget.TrimEnd(30))
-        // Further out over the neighbours, still the handle, with the neighbour under it for a tap.
+        // Past the drawn handle, still in its touch area: the handle, with the neighbour under it for a tap or a hold.
         assertThat(g.hitTest(l - 20.0, g.mainCentre)).isEqualTo(HitTarget.TrimStart(30, under = 26))
+        assertThat(g.hitTest(r + 18.0, g.mainCentre)).isEqualTo(HitTarget.TrimEnd(30, under = 34))
         // Past the touch areas, before the "+" points: the neighbour itself.
         assertThat(g.hitTest(l - 30.0, g.mainCentre)).isEqualTo(HitTarget.Clip(24))
         assertThat(g.hitTest(r + 30.0, g.mainCentre)).isEqualTo(HitTarget.Clip(37))

@@ -675,16 +675,22 @@ the screen; the playhead is saved by `EditorViewModel`.
   theme's: the cream stands out on the dark items and rows, the keyline on
   the light ones (`SelectionColorsContrastTest`). The selected item is drawn
   over its neighbours, and its handles over it. Each handle is 12 dp wide
-  (cm-handles-outside), with a 48 dp touch area centred on it. An item
-  narrower than 48 dp (`TimelineGeometry.OUTSIDE_BELOW_DP`; at Fit all on a
-  long video an item is a few dp) has its handles drawn just outside its
-  edges and the outline drawn round it and them (`SelectionRing`), so all of
-  the item shows; one without handles (the intro, the ending) gets the
-  outline alone round it. An item whose handles were outside it when a trim
-  began keeps them there while it is dragged wider. `TimelineGeometry.handleXs`
-  places them for both the drawing and the touch areas, an outside start
-  handle moved in at the very start of the video so it never goes under the
-  row icons, and its "+" points move out by a handle more (`displace`).
+  (cm-handles-outside). Its 48 dp touch area reaches 12 dp past the outer
+  side of the drawn handle and the rest inward, over the handle and the
+  item. An item narrower than 48 dp (`TimelineGeometry.OUTSIDE_BELOW_DP`;
+  at Fit all on a long video an item is a few dp) has its handles drawn
+  just outside its edges and the outline drawn round it and them
+  (`SelectionRing`), with the item's own corners square, so all of the
+  item shows; one without handles (the intro, the ending) gets the outline
+  alone round it. `TimelineGeometry.handleXs` places the handles for both
+  the drawing and the touch areas, and never over the item: at the very
+  start of the video the row icons hide part of an outside start handle
+  until selecting the item moves the view for its "+", and its touch area
+  moves in off the icons. Its "+" points move out by a handle more
+  (`displace`). Through a trim the handles stay on the side of the edge
+  where they began (`outsideWhileTrimming`), unless handles that began
+  inside would meet (`INSIDE_MIN_DP`, 26 dp); then they stay outside until
+  the trim ends.
   An item keeps the pictures loaded for its file through a trim, a new length
   or speed, or the items before it moving (cm-trim-thumb-delay): a cell shows
   a loaded picture within half a picture's step of its time, from the part
@@ -747,9 +753,12 @@ the screen; the playhead is saved by `EditorViewModel`.
   it is a tap on the item under it (the bar's Transition opens the
   transition); a tap on a trim handle keeps the
   item selected and is a tap on the item (on a narrow item the handles' touch
-  areas cover it). Where a handle's touch area reaches over a neighbouring
-  item, a tap there selects the neighbour, and a drag from there trims
-  (cm-handles-outside); a "+" never shares a spot with a touch area.
+  areas cover it). Where a handle's touch area reaches past the drawn
+  handle over a neighbouring item, a tap there selects the neighbour, a
+  hold opens its menu (moved after, it drags the neighbour) and a drag
+  trims (cm-handles-outside); on the drawn handle itself, outside the item
+  too, a touch is only the handle. A "+" never shares a spot with a touch
+  area.
   TalkBack's click only selects (it has no point to move to). While
   playing the view follows the playhead until the view is moved along the
   time by hand (a swipe, a pinch) or an item is moved or held (a drag, a

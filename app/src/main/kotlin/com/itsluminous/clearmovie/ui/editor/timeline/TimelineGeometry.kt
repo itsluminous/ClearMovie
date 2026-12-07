@@ -252,9 +252,10 @@ class TimelineGeometry(
                 val inStart = x in start
                 val inEnd = x in end
                 val sel = selected!!
-                // Past the selected item's edge, on a neighbour: a tap there is that neighbour's (TimelineView).
+                // Past the selected item and its drawn handles, on a neighbour: a tap or a hold there is that
+                // neighbour's (TimelineView). On the drawn handles, outside the item too, it is only the handle.
                 val under =
-                    if (x >= left(sel) && x < right(sel)) {
+                    if (onSelection(x, left(sel), right(sel))) {
                         null
                     } else {
                         spans.indices.firstOrNull { it != sel && x >= left(it) && x < right(it) }
@@ -328,8 +329,9 @@ class TimelineGeometry(
 
         /**
          * Whether an item [widthDp] wide shows its handles outside it while one is dragged: as it did when the trim
-         * began ([outsideAtStart]), so the handles do not jump to the other side of the edge under the finger at
-         * [OUTSIDE_BELOW_DP], unless they began inside and the item got too narrow for them ([INSIDE_MIN_DP]).
+         * began, or once they went outside during it ([outsideAtStart]: TimelineView keeps that until the trim
+         * ends), so the handles do not jump to the other side of the edge under the finger at [OUTSIDE_BELOW_DP],
+         * unless they began inside and the item got too narrow for them ([INSIDE_MIN_DP]).
          */
         fun outsideWhileTrimming(
             widthDp: Double,
@@ -375,6 +377,19 @@ class TimelineGeometry(
             rightDp: Double,
             outside: Boolean = outside(rightDp - leftDp),
         ): Pair<Double, Double> = if (outside) leftDp - HANDLE_DP to rightDp else leftDp to rightDp - HANDLE_DP
+
+        /**
+         * Whether [x] is on the selected item from [leftDp] to [rightDp] or on one of its drawn handles
+         * ([handleXs]): there a touch is only the handle's or the item's, never a neighbour's under it.
+         */
+        fun onSelection(
+            x: Double,
+            leftDp: Double,
+            rightDp: Double,
+        ): Boolean {
+            val (s, e) = handleXs(leftDp, rightDp)
+            return x >= minOf(s, leftDp) && x < maxOf(e + HANDLE_DP, rightDp)
+        }
 
         /**
          * The two handles' [HANDLE_HIT_DP] touch areas (start, end) of an item from [leftDp] to [rightDp]: each

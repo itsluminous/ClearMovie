@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -70,6 +71,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -1912,9 +1914,7 @@ private fun Hit.held(): Hit =
  * empty space, as before, and on a trim handle's touch area over a neighbour (cm-handles-outside).
  */
 private fun Hit.holdable(): Boolean =
-    kind in HOLDABLE_STARTS || (this is Hit.OnTrim && under != null) || (this is Hit.OnTimedTrim && under != null)
-
-private val HOLDABLE_STARTS = setOf(GestureStart.CLIP, GestureStart.HEADER, GestureStart.ROW)
+    kind in TimelineGestureArbiter.LONG_PRESSABLE || (this is Hit.OnTrim && under != null) || (this is Hit.OnTimedTrim && under != null)
 
 /**
  * A row's own "+" floating at its right edge (cm-plus-position), as it
@@ -2570,6 +2570,9 @@ private fun TimedRowContent(
     val menuLabel = stringResource(R.string.row_menu)
     val rowFill = MaterialTheme.colorScheme.surfaceContainerLow
     val waves = LocalWaveforms.current
+    // The item being trimmed whose handles went outside it during the trim: they stay there until it ends.
+    var trimWentOutside by remember { mutableStateOf<ClipId?>(null) }
+    var trimRinged: ClipId? = null
     Box(Modifier.fillMaxSize().background(rowFill)) {
         for (clip in row.clips) {
             val dragged = drag?.id == clip.id
@@ -2606,14 +2609,17 @@ private fun TimedRowContent(
             val working = clip.id == busy
             // Too narrow to show inside its outline or between its handles: they are drawn round it (cm-handles-outside).
             // Through a trim they stay where they began.
+            val trimming = preview != null && clip.resize != null
             val ringed =
                 isSelected &&
                     !dragged &&
-                    if (preview != null && clip.resize != null) {
-                        TimelineGeometry.outsideWhileTrimming(w, TimelineGeometry.outside((clip.endMs - clip.startMs) / zoom.msPerDp))
+                    if (trimming) {
+                        val began = TimelineGeometry.outside((clip.endMs - clip.startMs) / zoom.msPerDp)
+                        TimelineGeometry.outsideWhileTrimming(w, began || trimWentOutside == clip.id)
                     } else {
                         TimelineGeometry.outside(w)
                     }
+            if (trimming && ringed) trimRinged = clip.id
             Box(
                 Modifier
                     .offset { IntOffset((left * density).roundToInt(), 0) }
@@ -2765,6 +2771,8 @@ private fun TimedRowContent(
             }
         }
     }
+    val ringedNow = trimRinged
+    SideEffect { if (trimWentOutside != ringedNow) trimWentOutside = ringedNow }
 }
 
 /** How every "+" looks: a small tonal circle with a thin outline and a slight shadow, calm next to the items. */
@@ -2984,15 +2992,20 @@ private fun MainRowContent(
     // A selected item too narrow to show inside its outline (or between its handles) has them drawn round it
     // instead, by [SelectionRing] (cm-handles-outside); not while it is lifted and dragged. Through a trim they stay
     // where they began.
+    // Once a trim's handles go outside (the item got too narrow for them inside), they stay there until it ends.
+    var trimWentOutside by remember { mutableStateOf(false) }
+    val trimming = trimOutside != null && geometry.selectedTrimmable
     val ringed =
         selectedIndex?.takeIf { drag == null && it in slots.indices }?.let {
             val w = geometry.width(it)
-            if (trimOutside != null && geometry.selectedTrimmable) {
-                TimelineGeometry.outsideWhileTrimming(w, trimOutside)
+            if (trimming) {
+                TimelineGeometry.outsideWhileTrimming(w, trimOutside == true || trimWentOutside)
             } else {
                 TimelineGeometry.outside(w)
             }
         } == true
+    val trimRinged = trimming && ringed
+    SideEffect { if (trimWentOutside != trimRinged) trimWentOutside = trimRinged }
     // While dragging, the other items make room where the dragged one will land.
     val order =
         if (drag == null) {
@@ -3267,9 +3280,8 @@ private fun TrimHandlePair(
             Modifier
                 // With the selected item (1), drawn after it, so over it.
                 .zIndex(1f)
-                // Rounded to whole pixels as the items are, so the handle meets the item's edge without a seam.
-                .offset { IntOffset((x * density).roundToInt(), 0) }
-                .width(handle.dp)
+                // Both edges on whole pixels, as the items' are, so the handle meets the item and the ring without a seam.
+                .rowSpan(x, x + handle)
                 .fillMaxHeight()
                 .padding(vertical = vertical)
                 .testTag(if (start) TRIM_START_TAG else TRIM_END_TAG)
@@ -3295,6 +3307,18 @@ private fun TrimHandlePair(
     }
 }
 
+/** In the row, from [leftDp] to [rightDp], each edge rounded to a whole pixel. */
+private fun Modifier.rowSpan(
+    leftDp: Double,
+    rightDp: Double,
+): Modifier =
+    layout { measurable, constraints ->
+        val l = (leftDp * density).roundToInt()
+        val w = ((rightDp * density).roundToInt() - l).coerceAtLeast(0)
+        val placeable = measurable.measure(constraints.copy(minWidth = w, maxWidth = w))
+        layout(placeable.width, placeable.height) { placeable.place(l, 0) }
+    }
+
 /**
  * The selection outline drawn round a selected item rather than inside it,
  * for an item narrower than [TimelineGeometry.OUTSIDE_BELOW_DP]
@@ -3316,9 +3340,8 @@ private fun SelectionRing(
     Box(
         Modifier
             .zIndex(1f)
-            // Whole pixels, as the items and handles are.
-            .offset { IntOffset(((holeLeftDp - side) * density).roundToInt(), 0) }
-            .width((hole + 2 * side).dp)
+            // Both edges on whole pixels, as the items' and handles' are.
+            .rowSpan(holeLeftDp - side, holeLeftDp + hole + side)
             .fillMaxHeight()
             .padding(vertical = vertical)
             .selectionOutline(true, corner, media),

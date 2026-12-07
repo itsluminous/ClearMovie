@@ -336,20 +336,23 @@ class RowGeometryTest {
 
     @Test
     fun `a narrow item's handles are outside it, a tap past its edge is the neighbour's, and its plus stays clear`() {
-        // At 600 ms a dp (fit all on a long video): a 3 s caption is 5 dp, between two others.
+        // At 600 ms a dp (fit all on a long video): a 3 s caption is 5 dp (x 100..105), between two longer ones.
         val fit = ZoomState(msPerDp = 600.0, scrollMs = 0.0, fitAll = true)
-        val clips = listOf(handled("p", 57_000, 60_000), handled("n", 60_000, 63_000), handled("q", 63_000, 66_000))
+        val clips = listOf(handled("p", 48_000, 60_000), handled("n", 60_000, 63_000), handled("q", 63_000, 75_000))
         val points = plus(clips, selected = "n", z = fit)
         val (start, end) = TimedRowGeometry.handleHitAreas(clips[1], fit)!!
         // Drawn 88..100 and 105..117; each touch area 48 dp, from 12 dp past its handle inward.
         assertThat(start.start to start.endInclusive).isEqualTo(76.0 to 124.0)
         assertThat(end.start to end.endInclusive).isEqualTo(81.0 to 129.0)
-        // Over the neighbour, past the item's edge: the handle, with the neighbour under it (a tap selects it).
+        // On a drawn handle, over the neighbour: only the handle.
+        assertThat(TimedRowGeometry.hitTest(clips, points, fit, 94.0, ClipId("n"))).isEqualTo(TimedHit.Handle(ClipId("n"), true))
+        assertThat(TimedRowGeometry.hitTest(clips, points, fit, 111.0, ClipId("n"))).isEqualTo(TimedHit.Handle(ClipId("n"), false))
+        // Past the drawn handle, still in its touch area, over the neighbour: the handle, with the neighbour under it.
         assertThat(
-            TimedRowGeometry.hitTest(clips, points, fit, 97.0, ClipId("n")),
+            TimedRowGeometry.hitTest(clips, points, fit, 84.0, ClipId("n")),
         ).isEqualTo(TimedHit.Handle(ClipId("n"), true, ClipId("p")))
         assertThat(
-            TimedRowGeometry.hitTest(clips, points, fit, 107.0, ClipId("n")),
+            TimedRowGeometry.hitTest(clips, points, fit, 121.0, ClipId("n")),
         ).isEqualTo(TimedHit.Handle(ClipId("n"), false, ClipId("q")))
         // On the item itself: the nearer edge, nothing under it.
         assertThat(TimedRowGeometry.hitTest(clips, points, fit, 101.0, ClipId("n"))).isEqualTo(TimedHit.Handle(ClipId("n"), true))

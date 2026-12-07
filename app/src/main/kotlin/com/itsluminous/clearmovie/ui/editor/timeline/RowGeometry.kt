@@ -136,11 +136,10 @@ object TimedRowGeometry {
             val (start, end) = handleHitAreas(sel, zoom) ?: return@let
             val inStart = x in start
             val inEnd = x in end
-            // Past the selected item's edge, on a neighbour: a tap there is that neighbour's (TimelineView).
+            // Past the selected item and its drawn handles, on a neighbour: a tap or a hold there is that neighbour's
+            // (TimelineView). On the drawn handles, outside the item too, it is only the handle.
             val under =
-                if (t >= sel.startMs &&
-                    t < sel.endMs
-                ) {
+                if (TimelineGeometry.onSelection(x, zoom.xOf(sel.startMs.toDouble()), zoom.xOf(sel.endMs.toDouble()))) {
                     null
                 } else {
                     clips.firstOrNull { it.id != sel.id && t >= it.startMs && t < it.endMs }?.id

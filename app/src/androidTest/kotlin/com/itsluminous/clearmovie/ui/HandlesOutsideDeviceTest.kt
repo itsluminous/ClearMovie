@@ -28,6 +28,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ThemeMode
+import com.itsluminous.clearmovie.domain.model.mainLayout
 import com.itsluminous.clearmovie.render.RenderHarness
 import com.itsluminous.clearmovie.render.plan.PreviewSchedule
 import com.itsluminous.clearmovie.render.plan.RenderPlanBuilder
@@ -227,5 +228,32 @@ class HandlesOutsideDeviceTest {
         assertThat(state.selected).isEqualTo(neighbour)
         assertThat(state.panel?.panel).isEqualTo(Panel.ITEM_MENU)
         assertThat(durationOf(id)).isEqualTo(before)
+    }
+
+    @Test
+    fun aTapOrAHoldOnAnOutsideHandleItselfIsTheHandleNeverTheNeighbourUnderIt() {
+        val id = HandlesOutsideProject.MIDDLE_PHOTO
+        assertHandlesOutside(id)
+        val before = durationOf(id)
+        // A tap on the drawn end handle, which lies over the next item: the photo stays selected, nothing changes.
+        compose.onRoot().performTouchInput { click(bounds(TRIM_END_TAG).centrePx()) }
+        compose.waitForIdle()
+        assertThat(state.selected).isEqualTo(id)
+        assertThat(state.panel).isNull()
+        // Held still on the drawn start handle, then slid left: it trims the photo's start; no neighbour moves.
+        val order = project.mainLayout().map { it.clip.id }
+        val from = bounds(TRIM_START_TAG).centrePx()
+        val px = with(compose.density) { 20.dp.toPx() }
+        compose.onRoot().performTouchInput {
+            down(from)
+            advanceEventTime(700)
+            repeat(10) { moveBy(Offset(-px / 10, 0f), delayMillis = 30) }
+            up()
+        }
+        compose.waitForIdle()
+        assertThat(state.selected).isEqualTo(id)
+        assertThat(state.panel).isNull()
+        assertWithMessage("start dragged left 20 dp from $before ms").that(durationOf(id)).isGreaterThan(before)
+        assertThat(project.mainLayout().map { it.clip.id }).isEqualTo(order)
     }
 }

@@ -223,7 +223,8 @@ class TimelineGestureArbiter(
         /** How many times more up or down than sideways a move on a trim handle must go to scroll the rows. */
         const val UPRIGHT = 2.0
 
-        private val LONG_PRESSABLE = setOf(GestureStart.CLIP, GestureStart.HEADER, GestureStart.ROW)
+        /** Where holding the finger still is a long-press, by default ([down]'s holdable). */
+        val LONG_PRESSABLE = setOf(GestureStart.CLIP, GestureStart.HEADER, GestureStart.ROW)
         private val DONE = setOf(GestureMode.TAP, GestureMode.MENU, GestureMode.CANCELLED, GestureMode.ENDED)
     }
 }
