@@ -26,9 +26,9 @@
             "hi-Latn": "Music wali row par gaane ko dabaiye (lehar jaisi line wali hari patti)."
           },
           "result": {
-            "en": "The song gets a dark border, and its buttons show at the bottom: [[action_trim]], [[action_split]], [[action_volume]], [[action_fade]] and more.",
-            "hi": "गाने के चारों ओर गहरी लाइन आएगी, और नीचे उसके बटन दिखेंगे: [[action_trim]], [[action_split]], [[action_volume]], [[action_fade]] और भी।",
-            "hi-Latn": "Gaane ke chaaron taraf gehri line aayegi, aur neeche uske buttons dikhenge: [[action_trim]], [[action_split]], [[action_volume]], [[action_fade]] aur bhi."
+            "en": "The song gets a thick cream border with a soft glow, and its buttons show at the bottom: [[action_trim]], [[action_split]], [[action_volume]], [[action_fade]] and more.",
+            "hi": "गाने के चारों ओर हल्की चमक वाला मोटा क्रीम रंग का किनारा आएगा, और नीचे उसके बटन दिखेंगे: [[action_trim]], [[action_split]], [[action_volume]], [[action_fade]] और भी।",
+            "hi-Latn": "Gaane ke chaaron taraf halki chamak wala mota cream rang ka kinaara aayega, aur neeche uske buttons dikhenge: [[action_trim]], [[action_split]], [[action_volume]], [[action_fade]] aur bhi."
           },
           "image": "music-volume-fade-buttons"
         }

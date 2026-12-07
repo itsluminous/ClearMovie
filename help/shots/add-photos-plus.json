@@ -2,9 +2,9 @@
   "source": "arrange-photo",
   "display": "detail",
   "alt": {
-    "en": "A blue photo chosen in the row, with a thick border and a plus on each side of it.",
-    "hi": "पंक्ति में एक नीली फ़ोटो चुनी हुई, मोटे किनारे के साथ, और उसके दोनों तरफ़ एक प्लस।",
-    "hi-Latn": "Row me ek neeli photo chuni hui, mote kinaare ke saath, aur uske dono taraf ek plus."
+    "en": "A blue photo chosen in the row, with a thick cream border and a plus on each side of it.",
+    "hi": "पंक्ति में एक नीली फ़ोटो चुनी हुई, मोटे क्रीम रंग के किनारे के साथ, और उसके दोनों तरफ़ एक प्लस।",
+    "hi-Latn": "Row me ek neeli photo chuni hui, mote cream rang ke kinaare ke saath, aur uske dono taraf ek plus."
   },
   "marks": [],
   "crop": {
@@ -12,9 +12,9 @@
     "bottom": 0.6
   },
   "takenFrom": {
-    "commit": "cb8da49e8a24f1f50d19da691710a74825ef578a",
-    "main": "1ae0fb3458a6e93499fb82f2c461a858ea8de56a",
-    "taken": "2026-12-03T09:24Z",
+    "commit": "b24fbbf7dfcb8d8bc8de0eff7531aa8b294313d0",
+    "main": "c2fed7192eff93898d50c0ff3880a62cb8a9063e",
+    "taken": "2026-12-07T07:34Z",
     "inputs": "536b3e7d2f27acdc"
   }
 }

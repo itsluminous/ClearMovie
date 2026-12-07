@@ -26,9 +26,9 @@
             "hi-Latn": "Photo dabaiye."
           },
           "result": {
-            "en": "It gets a thick coloured border, and the buttons at the bottom are now for this photo.",
-            "hi": "उसके चारों ओर मोटा रंगीन किनारा आ जाएगा, और नीचे के बटन अब इसी फ़ोटो के लिए हैं।",
-            "hi-Latn": "Uske chaaron taraf mota rangeen kinaara aa jaayega, aur neeche ke buttons ab isi photo ke liye hain."
+            "en": "It gets a thick cream border with a soft glow, and the buttons at the bottom are now for this photo.",
+            "hi": "उसके चारों ओर हल्की चमक वाला मोटा क्रीम रंग का किनारा आ जाएगा, और नीचे के बटन अब इसी फ़ोटो के लिए हैं।",
+            "hi-Latn": "Uske chaaron taraf halki chamak wala mota cream rang ka kinaara aa jaayega, aur neeche ke buttons ab isi photo ke liye hain."
           }
         },
         {
@@ -77,9 +77,9 @@
     {
       "type": "note",
       "text": {
-        "en": "Another way: a chosen photo has a short white bar inside each end. Put your finger on one and slide it to make the photo longer or shorter. A text card or colour card works the same way.",
-        "hi": "एक और तरीका: चुनी हुई फ़ोटो के दोनों सिरों के अंदर एक छोटी सफ़ेद पट्टी होती है। उस पर उँगली रखकर खिसकाइए, तो फ़ोटो लंबी या छोटी होगी। लिखावट वाला कार्ड और रंग वाला कार्ड भी ऐसे ही चलते हैं।",
-        "hi-Latn": "Ek aur tareeka: chuni hui photo ke dono siron ke andar ek chhoti safed patti hoti hai. Us par ungli rakh kar khiskaiye, toh photo lambi ya chhoti hogi. Text card aur colour card bhi aise hi chalte hain."
+        "en": "Another way: a chosen photo has a short dark bar inside each end. Put your finger on one and slide it to make the photo longer or shorter. A text card or colour card works the same way.",
+        "hi": "एक और तरीका: चुनी हुई फ़ोटो के दोनों सिरों के अंदर एक छोटी गहरी पट्टी होती है। उस पर उँगली रखकर खिसकाइए, तो फ़ोटो लंबी या छोटी होगी। लिखावट वाला कार्ड और रंग वाला कार्ड भी ऐसे ही चलते हैं।",
+        "hi-Latn": "Ek aur tareeka: chuni hui photo ke dono siron ke andar ek chhoti gehri patti hoti hai. Us par ungli rakh kar khiskaiye, toh photo lambi ya chhoti hogi. Text card aur colour card bhi aise hi chalte hain."
       }
     }
   ]

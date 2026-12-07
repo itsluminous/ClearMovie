@@ -19,9 +19,9 @@
     }
   ],
   "takenFrom": {
-    "commit": "b4177e428469d042d045c7ad36bdc1330e6bb0f3",
-    "main": "2d37ff5202be92d8da6a04814a774b96ce3d312a",
-    "taken": "2026-12-06T15:19Z",
+    "commit": "b24fbbf7dfcb8d8bc8de0eff7531aa8b294313d0",
+    "main": "c2fed7192eff93898d50c0ff3880a62cb8a9063e",
+    "taken": "2026-12-07T07:34Z",
     "inputs": "404f914597d5181e"
   }
 }

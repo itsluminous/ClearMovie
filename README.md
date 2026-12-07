@@ -73,7 +73,7 @@ clips with a preset called Spasht Dhaara and its caption.
 
 | Set its caption style | The caption, selected | Trim on the timeline | Lower for talk |
 | :---: | :---: | :---: | :---: |
-| ![Change caption style, Animation tab: None, Fade in, Zoom in, Pop, Bounce or Slide in, with Fade in chosen](site/screenshots/preset-caption-style.webp) | ![The caption selected in the editor, with handles on its box and Edit text, Animation, Earlier, Later, Other row and Delete below](site/screenshots/editor-caption.webp) | ![A video selected on the timeline with a handle at each end to trim it, a + before and after it, and Trim, Split, Add caption, Rotate and Fill or fit below, with more to the right](site/screenshots/item-handles.webp) | ![Lower for talk on the frame's music: lower it under other sound, switched on, to 10%](site/screenshots/talk-level.webp) |
+| ![Change caption style, Animation tab: None, Fade in, Zoom in, Pop, Bounce or Slide in, with Fade in chosen](site/screenshots/preset-caption-style.webp) | ![The caption selected in the editor, with handles on its box and Edit text, Animation, Earlier, Later, Other row and Delete below](site/screenshots/editor-caption.webp) | ![A video selected on the timeline with a handle at each end to trim it, a + before and after it, and Trim, Split, Add caption, Rotate and Fill or fit below, with more to the right](site/screenshots/item-handles.webp) | ![Lower for talk on the frame's sound: lower it under other sound, switched on, to 10%](site/screenshots/talk-level.webp) |
 
 | Record voice | Choose a shape | More options | Settings |
 | :---: | :---: | :---: | :---: |
@@ -127,7 +127,8 @@ What ClearMovie on `main` does:
   music, sound and voice item, and every frame with sound, shows a waveform of what it
   plays, with its trim, volume and fades, or a warning sign when its file can't be opened.
   A selected photo or video has a "+" before and after it to add something right there, and
-  a selected item has a handle at each end to trim it. With the video stopped, tap a photo,
+  a selected item has a handle at each end to trim it. The selected item has a cream outline
+  with a soft glow all the way round, so it is easy to see. With the video stopped, tap a photo,
   video, caption, frame or picture-in-picture item to see that moment in the preview. While
   the video plays, tap any item to carry on from there. The small bow tie between two items
   marks a transition. A tap on it selects the item under it, and the item's Transition
@@ -288,6 +289,7 @@ What has shipped, and what is still to come:
 - [x] Audio overlay with volume, fade and automatic ducking
 - [x] Lower for talk: choose how low music, a frame's sound or your videos' sound goes under the layers above it
 - [x] Trim handles at both ends of a selected item
+- [x] A cream outline with a soft glow all round the selected item
 - [x] Replace on music, sounds, picture-in-picture photos and videos, and frames, keeping most of their settings
 - [x] Record voice: speak over the video as it plays, lined up with the picture, with Pause voice and Pause both
 - [x] Record from another app: a video's, music's or the browser's sound, with a floating Record button you can move and Record, Stop and End in the notification
