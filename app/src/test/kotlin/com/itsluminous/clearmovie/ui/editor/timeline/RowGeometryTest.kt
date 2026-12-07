@@ -367,4 +367,14 @@ class RowGeometryTest {
         }
         assertThat(points.map { it.side }).containsExactly(InsertSide.BEFORE, InsertSide.AFTER).inOrder()
     }
+
+    @Test
+    fun `a tap on the widened part of a narrow selected item without handles is that item`() {
+        val fit = ZoomState(msPerDp = 600.0, scrollMs = 0.0, fitAll = true)
+        // A 0.6 s item (1 dp at x 100) with no handles, and one right after it.
+        val clips = listOf(clip("n", 60_000, 60_600), clip("q", 60_600, 75_000))
+        val points = plus(clips, selected = "n", z = fit)
+        assertThat(TimedRowGeometry.hitTest(clips, points, fit, 103.0, ClipId("n"))).isEqualTo(TimedHit.Clip(ClipId("n")))
+        assertThat(TimedRowGeometry.hitTest(clips, points, fit, 103.0, null)).isEqualTo(TimedHit.Clip(ClipId("q")))
+    }
 }

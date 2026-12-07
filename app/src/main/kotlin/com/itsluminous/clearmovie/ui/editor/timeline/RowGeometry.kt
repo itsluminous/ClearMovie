@@ -156,6 +156,11 @@ object TimedRowGeometry {
             if (inStart) return TimedHit.Handle(sel.id, true, under)
             if (inEnd) return TimedHit.Handle(sel.id, false, under)
         }
+        // The part of a narrow selected item laid out past its time's end (MIN_SHOWN_DP) is that item.
+        clips.firstOrNull { it.id == selected }?.let { sel ->
+            val r = zoom.xOf(sel.endMs.toDouble())
+            if (x >= r && x < TimelineGeometry.shownRight(zoom.xOf(sel.startMs.toDouble()), r)) return TimedHit.Clip(sel.id)
+        }
         return if (clip != null) TimedHit.Clip(clip.id) else TimedHit.Space
     }
 }

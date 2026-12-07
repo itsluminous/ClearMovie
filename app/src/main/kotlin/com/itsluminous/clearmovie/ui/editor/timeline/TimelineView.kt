@@ -832,6 +832,14 @@ fun TimelineView(
                                                 trim?.let { t ->
                                                     TimelineGeometry.outside((spans[t.index].endMs - spans[t.index].startMs) / z.msPerDp)
                                                 },
+                                            // While its start is dragged, a narrow item's shown right stays where it was.
+                                            trimStartRight =
+                                                trim?.takeIf { it.edge == TrimEdge.START }?.let { t ->
+                                                    TimelineGeometry.shownRight(
+                                                        z.xOf(spans[t.index].startMs.toDouble()),
+                                                        z.xOf(spans[t.index].endMs.toDouble()),
+                                                    )
+                                                },
                                         )
                                     } else {
                                         TimedRowContent(
@@ -1609,6 +1617,8 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.timeline
                         }
 
                         GestureMode.MENU -> {
+                            // A menu from a handle's touch area over a neighbour buzzes now, as it had no buzz on the hold.
+                            if (!buzzes) longPressed()
                             when (val held = start.held()) {
                                 is Hit.OnClip -> c.slots.getOrNull(held.index)?.let { actions.menu(it.clip.id) }
                                 is Hit.OnTimedClip -> actions.menu(held.id)
@@ -2617,6 +2627,14 @@ private fun TimedRowContent(
             // Too narrow to show inside its outline or between its handles: they are drawn round it (cm-handles-outside).
             // Through a trim they stay where they began.
             val trimming = preview != null && clip.resize != null
+            // Its shown right edge reaches at least here: MIN_SHOWN_DP past its left, or, while its start is dragged,
+            // where it was when the drag began.
+            val minRight =
+                if (trimming && preview?.edge == TrimEdge.START) {
+                    TimelineGeometry.shownRight(zoom.xOf(clip.startMs.toDouble()), zoom.xOf(clip.endMs.toDouble()))
+                } else {
+                    zoom.xOf(shownStart.toDouble()) + TimelineGeometry.MIN_SHOWN_DP
+                }
             val ringed =
                 isSelected &&
                     !dragged &&
@@ -2633,8 +2651,9 @@ private fun TimedRowContent(
                     .offset { IntOffset((left * density).roundToInt(), 0) }
                     // An item can be wider than the screen when zoomed in: never squeezed to the row's width.
                     .wrapContentWidth(Alignment.Start, unbounded = true)
-                    // While it is trimmed, at its true width: its edges stay under the finger and the other edge stays put.
-                    .width(laid.coerceAtLeast(if (ringed && !trimming) TimelineGeometry.MIN_SHOWN_DP else 2.0).dp)
+                    // Laid out wider when narrow inside an outline drawn round it; while its start is dragged, its right
+                    // stays where it was.
+                    .width(laid.coerceAtLeast(if (ringed) START_PAD_DP + minRight - left else 2.0).dp)
                     .fillMaxHeight()
                     // The selected item over its neighbours, so its glow shows on both sides (cm-selection-glow).
                     .zIndex(
@@ -2767,7 +2786,7 @@ private fun TimedRowContent(
                 // At the item's true edges, wherever its laid-out part ends.
                 val itemLeft = zoom.xOf(shownStart.toDouble())
                 if (clip.resize != null) {
-                    TrimHandlePair(itemLeft, itemLeft + w, outside = ringed, trimming = trimming, vertical = 5.dp, corner = TIMED_CORNER)
+                    TrimHandlePair(itemLeft, itemLeft + w, outside = ringed, minRight = minRight, vertical = 5.dp, corner = TIMED_CORNER)
                 } else if (ringed) {
                     SelectionRing(
                         START_PAD_DP + itemLeft,
@@ -3003,6 +3022,8 @@ private fun MainRowContent(
     drag: DragPreview?,
     /** While an item is trimmed, whether its handles were outside it when the trim began; null otherwise. */
     trimOutside: Boolean?,
+    /** While an item's start is dragged, its shown right edge when the drag began; null otherwise. */
+    trimStartRight: Double?,
 ) {
     val zoom = geometry.zoom
     // A selected item too narrow to show inside its outline (or between its handles) has them drawn round it
@@ -3069,8 +3090,13 @@ private fun MainRowContent(
                     msPerDp = zoom.msPerDp,
                     selected = i == selectedIndex,
                     outlined = i == selectedIndex && !ringed,
-                    // While it is trimmed, at its true width: its edges stay under the finger and the other edge stays put.
-                    widened = i == selectedIndex && ringed && !trimming,
+                    // Laid out wider when narrow; while its start is dragged, its right stays where it was.
+                    minWidthDp =
+                        if (i == selectedIndex && ringed) {
+                            (trimStartRight ?: (zoom.xOf(start) + TimelineGeometry.MIN_SHOWN_DP)) - zoom.xOf(start)
+                        } else {
+                            2.0
+                        },
                     handlesInside = i == selectedIndex && !ringed && geometry.selectedTrimmable,
                     lifted = dragged,
                     missing = slot.clip.id in missing,
@@ -3087,7 +3113,14 @@ private fun MainRowContent(
                 val left = geometry.left(sel)
                 val right = geometry.right(sel)
                 if (geometry.selectedTrimmable) {
-                    TrimHandlePair(left, right, outside = ringed, trimming = trimming, vertical = 4.dp, corner = MAIN_CORNER)
+                    TrimHandlePair(
+                        left,
+                        right,
+                        outside = ringed,
+                        minRight = trimStartRight ?: (left + TimelineGeometry.MIN_SHOWN_DP),
+                        vertical = 4.dp,
+                        corner = MAIN_CORNER,
+                    )
                 } else if (ringed) {
                     // The intro or the ending, which have no handles: the outline alone, round it. Its inner keyline
                     // falls on the item's 1 dp gaps.
@@ -3114,8 +3147,8 @@ private fun ClipTile(
     selected: Boolean,
     /** Whether the item draws its own selection outline: not when it is drawn round it ([SelectionRing]). */
     outlined: Boolean,
-    /** Whether it is laid out at least [TimelineGeometry.MIN_SHOWN_DP] wide, inside an outline drawn round it. */
-    widened: Boolean,
+    /** The narrowest it is laid out: 2 dp, or a little wider inside an outline drawn round it ([TimelineGeometry.MIN_SHOWN_DP]). */
+    minWidthDp: Double,
     /** Whether its trim handles are drawn on its inner edges: its length chip then starts right of the start one. */
     handlesInside: Boolean,
     lifted: Boolean,
@@ -3148,7 +3181,7 @@ private fun ClipTile(
             // Zoomed in, an item is often wider than the screen: never squeezed to the row's width.
             .wrapContentWidth(Alignment.Start, unbounded = true)
             // Never so narrow inside an outline drawn round it that nothing of it shows (MIN_SHOWN_DP).
-            .width(widthDp.coerceAtLeast(if (widened) TimelineGeometry.MIN_SHOWN_DP else 2.0).dp)
+            .width(widthDp.coerceAtLeast(minWidthDp).dp)
             .fillMaxHeight()
             // The selected item over its neighbours (a lifted one over all), so its outline and glow show on both sides
             // (cm-selection-glow); its trim handles are drawn over it. Touches go through the timeline's own handler
@@ -3272,13 +3305,13 @@ private fun TrimHandlePair(
     leftDp: Double,
     rightDp: Double,
     outside: Boolean,
-    /** While a handle is dragged: the item at its true width ([TimelineGeometry.handleXs]). */
-    trimming: Boolean,
+    /** Where the item's shown right edge reaches at least, outside ([TimelineGeometry.handleXs]). */
+    minRight: Double,
     vertical: Dp,
     corner: Dp,
 ) {
     val media = LocalMediaColors.current
-    val (startX, endX) = TimelineGeometry.handleXs(leftDp, rightDp, outside, widen = !trimming)
+    val (startX, endX) = TimelineGeometry.handleXs(leftDp, rightDp, outside, minRight)
     val gap = ITEM_GAP.value.toDouble()
     val handle = TimelineGeometry.HANDLE_DP
     // Each handle is drawn 1 dp in from where handleXs puts it, so it meets the item's own colour (the item leaves a

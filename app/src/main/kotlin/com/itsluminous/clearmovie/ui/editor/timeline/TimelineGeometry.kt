@@ -248,6 +248,9 @@ class TimelineGeometry(
         if (y < mainTop) return HitTarget.Ruler
         val onMain = y in mainTop..mainBottom
         if (onMain) {
+            // The part of a narrow selected item laid out past its time's end (MIN_SHOWN_DP) is that item.
+            val sel = selected?.takeIf { it in spans.indices }
+            val onShownSelected = sel != null && x >= right(sel) && x < shownRight(left(sel), right(sel))
             handleHitAreas()?.let { (start, end) ->
                 val inStart = x in start
                 val inEnd = x in end
@@ -266,6 +269,7 @@ class TimelineGeometry(
                 if (inStart) return HitTarget.TrimStart(sel, under)
                 if (inEnd) return HitTarget.TrimEnd(sel, under)
             }
+            if (onShownSelected) return HitTarget.Clip(sel!!)
             val i = spans.indices.firstOrNull { x >= left(it) && x < right(it) }
             if (i != null) return HitTarget.Clip(i)
         }
@@ -383,22 +387,17 @@ class TimelineGeometry(
         /**
          * Where an item from [leftDp] to [rightDp] has its two trim handles drawn: the left x of each,
          * [HANDLE_DP] wide. Inside its edges, or with [outside] (by default, on an item narrower than
-         * [OUTSIDE_BELOW_DP]) just outside them, never over the item (laid out at least [MIN_SHOWN_DP] wide, or
-         * without [widen], while a handle is dragged, at its true width, so the other edge stays put): at the
-         * very start of the video an outside start handle reaches under the row icons, which hide part of it,
-         * until TimelineView moves the view for the item's "+".
+         * [OUTSIDE_BELOW_DP]) just outside them, never over the item, which is laid out to at least [minRight]
+         * ([MIN_SHOWN_DP] from its left; while its start is dragged, where its shown right was when the drag
+         * began, so that edge stays put): at the very start of the video an outside start handle reaches under
+         * the row icons, which hide part of it, until TimelineView moves the view for the item's "+".
          */
         fun handleXs(
             leftDp: Double,
             rightDp: Double,
             outside: Boolean = outside(rightDp - leftDp),
-            widen: Boolean = true,
-        ): Pair<Double, Double> =
-            if (outside) {
-                leftDp - HANDLE_DP to if (widen) maxOf(rightDp, leftDp + MIN_SHOWN_DP) else rightDp
-            } else {
-                leftDp to rightDp - HANDLE_DP
-            }
+            minRight: Double = leftDp + MIN_SHOWN_DP,
+        ): Pair<Double, Double> = if (outside) leftDp - HANDLE_DP to maxOf(rightDp, minRight) else leftDp to rightDp - HANDLE_DP
 
         /**
          * Whether [x] is on the selected item from [leftDp] to [rightDp] or on one of its drawn handles

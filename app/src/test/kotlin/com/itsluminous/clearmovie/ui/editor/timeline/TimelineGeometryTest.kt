@@ -366,6 +366,8 @@ class TimelineGeometryTest {
         assertThat(TimelineGeometry.onSelection(104.0, 100.0, 100.8)).isTrue()
         assertThat(TimelineGeometry.onSelection(116.0, 100.0, 100.8)).isTrue()
         assertThat(TimelineGeometry.onSelection(118.0, 100.0, 100.8)).isFalse()
+        // While its start is dragged, its shown right stays where it was when the drag began.
+        assertThat(TimelineGeometry.handleXs(103.0, 103.8, outside = true, minRight = 105.0)).isEqualTo(91.0 to 105.0)
     }
 
     @Test
@@ -442,5 +444,19 @@ class TimelineGeometryTest {
         val (_, ex) = TimelineGeometry.handleXs(g.left(59), g.right(59))
         assertThat(g.right(59)).isWithin(1e-6).of(330.0)
         assertThat(ex + TimelineGeometry.HANDLE_DP).isAtMost(330.0 + TimelineGeometry.END_ROOM_DP)
+    }
+
+    @Test
+    fun `a narrow selected intro is laid out wider, its plus after that, and a tap there is the intro`() {
+        // A 2 s intro at 2 s a dp: 1 dp wide, laid out 5 dp wide with its outline round it.
+        val spans = listOf(SlotSpan("intro", 0, 2000, content = false), SlotSpan("a", 2000, 600_000, content = true))
+        val g =
+            TimelineGeometry(spans, ZoomState(2000.0, -100_000.0, fitAll = false), 330.0, 28.0, 72.0, 0, -1e6, selectedTrimmable = false)
+        val l = g.left(0)
+        assertThat(g.width(0)).isWithin(1e-9).of(1.0)
+        val after = g.plusPoints().single { it.side == InsertSide.AFTER }
+        assertThat(after.xDp).isWithin(1e-9).of(l + TimelineGeometry.MIN_SHOWN_DP)
+        // On the widened part, past its true end and away from the "+" on its edge: still the intro, not the photo after it.
+        assertThat(g.hitTest(l + 3.0, g.mainTop + 5.0)).isEqualTo(HitTarget.Clip(0))
     }
 }
