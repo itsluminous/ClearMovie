@@ -70,9 +70,9 @@
             "hi-Latn": "Poora video ek saath dekhne ke liye [[zoom_fit_all]] dabaiye."
           },
           "result": {
-            "en": "Every photo and video fits in the row, from the start to the end. In the place of [[zoom_fit_all]] there is now [[zoom_spread_all]], until you tap [[zoom_in]] or zoom with two fingers.",
-            "hi": "हर फ़ोटो और वीडियो, शुरू से आख़िर तक, पंक्ति में आ जाएगा। अब [[zoom_fit_all]] की जगह [[zoom_spread_all]] है, जब तक आप [[zoom_in]] न दबाएँ या दो उँगलियों से ज़ूम न करें।",
-            "hi-Latn": "Har photo aur video, shuru se aakhir tak, row me aa jaayega. Ab [[zoom_fit_all]] ki jagah [[zoom_spread_all]] hai, jab tak aap [[zoom_in]] na dabayein ya do ungliyon se zoom na karein."
+            "en": "Every photo and video fits in the row, from the start to the end. In the place of [[zoom_fit_all]] there is now [[zoom_spread_all]], until you tap [[zoom_in]] or move two fingers apart on the rows.",
+            "hi": "हर फ़ोटो और वीडियो, शुरू से आख़िर तक, पंक्ति में आ जाएगा। अब [[zoom_fit_all]] की जगह [[zoom_spread_all]] है, जब तक आप [[zoom_in]] न दबाएँ या दो उँगलियाँ पंक्तियों पर रखकर दूर न ले जाएँ।",
+            "hi-Latn": "Har photo aur video, shuru se aakhir tak, row me aa jaayega. Ab [[zoom_fit_all]] ki jagah [[zoom_spread_all]] hai, jab tak aap [[zoom_in]] na dabayein ya do ungliyan rows par rakh kar door na le jaayein."
           },
           "image": "timeline-whole"
         },

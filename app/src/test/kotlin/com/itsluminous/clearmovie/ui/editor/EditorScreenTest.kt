@@ -458,6 +458,7 @@ class EditorScreenTest {
         compose.onNodeWithTag(BAR_FADE_END_TAG).assertExists()
         bar(EditAction.ADD_ROW)
         val fitLeft = compose.onNodeWithTag(barActionTag(EditAction.FIT_ALL)).bounds().left
+        val barHeight = compose.onNodeWithTag(BAR_TAG).bounds().let { it.bottom - it.top }
         compose.onNodeWithTag(barActionTag(EditAction.FIT_ALL)).performClick()
         compose.waitForIdle()
         assertThat(h.state!!.zoom!!.fitAll).isTrue()
@@ -465,6 +466,14 @@ class EditorScreenTest {
         val spread = compose.onNodeWithTag(barActionTag(EditAction.SPREAD_ALL))
         spread.assertIsDisplayed()
         assertThat(spread.bounds().left.v()).isWithin(1f).of(fitLeft.v())
+        // Its label takes as many lines as Fit all's: the bar, and the timeline above it, do not jump.
+        assertThat(
+            compose
+                .onNodeWithTag(BAR_TAG)
+                .bounds()
+                .let { it.bottom - it.top }
+                .v(),
+        ).isWithin(0.5f).of(barHeight.v())
         spread.performClick()
         compose.waitForIdle()
         assertThat(

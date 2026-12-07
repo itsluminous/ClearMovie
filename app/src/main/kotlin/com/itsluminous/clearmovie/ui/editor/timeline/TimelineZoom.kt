@@ -145,8 +145,9 @@ object TimelineZoom {
 
     /**
      * Whether the Fit all button's place shows Spread all (cm-spread-all): Fit all was pressed, nothing has zoomed
-     * since, the whole video is still on screen at its widest scale, and the opening zoom ([opening]) would show it
-     * wider. A video that already fits at the opening zoom has nothing to spread, so it never shows there.
+     * since, the timeline is still at its widest scale (the whole video across it, or moved a little past an end for a
+     * selected item's "+", where Fit all is greyed), and the opening zoom ([opening]) would show it wider. A video that
+     * already fits at the opening zoom has nothing to spread, so it never shows there.
      */
     fun canSpread(
         state: ZoomState,
@@ -161,8 +162,8 @@ object TimelineZoom {
 
     /**
      * Spread all (cm-spread-all): back to the zoom a new video opens with ([opening]), the playhead kept where it is
-     * on screen, at least [PLAYHEAD_MARGIN_DP] in from either edge (or brought to the middle when it is off it), within
-     * the video's ends.
+     * on screen, at least [PLAYHEAD_MARGIN_DP] in from either edge where the video's ends allow (or brought to the
+     * middle when it is off it).
      */
     fun spread(
         state: ZoomState,
@@ -214,8 +215,9 @@ object TimelineZoom {
         // A pinch the clamp turns into no change (a pinch out at fit all, in at the closest) is not the user's own
         // zoom: the opening zoom stays the opening zoom, so a long video added next is not squeezed.
         val kept = state.opening && same(scale, state.msPerDp)
-        // The same for Fit all pressed: only a zoom that changes the scale turns Spread all back into Fit all.
-        val pressed = state.fitAllPressed && same(scale, state.msPerDp)
+        // The same for Fit all pressed: only a zoom that leaves the widest scale turns Spread all back into Fit all, by the
+        // same tolerance the bar uses (two fingers resting on the rows move the scale by a hair, and Fit all is greyed then).
+        val pressed = state.fitAllPressed && scale >= fitAllMsPerDp(totalMs, widthDp) * (1 - WIDEST_TOLERANCE)
         return ZoomState(scale, if (fitted) 0.0 else scroll, fitAll = fitted, opening = kept, fitAllPressed = pressed)
     }
 

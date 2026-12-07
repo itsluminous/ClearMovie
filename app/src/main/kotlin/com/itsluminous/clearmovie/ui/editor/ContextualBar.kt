@@ -39,9 +39,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -237,6 +239,8 @@ private fun BarButton(
                         .toggleable(value = checked, enabled = action.enabled, role = Role.Switch) { onAction(action.action) }
                 },
             ).alpha(if (action.enabled) 1f else 0.38f)
+            // Fit all and Spread all take turns in one place (cm-spread-all): TalkBack says the new name when they swap.
+            .then(if (action.action.slot() == EditAction.FIT_ALL) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier)
             .padding(horizontal = BUTTON_PADDING - OUTER_PADDING, vertical = LABEL_PADDING)
             .testTag(barActionTag(action.action)),
         horizontalAlignment = Alignment.CenterHorizontally,

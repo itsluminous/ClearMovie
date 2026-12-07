@@ -370,6 +370,8 @@ class TimelineZoomTest {
         assertThat(TimelineZoom.canSpread(back, total, width)).isFalse()
         // A pinch in, even a small one, is a zoom.
         assertThat(TimelineZoom.zoomAround(pressed, 1.01, 150.0, total, width).fitAllPressed).isFalse()
+        // Two fingers resting on the rows move the scale by a hair: still the widest, still Spread all.
+        assertThat(TimelineZoom.canSpread(TimelineZoom.zoomAround(pressed, 1.00005, 150.0, total, width), total, width)).isTrue()
         // A pinch out at the widest, which the clamp turns into no change, leaves it as it was.
         val noChange = TimelineZoom.zoomAround(pressed, 0.5, 150.0, total, width)
         assertThat(TimelineZoom.same(noChange.msPerDp, pressed.msPerDp)).isTrue()

@@ -227,8 +227,8 @@ class TapSeekDeviceTest {
     }
 
     /**
-     * Fit all, from the bar shown with nothing selected (a click through semantics: it needs no idle screen, and a
-     * second one changes nothing), then waits until the timeline is at its widest, the whole video across it, so
+     * Fit all, from the bar shown with nothing selected (a click through semantics: it needs no idle screen, and it
+     * is clicked only while the timeline is not yet at its widest), then waits until the timeline is at its widest, the whole video across it, so
      * playing never turns the page. The bar shows that exactly then: Fit all gives its place to Spread all
      * (cm-spread-all), or, on a screen wide enough for the whole video at the opening zoom, Fit all is off from the
      * start (EditorScreen's atWidest), so that is what is waited for.

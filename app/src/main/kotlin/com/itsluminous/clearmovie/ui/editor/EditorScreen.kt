@@ -1060,9 +1060,11 @@ private fun spreadAll(
     slots: List<MainSlot>,
     playheadMs: Long,
 ) {
-    val z = state.zoom ?: return
     val width = state.spanWidth ?: return
-    state.zoom = TimelineZoom.spread(z, playheadMs.toDouble(), slots.lastOrNull()?.endMs ?: 0L, width)
+    val total = slots.lastOrNull()?.endMs ?: 0L
+    // From the zoom laid out now, as the button's own check uses (TimelineZoom.canSpread).
+    val z = state.zoom?.let { TimelineZoom.forLayout(it, total, width) } ?: return
+    state.zoom = TimelineZoom.spread(z, playheadMs.toDouble(), total, width)
 }
 
 /** Insets for one of the two panes: the left pane takes the start edge, the right pane the end edge; both take the top and bottom. */
