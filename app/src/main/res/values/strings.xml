@@ -428,6 +428,8 @@
     <string name="timeline_selected">Selected</string>
     <string name="timeline_show_fewer_rows">Show fewer rows</string>
     <string name="trim_title">Trim</string>
+    <!-- The Trim or Split panel's small preview when its picture can't be read (TalkBack). -->
+    <string name="panel_preview_missing">Can\'t show this picture</string>
     <string name="trim_from">Starts at %1$s</string>
     <string name="trim_to">Ends at %1$s</string>
     <string name="trim_length">%1$s long</string>

@@ -385,6 +385,13 @@ class EditorViewModel
         private val strips = StillLoader(context, maxSide = STRIP_SIDE, cacheSize = STRIP_CACHE, keepCancelled = true)
 
         /**
+         * The Trim and Split panels' small preview: a few pictures at the box's size, apart from the strips, so a
+         * drag there never pushes the timeline's pictures out (cm-trim-panel-preview). One still being decoded
+         * when the panel closes is kept, for the panel opened again.
+         */
+        private val panelStills = StillLoader(context, maxSide = PANEL_SIDE, keepCancelled = true)
+
+        /**
          * The resolver of the media last loaded, for the waveforms, which wait for the first. Made before any init
          * block: the first load can run inside the constructor (an open project) and sets it.
          */
@@ -1186,6 +1193,18 @@ class EditorViewModel
         suspend fun stripFrame(
             clip: MainClip,
             sourceMs: Long,
+        ): Bitmap? = frameOf(strips, clip, sourceMs)
+
+        /** A picture for the Trim or Split panel's preview: [clip] at [sourceMs] of its file, at the box's size. */
+        suspend fun panelFrame(
+            clip: MainClip,
+            sourceMs: Long,
+        ): Bitmap? = frameOf(panelStills, clip, sourceMs)
+
+        private suspend fun frameOf(
+            loader: StillLoader,
+            clip: MainClip,
+            sourceMs: Long,
         ): Bitmap? {
             val r = resolver ?: return null
             val source =
@@ -1196,7 +1215,7 @@ class EditorViewModel
                     is EndingClip -> Source.VideoFrame(clip.media, sourceMs * 1000)
                     else -> return null
                 }
-            return strips.load(source, r)
+            return loader.load(source, r)
         }
 
         private suspend fun load(project: Project) = loading.withLock { loadNow(project) }
@@ -1562,6 +1581,9 @@ class EditorViewModel
             const val PREVIEW_FALLBACK_MS = 1_500L
             const val STRIP_SIDE = 160
             const val STRIP_CACHE = 96
+
+            /** The panels' preview box is at most 200 dp wide: 600 px at xxhdpi, 800 at xxxhdpi. */
+            const val PANEL_SIDE = 800
             const val KEY_INTAKE_PURPOSE = "editor_intake_purpose"
             const val KEY_INTAKE_URIS = "editor_intake_uris"
             const val SAVE_POSITION_MS = 500L

@@ -380,6 +380,8 @@
     <string name="timeline_selected">चुना हुआ</string>
     <string name="timeline_show_fewer_rows">कम पंक्तियाँ दिखाएँ</string>
     <string name="trim_title">छोटा करें</string>
+    <!-- The Trim or Split panel's small preview when its picture can't be read (TalkBack). -->
+    <string name="panel_preview_missing">यह तस्वीर नहीं दिख सकती</string>
     <string name="trim_from">%1$s से शुरू</string>
     <string name="trim_to">%1$s पर ख़त्म</string>
     <string name="trim_length">अवधि %1$s</string>

@@ -257,6 +257,7 @@ fun EditorScreen(
     state: EditorScreenState = rememberEditorScreenState(),
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
     recording: (@Composable (Modifier) -> Unit)? = null,
+    panelFrame: ThumbSource = thumbnail,
 ) {
     val project = ui.project
     // While a voice is recorded (cm-record-voice) its panel takes the bar's place, and the rest stays in sight but takes no touches.
@@ -809,6 +810,7 @@ fun EditorScreen(
                                 playheadMs,
                                 thumbnail,
                                 actions,
+                                panelFrame = panelFrame,
                                 onPanel = { state.panel = it },
                                 onDeleted = { clip -> deleted(clip) },
                                 onSelect = { selected ->

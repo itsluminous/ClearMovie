@@ -388,6 +388,8 @@
     <string name="timeline_selected">Chuna hua</string>
     <string name="timeline_show_fewer_rows">Kam rows dikhayein</string>
     <string name="trim_title">Trim karein</string>
+    <!-- The Trim or Split panel's small preview when its picture can't be read (TalkBack). -->
+    <string name="panel_preview_missing">Yeh tasveer nahi dikh sakti</string>
     <string name="trim_from">%1$s se shuru</string>
     <string name="trim_to">%1$s par khatam</string>
     <string name="trim_length">Lambai %1$s</string>

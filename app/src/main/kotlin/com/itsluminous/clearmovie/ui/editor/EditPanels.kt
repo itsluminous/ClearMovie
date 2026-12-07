@@ -31,6 +31,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -48,9 +49,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -64,6 +67,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -130,6 +135,9 @@ import com.itsluminous.clearmovie.ui.editor.timeline.TrimMath
 import com.itsluminous.clearmovie.ui.editor.timeline.itemName
 import com.itsluminous.clearmovie.ui.frame.FrameLookDialog
 import com.itsluminous.clearmovie.ui.frame.FrameLookTab
+import com.itsluminous.clearmovie.ui.theme.LocalMediaColors
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.conflate
 import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -139,6 +147,9 @@ import kotlin.math.roundToLong
 const val PANEL_TAG = "edit_panel"
 const val PANEL_DONE_TAG = "edit_panel_done"
 const val PANEL_CANCEL_TAG = "edit_panel_cancel"
+const val FRAME_PREVIEW_TAG = "edit_panel_frame_preview"
+const val FRAME_PREVIEW_LOADING_TAG = "edit_panel_frame_preview_loading"
+const val FRAME_PREVIEW_MISSING_TAG = "edit_panel_frame_preview_missing"
 
 /** A panel at least this tall keeps every caption editor tab the same height. */
 private val ROOMY_PANEL = 360.dp
@@ -282,6 +293,7 @@ fun EditPanel(
     playheadMs: Long,
     thumbnail: ThumbSource,
     callbacks: EditorCallbacks,
+    panelFrame: ThumbSource = thumbnail,
     onPanel: (OpenPanel?) -> Unit,
     onDeleted: (Clip) -> Unit,
     modifier: Modifier = Modifier,
@@ -318,10 +330,10 @@ fun EditPanel(
                 when (open.panel) {
                     Panel.TRIM -> {
                         when (clip) {
-                            is VideoClip -> TrimPanel(clip, thumbnail, callbacks, close)
+                            is VideoClip -> TrimPanel(clip, panelFrame, callbacks, close)
 
                             // A frame's Trim is a video's (cm-frame-item-controls): which part of its file it plays.
-                            is OverlayClip -> TrimPanel(clip.asVideo(), thumbnail, callbacks, close) { s, e -> trimFrame(clip.id, s, e) }
+                            is OverlayClip -> TrimPanel(clip.asVideo(), panelFrame, callbacks, close) { s, e -> trimFrame(clip.id, s, e) }
 
                             else -> Unit
                         }
@@ -332,7 +344,7 @@ fun EditPanel(
                     }
 
                     Panel.SPLIT -> {
-                        clip?.let { SplitPanel(it, project, playheadMs, thumbnail, callbacks, close) }
+                        clip?.let { SplitPanel(it, project, playheadMs, panelFrame, callbacks, close) }
                     }
 
                     Panel.SPEED -> {
@@ -612,6 +624,8 @@ private fun PreviewBeside(
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.bodyLarge
     val density = LocalDensity.current
+    // Above the choice of layout: when the times grow too wide to sit beside the box, the picture stays.
+    val picture = framePicture(clip, sourceMs, thumbnail)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val wordsDp = with(density) { lines.maxOf { measurer.measure(it, style).size.width }.toDp() }
         val words: @Composable () -> Unit = {
@@ -621,12 +635,12 @@ private fun PreviewBeside(
         }
         if (PREVIEW_MAX + 12.dp + wordsDp <= maxWidth) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FramePreview(clip, sourceMs, thumbnail)
+                FramePreview(picture)
                 words()
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FramePreview(clip, sourceMs, thumbnail)
+                FramePreview(picture)
                 words()
             }
         }
@@ -635,31 +649,107 @@ private fun PreviewBeside(
 
 private val PREVIEW_MAX = 200.dp
 
+private const val SPINNER_DELAY_MS = 150L
+
+/**
+ * The picture of [clip] at [sourceMs] for a panel's preview (cm-trim-panel-preview). One is loaded at a time, each
+ * for the latest time when the one before is done, and the one shown stays until the next is ready. A load started
+ * for each step of a moving handle could not stop its decode when the next step came, so the one wanted waited
+ * behind every step's and the box stayed black for seconds after the handle stopped. A picture that can't be read
+ * leaves the box empty, with the warning sign, never a picture from another time.
+ */
 @Composable
-private fun FramePreview(
+private fun framePicture(
     clip: MainClip,
     sourceMs: Long,
     thumbnail: ThumbSource,
-) {
-    val bitmap by produceState<Bitmap?>(null, clip, sourceMs / 100) { value = thumbnail(clip, sourceMs) }
+): PanelPicture {
+    val wanted by rememberUpdatedState(clip to sourceMs)
+    val load by rememberUpdatedState(thumbnail)
+    var picture by remember(clip.id) { mutableStateOf(PanelPicture()) }
+    LaunchedEffect(clip.id) {
+        snapshotFlow { wanted }
+            .conflate()
+            .collect { (c, ms) -> picture = load(c, ms)?.let { PanelPicture(ShownFrame(ms, it)) } ?: PanelPicture(failed = true) }
+    }
+    return picture
+}
+
+/** A panel preview's state: the picture shown, or none yet, or none because it can't be read ([failed]). */
+private class PanelPicture(
+    val shown: ShownFrame? = null,
+    val failed: Boolean = false,
+)
+
+@Composable
+private fun FramePreview(picture: PanelPicture) {
+    val shown = picture.shown
+    val shownMs = shown?.sourceMs
+    val media = LocalMediaColors.current
+    val missing = stringResource(R.string.panel_preview_missing)
+    // A spinner only when the first picture takes a moment: a quick one never flashes it.
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(SPINNER_DELAY_MS)
+        slow = true
+    }
     Box(
         Modifier
             .widthIn(max = PREVIEW_MAX)
             .fillMaxWidth()
             .aspectRatio(16f / 9f)
             .clip(RoundedCornerShape(6.dp))
-            .background(Color.Black),
+            // The editor's own preview colour, so the box reads as the same picture, smaller.
+            .background(media.previewBackground)
+            .testTag(FRAME_PREVIEW_TAG)
+            .semantics {
+                framePreviewShown = shownMs
+                if (picture.failed) contentDescription = missing
+            },
+        contentAlignment = Alignment.Center,
     ) {
-        bitmap?.let {
-            Image(
-                it.asImageBitmap(),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize(),
-            )
+        when {
+            shown != null -> {
+                Image(
+                    shown.bitmap.asImageBitmap(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            // The sign the timeline shows on an item whose file can't be opened; the times beside it still read.
+            picture.failed -> {
+                Icon(
+                    painterResource(R.drawable.ic_warning),
+                    contentDescription = null,
+                    tint = media.onPreviewBackground,
+                    modifier = Modifier.size(24.dp).testTag(FRAME_PREVIEW_MISSING_TAG),
+                )
+            }
+
+            slow -> {
+                CircularProgressIndicator(
+                    Modifier.size(24.dp).testTag(FRAME_PREVIEW_LOADING_TAG),
+                    color = media.onPreviewBackground,
+                    strokeWidth = 3.dp,
+                )
+            }
+
+            else -> {}
         }
     }
 }
+
+/** The picture a panel's preview shows: its file's time and the picture. */
+private class ShownFrame(
+    val sourceMs: Long,
+    val bitmap: Bitmap,
+)
+
+/** The file time of the picture a Trim or Split panel's preview shows, null while it shows none (tests). */
+val FramePreviewShownKey = SemanticsPropertyKey<Long?>("FramePreviewShown")
+private var SemanticsPropertyReceiver.framePreviewShown by FramePreviewShownKey
 
 /**
  * A frame as a video, for the panels it shares with one (cm-frame-item-controls): its file, part and speed, and its

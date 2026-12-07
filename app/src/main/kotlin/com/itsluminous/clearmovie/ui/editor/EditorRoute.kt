@@ -553,6 +553,7 @@ fun EditorRoute(
                 }
             },
             thumbnail = viewModel::stripFrame,
+            panelFrame = viewModel::panelFrame,
             actions = actions,
             state = screen,
             snackbar = snackbar,
