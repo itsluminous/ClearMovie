@@ -1,0 +1,1 @@
+The chosen item on the timeline has a thick cream border with a soft glow, so it is easy to see. Its trim bars are half as wide, and on a very thin photo or video they sit just outside it. After Fit all, Spread all goes back to the zoom the video opened with. The picture in the Trim and Split panels shows the moment you trim or split at, instead of staying black.
