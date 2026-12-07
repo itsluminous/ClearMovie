@@ -126,6 +126,14 @@
           }
         }
       ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "When a video looks very thin in the row, the two bars sit just outside its ends, so the video stays in sight between them. They work the same way.",
+        "hi": "जब पंक्ति में वीडियो बहुत पतला दिखे, तो दोनों पट्टियाँ उसके सिरों के ठीक बाहर होती हैं, ताकि वीडियो उनके बीच दिखता रहे। वे ऐसे ही काम करती हैं।",
+        "hi-Latn": "Jab row me video bahut patla dikhe, toh dono pattiyan uske siron ke theek bahar hoti hain, taaki video unke beech dikhta rahe. Woh aise hi kaam karti hain."
+      }
     }
   ]
 }

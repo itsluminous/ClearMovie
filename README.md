@@ -127,12 +127,13 @@ What ClearMovie on `main` does:
   music, sound and voice item, and every frame with sound, shows a waveform of what it
   plays, with its trim, volume and fades, or a warning sign when its file can't be opened.
   A selected photo or video has a "+" before and after it to add something right there, and
-  a selected item has a handle at each end to trim it. The selected item has a cream outline
-  with a soft glow all the way round, so it is easy to see. With the video stopped, tap a photo,
-  video, caption, frame or picture-in-picture item to see that moment in the preview. While
-  the video plays, tap any item to carry on from there. The small bow tie between two items
-  marks a transition. A tap on it selects the item under it, and the item's Transition
-  button opens the transition.
+  a selected item has a narrow handle at each end to trim it. The selected item has a cream outline
+  with a soft glow all the way round, so it is easy to see. When an item is very thin, as at
+  Fit all on a long video, its handles and outline go just outside it, so it stays in sight.
+  With the video stopped, tap a photo, video, caption, frame or picture-in-picture item to
+  see that moment in the preview. While the video plays, tap any item to carry on from there.
+  The small bow tie between two items marks a transition. A tap on it selects the item under
+  it, and the item's Transition button opens the transition.
 - **Big, labelled buttons** - tap any item for a toolbar of icons with names under them
   (trim, split, rotate, fill or fit, speed, loop, photo duration, volume, text, transition,
   animation, replace, delete). It scrolls sideways when there are more. A video's toolbar
@@ -288,7 +289,7 @@ What has shipped, and what is still to come:
 - [x] Fill or fit on every photo and video (picture in picture too): fill the frame window (default), fit with a blurred background, or fit with black bars
 - [x] Audio overlay with volume, fade and automatic ducking
 - [x] Lower for talk: choose how low music, a frame's sound or your videos' sound goes under the layers above it
-- [x] Trim handles at both ends of a selected item
+- [x] Trim handles at both ends of a selected item, just outside it when it is very thin
 - [x] A cream outline with a soft glow all round the selected item
 - [x] Replace on music, sounds, picture-in-picture photos and videos, and frames, keeping most of their settings
 - [x] Record voice: speak over the video as it plays, lined up with the picture, with Pause voice and Pause both

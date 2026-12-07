@@ -122,6 +122,14 @@
     {
       "type": "note",
       "text": {
+        "en": "When the whole video fits, each photo or video can look very thin. Tap one to choose it: its cream border goes round the outside of it, with its two dark bars just outside its ends, so you can still see it. A tap just beyond one of the bars chooses the photo or video there.",
+        "hi": "जब पूरा वीडियो स्क्रीन पर आ जाता है, तो हर फ़ोटो या वीडियो बहुत पतला दिख सकता है। चुनने के लिए उसे दबाइए: उसका क्रीम रंग का किनारा उसके बाहर की ओर आ जाता है, और दोनों गहरी पट्टियाँ उसके सिरों के ठीक बाहर आ जाती हैं, ताकि वह फिर भी दिखता रहे। किसी पट्टी के ठीक बाहर दबाने पर वहाँ वाला फ़ोटो या वीडियो चुना जाता है।",
+        "hi-Latn": "Jab poora video screen par aa jaata hai, toh har photo ya video bahut patla dikh sakta hai. Chunne ke liye use dabaiye: uska cream rang ka kinaara uske bahar ki taraf aa jaata hai, aur dono gehri pattiyan uske siron ke theek bahar aa jaati hain, taaki woh phir bhi dikhta rahe. Kisi patti ke theek bahar dabane par wahan wala photo ya video chuna jaata hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
         "en": "You can also zoom with two fingers: put them on the rows and move them apart to make the photos wider, or together to make them narrower.",
         "hi": "आप दो उँगलियों से भी ज़ूम कर सकते हैं: उन्हें पंक्तियों पर रखकर दूर ले जाइए तो फ़ोटो चौड़ी होंगी, पास लाइए तो पतली।",
         "hi-Latn": "Aap do ungliyon se bhi zoom kar sakte hain: unhe rows par rakh kar door le jaaiye toh photos chaudi hongi, paas laaiye toh patli."
