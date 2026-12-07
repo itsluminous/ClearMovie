@@ -684,7 +684,7 @@ the screen; the playhead is saved by `EditorViewModel`.
   not squeezed to fit. Every opening of a video starts there; the zoom is not
   kept with the project, only with the screen (a rotation, a process death).
   Fit all sets `ZoomState.fitAllPressed` (cm-spread-all), kept until a zoom
-  changes the scale. While it is set, the whole video is on screen and the
+  changes the scale. While it is set, the whole video is on screen, and the
   opening zoom would show it wider (`TimelineZoom.canSpread`), the bar shows
   Spread all in Fit all's place, one button there, never both: it goes back
   to the opening zoom with the playhead where it is on screen

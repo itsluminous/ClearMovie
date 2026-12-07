@@ -452,6 +452,31 @@ class EditorScreenTest {
     }
 
     @Test
+    fun `Fit all turning into Spread all keeps the bar where it was scrolled to, at font scale 2`() {
+        val h = show(ScreenSize.COMPACT, fontScale = 2f)
+        // The bar scrolls at this size: slid to its end, then Fit all tapped where it is.
+        compose.onNodeWithTag(BAR_FADE_END_TAG).assertExists()
+        bar(EditAction.ADD_ROW)
+        val fitLeft = compose.onNodeWithTag(barActionTag(EditAction.FIT_ALL)).bounds().left
+        compose.onNodeWithTag(barActionTag(EditAction.FIT_ALL)).performClick()
+        compose.waitForIdle()
+        assertThat(h.state!!.zoom!!.fitAll).isTrue()
+        // Spread all is in the same place: the bar did not jump back to its start.
+        val spread = compose.onNodeWithTag(barActionTag(EditAction.SPREAD_ALL))
+        spread.assertIsDisplayed()
+        assertThat(spread.bounds().left.v()).isWithin(1f).of(fitLeft.v())
+        spread.performClick()
+        compose.waitForIdle()
+        assertThat(
+            compose
+                .onNodeWithTag(barActionTag(EditAction.FIT_ALL))
+                .bounds()
+                .left
+                .v(),
+        ).isWithin(1f).of(fitLeft.v())
+    }
+
+    @Test
     fun `Spread all keeps a playhead later in the video on screen`() {
         val h = show(ScreenSize.COMPACT)
         bar(EditAction.FIT_ALL).performClick()
@@ -526,7 +551,7 @@ class EditorScreenTest {
             val bar = compose.onNodeWithTag(EDITOR_TOP_BAR_TAG).bounds()
             assertThat(export.top.v()).isAtLeast(bar.bottom.v() - 0.5f)
             // Zoom is in the bar, once each, and nowhere in the strip.
-            for (a in listOf(EditAction.ZOOM_IN, EditAction.ZOOM_OUT, EditAction.FIT_ALL)) {
+            for (a in listOf(EditAction.ZOOM_IN, EditAction.ZOOM_OUT, EditAction.FIT_ALL, EditAction.SPREAD_ALL)) {
                 assertThat(compose.onAllNodesWithTag(barActionTag(a)).fetchSemanticsNodes().size).isAtMost(1)
             }
             assertThat(compose.onAllNodesWithText(s(R.string.zoom_in)).fetchSemanticsNodes().size).isAtMost(1)

@@ -93,6 +93,9 @@ object TimelineZoom {
 
     private const val EPSILON = 1e-6
 
+    /** How far in from an edge of the view the playhead is kept when the view moves to show it ([reveal], [spread]). */
+    const val PLAYHEAD_MARGIN_DP = 24.0
+
     /** How near the widest scale counts as at it, for the bar's buttons (EditorScreen's atWidest uses the same). */
     const val WIDEST_TOLERANCE = 1e-4
 
@@ -149,14 +152,17 @@ object TimelineZoom {
         state: ZoomState,
         totalMs: Long,
         widthDp: Double,
-    ): Boolean =
-        state.fitAllPressed &&
-            state.msPerDp >= fitAllMsPerDp(totalMs, widthDp) * (1 - WIDEST_TOLERANCE) &&
-            !opening(totalMs, widthDp).fitAll
+    ): Boolean {
+        if (!state.fitAllPressed) return false
+        // The zoom as the timeline lays it out now: a stored one can be a frame behind a new length or width.
+        val laid = forLayout(state, totalMs, widthDp)
+        return laid.msPerDp >= fitAllMsPerDp(totalMs, widthDp) * (1 - WIDEST_TOLERANCE) && !opening(totalMs, widthDp).fitAll
+    }
 
     /**
      * Spread all (cm-spread-all): back to the zoom a new video opens with ([opening]), the playhead kept where it is
-     * on screen (or brought to the middle when it is off it), within the video's ends.
+     * on screen, at least [PLAYHEAD_MARGIN_DP] in from either edge (or brought to the middle when it is off it), within
+     * the video's ends.
      */
     fun spread(
         state: ZoomState,
@@ -166,7 +172,8 @@ object TimelineZoom {
     ): ZoomState {
         val scale = opening(totalMs, widthDp).msPerDp
         val x = state.xOf(playheadMs)
-        val focusX = if (x in 0.0..widthDp) x else widthDp / 2
+        val margin = min(PLAYHEAD_MARGIN_DP, widthDp / 4)
+        val focusX = if (x in 0.0..widthDp) x.coerceIn(margin, widthDp - margin) else widthDp / 2
         return opening(totalMs, widthDp, playheadMs - focusX * scale)
     }
 
@@ -266,7 +273,7 @@ object TimelineZoom {
         timeMs: Double,
         totalMs: Long,
         widthDp: Double,
-        marginDp: Double = 24.0,
+        marginDp: Double = PLAYHEAD_MARGIN_DP,
         atFraction: Double = 0.25,
     ): ZoomState {
         val x = state.xOf(timeMs)

@@ -19,5 +19,11 @@
   "crop": {
     "top": 0.8,
     "bottom": 0.98
+  },
+  "takenFrom": {
+    "commit": "97b882642445ef087f538e48b32ee516dd6f47f5",
+    "main": "710b3187259f32162eb8a831da465565efff10fd",
+    "taken": "2026-12-07T04:02Z",
+    "inputs": "7360a83b24bb4464"
   }
 }

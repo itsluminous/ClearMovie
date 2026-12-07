@@ -70,22 +70,22 @@
             "hi-Latn": "Poora video ek saath dekhne ke liye [[zoom_fit_all]] dabaiye."
           },
           "result": {
-            "en": "Every photo and video fits in the row, from the start to the end. In the place of [[zoom_fit_all]] there is now [[zoom_spread_all]].",
-            "hi": "हर फ़ोटो और वीडियो, शुरू से आख़िर तक, पंक्ति में आ जाएगा। अब [[zoom_fit_all]] की जगह [[zoom_spread_all]] है।",
-            "hi-Latn": "Har photo aur video, shuru se aakhir tak, row me aa jaayega. Ab [[zoom_fit_all]] ki jagah [[zoom_spread_all]] hai."
+            "en": "Every photo and video fits in the row, from the start to the end. In the place of [[zoom_fit_all]] there is now [[zoom_spread_all]], until you tap [[zoom_in]] or zoom with two fingers.",
+            "hi": "हर फ़ोटो और वीडियो, शुरू से आख़िर तक, पंक्ति में आ जाएगा। अब [[zoom_fit_all]] की जगह [[zoom_spread_all]] है, जब तक आप [[zoom_in]] न दबाएँ या दो उँगलियों से ज़ूम न करें।",
+            "hi-Latn": "Har photo aur video, shuru se aakhir tak, row me aa jaayega. Ab [[zoom_fit_all]] ki jagah [[zoom_spread_all]] hai, jab tak aap [[zoom_in]] na dabayein ya do ungliyon se zoom na karein."
           },
           "image": "timeline-whole"
         },
         {
           "text": {
             "en": "Tap [[zoom_spread_all]] to see the photos and videos wide again, as they were when the video opened.",
-            "hi": "फ़ोटो और वीडियो को फिर से चौड़ा देखने के लिए, जैसे वीडियो खुलने पर थे, [[zoom_spread_all]] दबाइए।",
-            "hi-Latn": "Photos aur videos ko phir se chauda dekhne ke liye, jaise video khulne par the, [[zoom_spread_all]] dabaiye."
+            "hi": "फ़ोटो और वीडियो को फिर उतने ही चौड़े देखने के लिए जितने वे वीडियो खुलने पर थे, [[zoom_spread_all]] दबाइए।",
+            "hi-Latn": "Photos aur videos ko phir utne hi chaude dekhne ke liye jitne woh video khulne par the, [[zoom_spread_all]] dabaiye."
           },
           "result": {
-            "en": "The photos and videos are as wide as when the video opened, and the upright line stays on the screen. [[zoom_fit_all]] is back in its place. [[zoom_in]] or [[zoom_out]] brings it back too.",
-            "hi": "फ़ोटो और वीडियो उतने ही चौड़े हो जाएँगे जितने वीडियो खुलने पर थे, और खड़ी लकीर स्क्रीन पर रहेगी। [[zoom_fit_all]] वापस अपनी जगह आ जाएगा। [[zoom_in]] या [[zoom_out]] दबाने पर भी वह वापस आ जाता है।",
-            "hi-Latn": "Photos aur videos utne hi chaude ho jaayenge jitne video khulne par the, aur khadi lakeer screen par rahegi. [[zoom_fit_all]] wapas apni jagah aa jaayega. [[zoom_in]] ya [[zoom_out]] dabane par bhi woh wapas aa jaata hai."
+            "en": "The photos and videos are as wide as when the video opened, and the upright line stays on the screen. [[zoom_fit_all]] is back in its place.",
+            "hi": "फ़ोटो और वीडियो उतने ही चौड़े हो जाएँगे जितने वीडियो खुलने पर थे, और खड़ी लकीर स्क्रीन पर रहेगी। [[zoom_fit_all]] वापस अपनी जगह आ जाएगा।",
+            "hi-Latn": "Photos aur videos utne hi chaude ho jaayenge jitne video khulne par the, aur khadi lakeer screen par rahegi. [[zoom_fit_all]] wapas apni jagah aa jaayega."
           },
           "image": "timeline-spread"
         },
@@ -114,9 +114,9 @@
     {
       "type": "note",
       "text": {
-        "en": "A short video fits on the screen as soon as it opens. Then [[zoom_fit_all]] is greyed out, and [[zoom_spread_all]] does not show, because the photos and videos are already as wide as when the video opened.",
-        "hi": "छोटा वीडियो खुलते ही पूरा स्क्रीन पर आ जाता है। तब [[zoom_fit_all]] हल्का दिखता है और दबता नहीं, और [[zoom_spread_all]] नहीं दिखता, क्योंकि फ़ोटो और वीडियो पहले से उतने ही चौड़े हैं जितने वीडियो खुलने पर होते हैं।",
-        "hi-Latn": "Chhota video khulte hi poora screen par aa jaata hai. Tab [[zoom_fit_all]] halka dikhta hai aur dabta nahi, aur [[zoom_spread_all]] nahi dikhta, kyunki photos aur videos pehle se utne hi chaude hain jitne video khulne par hote hain."
+        "en": "When a video is short enough to fit on the screen as soon as it opens, [[zoom_fit_all]] is greyed out, and [[zoom_spread_all]] does not show, because the photos and videos are already as wide as when the video opened.",
+        "hi": "जब वीडियो इतना छोटा हो कि खुलते ही पूरा स्क्रीन पर आ जाए, तब [[zoom_fit_all]] हल्का दिखता है और दबता नहीं, और [[zoom_spread_all]] नहीं दिखता, क्योंकि फ़ोटो और वीडियो पहले से उतने ही चौड़े हैं जितने वीडियो खुलने पर होते हैं।",
+        "hi-Latn": "Jab video itna chhota ho ki khulte hi poora screen par aa jaaye, tab [[zoom_fit_all]] halka dikhta hai aur dabta nahi, aur [[zoom_spread_all]] nahi dikhta, kyunki photos aur videos pehle se utne hi chaude hain jitne video khulne par hote hain."
       }
     },
     {

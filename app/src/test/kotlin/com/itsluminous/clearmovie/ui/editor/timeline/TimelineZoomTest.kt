@@ -335,6 +335,19 @@ class TimelineZoomTest {
     }
 
     @Test
+    fun `Spread all is worked out at the zoom laid out now, not one a frame behind a new length or width`() {
+        // Fit all stored for 60 s; the video is now 90 s (photos added), and reclamp has not stored the new zoom yet.
+        val stored = TimelineZoom.fitAll(total, width, pressed = true)
+        assertThat(TimelineZoom.canSpread(stored, 90_000, width)).isTrue()
+        assertThat(TimelineZoom.canSpread(stored, total, width - 60)).isTrue()
+        // A selected item's "+" moved the view a little past an end (the scale stays the widest): still Spread all,
+        // which then does what it says, as Fit all would do nothing there.
+        val nudged = TimelineZoom.nudgePastEnds(stored, -20.0, 30.0, total, width)
+        assertThat(nudged.fitAll).isFalse()
+        assertThat(TimelineZoom.canSpread(nudged, total, width)).isTrue()
+    }
+
+    @Test
     fun `a video that already fits at the opening zoom never shows Spread all, as it would change nothing`() {
         // 8 s fits 300 dp at 32 dp a second: the opening zoom is fit all, so Fit all and Spread all would look alike.
         val short = 8_000L
@@ -385,6 +398,10 @@ class TimelineZoomTest {
         }
         // From the start, it is exactly the zoom a new video opens with.
         assertThat(TimelineZoom.spread(pressed, 0.0, total, width)).isEqualTo(opening)
+        // A playhead near an edge comes in to the same margin the view keeps while following it.
+        val nearStart = TimelineZoom.spread(pressed, 2_000.0, total, width)
+        assertThat(pressed.xOf(2_000.0)).isLessThan(TimelineZoom.PLAYHEAD_MARGIN_DP)
+        assertThat(nearStart.xOf(2_000.0)).isWithin(1e-6).of(TimelineZoom.PLAYHEAD_MARGIN_DP)
         // A playhead off the view (a view moved past an end for a "+") is brought to the middle.
         val moved = pressed.copy(scrollMs = -9_000.0, fitAll = false)
         val spread = TimelineZoom.spread(moved, 59_000.0, total, width)

@@ -148,13 +148,14 @@ fun ContextualBar(
                 with(density) { itemWidth.roundToPx() - 2 * OUTER_PADDING.roundToPx() - 2 * (BUTTON_PADDING - OUTER_PADDING).roundToPx() }
             val lines = rememberLabelLinesPx(labels, MaterialTheme.typography.labelMedium, labelPx, density)
             val state = rememberLazyListState()
-            // Another selection has other buttons: they start from the first, never mid-way.
-            val kinds = actions.map { it.action }
+            // Another selection has other buttons: they start from the first, never mid-way. Spread all taking Fit all's
+            // place is the same button (cm-spread-all): the bar stays where it is, and so does TalkBack's focus.
+            val kinds = actions.map { it.action.slot() }
             LaunchedEffect(kinds) { state.scrollToItem(0) }
             val canBack by remember { derivedStateOf { state.canScrollBackward } }
             val canForward by remember { derivedStateOf { state.canScrollForward } }
             LazyRow(state = state, modifier = Modifier.fillMaxWidth()) {
-                items(actions, key = { it.action.name }) { a ->
+                items(actions, key = { it.action.slot().name }) { a ->
                     BarButton(a, itemWidth, lines, onAction)
                 }
             }
@@ -164,6 +165,9 @@ fun ContextualBar(
         }
     }
 }
+
+/** The bar's place an action takes: Spread all takes Fit all's, as the two are never shown together (cm-spread-all). */
+private fun EditAction.slot(): EditAction = if (this == EditAction.SPREAD_ALL) EditAction.FIT_ALL else this
 
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.Fade(
