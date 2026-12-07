@@ -247,7 +247,7 @@ class TimelineGestureArbiterTest {
     }
 
     @Test
-    fun `a trim handle's touch area over a neighbour trims when moved, and held it is the neighbour's long-press`() {
+    fun `a trim handle's touch area over a neighbour trims when moved, and held still it is the neighbour's menu`() {
         // cm-handles-outside: moved first, it trims, as any handle does.
         val moved = arbiter()
         moved.down(1, 100.0, 50.0, 0, GestureStart.TRIM_END, holdable = true)
@@ -257,6 +257,11 @@ class TimelineGestureArbiterTest {
         held.down(1, 100.0, 50.0, 0, GestureStart.TRIM_END, holdable = true)
         assertThat(held.tick(TimelineGestureArbiter.LONG_PRESS_MS)).isEqualTo(GestureMode.LONG_PRESSED)
         assertThat(held.up(1, 700)).isEqualTo(GestureMode.MENU)
+        // Held, then moved: it still trims, never drags the neighbour.
+        val heldThenMoved = arbiter()
+        heldThenMoved.down(1, 100.0, 50.0, 0, GestureStart.TRIM_START, holdable = true)
+        assertThat(heldThenMoved.tick(TimelineGestureArbiter.LONG_PRESS_MS)).isEqualTo(GestureMode.LONG_PRESSED)
+        assertThat(heldThenMoved.move(1, 60.0, 50.0, 700)).isEqualTo(GestureMode.TRIM)
         // A handle that is not over a neighbour never long-presses, as before.
         val plain = arbiter()
         plain.down(1, 100.0, 50.0, 0, GestureStart.TRIM_END)

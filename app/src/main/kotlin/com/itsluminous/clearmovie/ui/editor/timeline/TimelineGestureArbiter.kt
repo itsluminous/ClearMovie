@@ -55,7 +55,8 @@ enum class GestureMode {
  *    rows; anything else trims.
  * 3. [LONG_PRESS_MS] without movement on an item, a row header or a row's
  *    empty space (or a handle's touch area where it lies over a neighbouring
- *    item, [down]'s holdable: cm-handles-outside) is a **long-press**; moving afterwards more than twice the
+ *    item, [down]'s holdable: cm-handles-outside, which then trims when moved
+ *    rather than dragging) is a **long-press**; moving afterwards more than twice the
  *    slop **drags** (an item, or a row by its header; on a row's empty space
  *    it scrolls), releasing opens the **menu**.
  * 4. Releasing before that without moving is a **tap** on what was touched.
@@ -161,8 +162,16 @@ class TimelineGestureArbiter(
                 }
 
                 GestureMode.LONG_PRESSED -> {
-                    // A row's empty space has nothing to drag: held then moved, it scrolls as it always did.
-                    if (start == GestureStart.ROW) GestureMode.SCROLL else GestureMode.DRAG
+                    when (start) {
+                        // A row's empty space has nothing to drag: held then moved, it scrolls as it always did.
+                        GestureStart.ROW -> GestureMode.SCROLL
+
+                        // A handle's touch area over a neighbour, held then moved: it trims, as a handle always
+                        // does when its finger moves, so a press, a pause and a slide never moves the neighbour.
+                        GestureStart.TRIM_START, GestureStart.TRIM_END -> GestureMode.TRIM
+
+                        else -> GestureMode.DRAG
+                    }
                 }
 
                 else -> {

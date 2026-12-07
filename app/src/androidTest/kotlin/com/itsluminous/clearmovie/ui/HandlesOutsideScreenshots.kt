@@ -84,6 +84,7 @@ class HandlesOutsideScreenshots {
         val selected: ClipId,
         val zoom: ZoomState,
         val mode: ThemeMode,
+        val longer: Boolean = false,
     )
 
     @Test
@@ -94,6 +95,10 @@ class HandlesOutsideScreenshots {
         val project = HandlesOutsideProject.long()
         val schedule = PreviewSchedule.of(RenderPlanBuilder(RenderHarness.preset).build(project))
         val ui = EditorUi(project = project, preset = RenderHarness.preset, schedule = schedule, canUndo = true)
+        // A 20-minute video: at Fit all a 3 s photo is under 1 dp, and is laid out a few dp wide once selected.
+        val longer = HandlesOutsideProject.long(count = 400)
+        val longerSchedule = PreviewSchedule.of(RenderPlanBuilder(RenderHarness.preset).build(longer))
+        val longerUi = EditorUi(project = longer, preset = RenderHarness.preset, schedule = longerSchedule, canUndo = true)
         val frame =
             project.tracks
                 .single { it.presetRole == PresetRole.FRAME }
@@ -121,6 +126,7 @@ class HandlesOutsideScreenshots {
                     listOf(
                         Shot("open-photo-$m", HandlesOutsideProject.MIDDLE_PHOTO, open, mode),
                         Shot("open-short-video-$m", HandlesOutsideProject.SHORT_VIDEO, open.copy(scrollMs = 133_000.0), mode),
+                        Shot("fit20min-photo-$m", ClipId("m200"), fit, mode, longer = true),
                     )
             }
         val out = File(checkNotNull(compose.activity.getExternalFilesDir(null)), "screens").apply { mkdirs() }
@@ -131,9 +137,9 @@ class HandlesOutsideScreenshots {
                         key(shot) {
                             val state = remember { EditorScreenState(selected = shot.selected, zoom = shot.zoom, allRowsRequested = true) }
                             EditorScreen(
-                                ui = ui,
+                                ui = if (shot.longer) longerUi else ui,
                                 title = "Long video",
-                                playhead = PlayheadUi(0, schedule.durationUs, false),
+                                playhead = PlayheadUi(0, (if (shot.longer) longerSchedule else schedule).durationUs, false),
                                 preview = { m -> Box(m.background(Color(0xFF1F2A36))) },
                                 thumbnail = { clip, _ ->
                                     HandlesOutsideProject.pictureIndex(clip.id)?.let { pictures[it % pictures.size] }

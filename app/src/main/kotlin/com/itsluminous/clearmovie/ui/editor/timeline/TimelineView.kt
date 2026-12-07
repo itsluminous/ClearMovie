@@ -470,7 +470,10 @@ fun TimelineView(
             val room = if (mainClip is IntroClip) null else outward + TimelineGeometry.PLUS_HIT_DP / 2 - START_PAD_DP
             val endRoom = if (mainClip is EndingClip) null else outward + TimelineGeometry.PLUS_HIT_DP / 2 - END_PAD_DP
             val left = base.xOf(span.first.toDouble())
-            val right = base.xOf(span.second.toDouble())
+            val right =
+                base.xOf(span.second.toDouble()).let { r ->
+                    if (outward > TimelineGeometry.PLUS_HIT_DP / 2) TimelineGeometry.shownRight(base.xOf(span.first.toDouble()), r) else r
+                }
             // Only a small shift: a "+" well off screen (a long item) is left for the item's menu.
             val reach = 2 * maxOf(room ?: 0.0, endRoom ?: 0.0, TimelineGeometry.PLUS_HIT_DP / 2) + NUDGE_SLACK_DP
             // The intro has no "+" before it, but its "+" after it, on its end, is cut by the row icons when the intro
@@ -2573,6 +2576,8 @@ private fun TimedRowContent(
     // The item being trimmed whose handles went outside it during the trim: they stay there until it ends.
     var trimWentOutside by remember { mutableStateOf<ClipId?>(null) }
     var trimRinged: ClipId? = null
+    // Whether the item being trimmed was laid out this time: one scrolled out of the laid-out range keeps its flag.
+    var trimSeen = false
     Box(Modifier.fillMaxSize().background(rowFill)) {
         for (clip in row.clips) {
             val dragged = drag?.id == clip.id
@@ -2619,13 +2624,14 @@ private fun TimedRowContent(
                     } else {
                         TimelineGeometry.outside(w)
                     }
+            if (trimming) trimSeen = true
             if (trimming && ringed) trimRinged = clip.id
             Box(
                 Modifier
                     .offset { IntOffset((left * density).roundToInt(), 0) }
                     // An item can be wider than the screen when zoomed in: never squeezed to the row's width.
                     .wrapContentWidth(Alignment.Start, unbounded = true)
-                    .width(laid.coerceAtLeast(2.0).dp)
+                    .width(laid.coerceAtLeast(if (ringed) TimelineGeometry.MIN_SHOWN_DP else 2.0).dp)
                     .fillMaxHeight()
                     // The selected item over its neighbours, so its glow shows on both sides (cm-selection-glow).
                     .zIndex(
@@ -2762,7 +2768,7 @@ private fun TimedRowContent(
                 } else if (ringed) {
                     SelectionRing(
                         START_PAD_DP + itemLeft,
-                        START_PAD_DP + itemLeft + w,
+                        START_PAD_DP + TimelineGeometry.shownRight(itemLeft, itemLeft + w),
                         side = SelectionOutline.LINE.value.toDouble(),
                         vertical = 5.dp,
                         corner = TIMED_CORNER,
@@ -2771,8 +2777,15 @@ private fun TimedRowContent(
             }
         }
     }
-    val ringedNow = trimRinged
-    SideEffect { if (trimWentOutside != ringedNow) trimWentOutside = ringedNow }
+    val next =
+        if (trim == null) {
+            null
+        } else if (trimSeen) {
+            trimRinged
+        } else {
+            trimWentOutside
+        }
+    SideEffect { if (trimWentOutside != next) trimWentOutside = next }
 }
 
 /** How every "+" looks: a small tonal circle with a thin outline and a slight shadow, calm next to the items. */
@@ -3075,7 +3088,7 @@ private fun MainRowContent(
                     // falls on the item's 1 dp gaps.
                     SelectionRing(
                         START_PAD_DP + left,
-                        START_PAD_DP + right,
+                        START_PAD_DP + TimelineGeometry.shownRight(left, right),
                         side = SelectionOutline.LINE.value.toDouble(),
                         vertical = 4.dp,
                         corner = MAIN_CORNER,
@@ -3127,7 +3140,8 @@ private fun ClipTile(
             .offset { IntOffset((xDp * density).roundToInt(), 0) }
             // Zoomed in, an item is often wider than the screen: never squeezed to the row's width.
             .wrapContentWidth(Alignment.Start, unbounded = true)
-            .width(widthDp.coerceAtLeast(2.0).dp)
+            // Never so narrow inside an outline drawn round it that nothing of it shows (MIN_SHOWN_DP).
+            .width(widthDp.coerceAtLeast(if (selected && !outlined) TimelineGeometry.MIN_SHOWN_DP else 2.0).dp)
             .fillMaxHeight()
             // The selected item over its neighbours (a lifted one over all), so its outline and glow show on both sides
             // (cm-selection-glow); its trim handles are drawn over it. Touches go through the timeline's own handler
@@ -3312,12 +3326,14 @@ private fun Modifier.rowSpan(
     leftDp: Double,
     rightDp: Double,
 ): Modifier =
-    layout { measurable, constraints ->
-        val l = (leftDp * density).roundToInt()
-        val w = ((rightDp * density).roundToInt() - l).coerceAtLeast(0)
-        val placeable = measurable.measure(constraints.copy(minWidth = w, maxWidth = w))
-        layout(placeable.width, placeable.height) { placeable.place(l, 0) }
-    }
+    // As the items are placed: an offset that follows a right-to-left layout, and a width never squeezed to the row's.
+    offset { IntOffset((leftDp * density).roundToInt(), 0) }
+        .wrapContentWidth(Alignment.Start, unbounded = true)
+        .layout { measurable, constraints ->
+            val w = ((rightDp * density).roundToInt() - (leftDp * density).roundToInt()).coerceAtLeast(0)
+            val placeable = measurable.measure(constraints.copy(minWidth = w, maxWidth = w))
+            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        }
 
 /**
  * The selection outline drawn round a selected item rather than inside it,

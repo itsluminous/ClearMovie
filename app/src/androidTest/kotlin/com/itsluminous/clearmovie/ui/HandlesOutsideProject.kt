@@ -51,10 +51,11 @@ object HandlesOutsideProject {
             .takeIf { id.value.startsWith("m") }
             ?.toIntOrNull()
 
-    fun long(): Project {
+    /** The video, with [count] items on the photos and videos row (400 make a 20-minute video: under 1 dp each at Fit all). */
+    fun long(count: Int = 60): Project {
         val ids = SequentialIds("h")
         val items =
-            (0 until 60).map { i ->
+            (0 until count).map { i ->
                 val id = ClipId("m$i")
                 when {
                     i == 45 -> VideoClip(id, media("v$i"), sourceDurationMs = 1200)

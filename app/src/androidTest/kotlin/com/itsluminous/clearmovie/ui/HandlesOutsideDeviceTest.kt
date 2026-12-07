@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
@@ -101,6 +102,17 @@ class HandlesOutsideDeviceTest {
 
     private fun bounds(tag: String): DpRect = compose.onNodeWithTag(tag, useUnmergedTree = true).getBoundsInRoot()
 
+    /**
+     * The editor's own density: ForcedSize shrinks it when the device's window is smaller than 411x891 dp (CI's
+     * 320x640 dp emulators), and bounds come in its dp, so every dp-to-pixel turn for a touch uses it.
+     */
+    private val inner: Density
+        get() =
+            compose
+                .onNodeWithTag(clipTag(HandlesOutsideProject.FIRST), useUnmergedTree = true)
+                .fetchSemanticsNode()
+                .layoutInfo.density
+
     private fun durationOf(id: ClipId) = project.requireClip(id).durationMs
 
     private fun startOf(id: ClipId) = project.requireClip(id).startMs
@@ -115,12 +127,12 @@ class HandlesOutsideDeviceTest {
         from: Offset,
         dx: Dp,
     ) {
-        val px = with(compose.density) { dx.toPx() }
+        val px = with(inner) { dx.toPx() }
         compose.onRoot().performTouchInput { swipe(from, from + Offset(px, 0f), durationMillis = 500) }
         compose.waitForIdle()
     }
 
-    private fun DpRect.centrePx(): Offset = with(compose.density) { Offset(((left + right) / 2).toPx(), ((top + bottom) / 2).toPx()) }
+    private fun DpRect.centrePx(): Offset = with(inner) { Offset(((left + right) / 2).toPx(), ((top + bottom) / 2).toPx()) }
 
     /** The selected item and its two handles: the handles 12 dp wide, just outside the item's edges. */
     private fun assertHandlesOutside(id: ClipId): DpRect {
@@ -132,7 +144,7 @@ class HandlesOutsideDeviceTest {
         assertThat(end.width.value).isWithin(0.6f).of(12f)
         // Outside, leaving the item in sight: no more than its 1 dp side gap over it, and two pixels of rounding (the
         // item's place and width, and the handle's place, are each rounded to whole pixels).
-        val pixel = 2f / compose.density.density
+        val pixel = 2f / inner.density
         assertWithMessage("start handle ${start.left}..${start.right}, item ${item.left}..${item.right}")
             .that(start.right.value)
             .isAtMost(item.left.value + 1f + pixel)
@@ -185,16 +197,17 @@ class HandlesOutsideDeviceTest {
         val id = HandlesOutsideProject.MIDDLE_PHOTO
         assertHandlesOutside(id)
         val end = bounds(TRIM_END_TAG)
-        // 6 dp past the drawn end handle: inside its 48 dp touch area, on a neighbour.
-        val x = end.right + 6.dp
+        // The first item that starts past the drawn end handle: its middle is inside the handle's touch area, which
+        // reaches 12 dp past it.
+        val neighbour = (31..40).map { ClipId("m$it") }.first { bounds(clipTag(it)).left > end.right + 1.dp }
+        val b = bounds(clipTag(neighbour))
+        val x = (b.left + b.right) / 2
         val y = (end.top + end.bottom) / 2
-        val neighbour =
-            (31..40).map { ClipId("m$it") }.single { n ->
-                val b = bounds(clipTag(n))
-                x >= b.left && x < b.right
-            }
+        assertWithMessage(
+            "$neighbour's middle $x, end handle ${end.left}..${end.right}",
+        ).that(x.value).isLessThan((end.right + 12.dp).value)
         val before = durationOf(id)
-        compose.onRoot().performTouchInput { click(with(compose.density) { Offset(x.toPx(), y.toPx()) }) }
+        compose.onRoot().performTouchInput { click(with(inner) { Offset(x.toPx(), y.toPx()) }) }
         compose.waitForIdle()
         assertThat(state.selected).isEqualTo(neighbour)
         // Nothing trimmed.
@@ -214,16 +227,19 @@ class HandlesOutsideDeviceTest {
         val id = HandlesOutsideProject.MIDDLE_PHOTO
         assertHandlesOutside(id)
         val start = bounds(TRIM_START_TAG)
-        // 6 dp before the drawn start handle: inside its touch area, on a neighbour.
-        val x = start.left - 6.dp
+        // The nearest item that ends before the drawn start handle: its middle is inside the handle's touch area.
+        val neighbour = (29 downTo 20).map { ClipId("m$it") }.first { bounds(clipTag(it)).right < start.left - 1.dp }
+        val b = bounds(clipTag(neighbour))
+        val x = (b.left + b.right) / 2
         val y = (start.top + start.bottom) / 2
-        val neighbour =
-            (20..29).map { ClipId("m$it") }.single { n ->
-                val b = bounds(clipTag(n))
-                x >= b.left && x < b.right
-            }
+        assertWithMessage("$neighbour's middle $x, start handle ${start.left}..${start.right}").that(x.value).isGreaterThan(
+            (
+                start.left -
+                    12.dp
+            ).value,
+        )
         val before = durationOf(id)
-        compose.onRoot().performTouchInput { longClick(with(compose.density) { Offset(x.toPx(), y.toPx()) }) }
+        compose.onRoot().performTouchInput { longClick(with(inner) { Offset(x.toPx(), y.toPx()) }) }
         compose.waitForIdle()
         assertThat(state.selected).isEqualTo(neighbour)
         assertThat(state.panel?.panel).isEqualTo(Panel.ITEM_MENU)
@@ -243,7 +259,30 @@ class HandlesOutsideDeviceTest {
         // Held still on the drawn start handle, then slid left: it trims the photo's start; no neighbour moves.
         val order = project.mainLayout().map { it.clip.id }
         val from = bounds(TRIM_START_TAG).centrePx()
-        val px = with(compose.density) { 20.dp.toPx() }
+        val px = with(inner) { 20.dp.toPx() }
+        compose.onRoot().performTouchInput {
+            down(from)
+            advanceEventTime(700)
+            repeat(10) { moveBy(Offset(-px / 10, 0f), delayMillis = 30) }
+            up()
+        }
+        compose.waitForIdle()
+        assertThat(state.selected).isEqualTo(id)
+        assertThat(state.panel).isNull()
+        assertWithMessage("start dragged left 20 dp from $before ms").that(durationOf(id)).isGreaterThan(before)
+        assertThat(project.mainLayout().map { it.clip.id }).isEqualTo(order)
+    }
+
+    @Test
+    fun aHoldThenASlideOnANeighbourUnderAHandlesTouchAreaTrimsAndNeverMovesTheNeighbour() {
+        val id = HandlesOutsideProject.MIDDLE_PHOTO
+        assertHandlesOutside(id)
+        val before = durationOf(id)
+        val order = project.mainLayout().map { it.clip.id }
+        val start = bounds(TRIM_START_TAG)
+        // 6 dp before the drawn start handle, on a neighbour: held still, then slid left 20 dp.
+        val from = with(inner) { Offset((start.left - 6.dp).toPx(), ((start.top + start.bottom) / 2).toPx()) }
+        val px = with(inner) { 20.dp.toPx() }
         compose.onRoot().performTouchInput {
             down(from)
             advanceEventTime(700)

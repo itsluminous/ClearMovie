@@ -206,7 +206,7 @@ class TimelineGeometry(
         if (sel != null) {
             val outward = if (selectedTrimmable) displace(width(sel)) else 0.0
             val before = left(sel) - outward
-            val after = right(sel) + outward
+            val after = (if (selectedTrimmable) shownRight(left(sel), right(sel)) else right(sel)) + outward
             if (insertAllowed(sel) && onScreen(before)) out += PlusPoint(sel, sel, InsertSide.BEFORE, before, displaced = selectedTrimmable)
             if (insertAllowed(sel + 1) &&
                 onScreen(after)
@@ -324,6 +324,21 @@ class TimelineGeometry(
         /** Whether an item [widthDp] wide shows its handles and outline outside it ([OUTSIDE_BELOW_DP]). */
         fun outside(widthDp: Double): Boolean = widthDp < OUTSIDE_BELOW_DP
 
+        /**
+         * The narrowest a selected item drawn with the outline round it is laid out: at fit all on a very long video
+         * a photo can be under 1 dp, which its 1 dp side gaps would leave with nothing to show. So 3 dp of it shows.
+         */
+        const val MIN_SHOWN_DP = 5.0
+
+        /**
+         * The right edge a selected item from [leftDp] to [rightDp] is laid out to: its own, or [MIN_SHOWN_DP] from its
+         * left when it is narrower, while its outline is drawn round it ([outside]).
+         */
+        fun shownRight(
+            leftDp: Double,
+            rightDp: Double,
+        ): Double = if (outside(rightDp - leftDp)) maxOf(rightDp, leftDp + MIN_SHOWN_DP) else rightDp
+
         /** Narrower than this, an item's two handles drawn inside it (and their 1 dp gaps) would meet. */
         const val INSIDE_MIN_DP = 2 * HANDLE_DP + 2
 
@@ -368,15 +383,16 @@ class TimelineGeometry(
         /**
          * Where an item from [leftDp] to [rightDp] has its two trim handles drawn: the left x of each,
          * [HANDLE_DP] wide. Inside its edges, or with [outside] (by default, on an item narrower than
-         * [OUTSIDE_BELOW_DP]) just outside them, never over the item: at the very start of the video an
-         * outside start handle reaches under the row icons, which hide part of it, until TimelineView moves
-         * the view for the item's "+".
+         * [OUTSIDE_BELOW_DP]) just outside them, never over the item (laid out at least [MIN_SHOWN_DP] wide): at
+         * the very start of the video an outside start handle reaches under the row icons, which hide part of
+         * it, until TimelineView moves the view for the item's "+".
          */
         fun handleXs(
             leftDp: Double,
             rightDp: Double,
             outside: Boolean = outside(rightDp - leftDp),
-        ): Pair<Double, Double> = if (outside) leftDp - HANDLE_DP to rightDp else leftDp to rightDp - HANDLE_DP
+        ): Pair<Double, Double> =
+            if (outside) leftDp - HANDLE_DP to maxOf(rightDp, leftDp + MIN_SHOWN_DP) else leftDp to rightDp - HANDLE_DP
 
         /**
          * Whether [x] is on the selected item from [leftDp] to [rightDp] or on one of its drawn handles

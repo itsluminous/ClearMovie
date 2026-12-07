@@ -359,6 +359,13 @@ class TimelineGeometryTest {
         // Narrower: just outside them, touching its edges.
         assertThat(TimelineGeometry.handleXs(100.0, 147.0)).isEqualTo(88.0 to 147.0)
         assertThat(TimelineGeometry.handleXs(100.0, 105.0)).isEqualTo(88.0 to 105.0)
+        // Under 1 dp (fit all on a 20-minute video): laid out 5 dp wide, so 3 dp of it shows between its 1 dp gaps.
+        assertThat(TimelineGeometry.handleXs(100.0, 100.8)).isEqualTo(88.0 to 105.0)
+        assertThat(TimelineGeometry.shownRight(100.0, 100.8)).isEqualTo(105.0)
+        assertThat(TimelineGeometry.shownRight(100.0, 160.0)).isEqualTo(160.0)
+        assertThat(TimelineGeometry.onSelection(104.0, 100.0, 100.8)).isTrue()
+        assertThat(TimelineGeometry.onSelection(116.0, 100.0, 100.8)).isTrue()
+        assertThat(TimelineGeometry.onSelection(118.0, 100.0, 100.8)).isFalse()
     }
 
     @Test

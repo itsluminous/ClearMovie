@@ -101,7 +101,17 @@ object TimedRowGeometry {
                 listOfNotNull(
                     TimedPlus(c.id, InsertSide.BEFORE, zoom.xOf(c.startMs.toDouble()) - outward).kept(),
                     // Nothing goes after the closing message: it ends with the video.
-                    TimedPlus(c.id, InsertSide.AFTER, zoom.xOf(c.endMs.toDouble()) + outward).kept().takeUnless { c.ending },
+                    TimedPlus(
+                        c.id,
+                        InsertSide.AFTER,
+                        (
+                            if (handles != null) {
+                                TimelineGeometry.shownRight(zoom.xOf(c.startMs.toDouble()), zoom.xOf(c.endMs.toDouble()))
+                            } else {
+                                zoom.xOf(c.endMs.toDouble())
+                            }
+                        ) + outward,
+                    ).kept().takeUnless { c.ending },
                 ).filter(::clear)
         }
         return out.sortedBy { it.xDp }
