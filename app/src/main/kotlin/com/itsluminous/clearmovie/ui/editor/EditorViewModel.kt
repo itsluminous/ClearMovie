@@ -828,6 +828,9 @@ class EditorViewModel
         /** Ends a run of merged edits (the caption editor closed with Done). */
         fun endMerge() = session.endMerge()
 
+        /** Ends the run of edits made with [mergeKey] only (a panel's visit, cm-pip-touch). */
+        fun endMerge(mergeKey: String) = session.endMerge(mergeKey)
+
         /** Takes back the run of edits made with [mergeKey] (the caption editor's Cancel). */
         fun revertMerge(mergeKey: String): Boolean {
             val before = session.revertMerge(mergeKey)

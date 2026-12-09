@@ -101,6 +101,15 @@ class EditSession(
     }
 
     /**
+     * Ends the run of edits made with [mergeKey] only, if it is the one going
+     * on (cm-pip-touch): a panel closing a moment after a gesture on another
+     * item has started its own run must not cut that run in two.
+     */
+    fun endMerge(mergeKey: String) {
+        if (this.mergeKey == mergeKey) this.mergeKey = null
+    }
+
+    /**
      * Takes back the run of edits made with [mergeKey] ("Cancel" in the
      * caption editor): the project before the run, now [current], or null when
      * the last step is not that run. Unlike [undo] it leaves nothing to redo.

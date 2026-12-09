@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.itsluminous.clearmovie.domain.model.ClipId
+import com.itsluminous.clearmovie.domain.model.MediaClip
 import com.itsluminous.clearmovie.domain.model.NormRect
 import com.itsluminous.clearmovie.domain.model.PipPlacement
 import com.itsluminous.clearmovie.domain.model.Preset
@@ -112,7 +113,8 @@ internal fun PipTouchLayer(
             override fun start(at: Offset) {
                 val target = hold.target ?: return
                 hold.applied = target.placement
-                hold.snaps = if (target.placement.inCorner) PipTouch.Snaps(corner = target.placement.corner) else PipTouch.Snaps()
+                // Where it already sits counts as no snap: only a line or corner it reaches is felt.
+                hold.snaps = PipTouch.transformed(target, 0.0, 0.0, 1.0, aspect, snapPx / w, snapPx / h).second
                 held = target.clipId
                 onPause()
                 onSelect(target.clipId)
@@ -128,12 +130,14 @@ internal fun PipTouchLayer(
                 val (next, snapped) = PipTouch.transformed(target, pan.x / w, pan.y / h, zoom.toDouble(), aspect, snapPx / w, snapPx / h)
                 snaps = snapped
                 // A light tick when the box settles on a middle line or into a corner, so the snap is felt as well as seen.
-                if (snapped != hold.snaps && snapped != PipTouch.Snaps()) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                if (PipTouch.reaches(hold.snaps, snapped)) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 hold.snaps = snapped
                 if (next == hold.applied) return true
                 hold.applied = next
-                // Refused (the item went away under the fingers): the gesture ends, rather than ask again on every move.
-                return callbacks.editMerged(pipMergeKey(target.clipId)) { setPip(target.clipId, next) }
+                if (callbacks.editMerged(pipMergeKey(target.clipId)) { setPip(target.clipId, next) }) return true
+                // Refused because the item went away under the fingers: the gesture ends, rather than ask again on every
+                // move. A change that only met where the video already is (no step made) carries on.
+                return (project?.clip(target.clipId) as? MediaClip)?.pip != null
             }
 
             override fun end() {
@@ -160,8 +164,11 @@ internal fun PipTouchLayer(
         }
         val room = targets.firstOrNull { it.clipId == held }?.room
         if (room != null && (snaps.centreX || snaps.centreY)) SnapGuides(room, snaps)
-        // A box at the screen's edge would start the system's Back swipe instead of a drag: kept out of it.
-        for (t in targets) GestureExclusion(t.rect, touchPx)
+        // The selected or held box, at the screen's edge, would start the system's Back swipe instead of a drag: it is
+        // kept out of it, while paused. Every other place keeps the Back swipe.
+        if (!playing || held != null) {
+            targets.firstOrNull { it.clipId == (held ?: selected) }?.let { GestureExclusion(it.rect, touchPx) }
+        }
     }
 }
 

@@ -3,8 +3,8 @@
   "display": "detail",
   "alt": {
     "en": "The box [[pip_title]], with a line saying the photo can also be dragged and pinched on the big picture, the corners [[pip_top_left]] (ringed) and [[pip_top_right]] (in use), and [[action_done]] at the top right.",
-    "hi": "डिब्बा [[pip_title]], जिसमें लिखा है कि फ़ोटो को बड़ी तस्वीर पर उँगली से खिसकाया और फैलाया भी जा सकता है, कोने [[pip_top_left]] (घेरा) और [[pip_top_right]] (अभी लगा है), और ऊपर दाईं तरफ़ [[action_done]]।",
-    "hi-Latn": "Dabba [[pip_title]], jisme likha hai ki photo ko badi tasveer par ungli se khiskaya aur phailaya bhi ja sakta hai, kone [[pip_top_left]] (ghera) aur [[pip_top_right]] (abhi laga hai), aur upar right side me [[action_done]]."
+    "hi": "डिब्बा [[pip_title]], जिसमें लिखा है कि फ़ोटो को बड़ी तस्वीर पर उँगली से खिसकाया और छोटा-बड़ा भी किया जा सकता है, कोने [[pip_top_left]] (घेरा) और [[pip_top_right]] (अभी लगा है), और ऊपर दाईं तरफ़ [[action_done]]।",
+    "hi-Latn": "Dabba [[pip_title]], jisme likha hai ki photo ko badi tasveer par ungli se khiskaya aur chhota-bada bhi kiya ja sakta hai, kone [[pip_top_left]] (ghera) aur [[pip_top_right]] (abhi laga hai), aur upar right side me [[action_done]]."
   },
   "marks": [
     {

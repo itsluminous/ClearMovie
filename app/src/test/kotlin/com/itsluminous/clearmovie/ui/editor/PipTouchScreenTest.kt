@@ -148,7 +148,7 @@ class PipTouchScreenTest {
         assertThat(h.placement()).isEqualTo(before)
         val c2 = h.boxCentre()
         compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
-            pinch(c2 - Offset(60f, 0f), c2 - Offset(10f, 0f), c2 + Offset(60f, 0f), c2 + Offset(10f, 0f), durationMillis = 400)
+            pinch(c2 - Offset(140f, 0f), c2 - Offset(10f, 0f), c2 + Offset(140f, 0f), c2 + Offset(10f, 0f), durationMillis = 400)
         }
         compose.waitForIdle()
         assertThat(h.placement().scale).isLessThan(before.scale)
@@ -336,6 +336,67 @@ class PipTouchScreenTest {
         h.actions.undo()
         compose.waitForIdle()
         assertThat(h.placement()).isEqualTo(before)
+    }
+
+    @Test
+    fun `a drag on another picture while the Position panel is open is still one undo step`() {
+        val other = ClipId("pip2")
+        val two =
+            project.addTimedClip(
+                Fixtures.photo("pip2", 3000, pip = PipPlacement(Corner.BOTTOM_LEFT, 0.3)).withStartMs(5_000),
+                ids = SequentialIds("m"),
+            )
+        val h = EditorHarness(two, Fixtures.preset)
+        compose.setContent { h.At(ScreenSize.COMPACT) }
+        h.playheadUs = 6_000_000
+        h.state!!.selected = pip
+        compose.waitForIdle()
+        tapBar(EditAction.POSITION)
+        assertThat(h.state!!.panel?.clipId).isEqualTo(pip)
+        val start = (h.project.clip(other) as MediaClip).pip
+        val from = centreOf(PipTouch.targetsAt(h.project, Fixtures.preset, 6_000).single { it.clipId == other }.rect)
+        val width =
+            compose
+                .onNodeWithTag(PIP_TOUCH_TAG)
+                .fetchSemanticsNode()
+                .size.width
+        drag(from, Offset(width * 0.3f, -width * 0.1f))
+        // The drag selected the other picture and closed the panel, as a tap on it would.
+        assertThat(h.state!!.selected).isEqualTo(other)
+        assertThat(h.state!!.panel).isNull()
+        assertThat((h.project.clip(other) as MediaClip).pip).isNotEqualTo(start)
+        h.actions.undo()
+        compose.waitForIdle()
+        assertThat((h.project.clip(other) as MediaClip).pip).isEqualTo(start)
+    }
+
+    @Test
+    fun `a two-finger tap on a picture only selects it, and a second finger that does not move starts no pinch`() {
+        val h = show()
+        val before = h.placement()
+        val c = h.boxCentre()
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
+            down(0, c - Offset(20f, 0f))
+            down(1, c + Offset(20f, 0f))
+            up(0)
+            up(1)
+        }
+        compose.waitForIdle()
+        assertThat(h.state!!.selected).isEqualTo(pip)
+        assertThat(h.placement()).isEqualTo(before)
+        assertThat(h.canUndo).isFalse()
+        // One finger holds still, a second comes down and lifts: still nothing moved.
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
+            down(0, c)
+            moveTo(0, c + Offset(1f, 0f))
+            down(1, c + Offset(60f, 0f))
+            moveTo(0, c + Offset(2f, 0f))
+            up(1)
+            up(0)
+        }
+        compose.waitForIdle()
+        assertThat(h.placement()).isEqualTo(before)
+        assertThat(h.canUndo).isFalse()
     }
 
     private fun tapBar(action: EditAction) {

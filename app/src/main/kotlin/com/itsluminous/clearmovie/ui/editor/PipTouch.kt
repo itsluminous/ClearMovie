@@ -81,6 +81,12 @@ internal object PipTouch {
         val corner: Corner? = null,
     )
 
+    /** Whether going from [old] to [new] reaches a middle line or a corner [old] was not on (the moment to tick). */
+    fun reaches(
+        old: Snaps,
+        new: Snaps,
+    ): Boolean = (new.centreX && !old.centreX) || (new.centreY && !old.centreY) || (new.corner != null && new.corner != old.corner)
+
     /**
      * Where [from] goes when a gesture has panned it by ([panX], [panY]) and
      * pinched it by [zoom]: its middle follows the fingers and its size is

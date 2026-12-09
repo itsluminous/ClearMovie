@@ -419,7 +419,8 @@ fun EditorScreen(
     val pipPanelFor = state.panel?.takeIf { it.panel == Panel.PIP_PLACE }?.clipId
     var pipVisit by rememberSaveable { mutableStateOf(pipPanelFor?.value) }
     LaunchedEffect(pipPanelFor) {
-        if (pipVisit != null && pipVisit != pipPanelFor?.value) actions.endMerge()
+        // Only that visit's run: a gesture on another item, which closed the panel, has a run of its own by now.
+        pipVisit?.takeIf { it != pipPanelFor?.value }?.let { actions.endMerge(pipMergeKey(ClipId(it))) }
         pipVisit = pipPanelFor?.value
     }
     val previewWithBox: @Composable (Modifier) -> Unit = { m ->

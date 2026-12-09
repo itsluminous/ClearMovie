@@ -149,4 +149,16 @@ class PipTouchTest {
         assertThat(rich.rotate(pip).withoutDrawing()).isNotEqualTo(rich.withoutDrawing())
         assertThat(rich.setPhotoDuration(pip, 4000).withoutDrawing()).isNotEqualTo(rich.withoutDrawing())
     }
+
+    @Test
+    fun `a tick is due only when a line or corner is reached`() {
+        val none = PipTouch.Snaps()
+        assertThat(PipTouch.reaches(none, PipTouch.Snaps(centreX = true))).isTrue()
+        assertThat(PipTouch.reaches(PipTouch.Snaps(centreX = true), PipTouch.Snaps(centreX = true))).isFalse()
+        assertThat(PipTouch.reaches(PipTouch.Snaps(centreX = true, centreY = true), PipTouch.Snaps(centreX = true))).isFalse()
+        assertThat(PipTouch.reaches(PipTouch.Snaps(centreX = true), none)).isFalse()
+        assertThat(PipTouch.reaches(none, PipTouch.Snaps(corner = Corner.TOP_LEFT))).isTrue()
+        assertThat(PipTouch.reaches(PipTouch.Snaps(corner = Corner.TOP_LEFT), PipTouch.Snaps(corner = Corner.TOP_LEFT))).isFalse()
+        assertThat(PipTouch.reaches(PipTouch.Snaps(corner = Corner.TOP_LEFT), PipTouch.Snaps(corner = Corner.TOP_RIGHT))).isTrue()
+    }
 }

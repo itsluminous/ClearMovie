@@ -200,6 +200,8 @@ class EditorHarness(
 
             override fun endMerge() = session.endMerge()
 
+            override fun endMerge(mergeKey: String) = session.endMerge(mergeKey)
+
             override fun revertMerge(mergeKey: String): Boolean {
                 val before = session.revertMerge(mergeKey) ?: return false
                 project = before

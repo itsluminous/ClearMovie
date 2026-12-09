@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import kotlin.math.abs
@@ -82,9 +84,13 @@ fun Modifier.placeGestures(callbacks: () -> PlaceGestureCallbacks): Modifier =
                     }
                     pan += event.calculatePan()
                     zoom *= event.calculateZoom()
+                    // An event that brings a finger down or lifts one leaves that finger out of the spread, which would
+                    // then read as a pinch: the fingers' spread is measured again from the next event.
+                    val fingersChanged = event.changes.any { it.changedToDownIgnoreConsumed() || it.changedToUpIgnoreConsumed() }
+                    if (fingersChanged) firstSpan = null
                     val span = event.calculateCentroidSize(useCurrent = true)
-                    if (firstSpan == null && event.changes.count { it.pressed } > 1) firstSpan = span
-                    if (!started && PlaceGestureMath.pastSlop(pan, firstSpan ?: span, span, slop)) {
+                    if (!fingersChanged && firstSpan == null && event.changes.count { it.pressed } > 1) firstSpan = span
+                    if (!started && !fingersChanged && PlaceGestureMath.pastSlop(pan, firstSpan ?: span, span, slop)) {
                         started = true
                         callbacks().start(at)
                     }

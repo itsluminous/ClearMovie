@@ -404,6 +404,8 @@ fun EditorRoute(
 
                 override fun endMerge() = viewModel.endMerge()
 
+                override fun endMerge(mergeKey: String) = viewModel.endMerge(mergeKey)
+
                 override fun revertMerge(mergeKey: String): Boolean = viewModel.revertMerge(mergeKey)
 
                 override fun undo() = viewModel.undo()
