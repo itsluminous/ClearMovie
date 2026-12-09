@@ -848,7 +848,7 @@ the screen; the playhead is saved by `EditorViewModel`.
   an older one is the landscape rectangle it was. `rectIn` stays the
   shape's box, and drag, pinch and the 48 dp hit test use it as before. The
   landscape rectangle keeps the old size rule exactly; every other shape's
-  box (9:16, square, or 16:9 for the cloud) has the landscape box's area at
+  box (9:16, square, or 5:4 for the cloud) has the landscape box's area at
   its own aspect, made smaller as a whole where the window is too small, so
   a circle stays round. `PipOutline` is the edge, in pixels of the box: the
   box's largest circle, or a cloud of eight equal round puffs all the way

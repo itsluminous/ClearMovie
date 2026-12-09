@@ -39,20 +39,18 @@ class PipShapeTest {
             for ((shape, orientation, aspect) in listOf(
                 Triple(PipShape.RECTANGLE, PipOrientation.PORTRAIT, 9.0 / 16.0),
                 Triple(PipShape.CIRCLE, PipOrientation.LANDSCAPE, 1.0),
-                Triple(PipShape.CLOUD, PipOrientation.PORTRAIT, 16.0 / 9.0),
+                Triple(PipShape.CLOUD, PipOrientation.PORTRAIT, 5.0 / 4.0),
             )) {
                 val (w, h) = px(PipPlacement(scale = 0.35, shape = shape, orientation = orientation).sizeIn(full, canvas), canvas)
                 assertWithMessage("$shape $orientation on $canvas").that(w / h).isWithin(1e-9).of(aspect)
                 assertWithMessage("$shape $orientation on $canvas").that(w * h).isWithin(1e-9).of(area)
             }
         }
-        // Portrait is the landscape box turned upright; a cloud's box is the landscape box itself.
+        // Portrait is the landscape box turned upright.
         val land = px(PipPlacement(scale = 0.35).sizeIn(full, landscapeCanvas), landscapeCanvas)
         val upright = px(PipPlacement(scale = 0.35, orientation = PipOrientation.PORTRAIT).sizeIn(full, landscapeCanvas), landscapeCanvas)
         assertThat(upright.first).isWithin(1e-9).of(land.second)
         assertThat(upright.second).isWithin(1e-9).of(land.first)
-        val cloud = PipPlacement(scale = 0.35, shape = PipShape.CLOUD).sizeIn(full, landscapeCanvas)
-        assertThat(cloud.first).isWithin(1e-12).of(PipPlacement(scale = 0.35).sizeIn(full, landscapeCanvas).first)
     }
 
     @Test
@@ -113,7 +111,7 @@ class PipShapeTest {
 
     @Test
     fun `the cloud fills its box, touching every side, with even puffs all the way round`() {
-        for ((w, h) in listOf(320.0 to 180.0, 1728.0 to 972.0, 96.0 to 54.0)) {
+        for ((w, h) in listOf(225.0 to 180.0, 1215.0 to 972.0, 67.5 to 54.0)) {
             val o = PipOutline.of(PipShape.CLOUD, w, h)!!
             val p = o.points(0.5)
             assertThat(p.minOf { it.first }).isWithin(w * 0.002).of(0.0)
@@ -152,7 +150,7 @@ class PipShapeTest {
 
     @Test
     fun `the cloud's outline is one unbroken, smooth line`() {
-        val o = PipOutline.of(PipShape.CLOUD, 320.0, 180.0)!!
+        val o = PipOutline.of(PipShape.CLOUD, 225.0, 180.0)!!
         var x = o.startX
         var y = o.startY
         var heading: Double? = null
@@ -192,7 +190,7 @@ class PipShapeTest {
         val valleys = o.pieces.filterIsInstance<PipOutline.Piece.Arc>().filter { it.sweepDeg < 0 }
         assertThat(valleys).hasSize(8)
         for ((x, y) in o.points(0.5)) {
-            val inX = minOf(x, 320 - x)
+            val inX = minOf(x, 225 - x)
             val inY = minOf(y, 180 - y)
             assertThat(minOf(inX, inY)).isLessThan(180 * 0.25)
         }

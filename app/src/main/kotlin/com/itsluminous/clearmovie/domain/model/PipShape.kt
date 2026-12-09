@@ -141,16 +141,16 @@ data class PipOutline(
         private const val PUFFS = 8
 
         /** A puff's radius, as a share of the box's short side. */
-        private const val PUFF = 0.30
+        private const val PUFF = 0.22
 
         /** The round valley between two puffs, as a share of the box's short side: it keeps the border smooth there. */
-        private const val VALLEY = 0.06
+        private const val VALLEY = 0.07
 
         /** Points along the ellipse the puffs' middles lie on, for spacing them evenly by length. */
         private const val ELLIPSE_STEPS = 720
 
         /**
-         * A soft cloud filling a [w] x [h] box (made for a wide box): [PUFFS] equal round puffs all the way round,
+         * A soft cloud filling a [w] x [h] box (made for a 5:4 box): [PUFFS] equal round puffs all the way round,
          * their middles evenly spaced along an ellipse inset from the box by a puff's radius, so the outermost puffs
          * touch each side, each joined to the next by a round valley. Even all round, so it reads as a calm cloud
          * rather than a cartoon.

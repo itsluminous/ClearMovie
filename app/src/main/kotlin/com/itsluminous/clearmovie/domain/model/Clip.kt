@@ -126,7 +126,7 @@ enum class Corner {
  * again. Its [shape] and [orientation] (cm-pip-shapes,
  * schema 14) cut the box: a landscape rectangle is the box as before, a
  * portrait one is the same box turned upright, a circle is cut from a
- * square box and a cloud from a wide one. Each shape's box has the area of
+ * square box and a cloud from a 5:4 one. Each shape's box has the area of
  * the landscape box at the same [scale], so a size reads the same in every
  * shape. The [orientation] is the rectangle's; a circle and a cloud keep
  * their own shape and leave it as it was, for when the rectangle is chosen
@@ -145,13 +145,13 @@ data class PipPlacement(
     /** In its [corner], not moved by hand. */
     val inCorner: Boolean get() = spot == null
 
-    /** Its box's width per unit of height, in pixels: 16:9, 9:16 upright, square for a circle, wide for a cloud. */
+    /** Its box's width per unit of height, in pixels: 16:9, 9:16 upright, square for a circle, 5:4 for a cloud. */
     val boxAspect: Double
         get() =
             when (shape) {
                 PipShape.RECTANGLE -> if (orientation == PipOrientation.PORTRAIT) 1 / WIDE else WIDE
                 PipShape.CIRCLE -> 1.0
-                PipShape.CLOUD -> WIDE
+                PipShape.CLOUD -> CLOUD_ASPECT
             }
 
     /**
@@ -190,6 +190,9 @@ data class PipPlacement(
 
         /** A landscape box's width per unit of height (16:9). */
         const val WIDE = 16.0 / 9.0
+
+        /** A cloud's box's width per unit of height (5:4): round enough that its puffs look even all the way round. */
+        const val CLOUD_ASPECT = 5.0 / 4.0
 
         /**
          * The width and height (canvas units) of a box [scale] of [room]'s width at [boxAspect] (pixels' width
