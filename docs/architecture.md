@@ -259,7 +259,9 @@ Android types, so all of it is tested on the JVM.
   frame's file at the frame's times as the frame repeats, keeping its volume,
   fades, Mute row and Lower for talk (`withFrameSoundFolded`); any other such
   row stays, with the frame row muted, so the video sounds as it did, and a
-  preset frame whose music row was deleted is muted too). Golden files under `app/src/test/resources/fixtures/project/` must
+  preset frame whose music row was deleted is muted too); schema 16 lets a
+  start animation repeat (`Anim.repeat`, cm-more-animations), and its step
+  rewrites nothing, so an older animation plays once). Golden files under `app/src/test/resources/fixtures/project/` must
   round-trip byte for byte.
 
 ## Rendering
@@ -278,8 +280,14 @@ Rendering has two layers, both under `render`:
   mask; both lanes move). `MotionMath` holds the curves (crossfade, fade
   through black or white, wipes, slides, circle, zoom; fade, slide and zoom
   in and out, gentle zoom (Ken Burns) on photos, pop, bounce and pulse on
-  text) and is the one source the export shader, the preview and the
-  picker's moving tiles draw. Photos and videos go into the frame's window while the preset
+  text; Swivel, hinged on its left edge, and Flip in, turned in
+  perspective by one 3 x 3 matrix (`turnMatrix`), and the TV news ones,
+  Fast slide, Punch in, Reveal and Flash, on every item that takes
+  animations) and is the one source the export shader, the preview and the
+  picker's moving tiles draw. A start animation with Repeat plays in, waits,
+  plays back out, waits and plays in again over its item
+  (`repeatProgress`): every wait is the chosen length, and the last wait in
+  takes what is left, before any end animation or transition out. Photos and videos go into the frame's window while the preset
   frame row is on; picture in picture goes in its corner of the window, or
   at its own place once dragged (`PipPlacement.rectIn`, below), a
   16:9 box it fills or fits by its own fit, as MAIN's items do, with the

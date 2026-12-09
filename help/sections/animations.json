@@ -11,9 +11,9 @@
     "hi-Latn": "Photo dheere se aa sakti hai, dheere se ja sakti hai, ya dikhte time dheere-dheere paas aa sakti hai, taaki woh ruki hui na lage."
   },
   "keywords": {
-    "en": "animation zoom fade gentle zoom slide move photo ken burns",
-    "hi": "एनिमेशन ज़ूम धीरे पास दूर सरक फ़ोटो",
-    "hi-Latn": "animation zoom fade halka zoom slide photo"
+    "en": "animation zoom fade gentle zoom slide move photo ken burns swivel news fast slide punch reveal flip flash repeat again",
+    "hi": "एनिमेशन ज़ूम धीरे पास दूर सरक फ़ोटो घूम समाचार न्यूज़ पलट चमक बार-बार",
+    "hi-Latn": "animation zoom fade halka zoom slide photo swivel ghoom news palat flash repeat baar-baar"
   },
   "blocks": [
     {
@@ -87,6 +87,22 @@
           }
         }
       ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[animation_tab_start]] also has [[anim_swivel]], which swings the photo in like a door on its left edge, and, under [[animation_group_news]], [[anim_fast_slide]], [[anim_punch_in]], [[anim_reveal]], [[anim_flip_in]] and [[anim_flash]]. Slide the box up to see them.",
+        "hi": "[[animation_tab_start]] में [[anim_swivel]] भी है, जिससे फ़ोटो अपने बाएँ किनारे पर दरवाज़े की तरह घूम कर आती है, और [[animation_group_news]] के नीचे [[anim_fast_slide]], [[anim_punch_in]], [[anim_reveal]], [[anim_flip_in]] और [[anim_flash]]। इन्हें देखने के लिए डिब्बे को ऊपर खिसकाइए।",
+        "hi-Latn": "[[animation_tab_start]] me [[anim_swivel]] bhi hai, jisse photo apne left kinaare par darwaze ki tarah ghoom kar aati hai, aur [[animation_group_news]] ke neeche [[anim_fast_slide]], [[anim_punch_in]], [[anim_reveal]], [[anim_flip_in]] aur [[anim_flash]]. Inhe dekhne ke liye dabbe ko upar khiskaiye."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "To play the way in again and again, choose one in [[animation_tab_start]], then tap [[animation_repeat]] at the top of the box. The photo comes in, waits, goes back the same way, waits, and comes in again. [[animation_repeat_wait]] sets how long it waits: 3 seconds to start with, from 1 to 5. After the last time it comes in, it stays in place until its [[animation_tab_end]] animation or the next item. A photo too short to come in again comes in once, and the box says how long it needs to be.",
+        "hi": "आने का ढंग बार-बार चलाने के लिए, [[animation_tab_start]] में कोई एक चुनिए, फिर डिब्बे में ऊपर [[animation_repeat]] दबाइए। फ़ोटो आती है, रुकती है, उसी तरह वापस जाती है, रुकती है, और फिर आती है। [[animation_repeat_wait]] में चुनिए कि यह हर बार कितना रुके: शुरू में 3 सेकंड, 1 से 5 तक। आख़िरी बार आने के बाद यह अपनी जगह पर रहती है, जब तक उसका [[animation_tab_end]] वाला एनिमेशन या अगला आइटम न आए। जो फ़ोटो दोबारा आने के लिए बहुत छोटी हो, वह एक बार आती है, और डिब्बा बताता है कि उसे कितनी देर की होनी चाहिए।",
+        "hi-Latn": "Aane ka tareeka baar-baar chalane ke liye, [[animation_tab_start]] me koi ek chuniye, phir dabbe me upar [[animation_repeat]] dabaiye. Photo aati hai, rukti hai, usi tarah wapas jaati hai, rukti hai, aur phir aati hai. [[animation_repeat_wait]] me chuniye ki yeh har baar kitna ruke: shuru me 3 second, 1 se 5 tak. Aakhri baar aane ke baad yeh apni jagah par rehti hai, jab tak uska [[animation_tab_end]] wala animation ya agla item na aaye. Jo photo dobara aane ke liye bahut chhoti ho, woh ek baar aati hai, aur dabba batata hai ki use kitni der ki honi chahiye."
+      }
     },
     {
       "type": "note",

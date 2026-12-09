@@ -11,9 +11,9 @@
     "hi-Latn": "Chuniye ki shabd tasveer par kaise aayein aur kaise jaayein: dheere se, uchhal kar, ya kisi taraf se sarak kar."
   },
   "keywords": {
-    "en": "caption animation fade pop bounce slide zoom pulse words come in",
-    "hi": "कैप्शन एनिमेशन धीरे उछल कूद सरक धड़कन",
-    "hi-Latn": "caption animation fade pop bounce slide zoom pulse"
+    "en": "caption animation fade pop bounce slide zoom pulse words come in swivel news flash repeat",
+    "hi": "कैप्शन एनिमेशन धीरे उछल कूद सरक धड़कन घूम समाचार चमक बार-बार",
+    "hi-Latn": "caption animation fade pop bounce slide zoom pulse swivel news flash repeat baar-baar"
   },
   "blocks": [
     {
@@ -100,6 +100,14 @@
         "en": "There are more moving pictures below the first ones: slide the box up to see them, such as [[anim_pop]], [[anim_bounce]] and [[anim_slide_in]] from a side. [[animation_tab_during]] has [[anim_pulse]], which makes the words beat gently all the time they show.",
         "hi": "पहली तस्वीरों के नीचे और चलती तस्वीरें हैं: उन्हें देखने के लिए डिब्बे को ऊपर खिसकाइए, जैसे [[anim_pop]], [[anim_bounce]] और किसी तरफ़ से [[anim_slide_in]]। [[animation_tab_during]] में [[anim_pulse]] है, जिससे शब्द दिखते पूरे समय धीरे-धीरे धड़कते हैं।",
         "hi-Latn": "Pehli tasveeron ke neeche aur chalti tasveerein hain: unhe dekhne ke liye dabbe ko upar khiskaiye, jaise [[anim_pop]], [[anim_bounce]] aur kisi taraf se [[anim_slide_in]]. [[animation_tab_during]] me [[anim_pulse]] hai, jisse shabd dikhte poore time dheere-dheere dhadakte hain."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "For words like on the TV news, [[animation_tab_start]] has [[anim_swivel]] and, under [[animation_group_news]], [[anim_fast_slide]], [[anim_punch_in]], [[anim_reveal]], [[anim_flip_in]] and [[anim_flash]]. Turn on [[animation_repeat]] at the top of the box to have the words come in, wait, go back and come in again. [[animation_repeat_wait]] sets how long they wait, 3 seconds to start with, and after the last time they stay in place. Words that show too briefly to come in again come in once.",
+        "hi": "टीवी समाचार जैसे शब्दों के लिए, [[animation_tab_start]] में [[anim_swivel]] है, और [[animation_group_news]] के नीचे [[anim_fast_slide]], [[anim_punch_in]], [[anim_reveal]], [[anim_flip_in]] और [[anim_flash]]। डिब्बे में ऊपर [[animation_repeat]] चालू कीजिए, तो शब्द आएँगे, रुकेंगे, वापस जाएँगे और फिर आएँगे। [[animation_repeat_wait]] में चुनिए कि वे कितना रुकें, शुरू में 3 सेकंड, और आख़िरी बार के बाद वे अपनी जगह पर रहते हैं। जो शब्द दोबारा आने के लिए बहुत कम देर दिखें, वे एक बार आते हैं।",
+        "hi-Latn": "TV news jaise shabdon ke liye, [[animation_tab_start]] me [[anim_swivel]] hai, aur [[animation_group_news]] ke neeche [[anim_fast_slide]], [[anim_punch_in]], [[anim_reveal]], [[anim_flip_in]] aur [[anim_flash]]. Dabbe me upar [[animation_repeat]] chalu kijiye, toh shabd aayenge, rukenge, wapas jaayenge aur phir aayenge. [[animation_repeat_wait]] me chuniye ki woh kitna rukein, shuru me 3 second, aur aakhri baar ke baad woh apni jagah par rehte hain. Jo shabd dobara aane ke liye bahut kam der dikhein, woh ek baar aate hain."
       }
     },
     {

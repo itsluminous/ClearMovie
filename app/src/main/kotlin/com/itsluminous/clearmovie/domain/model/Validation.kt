@@ -408,6 +408,10 @@ private fun checkAnimations(
         if (slot !in anim.kind.slots) fail(Violation.Rule.ANIMATION, "$id: ${anim.kind} is not a $slot animation")
         if (!anim.kind.allowedOn(clip)) fail(Violation.Rule.ANIMATION, "$id: ${anim.kind} is for another kind of item")
         if (slot != AnimSlot.DURING && anim.durationMs !in Anim.MIN_MS..Anim.MAX_MS) fail(Violation.Rule.ANIMATION, "$id: $slot length")
+        anim.repeat?.let { r ->
+            if (slot != AnimSlot.START) fail(Violation.Rule.ANIMATION, "$id: only a start animation repeats")
+            if (r.holdMs !in AnimRepeat.MIN_HOLD_MS..AnimRepeat.MAX_HOLD_MS) fail(Violation.Rule.ANIMATION, "$id: repeat wait")
+        }
     }
     val ends = (a.start?.durationMs ?: 0) + (a.end?.durationMs ?: 0)
     if (ends > clip.durationMs) fail(Violation.Rule.ANIMATION, "$id: start and end animations are longer than the item")

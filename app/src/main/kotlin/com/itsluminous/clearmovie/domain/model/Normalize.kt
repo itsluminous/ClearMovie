@@ -286,7 +286,19 @@ internal fun Clip.withFittedAnimations(): Clip {
             length == anim.durationMs -> anim
             else -> anim.copy(durationMs = length)
         }
-    val fitted = a.copy(start = fit(a.start, s), end = fit(a.end, e))
+    // Only a start animation repeats, and its wait stays in range (cm-more-animations): a damaged file is repaired, not refused.
+    val start =
+        fit(a.start, s)?.let { anim ->
+            val r = anim.repeat ?: return@let anim
+            val hold = r.holdMs.coerceIn(AnimRepeat.MIN_HOLD_MS, AnimRepeat.MAX_HOLD_MS)
+            if (hold == r.holdMs) anim else anim.copy(repeat = AnimRepeat(hold))
+        }
+    val fitted =
+        a.copy(
+            start = start,
+            end = fit(a.end, e)?.let { if (it.repeat == null) it else it.copy(repeat = null) },
+            during = a.during?.let { if (it.repeat == null) it else it.copy(repeat = null) },
+        )
     return if (fitted == a) this else withAnimations(fitted)
 }
 

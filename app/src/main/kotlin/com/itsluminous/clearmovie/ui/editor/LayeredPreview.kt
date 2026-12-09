@@ -37,6 +37,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
@@ -329,9 +330,12 @@ private fun PlacedPicture(
     val shown = if (fit == null || videoAspect == null) winW to winH else shownFit(videoAspect, rotation, winW, winH, fit)
     val moved = view?.let { viewShift(it, shown.first, shown.second, winW, winH) }
     var surfaceView by remember { mutableStateOf<TextureView?>(null) }
+    // What is drawn now: a video an animation hides (a Repeat waiting out, edge-on, faded out) is drawn at
+    // rest and faintly instead, as a hidden one is (HIDDEN_ALPHA), so its surface keeps taking frames.
+    val frameNow: (Long) -> MotionFrame = { t -> shownFrame(picture.motionAt(t), rect, isVideo) }
     Box(
         Modifier.fillMaxSize().drawWithContent {
-            val mask = picture.motionAt(now()).mask
+            val mask = frameNow(now()).mask
             if (mask ==
                 Mask.None
             ) {
@@ -348,20 +352,25 @@ private fun PlacedPicture(
                 .clipToBounds(),
         ) {
             Box(
-                Modifier.fillMaxSize().graphicsLayer {
-                    val t = now()
-                    val f = picture.motionAt(t)
-                    scaleX = f.scale
-                    scaleY = f.scale
-                    translationX = (w * f.dx).toPx()
-                    translationY = (h * f.dy).toPx()
-                    // Hidden, the layer is still drawn, faintly (see HIDDEN_ALPHA), so its surface keeps taking frames.
-                    alpha = if (picture.showsAt(t)) f.alpha else HIDDEN_ALPHA
-                    // Cut to its window before it moves, as the export cuts the picture before its motion: a picture
-                    // bigger than its window (zoomed, cm-place-others, or cropped to fill) never slides or shrinks its
-                    // hidden part into view.
-                    clip = true
-                },
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val t = now()
+                        val f = frameNow(t)
+                        scaleX = f.scale
+                        scaleY = f.scale
+                        translationX = (w * f.dx).toPx()
+                        translationY = (h * f.dy).toPx()
+                        // Hidden, the layer is still drawn, faintly (see HIDDEN_ALPHA), so its surface keeps taking frames.
+                        alpha = if (picture.showsAt(t)) f.alpha else HIDDEN_ALPHA
+                        // Cut to its window before it moves, as the export cuts the picture before its motion: a picture
+                        // bigger than its window (zoomed, cm-place-others, or cropped to fill) never slides or shrinks its
+                        // hidden part into view. A turned one is cut in its own space before it turns, below, as the
+                        // export cuts it before its turn.
+                        clip = !f.isTurned
+                    }
+                    // Turned in perspective and cut by a reveal inside the scale and move, as in the export.
+                    .drawWithContent { drawTurned(frameNow(now()), cutToBox = true) { this@drawWithContent.drawContent() } },
             ) {
                 if (fit == Fit.FIT_BLUR) {
                     val video = picture.content as? MainContent.Video
@@ -392,7 +401,8 @@ private fun PlacedPicture(
                 if (still != null) Still(still.source, fit ?: Fit.FILL_CROP, rotation, stills, resolver, rect, view)
                 Box(
                     Modifier.fillMaxSize().drawBehind {
-                        val f = picture.motionAt(now())
+                        val f = frameNow(now())
+                        if (f.flash > 0f) drawRect(Color.White, alpha = f.flash)
                         if (f.tintAmount > 0f) drawRect(f.tint.toColor(), alpha = f.tintAmount)
                     },
                 )
@@ -400,6 +410,17 @@ private fun PlacedPicture(
         }
     }
 }
+
+/**
+ * [f] as the preview draws it for a picture in [rect]: unchanged, except that a video [f] hides
+ * entirely ([MotionFrame.hidesPicture]) is drawn at rest at [HIDDEN_ALPHA], since a TextureView that is
+ * not drawn stops taking frames and stalls its player (cm-more-animations: a Repeat waits out for seconds).
+ */
+internal fun shownFrame(
+    f: MotionFrame,
+    rect: NormRect,
+    isVideo: Boolean,
+): MotionFrame = if (isVideo && f.hidesPicture(rect)) MotionFrame(alpha = HIDDEN_ALPHA, clipRect = f.clipRect) else f
 
 /** [mask] as a path over a canvas [width] x [height] pixels. */
 internal fun maskPath(
@@ -964,6 +985,14 @@ private fun CaptionLayer(
                     translationX = (w * f.dx).toPx()
                     translationY = (h * f.dy).toPx()
                     alpha = f.alpha
+                    // Its own layer while it flashes, so the flash whitens only the caption's letters and band.
+                    compositingStrategy = if (f.flash > 0f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+                }.drawWithContent {
+                    val f = c.motion?.let { MotionMath.frameAt(it, c.clipUsAt(now()), aspect) } ?: MotionFrame.STILL
+                    drawTurned(f) {
+                        this@drawWithContent.drawContent()
+                        if (f.flash > 0f) drawRect(Color.White, alpha = f.flash, blendMode = BlendMode.SrcAtop)
+                    }
                 }.testTag(PREVIEW_CAPTION_TAG),
         ) {
             // The export's own image of the caption (see CaptionImages), drawn for its box.
@@ -1007,4 +1036,4 @@ private const val PICTURE_PROBES = 3
  * takes in new pictures only when it is drawn, and one that is never drawn fills up and stalls
  * the player feeding it (the keyed frame then never shows again).
  */
-private const val HIDDEN_ALPHA = 0.004f
+internal const val HIDDEN_ALPHA = 0.004f

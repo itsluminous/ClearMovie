@@ -1038,7 +1038,7 @@ fun Project.applyTransitionToAll(transition: Transition?): Project {
 /**
  * Sets or clears ([anim] null) one of a clip's animations. Sounds have none;
  * Ken Burns is for photos, Pop, Bounce and Pulse for captions and cards, and
- * each kind goes only in its own slot.
+ * each kind goes only in its own slot. Only a START animation may repeat.
  */
 fun Project.setAnimation(
     clipId: ClipId,
@@ -1051,6 +1051,10 @@ fun Project.setAnimation(
             require(slot in anim.kind.slots) { "That animation goes in another slot" }
             require(anim.kind.allowedOn(clip)) { "That animation is for another kind of item" }
             require(anim.durationMs in Anim.MIN_MS..Anim.MAX_MS) { "Length out of range" }
+            anim.repeat?.let { r ->
+                require(slot == AnimSlot.START) { "Only a start animation repeats" }
+                require(r.holdMs in AnimRepeat.MIN_HOLD_MS..AnimRepeat.MAX_HOLD_MS) { "Wait out of range" }
+            }
         }
         clip.withAnimations(clip.animations.with(slot, anim))
     }

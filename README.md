@@ -197,7 +197,13 @@ What ClearMovie on `main` does:
   them and their box bigger or smaller together. Hindi (Devanagari) and English fonts are
   included.
 - **Transitions and animations** - crossfades, fades, wipes, slides and zooms between
-  items, and gentle zooms or fade-ins on single items, each with a live preview.
+  items, and gentle zooms or fade-ins on single items, each with a live preview. An item
+  can also swivel in, swinging like a door on its left edge, or come in like the TV news:
+  Fast slide, Punch in, Reveal, Flip in and Flash. Turn on Repeat above the start
+  animations and it comes in, waits 3 seconds (or 1 to 5, as you choose), goes back the
+  same way, waits, and comes in again while the item shows. It is back in place before
+  the item's end animation or the change to the next item. An item too short for that
+  comes in once, and the panel says how long it needs to be.
 - **Background music and ducking** - the frame's own music plays under the whole video,
   in step with the frame through trim, split, speed and Loop. Show frame hides only the
   frame's picture, and its music plays on. Sound is lowered automatically, one layer under
@@ -314,6 +320,7 @@ What has shipped, and what is still to come:
 - [x] Tap an item on the timeline to go to that moment
 - [x] An arrow on the times shows which side the playhead is on when it is scrolled off the screen, and a tap on it scrolls back to the playhead
 - [x] Transitions between items and animations on items
+- [x] Swivel and TV news animations, and Repeat for a start animation
 - [x] Trim, split (videos, music, sounds, voice items and frames), join, speed (0.25x-4x), loop
 - [x] Rotate on every photo, video and frame, picture in picture too
 - [x] A frame has a video's controls: trim, split, rotate, volume, speed, loop, replace, duplicate, earlier, later and delete, with its own sound in the frame item

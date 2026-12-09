@@ -153,7 +153,7 @@ object Fixtures {
     /**
      * A project that uses every clip kind, media reference, anchor and
      * optional field at least once: the source of the golden fixture
-     * `fixtures/project/rich-v15.json`. With [legacy] its ids are the ones
+     * `fixtures/project/rich-v16.json`. With [legacy] its ids are the ones
      * the golden files of schemas 1 to 9 have ([legacyIds]); [ids] gives
      * others (the schema 10 file's, [v10Ids]). With [frameControls] (only
      * schemas 11 and later have them, cm-frame-item-controls) the user's frame
@@ -165,8 +165,10 @@ object Fixtures {
      * picture on the left. With [pipShape] (only schemas 14 and later have
      * it, cm-pip-shapes) it is a cloud, its rectangle's way kept as portrait,
      * waiting for when it is a small picture again. With [placed] (only
-     * schema 15 has it, cm-place-others) a video on MAIN is zoomed and moved
+     * schemas 15 and later have it, cm-place-others) a video on MAIN is zoomed and moved
      * in its picture area, and the user's frame is made smaller and moved.
+     * With [repeat] (only schema 16 has it, cm-more-animations) the card
+     * swivels in again and again.
      */
     fun richProject(
         legacy: Boolean = false,
@@ -176,6 +178,7 @@ object Fixtures {
         pipSideBySide: Boolean = !legacy,
         pipShape: Boolean = !legacy,
         placed: Boolean = !legacy,
+        repeat: Boolean = !legacy,
     ): Project {
         val pipRow = TrackId("pip")
         val overlayRow = TrackId("overlay")
@@ -271,6 +274,8 @@ object Fixtures {
                         .setView(ClipId("video1"), PictureView(1.5, Spot(0.25, 1.0)))
                         .setFramePlace(ClipId("sparkle"), FramePlace(0.6, Spot(1.0, 0.0)))
                 }
+            }.let { p ->
+                if (repeat) p.setAnimation(ClipId("card1"), AnimSlot.START, Anim(AnimKind.SWIVEL, 600, repeat = AnimRepeat(2000))) else p
             }.assertValid()
     }
 

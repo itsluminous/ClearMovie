@@ -13,8 +13,10 @@ import com.itsluminous.clearmovie.render.plan.PictureMotion
 /**
  * Transitions and animations in the export (ARCHITECTURE section 7.1,
  * cm-effects): draws a placed, canvas-sized picture as [MotionMath] says for
- * the frame's moment, scaled about its motion rect's centre and moved, tinted
- * (fade through black or white), faded, and cut to a wipe edge or a circle.
+ * the frame's moment: kept from its left edge as far as a reveal has come,
+ * turned in perspective (Swivel, Flip in), scaled about its motion rect's
+ * centre and moved, flashed white, tinted (fade through black or white),
+ * faded, and cut to a wipe edge or a circle.
  * It runs after [PlacementEffect], so its input is already on the canvas.
  *
  * The shader takes only numbers worked out here from the plan (each one
@@ -58,19 +60,24 @@ class MotionEffect(
         override fun setUniforms(presentationTimeUs: Long) {
             val f = frameAt(presentationTimeUs)
             val r = motion.rect
+            // Edge-on, the turn cannot be undone: nothing is drawn.
+            val turn = turnBack(f)
             program.setFloatsUniform(
                 "uRect",
                 floatArrayOf(r.x.unit(0f), r.y.unit(0f), r.w.unit(1f).coerceAtLeast(MIN_SCALE), r.h.unit(1f).coerceAtLeast(MIN_SCALE)),
             )
             program.setFloatUniform("uScale", f.scale.safe(1f).coerceIn(MIN_SCALE, MAX_SCALE))
             program.setFloatsUniform("uOffset", floatArrayOf(f.dx.safe(0f).coerceIn(-2f, 2f), f.dy.safe(0f).coerceIn(-2f, 2f)))
-            program.setFloatUniform("uAlpha", f.alpha.safe(1f).coerceIn(0f, 1f))
+            program.setFloatUniform("uAlpha", if (turn == null) 0f else f.alpha.safe(1f).coerceIn(0f, 1f))
             val tint = f.tint.argb
             program.setFloatsUniform(
                 "uTint",
                 floatArrayOf(((tint shr 16) and 0xFF) / 255f, ((tint shr 8) and 0xFF) / 255f, (tint and 0xFF) / 255f),
             )
             program.setFloatUniform("uTintAmount", f.tintAmount.safe(0f).coerceIn(0f, 1f))
+            program.setFloatUniform("uFlash", f.flash.safe(0f).coerceIn(0f, 1f))
+            program.setFloatUniform("uReveal", f.reveal.safe(1f).coerceIn(0f, 1f))
+            program.setFloatsUniform("uTurn", turn ?: IDENTITY_MAT3)
             program.setFloatUniform("uClip", if (f.clipRect != null) 1f else 0f)
             program.setFloatUniform("uAspect", canvasWidth.toFloat() / canvasHeight)
             program.setFloatsUniform("uPixel", floatArrayOf(1f / canvasWidth, 1f / canvasHeight))
@@ -104,7 +111,19 @@ class MotionEffect(
         }
     }
 
+    /**
+     * The turn undone ([MotionMath.turnBackOnCanvas]) as GL wants a mat3, column
+     * by column, every entry finite: the identity unless the picture is turned,
+     * and null when it cannot be undone (edge-on), where nothing is drawn.
+     */
+    internal fun turnBack(f: MotionFrame): FloatArray? {
+        val m = MotionMath.turnBackOnCanvas(f, motion.rect, canvasWidth.toDouble() / canvasHeight) ?: return null
+        if (m.any { !it.isFinite() }) return null
+        return FloatArray(9) { i -> m[(i % 3) * 3 + i / 3].toFloat() }
+    }
+
     private companion object {
+        val IDENTITY_MAT3 = floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f)
         const val MIN_SCALE = 0.01f
         const val MAX_SCALE = 10f
 
@@ -127,6 +146,9 @@ uniform vec2 uOffset;
 uniform float uAlpha;
 uniform vec3 uTint;
 uniform float uTintAmount;
+uniform float uFlash;
+uniform float uReveal;
+uniform mat3 uTurn;
 uniform float uClip;
 uniform float uMaskType;
 uniform vec4 uMask;
@@ -139,11 +161,22 @@ void main() {
   vec2 c = uRect.xy + 0.5 * uRect.zw;
   vec2 q = c + (p - c - uOffset) / uScale;
   float keep = 1.0;
+  // A turn in perspective, undone: the identity for a flat picture, so q is unchanged.
+  vec3 h = uTurn * vec3(q, 1.0);
+  if (h.z <= 0.0001) {
+    keep = 0.0;
+  }
+  q = h.xy / max(h.z, 0.0001);
   if (uClip > 0.5 && (p.x < uRect.x || p.y < uRect.y || p.x >= uRect.x + uRect.z || p.y >= uRect.y + uRect.w)) {
     keep = 0.0;
   }
   if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) {
     keep = 0.0;
+  }
+  // A reveal keeps the picture from its own left edge as far as it has come.
+  if (uReveal < 1.0) {
+    float edge = uRect.x + uRect.z * uReveal;
+    keep = keep * (1.0 - smoothstep(edge - uPixel.x, edge, q.x));
   }
   vec4 col = texture2D(uTexSampler, vec2(clamp(q.x, 0.0, 1.0), 1.0 - clamp(q.y, 0.0, 1.0)));
   if (uMaskType > 0.5 && uMaskType < 1.5) {
@@ -168,6 +201,7 @@ void main() {
       keep = keep * (1.0 - inside);
     }
   }
+  col.rgb = mix(col.rgb, vec3(1.0), uFlash);
   col.rgb = mix(col.rgb, uTint, uTintAmount);
   gl_FragColor = vec4(col.rgb, col.a * uAlpha * keep);
 }

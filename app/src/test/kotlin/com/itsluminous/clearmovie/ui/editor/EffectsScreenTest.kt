@@ -10,7 +10,10 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -21,6 +24,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -28,7 +32,9 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpRect
 import com.google.common.truth.Truth.assertThat
+import com.itsluminous.clearmovie.domain.model.Anim
 import com.itsluminous.clearmovie.domain.model.AnimKind
+import com.itsluminous.clearmovie.domain.model.AnimRepeat
 import com.itsluminous.clearmovie.domain.model.AnimSlot
 import com.itsluminous.clearmovie.domain.model.ArgbColor
 import com.itsluminous.clearmovie.domain.model.CardClip
@@ -319,6 +325,66 @@ class EffectsScreenTest {
                 .requireClip(ClipId("p3"))
                 .animations.during,
         ).isNotNull()
+    }
+
+    @Test
+    fun `Repeat is greyed until a start animation is chosen, keeps its wait through a change of kind, and goes with None`() {
+        val h = show()
+        h.select("p3")
+        tapBar(EditAction.ANIMATION)
+        panel(animationTabTag(AnimSlot.START)).performClick()
+        panel(ANIMATION_REPEAT_TAG).assertIsNotEnabled().assertIsOff()
+        val context =
+            androidx.test.core.app.ApplicationProvider
+                .getApplicationContext<android.content.Context>()
+        compose.onNodeWithText(context.getString(com.itsluminous.clearmovie.R.string.animation_repeat_choose_first)).assertExists()
+        // The news ones and Swivel are offered on a photo.
+        for (k in listOf(AnimKind.SWIVEL, AnimKind.FAST_SLIDE, AnimKind.PUNCH_IN, AnimKind.REVEAL, AnimKind.FLIP_IN, AnimKind.FLASH)) {
+            panel(animationTileTag(AnimSlot.START, k)).assertIsDisplayed()
+        }
+        panel(animationTileTag(AnimSlot.START, AnimKind.SWIVEL)).performClick()
+        panel(ANIMATION_REPEAT_TAG).assertIsEnabled().assertIsOff().performClick()
+        compose.waitForIdle()
+
+        fun start() =
+            h.project
+                .requireClip(ClipId("p3"))
+                .animations.start
+        assertThat(start()).isEqualTo(Anim(AnimKind.SWIVEL, Anim.DEFAULT_MS, repeat = AnimRepeat(3000)))
+        panel(ANIMATION_REPEAT_TAG).assertIsOn()
+        // The wait in whole seconds, 1 to 5.
+        panel(ANIMATION_WAIT_TAG).performSemanticsAction(SemanticsActions.SetProgress) { it(5000f) }
+        compose.waitForIdle()
+        assertThat(start()!!.repeat).isEqualTo(AnimRepeat(5000))
+        panel(ANIMATION_WAIT_TAG).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "5 s"))
+        // A 3 s photo is too short for a round with 5 s waits: it says how long it needs (3 x 5.5 s).
+        panel(ANIMATION_REPEAT_SHORT_TAG).assertIsDisplayed()
+        compose.onNodeWithText("16.5 s", substring = true).assertExists()
+        // With 1 s waits it needs 4.5 s, still more than this 3 s photo has.
+        panel(ANIMATION_WAIT_TAG).performSemanticsAction(SemanticsActions.SetProgress) { it(1000f) }
+        compose.waitForIdle()
+        compose.onNodeWithText("It must be 4.5 s long", substring = true).assertExists()
+        // Another kind keeps Repeat and its wait.
+        panel(animationTileTag(AnimSlot.START, AnimKind.FLASH)).performClick()
+        assertThat(start()).isEqualTo(Anim(AnimKind.FLASH, Anim.DEFAULT_MS, repeat = AnimRepeat(1000)))
+        // Off, then on again: the wait chosen in this visit comes back.
+        panel(ANIMATION_REPEAT_TAG).performClick()
+        compose.waitForIdle()
+        assertThat(start()!!.repeat).isNull()
+        panel(ANIMATION_REPEAT_TAG).performClick()
+        compose.waitForIdle()
+        assertThat(start()!!.repeat).isEqualTo(AnimRepeat(1000))
+        // Each was one undo step.
+        h.actions.undo()
+        compose.waitForIdle()
+        assertThat(start()!!.repeat).isNull()
+        // None takes the animation and its Repeat away, and greys Repeat again.
+        panel(animationTileTag(AnimSlot.START, null)).performClick()
+        assertThat(start()).isNull()
+        panel(ANIMATION_REPEAT_TAG).assertIsNotEnabled()
+        // End and All through have no Repeat.
+        panel(animationTabTag(AnimSlot.END)).performClick()
+        compose.onNodeWithTag(ANIMATION_REPEAT_TAG).assertDoesNotExist()
     }
 
     @Test

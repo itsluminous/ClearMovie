@@ -378,6 +378,9 @@ class CaptionsLooksShots {
                 state("captions-animation", "The caption's Animation: Start") {
                     bar(EditAction.ANIMATION)
                     waitFor(hasTestTag(animationTabTag(AnimSlot.START)))
+                    // Repeat sits above the tiles (cm-more-animations): the first row of tiles, names and all, in sight.
+                    compose.onNodeWithTag(animationTileTag(AnimSlot.START, AnimKind.FADE_IN)).performScrollTo()
+                    compose.waitForIdle()
                 }
                 closePanel()
             }

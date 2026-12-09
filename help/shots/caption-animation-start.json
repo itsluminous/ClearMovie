@@ -2,9 +2,9 @@
   "source": "captions-animation",
   "display": "detail",
   "alt": {
-    "en": "The box [[animation_title]] on [[animation_tab_start]], with small moving pictures: [[effect_none]], [[anim_fade_in]] (ringed) and [[anim_zoom_in]], and more below them.",
-    "hi": "डिब्बा [[animation_title]], [[animation_tab_start]] पर, छोटी चलती तस्वीरों के साथ: [[effect_none]], [[anim_fade_in]] (घेरा) और [[anim_zoom_in]], और उनके नीचे और भी।",
-    "hi-Latn": "Dabba [[animation_title]], [[animation_tab_start]] par, chhoti chalti tasveeron ke saath: [[effect_none]], [[anim_fade_in]] (ghera) aur [[anim_zoom_in]], aur unke neeche aur bhi."
+    "en": "The box [[animation_title]] on [[animation_tab_start]]: [[animation_repeat]] with its switch, then small moving pictures: [[effect_none]], [[anim_fade_in]] (ringed) and [[anim_zoom_in]], and more below them.",
+    "hi": "डिब्बा [[animation_title]], [[animation_tab_start]] पर: स्विच के साथ [[animation_repeat]], फिर छोटी चलती तस्वीरें: [[effect_none]], [[anim_fade_in]] (घेरा) और [[anim_zoom_in]], और उनके नीचे और भी।",
+    "hi-Latn": "Dabba [[animation_title]], [[animation_tab_start]] par: switch ke saath [[animation_repeat]], phir chhoti chalti tasveerein: [[effect_none]], [[anim_fade_in]] (ghera) aur [[anim_zoom_in]], aur unke neeche aur bhi."
   },
   "marks": [
     {
@@ -19,9 +19,9 @@
     "bottom": 1.0
   },
   "takenFrom": {
-    "commit": "c47f81839564b38641fac738a0ea9f3f71afd254",
-    "main": "c47f81839564b38641fac738a0ea9f3f71afd254",
-    "taken": "2026-12-03T14:58Z",
+    "commit": "f98de3dfb98a1b43c1d79e81669bb41c503d61b6",
+    "main": "38a2970db411ac507ac0c23951bc64af96b76d24",
+    "taken": "2026-12-09T12:36Z",
     "inputs": "78bbd169135fa881"
   }
 }

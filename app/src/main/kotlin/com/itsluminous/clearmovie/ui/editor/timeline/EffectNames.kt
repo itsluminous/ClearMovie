@@ -111,7 +111,18 @@ fun animationName(kind: AnimKind): Int =
         AnimKind.KEN_BURNS_IN -> R.string.anim_ken_burns_in
         AnimKind.KEN_BURNS_OUT -> R.string.anim_ken_burns_out
         AnimKind.PULSE -> R.string.anim_pulse
+        AnimKind.SWIVEL -> R.string.anim_swivel
+        AnimKind.FAST_SLIDE -> R.string.anim_fast_slide
+        AnimKind.PUNCH_IN -> R.string.anim_punch_in
+        AnimKind.REVEAL -> R.string.anim_reveal
+        AnimKind.FLIP_IN -> R.string.anim_flip_in
+        AnimKind.FLASH -> R.string.anim_flash
     }
+
+/** The TV news ones (cm-more-animations), which the picker shows under a heading of their own. */
+fun isNewsAnimation(kind: AnimKind): Boolean = kind in NEWS_ANIMATIONS
+
+private val NEWS_ANIMATIONS = setOf(AnimKind.FAST_SLIDE, AnimKind.PUNCH_IN, AnimKind.REVEAL, AnimKind.FLIP_IN, AnimKind.FLASH)
 
 /** The way a slide-in or slide-out moves (the direction of travel, as for transitions); null for the other kinds. */
 fun animationDirection(kind: AnimKind): EffectDirection? =

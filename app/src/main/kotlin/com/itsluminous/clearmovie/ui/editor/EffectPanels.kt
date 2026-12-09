@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -29,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,9 +58,11 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -71,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.domain.model.Anim
 import com.itsluminous.clearmovie.domain.model.AnimKind
+import com.itsluminous.clearmovie.domain.model.AnimRepeat
 import com.itsluminous.clearmovie.domain.model.AnimSlot
 import com.itsluminous.clearmovie.domain.model.CardClip
 import com.itsluminous.clearmovie.domain.model.Clip
@@ -105,6 +110,7 @@ import com.itsluminous.clearmovie.ui.editor.timeline.TransitionGroup
 import com.itsluminous.clearmovie.ui.editor.timeline.animationDirection
 import com.itsluminous.clearmovie.ui.editor.timeline.animationName
 import com.itsluminous.clearmovie.ui.editor.timeline.directionName
+import com.itsluminous.clearmovie.ui.editor.timeline.isNewsAnimation
 import com.itsluminous.clearmovie.ui.editor.timeline.transitionName
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -120,6 +126,9 @@ fun animationTileTag(
 fun animationTabTag(slot: AnimSlot) = "animation_tab_${slot.name}"
 
 const val EFFECT_LENGTH_TAG = "effect_length"
+const val ANIMATION_REPEAT_TAG = "animation_repeat"
+const val ANIMATION_WAIT_TAG = "animation_repeat_wait"
+const val ANIMATION_REPEAT_SHORT_TAG = "animation_repeat_too_short"
 const val TRANSITION_APPLY_ALL_TAG = "transition_apply_all"
 const val TRANSITION_REMOVE_TAG = "transition_remove"
 const val TRANSITION_INSERT_TAG = "transition_insert_here"
@@ -138,6 +147,10 @@ private fun secondsText(ms: Long): String {
     val tenths = (ms + 50) / 100
     return stringResource(R.string.effect_seconds, (tenths / 10).toInt(), (tenths % 10).toInt())
 }
+
+/** A whole-second length, as "3 s". */
+@Composable
+private fun wholeSecondsText(ms: Long): String = stringResource(R.string.effect_whole_seconds, ((ms + 500) / 1000).toInt())
 
 /**
  * The transition from MAIN item [open]'s clip into the next one (ARCHITECTURE
@@ -380,6 +393,9 @@ private fun <T> EvenGrid(
 }
 
 private const val MIN_TILE_DP = 72
+
+/** Material's opacity for disabled content. */
+private const val DISABLED_ALPHA = 0.38f
 private const val MAX_COLUMNS = 4
 
 /** Animation names are longer ("Gentle zoom in"): three wider tiles a row, so none is cut short. */
@@ -433,12 +449,27 @@ internal fun AnimationPanel(
         callbacks.previewFrom(at.coerceIn(spanStart, spanEnd))
     }
 
-    fun anim(kind: AnimKind) = Anim(kind, wanted, seed = if (AnimSlot.DURING in kind.slots) kenBurnsSeed(clip.id) else 0)
+    // Read when a tile is tapped, not when the tiles were last drawn: a tile can keep an older tap handler.
+    val latest by androidx.compose.runtime.rememberUpdatedState(current)
+
+    fun anim(kind: AnimKind) =
+        Anim(
+            kind,
+            wanted,
+            seed = if (AnimSlot.DURING in kind.slots) kenBurnsSeed(clip.id) else 0,
+            // A start animation keeps its Repeat when another kind is chosen.
+            repeat = latest?.repeat.takeIf { tab == AnimSlot.START },
+        )
 
     fun choose(kind: AnimKind?) {
         if (callbacks.edit { setAnimation(clip.id, tab, kind?.let(::anim)) }) preview(wanted)
     }
 
+    // Repeat first, beside the choice it is about, in reach without scrolling past the tiles.
+    if (tab == AnimSlot.START) {
+        RepeatControls(clip, current, callbacks, spanStart, spanEnd, project.mainSlot(clip.id)?.overlapToNextMs ?: 0)
+        Spacer(Modifier.height(8.dp))
+    }
     AnimationChoices(clip, tab, current?.kind, wanted, thumbnail, ::choose)
     if (tab != AnimSlot.DURING) {
         Spacer(Modifier.height(12.dp))
@@ -479,7 +510,7 @@ internal fun AnimationChoices(
     val picture = itemPicture(clip, thumbnail, blockColour)
     val clock = tileClock()
     val choices = clip.animationChoices(slot)
-    val plain = listOf<AnimKind?>(null) + choices.filter { animationDirection(it) == null }
+    val plain = listOf<AnimKind?>(null) + choices.filter { animationDirection(it) == null && !isNewsAnimation(it) }
     EvenGrid(plain, ANIMATION_COLUMNS) { kind ->
         val label = stringResource(kind?.let(::animationName) ?: R.string.effect_none)
         EffectTile(
@@ -489,6 +520,21 @@ internal fun AnimationChoices(
             tag = animationTileTag(slot, kind),
             onClick = { onChoose(kind) },
         ) { animationTileFrame(clip, slot, kind, lengthMs, clock.longValue, picture) }
+    }
+    // The TV news ones under a heading of their own (cm-more-animations).
+    val news = choices.filter(::isNewsAnimation)
+    if (news.isNotEmpty()) {
+        GroupHeading(stringResource(R.string.animation_group_news))
+        EvenGrid(news, ANIMATION_COLUMNS) { kind ->
+            val label = stringResource(animationName(kind))
+            EffectTile(
+                label = label,
+                description = label,
+                selected = current == kind,
+                tag = animationTileTag(slot, kind),
+                onClick = { onChoose(kind) },
+            ) { animationTileFrame(clip, slot, kind, lengthMs, clock.longValue, picture) }
+        }
     }
     val directed = choices.filter { animationDirection(it) != null }
     if (directed.isNotEmpty()) {
@@ -514,7 +560,113 @@ private fun tabLabel(slot: AnimSlot): Int =
         AnimSlot.DURING -> R.string.animation_tab_during
     }
 
-/** A length in tenths of a second from [minMs] to [maxMs]; [onDone] when the finger lifts. */
+/**
+ * Repeat for the start animation (cm-more-animations): a switch, on only
+ * while there is one (until then the row says to choose one first), and
+ * when it is on how long it waits each time, in whole seconds. When the
+ * item is too short to come in again, it says how long it needs to be.
+ */
+@Composable
+private fun RepeatControls(
+    clip: Clip,
+    current: Anim?,
+    callbacks: EditorCallbacks,
+    spanStart: Long,
+    spanEnd: Long,
+    overlapOutMs: Long,
+) {
+    val repeat = current?.repeat
+    // The wait last chosen in this visit, kept while Repeat is off so turning it on again keeps it.
+    var wait by rememberSaveable(clip.id) { mutableLongStateOf(repeat?.holdMs ?: AnimRepeat.DEFAULT_HOLD_MS) }
+    LaunchedEffect(repeat?.holdMs) { repeat?.let { wait = it.holdMs } }
+    val label = stringResource(R.string.animation_repeat)
+    val hint = stringResource(if (current != null) R.string.animation_repeat_hint else R.string.animation_repeat_choose_first)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(
+                value = repeat != null,
+                enabled = current != null,
+                role = Role.Switch,
+                onValueChange = { on ->
+                    val a = current ?: return@toggleable
+                    val next = a.copy(repeat = if (on) AnimRepeat(wait) else null)
+                    if (callbacks.edit { setAnimation(clip.id, AnimSlot.START, next) }) callbacks.previewFrom(spanStart)
+                },
+            ).testTag(ANIMATION_REPEAT_TAG),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            // The name greyed out, as Material greys a switch, while there is no start animation to repeat; the
+            // line under it stays readable, since it then says what to do first.
+            val onSurface = MaterialTheme.colorScheme.onSurface
+            AutoSizeLabel(
+                label,
+                Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (current != null) onSurface else onSurface.copy(alpha = DISABLED_ALPHA),
+            )
+            // A sentence, so it wraps at its size rather than shrinking as a label does, and is never cut short.
+            Text(
+                hint,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(16.dp))
+        // The row toggles; the switch only shows its state.
+        Switch(checked = repeat != null, onCheckedChange = null, enabled = current != null)
+    }
+    if (current == null || repeat == null) return
+    LengthSlider(
+        valueMs = wait,
+        minMs = AnimRepeat.MIN_HOLD_MS,
+        maxMs = AnimRepeat.MAX_HOLD_MS,
+        enabled = true,
+        onChange = { wait = it },
+        onDone = {
+            val held = wait.coerceIn(AnimRepeat.MIN_HOLD_MS, AnimRepeat.MAX_HOLD_MS)
+            if (callbacks.edit { setAnimation(clip.id, AnimSlot.START, current.copy(repeat = AnimRepeat(held))) }) {
+                callbacks.previewFrom(spanStart)
+            }
+        },
+        label = stringResource(R.string.animation_repeat_wait),
+        stepMs = 1000,
+        tag = ANIMATION_WAIT_TAG,
+    )
+    // Too short to come back in again: it comes in once, as without Repeat. Worked out as the export does
+    // (MotionMath.repeatSpanUs and repeatTailUs).
+    val tailUs = MotionMath.repeatTailUs(clip.animations.end?.durationMs ?: 0, overlapOutMs)
+    val spanUs = MotionMath.repeatSpanUs((spanEnd - spanStart) * 1000, tailUs)
+    // Judged on the wait the item has, so it changes once the finger lifts, not at every step of a drag.
+    if (MotionMath.repeatRounds(current.durationMs * 1000, repeat.holdMs * 1000, spanUs) == 0L) {
+        // Rounded up to a tenth, so an item made that long is long enough.
+        val needsUs = MotionMath.repeatMinimumUs(current.durationMs * 1000, repeat.holdMs * 1000) + tailUs
+        val needsMs = (needsUs + 99_999) / 100_000 * 100
+        Text(
+            stringResource(
+                R.string.animation_repeat_too_short,
+                if (needsMs % 1000 ==
+                    0L
+                ) {
+                    wholeSecondsText(needsMs)
+                } else {
+                    secondsText(needsMs)
+                },
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier =
+                Modifier
+                    .padding(vertical = 4.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag(ANIMATION_REPEAT_SHORT_TAG),
+        )
+    }
+}
+
+/** A length from [minMs] to [maxMs] in steps of [stepMs] (tenths of a second unless said); [onDone] when the finger lifts. */
 @Composable
 private fun LengthSlider(
     valueMs: Long,
@@ -523,25 +675,27 @@ private fun LengthSlider(
     enabled: Boolean,
     onChange: (Long) -> Unit,
     onDone: () -> Unit,
+    label: String = stringResource(R.string.effect_length),
+    stepMs: Long = 100,
+    tag: String = EFFECT_LENGTH_TAG,
 ) {
-    val value = secondsText(valueMs)
-    // Whole tenths only: the top of the range rounds down to one, so the thumb and the value agree.
-    val top = maxOf(minMs, maxMs / 100 * 100)
-    val steps = ((top - minMs) / 100 - 1).toInt().coerceAtLeast(0)
-    val label = stringResource(R.string.effect_length)
+    val value = if (stepMs % 1000 == 0L) wholeSecondsText(valueMs) else secondsText(valueMs)
+    // Whole steps only: the top of the range rounds down to one, so the thumb and the value agree.
+    val top = maxOf(minMs, maxMs / stepMs * stepMs)
+    val steps = ((top - minMs) / stepMs - 1).toInt().coerceAtLeast(0)
     // One row: the name, the slider taking the room between, the value.
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         OneLine(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(16.dp))
         Slider(
             value = valueMs.toFloat(),
-            onValueChange = { onChange((it / 100).roundToLong() * 100) },
+            onValueChange = { onChange((it / stepMs).roundToLong() * stepMs) },
             onValueChangeFinished = onDone,
             valueRange = minMs.toFloat()..maxOf(top, minMs + 1).toFloat(),
             steps = steps,
             enabled = enabled,
             modifier =
-                Modifier.weight(1f).heightIn(min = 48.dp).testTag(EFFECT_LENGTH_TAG).semantics {
+                Modifier.weight(1f).heightIn(min = 48.dp).testTag(tag).semantics {
                     contentDescription = label
                     stateDescription = value
                 },
@@ -729,27 +883,38 @@ private fun DrawScope.drawTilePicture(
         clipRect(0f, 0f, w, h) {
             translate(f.dx * w, f.dy * h) {
                 scale(f.scale, f.scale, pivot = Offset(w / 2, h / 2)) {
-                    val image = picture.image
-                    if (image != null) {
-                        // Cover-cropped, as an item fills the frame window.
-                        val scale = maxOf(w / image.width, h / image.height)
-                        val sw = (w / scale).roundToInt().coerceIn(1, image.width)
-                        val sh = (h / scale).roundToInt().coerceIn(1, image.height)
-                        drawImage(
-                            image,
-                            srcOffset = IntOffset((image.width - sw) / 2, (image.height - sh) / 2),
-                            srcSize = IntSize(sw, sh),
-                            dstSize = IntSize(w.roundToInt(), h.roundToInt()),
-                            alpha = f.alpha,
-                        )
-                    } else {
-                        drawRect(picture.color, alpha = f.alpha)
-                    }
-                    if (f.tintAmount > 0f) {
-                        drawRect(Color(f.tint.argb.toInt()), alpha = f.tintAmount * f.alpha)
-                    }
+                    drawTurned(f) { drawTileContent(picture, f) }
                 }
             }
         }
+    }
+}
+
+/** The picture itself, with its flash and tint: [drawTilePicture]'s innermost part. */
+private fun DrawScope.drawTileContent(
+    picture: TilePicture,
+    f: MotionFrame,
+) {
+    val w = size.width
+    val h = size.height
+    val image = picture.image
+    if (image != null) {
+        // Cover-cropped, as an item fills the frame window.
+        val scale = maxOf(w / image.width, h / image.height)
+        val sw = (w / scale).roundToInt().coerceIn(1, image.width)
+        val sh = (h / scale).roundToInt().coerceIn(1, image.height)
+        drawImage(
+            image,
+            srcOffset = IntOffset((image.width - sw) / 2, (image.height - sh) / 2),
+            srcSize = IntSize(sw, sh),
+            dstSize = IntSize(w.roundToInt(), h.roundToInt()),
+            alpha = f.alpha,
+        )
+    } else {
+        drawRect(picture.color, alpha = f.alpha)
+    }
+    if (f.flash > 0f) drawRect(Color.White, alpha = f.flash * f.alpha)
+    if (f.tintAmount > 0f) {
+        drawRect(Color(f.tint.argb.toInt()), alpha = f.tintAmount * f.alpha)
     }
 }

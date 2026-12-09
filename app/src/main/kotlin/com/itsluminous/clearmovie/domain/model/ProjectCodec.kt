@@ -64,9 +64,10 @@ class ProjectMigrations(
          * circle or a cloud) and its rectangle's `orientation` (landscape or
          * portrait). 15 (cm-place-others): a photo or video on MAIN zoomed
          * and moved in its picture area (`view`), and a frame moved or made
-         * smaller (`place`).
+         * smaller (`place`). 16 (cm-more-animations): a start animation may
+         * repeat (`repeat`), and Swivel and the TV news animations.
          */
-        const val CURRENT_VERSION = 15
+        const val CURRENT_VERSION = 16
 
         /**
          * 1 to 2: nothing to rewrite. A version 1 caption has no `attachedTo`,
@@ -149,6 +150,11 @@ class ProjectMigrations(
          * as large as before, in the preview and in the export. An older app
          * refuses a version 15 file rather than show a picture the user
          * zoomed, or a frame the user moved, as it was without a word.
+         *
+         * 15 to 16: nothing to rewrite. No older animation has a `repeat`, so
+         * each plays once, as before. An older app refuses a version 16 file
+         * rather than play a repeating animation once without a word, or
+         * meet an animation it does not know (Swivel and the TV news ones).
          */
         val APP_STEPS: Map<Int, (JsonObject) -> JsonObject> =
             mapOf(
@@ -166,6 +172,7 @@ class ProjectMigrations(
                 12 to { old -> old },
                 13 to { old -> old },
                 14 to { old -> old },
+                15 to { old -> old },
             )
     }
 }
