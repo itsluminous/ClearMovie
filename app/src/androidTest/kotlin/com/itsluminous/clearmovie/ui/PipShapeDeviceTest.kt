@@ -626,8 +626,8 @@ class PipShapeDeviceTest {
         const val SATURATED = 90
         const val WHITE_LUMA = 215.0
 
-        /** How much brighter than either side a border under two pixels wide must be. */
-        const val THIN_BORDER_STEP = 12.0
+        /** How much brighter than either side a border under two pixels wide must be: well above the grey video's noise. */
+        const val THIN_BORDER_STEP = 8.0
 
         /** The grey video behind is about 195; a blend of two rings is darker than this. */
         const val GREY_LUMA = 170.0

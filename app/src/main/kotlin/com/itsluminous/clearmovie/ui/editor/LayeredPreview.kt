@@ -923,26 +923,25 @@ private fun PlacedBox(
             val boxH = with(density) { winH.toPx() }
             if (shape == null || boxW <= 0f || boxH <= 0f) null else PipOutline.of(shape, boxW.toDouble(), boxH.toDouble())
         }
-    if (framed && outline != null) {
-        // Under the picture: a ring just outside the edge, reaching half a pixel under it so the picture's soft edge
-        // lies on white. Inside that, nothing is white: a see-through photo, or one still loading, shows what is
-        // behind it, as in the export. The path is made once per outline and border, so a drag reuses it.
-        Box(
-            Modifier
-                .offset(w * rect.x.toFloat() - line, h * rect.y.toFloat() - line)
-                .size(winW + line * 2, winH + line * 2)
-                .drawWithCache {
-                    val px = line.toPx()
-                    val ring = PipShapeMask.Ring(PipShapeMask.path(outline, px, px), px, android.graphics.Color.WHITE)
-                    onDrawBehind { ring.draw(drawContext.canvas.nativeCanvas) }
-                },
-        )
-    }
     Box(
         Modifier
             .offset(w * rect.x.toFloat(), h * rect.y.toFloat())
             .size(winW, winH)
             .then(
+                // Behind the picture, in its own box, so it lines up with the picture to the pixel whatever the
+                // rounding of the box's place: a ring just outside the edge, reaching half a pixel under it so the
+                // picture's soft edge lies on white. Inside that, nothing is white: a see-through photo, or one still
+                // loading, shows what is behind it, as in the export. Made once per outline and border, so a drag
+                // reuses it. It is drawn before the clip below, so it is not cut by the box.
+                if (framed && outline != null) {
+                    Modifier.drawWithCache {
+                        val ring = PipShapeMask.Ring(PipShapeMask.path(outline), line.toPx(), android.graphics.Color.WHITE)
+                        onDrawBehind { ring.draw(drawContext.canvas.nativeCanvas) }
+                    }
+                } else {
+                    Modifier
+                },
+            ).then(
                 if (outline == null) {
                     Modifier.clipToBounds()
                 } else {
