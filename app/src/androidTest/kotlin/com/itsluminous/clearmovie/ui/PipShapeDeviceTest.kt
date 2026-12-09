@@ -166,10 +166,12 @@ class PipShapeDeviceTest {
     fun eachShapeIsChosenFromItsPanelAndThePreviewAndTheSavedVideoCutTheSameEdge() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             upright(scenario)
-            compose.waitUntil(LAUNCH_TIMEOUT_MS) { notYetIfBusy { items.all { exists(clipTag(it.id)) } && exists(PIP_TOUCH_TAG) } }
+            // On a small phone (CI's) only the first items are on the timeline until the whole video is fitted to it.
+            compose.waitUntil(LAUNCH_TIMEOUT_MS) { notYetIfBusy { exists(clipTag(items.first().id)) && exists(PIP_TOUCH_TAG) } }
 
             // The whole video on the timeline, so every item can be tapped.
             tapBar(EditAction.FIT_ALL)
+            compose.waitUntil(LAUNCH_TIMEOUT_MS) { notYetIfBusy { items.all { exists(clipTag(it.id)) } } }
             // Each item's shape from its own Shape panel (the first keeps the landscape it has).
             val pipRow = checkNotNull(open().trackOf(items.first().id)).id.value
             for (item in items.drop(1)) {
