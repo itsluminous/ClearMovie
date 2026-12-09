@@ -258,7 +258,11 @@ class PipShapeDeviceTest {
                 val shownRing = shown.ringX / (t.rect.h * shown.pxPerUnit)
                 assertWithMessage("${item.choice}: preview and export at the same scale")
                     .that(abs(exportedRing - shownRing))
-                    .isAtMost(RING_SCALE_TOLERANCE * (exportedRing + shownRing) / 2)
+                    // A ring is measured in whole pixels: a pixel and a half of the smaller image is allowed on top.
+                    .isAtMost(
+                        RING_SCALE_TOLERANCE * (exportedRing + shownRing) / 2 +
+                            RING_PIXELS / (t.rect.h * minOf(exported.pxPerUnit, shown.pxPerUnit)),
+                    )
                 // The sharp picture's width: the whole box filled, or (the cloud, turned upright and fitted) a 9:16
                 // picture by the box's height in its middle, with the blurred copy either side.
                 val want = if (item.fit == Fit.FILL_CROP) 1.0 else (9.0 / 16) / pip.boxAspect
@@ -393,12 +397,14 @@ class PipShapeDeviceTest {
                 ny = -ny
             }
             var brightest = 0.0
+            // Out from the edge to just past the border, in quarter pixels, each at the nearest pixel: a border of a
+            // pixel or so (a small preview's) is then never stepped over.
             var s = 0.0
-            while (s <= border + 1.5) {
-                val px = (bx + mx + nx * s).toInt()
-                val py = (by + my + ny * s).toInt()
+            while (s <= border + 2.0) {
+                val px = kotlin.math.floor(bx + mx + nx * s).toInt()
+                val py = kotlin.math.floor(by + my + ny * s).toInt()
                 if (px in 0 until image.width && py in 0 until image.height) brightest = max(brightest, luma(image.getPixel(px, py)))
-                s += 0.5
+                s += 0.25
             }
             tried++
             if (brightest >= WHITE_LUMA) found++
@@ -628,6 +634,7 @@ class PipShapeDeviceTest {
         const val SHARP_TOLERANCE = 0.05
         const val MIN_RING_PX = 5.0
         const val RING_SCALE_TOLERANCE = 0.08
+        const val RING_PIXELS = 1.5
 
         /** photo_rings_clear.png: a see-through disc of this radius in the middle of the 360 px high photo. */
         const val CLEAR_RADIUS = 40.0
