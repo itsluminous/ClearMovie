@@ -2,9 +2,9 @@
   "source": "looks-pip-position",
   "display": "detail",
   "alt": {
-    "en": "The box [[pip_title]] with the corners [[pip_top_left]] (ringed), [[pip_top_right]] (in use) and [[pip_bottom_left]], and [[action_done]] at the top right.",
-    "hi": "डिब्बा [[pip_title]], कोनों के साथ: [[pip_top_left]] (घेरा), [[pip_top_right]] (अभी लगा है) और [[pip_bottom_left]], और ऊपर दाईं तरफ़ [[action_done]]।",
-    "hi-Latn": "Dabba [[pip_title]], konon ke saath: [[pip_top_left]] (ghera), [[pip_top_right]] (abhi laga hai) aur [[pip_bottom_left]], aur upar right side me [[action_done]]."
+    "en": "The box [[pip_title]], with a line saying the photo can also be dragged and pinched on the big picture, the corners [[pip_top_left]] (ringed) and [[pip_top_right]] (in use), and [[action_done]] at the top right.",
+    "hi": "डिब्बा [[pip_title]], जिसमें लिखा है कि फ़ोटो को बड़ी तस्वीर पर उँगली से खिसकाया और फैलाया भी जा सकता है, कोने [[pip_top_left]] (घेरा) और [[pip_top_right]] (अभी लगा है), और ऊपर दाईं तरफ़ [[action_done]]।",
+    "hi-Latn": "Dabba [[pip_title]], jisme likha hai ki photo ko badi tasveer par ungli se khiskaya aur phailaya bhi ja sakta hai, kone [[pip_top_left]] (ghera) aur [[pip_top_right]] (abhi laga hai), aur upar right side me [[action_done]]."
   },
   "marks": [
     {
@@ -19,9 +19,9 @@
     "bottom": 1.0
   },
   "takenFrom": {
-    "commit": "c47f81839564b38641fac738a0ea9f3f71afd254",
-    "main": "c47f81839564b38641fac738a0ea9f3f71afd254",
-    "taken": "2026-12-03T14:58Z",
+    "commit": "28f52216f59f30fefe78c9ef4aef235c6df8f201",
+    "main": "3043c68f69ba9716a5d30edeb34b429c45ccc08d",
+    "taken": "2026-12-09T05:41Z",
     "inputs": "410edd650bb0ec81"
   }
 }
