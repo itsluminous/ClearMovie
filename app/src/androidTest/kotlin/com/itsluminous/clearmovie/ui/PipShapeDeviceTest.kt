@@ -407,7 +407,12 @@ class PipShapeDeviceTest {
                 s += 0.25
             }
             tried++
-            if (brightest >= WHITE_LUMA) found++
+            // White, or, for a border thinner than two pixels on a curve (a small preview's), a line clearly brighter
+            // than both the picture just inside it and what is just outside it, its white shared with its neighbours.
+            val inside = luma(pixel(image, bx + mx - nx * 3, by + my - ny * 3))
+            val outside = luma(pixel(image, bx + mx + nx * (border + 3), by + my + ny * (border + 3)))
+            val thin = border < 2 && brightest >= max(inside, outside) + THIN_BORDER_STEP
+            if (brightest >= WHITE_LUMA || thin) found++
         }
         val (rx, ry, off) = rings(image, bx + bw / 2, by + bh / 2)
         // The middle, as a 5 x 5 patch's mean.
@@ -620,6 +625,9 @@ class PipShapeDeviceTest {
         const val BORDER_POINTS = 60
         const val SATURATED = 90
         const val WHITE_LUMA = 215.0
+
+        /** How much brighter than either side a border under two pixels wide must be. */
+        const val THIN_BORDER_STEP = 12.0
 
         /** The grey video behind is about 195; a blend of two rings is darker than this. */
         const val GREY_LUMA = 170.0
