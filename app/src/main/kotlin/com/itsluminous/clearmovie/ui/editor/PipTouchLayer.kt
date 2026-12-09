@@ -70,6 +70,8 @@ internal fun PipTouchLayer(
     selected: ClipId?,
     panelFor: ClipId?,
     avoid: NormRect?,
+    /** Whether the selected item is on the main row: its Side by side partner's line then shows (cm-split-screen). */
+    mainSelected: Boolean = false,
     callbacks: EditorCallbacks,
     onSelect: (ClipId) -> Unit,
     onPause: () -> Unit,
@@ -200,8 +202,13 @@ internal fun PipTouchLayer(
         }
         val room = targets.firstOrNull { it.clipId == held }?.room
         if (room != null && (snaps.centreX || snaps.centreY)) SnapGuides(room, snaps)
-        // Side by side (cm-split-screen), the selected item's line between it and the main row has a grip to drag.
-        outlined?.let { t -> t.split?.let { SplitLine(t.room, it, lineLabel) } }
+        // Side by side (cm-split-screen), the line between the two has a grip to drag while either is selected, or the
+        // Split screen panel is open for it, with the video paused (or the line held).
+        targets
+            .firstOrNull { t ->
+                t.split != null &&
+                    (t.clipId == held || (!playing && (t.clipId == selected || t.clipId == panelFor || mainSelected)))
+            }?.let { t -> SplitLine(t.room, t.split!!, lineLabel) }
         // The selected or held box, at the screen's edge, would start the system's Back swipe instead of a drag (playing
         // too, since a drag pauses): it is kept out of it. Every other place keeps the Back swipe. Side by side, only
         // its line is dragged, so only the line is kept out of it.

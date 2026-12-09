@@ -110,7 +110,16 @@ data class Track(
     val presetRole: PresetRole? = null,
     val lowerWhenTalking: Boolean = true,
     val lowerToDb: Double? = null,
+    /**
+     * A second photos-and-videos row (cm-split-screen, schema 13): true on a picture-in-picture row whose items share
+     * the picture with the main row's while both play, side by side or one above the other, instead of showing small
+     * over it; null on every other row (and so left out of the file).
+     */
+    val sideBySide: Boolean? = null,
 ) {
+    /** A row whose photos and videos share the picture with the main row's ([sideBySide]). */
+    val sharesPicture: Boolean get() = type == TrackType.VISUAL && sideBySide == true
+
     /**
      * This row's place in the ducking ladder, or null for a row whose sound
      * neither lowers nor is lowered by it (text and sound effects). Every

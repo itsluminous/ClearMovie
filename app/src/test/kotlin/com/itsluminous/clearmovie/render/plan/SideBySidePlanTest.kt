@@ -20,11 +20,10 @@ import com.itsluminous.clearmovie.domain.model.SequentialIds
 import com.itsluminous.clearmovie.domain.model.SideBySide
 import com.itsluminous.clearmovie.domain.model.SplitSide
 import com.itsluminous.clearmovie.domain.model.TrackId
-import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.Transition
 import com.itsluminous.clearmovie.domain.model.TransitionKind
 import com.itsluminous.clearmovie.domain.model.VideoClip
-import com.itsluminous.clearmovie.domain.model.addRow
+import com.itsluminous.clearmovie.domain.model.addSideBySideRow
 import com.itsluminous.clearmovie.domain.model.addTimedClip
 import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.addToTrack
@@ -154,7 +153,7 @@ class SideBySidePlanTest {
             Fixtures
                 .blankWith(video("a", 8000), ids = ids)
                 .addTimedClip(VideoClip(ClipId("p"), Fixtures.media("p"), 4000, startMs = 1000, pip = PipPlacement(sideBySide = split)), ids = ids)
-                .addRow(TrackType.VISUAL, id = TrackId("upper"))
+                .addSideBySideRow(TrackId("upper"))
                 .addToTrack(TrackId("upper"), VideoClip(ClipId("q"), Fixtures.media("q"), 4000, pip = PipPlacement(sideBySide = top)), 3000, ids)
                 .bringToTop(TrackId("upper"))
         val upper = top.otherRect(NormRect.FULL)

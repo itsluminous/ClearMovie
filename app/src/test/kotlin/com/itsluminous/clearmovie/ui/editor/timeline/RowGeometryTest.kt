@@ -167,17 +167,32 @@ class RowGeometryTest {
         assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts.copy(hasVideoSound = true)).map { it.action })
             .containsAtLeast(EditAction.ROTATE, EditAction.LOWER_MUSIC, EditAction.MOVE_EARLIER)
             .inOrder()
-        // cm-split-screen: Side by side right after Position on both, showing whether it is on; side by side, Fill or
-        // fit and Position wait, greyed, as the item fills its part.
+        // cm-split-screen: on a Side by side row, Split screen takes Fill or fit's place, Rotate stays fourth, and
+        // there is no Position; a small picture in picture has neither change.
+        assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts.copy(split = true, sideBySide = true)).map { it.action }.take(6))
+            .containsExactly(
+                EditAction.TRIM,
+                EditAction.SPLIT,
+                EditAction.ADD_CAPTION,
+                EditAction.ROTATE,
+                EditAction.SIDE_BY_SIDE,
+                EditAction.VOLUME,
+            ).inOrder()
+        assertThat(ClipActions.forTimed(SelectionKind.PIP_PHOTO, facts.copy(sideBySide = true)).map { it.action }.take(4))
+            .containsExactly(EditAction.DURATION, EditAction.SIDE_BY_SIDE, EditAction.ADD_CAPTION, EditAction.ROTATE)
+            .inOrder()
         for (kind in listOf(SelectionKind.PIP_PHOTO, SelectionKind.PIP_VIDEO)) {
-            val small = ClipActions.forTimed(kind, facts)
-            val at = small.indexOfFirst { it.action == EditAction.POSITION }
-            assertThat(small[at + 1]).isEqualTo(BarAction(EditAction.SIDE_BY_SIDE, checked = false, opensPanel = true))
-            assertThat(small.filter { it.action == EditAction.FIT || it.action == EditAction.POSITION }.all { it.enabled }).isTrue()
-            val shared = ClipActions.forTimed(kind, facts.copy(sideBySide = true))
-            assertThat(shared.map { it.action }).isEqualTo(small.map { it.action })
-            assertThat(shared.single { it.action == EditAction.SIDE_BY_SIDE }.checked).isTrue()
-            assertThat(shared.filter { it.action == EditAction.FIT || it.action == EditAction.POSITION }.none { it.enabled }).isTrue()
+            val shared = ClipActions.forTimed(kind, facts.copy(sideBySide = true)).map { it.action }
+            assertThat(shared).containsNoneOf(EditAction.FIT, EditAction.POSITION)
+            assertThat(ClipActions.forTimed(kind, facts).map { it.action }).doesNotContain(EditAction.SIDE_BY_SIDE)
+        }
+        // A main-row photo, video or card that shares the picture with one: Split screen, before its transition.
+        for (kind in listOf(SelectionKind.PHOTO, SelectionKind.VIDEO, SelectionKind.TEXT_CARD, SelectionKind.COLOUR_CARD)) {
+            val alone = ClipActions.forSelection(kind).map { it.action }
+            val shared = ClipActions.forSelection(kind, splitScreen = true).map { it.action }
+            assertThat(alone).doesNotContain(EditAction.SIDE_BY_SIDE)
+            assertThat(shared - EditAction.SIDE_BY_SIDE).isEqualTo(alone)
+            assertThat(shared.indexOf(EditAction.SIDE_BY_SIDE) + 1).isEqualTo(shared.indexOf(EditAction.TRANSITION))
         }
         // A picture-in-picture row whose videos are all known to be silent has none.
         assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts).map { it.action }).doesNotContain(EditAction.LOWER_MUSIC)

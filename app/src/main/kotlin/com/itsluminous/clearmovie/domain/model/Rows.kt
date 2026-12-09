@@ -162,15 +162,25 @@ internal fun Project.placeTimed(
         require(type != TrackType.AUDIO || preferredTrack.audioRole == role) { "That row holds a different kind of sound" }
     }
     val fits = { t: Track -> t.isFree(clip.startMs, clip.endMs, except = clip.id) }
+    // A photo or video for a row that shares the picture with the main row (cm-split-screen) goes to another such row,
+    // and a small picture to another small-picture row, so an item that overflows its row keeps how it is shown.
+    val shares = preferredTrack?.sharesPicture ?: ((clip as? MediaClip)?.pip?.sideBySide != null)
     val target =
         when {
             preferredTrack != null && preferredTrack.enabled && preferredTrack.takes(clip) && fits(preferredTrack) -> preferredTrack
-            allowExisting -> candidateTracks(type, role).firstOrNull { it.id != preferred && fits(it) }
+            allowExisting -> candidateTracks(type, role).firstOrNull { it.id != preferred && fits(it) && it.sharesPicture == shares }
             else -> null
         }
     if (target != null) {
         return withTrackClips(target.id, target.clips + clip) to target.id
     }
-    val row = Track(id = ids.trackId(), type = type, clips = listOf(clip), audioRole = if (type == TrackType.AUDIO) role else null)
+    val row =
+        Track(
+            id = ids.trackId(),
+            type = type,
+            clips = listOf(clip),
+            audioRole = if (type == TrackType.AUDIO) role else null,
+            sideBySide = true.takeIf { type == TrackType.VISUAL && shares },
+        )
     return withNewTrack(row) to row.id
 }

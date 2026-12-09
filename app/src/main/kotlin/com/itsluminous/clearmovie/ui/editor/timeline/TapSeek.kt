@@ -43,7 +43,7 @@ object TapSeek {
     /** The rows whose items are seen in the preview. */
     fun RowType.isPicture(): Boolean =
         when (this) {
-            RowType.MAIN, RowType.TEXT, RowType.FRAME, RowType.PIP -> true
+            RowType.MAIN, RowType.TEXT, RowType.FRAME, RowType.PIP, RowType.SIDE -> true
             RowType.MUSIC, RowType.VOICE, RowType.SOUND -> false
         }
 }

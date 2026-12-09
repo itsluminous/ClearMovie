@@ -160,8 +160,8 @@ object Fixtures {
      * is trimmed, sped up, turned, given fades and split, so the second part
      * starts part way into its repeat. With [pipSpot] (only schemas 12 and
      * later have it, cm-pip-touch) the picture in picture was dragged off its
-     * corner; with [pipSideBySide] (only schema 13 has it, cm-split-screen) it
-     * then shares the picture on the left, keeping that place for later.
+     * corner; with [pipSideBySide] (only schema 13 has it, cm-split-screen) its
+     * row is a Side by side row, and it shares the picture on the left.
      */
     fun richProject(
         legacy: Boolean = false,
@@ -230,8 +230,10 @@ object Fixtures {
                 if (!pipSideBySide) {
                     p
                 } else {
-                    val pip = checkNotNull((p.requireClip(ClipId("pip1")) as MediaClip).pip)
-                    p.setPip(ClipId("pip1"), pip.copy(sideBySide = SideBySide(SplitSide.LEFT, 0.4)))
+                    // Its row shares the picture with the main row: the picture keeps its small place for later.
+                    val shared = p.copy(tracks = p.tracks.map { if (it.id == pipRow) it.copy(sideBySide = true) else it }).normalized()
+                    val pip = checkNotNull((shared.requireClip(ClipId("pip1")) as MediaClip).pip)
+                    shared.setPip(ClipId("pip1"), pip.copy(sideBySide = SideBySide(SplitSide.LEFT, 0.4)))
                 }
             }.assertValid()
     }

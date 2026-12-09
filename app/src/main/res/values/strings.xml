@@ -422,6 +422,7 @@
     <string name="timeline_row_text">Text</string>
     <string name="timeline_row_frame">Frame</string>
     <string name="timeline_row_pip">Picture in picture</string>
+    <string name="timeline_row_side">Side by side</string>
     <string name="timeline_row_music">Music</string>
     <string name="timeline_row_voice">Voice</string>
     <string name="timeline_row_sound">Sound</string>
@@ -556,6 +557,7 @@
     <string name="insert_new_text">New text</string>
     <string name="insert_new_text_body">Words over the video, for 3 seconds</string>
     <string name="insert_pip_body">From your gallery, shown small in a corner</string>
+    <string name="insert_side_body">From your gallery, shown beside the main photos and videos</string>
     <string name="insert_sound">Music or sound</string>
     <string name="insert_sound_body">From your files</string>
     <!-- Record voice (cm-record-voice). "Permissions" and "Microphone" are the names Android's own settings screen shows. -->
@@ -605,15 +607,14 @@
     <string name="pip_bottom_right">Bottom right</string>
     <string name="pip_size">Size: %1$d%%</string>
     <string name="pip_touch_hint">You can also drag it on the big picture, and pinch it with two fingers to make it bigger or smaller.</string>
-    <string name="side_by_side_title">Side by side</string>
-    <string name="side_by_side_hint">This one fills its part of the picture, and the photos and videos row fills the rest. You can also drag the line between the two on the big picture.</string>
-    <string name="side_by_side_left">On the left</string>
-    <string name="side_by_side_right">On the right</string>
-    <string name="side_by_side_top">At the top</string>
-    <string name="side_by_side_bottom">At the bottom</string>
-    <string name="side_by_side_small">Small picture</string>
-    <string name="side_by_side_small_body">Over the big picture, where Position puts it</string>
-    <string name="side_by_side_share">Its share: %1$d%%</string>
+    <string name="side_by_side_title">Split screen</string>
+    <string name="side_by_side_hint">Photos and videos on a Side by side row share the picture with the main ones while both play. You can also drag the line between the two on the big picture.</string>
+    <string name="side_by_side_across">Side by side</string>
+    <string name="side_by_side_across_body">Next to each other</string>
+    <string name="side_by_side_stacked">Top and bottom</string>
+    <string name="side_by_side_stacked_body">One above the other</string>
+    <string name="side_by_side_swap">Swap places</string>
+    <string name="side_by_side_share">Space for the side-by-side one: %1$d%%</string>
     <string name="side_by_side_line">Line between the two</string>
     <string name="move_row_busy">Busy at this time, so it goes on a new row</string>
     <string name="move_new_row">A new row</string>
@@ -621,6 +622,7 @@
     <string name="add_row_title">Add a row</string>
     <string name="add_row_text_body">For words over the video</string>
     <string name="add_row_pip_body">For small photos and videos in a corner</string>
+    <string name="add_row_side_body">For photos and videos that share the picture with the main ones while both play</string>
     <string name="add_row_frame_body">For frame videos with a coloured screen, like a green screen</string>
     <string name="add_row_music_body">For background music</string>
     <string name="add_row_voice_body">For someone speaking</string>
@@ -783,7 +785,7 @@
     <string name="preset_guide_step_done_linked">ClearMovie uses each file where it is, so leave the files on the phone.</string>
     <string name="bar_key_colour">Colour</string>
     <string name="bar_picture_area">Area</string>
-    <string name="bar_side_by_side">Side by side</string>
+    <string name="bar_side_by_side">Split screen</string>
     <string name="area_bigger">Make the area bigger</string>
     <string name="area_smaller">Make the area smaller</string>
     <string name="area_left">Move the area left</string>

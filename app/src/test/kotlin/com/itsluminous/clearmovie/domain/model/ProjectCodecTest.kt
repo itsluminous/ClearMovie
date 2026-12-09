@@ -262,15 +262,27 @@ class ProjectCodecTest {
     }
 
     @Test
-    fun `a picture in picture side by side keeps its side and share through a save, and its small place too`() {
+    fun `a Side by side row and its item's side and share are kept through a save, and a small picture row is unchanged`() {
         val rich = Fixtures.richProject()
-        val small = PipPlacement(Corner.TOP_RIGHT, 0.55, Spot(1.0, 0.0))
-        val shared = rich.setPip(ClipId("pip1"), small.copy(sideBySide = SideBySide(SplitSide.BOTTOM, 0.65)))
-        assertThat(ok(codec.encode(shared)).project).isEqualTo(shared)
-        // Small again, it is back where it was, and the side is gone from the file.
-        val back = shared.setPip(ClipId("pip1"), small)
-        assertThat(codec.encode(back)).doesNotContain("\"sideBySide\"")
-        assertThat((ok(codec.encode(back)).project.requireClip(ClipId("pip1")) as MediaClip).pip).isEqualTo(small)
+        val shared = rich.setPip(ClipId("pip1"), PipPlacement(Corner.TOP_RIGHT, 0.55, Spot(1.0, 0.0), SideBySide(SplitSide.BOTTOM, 0.65)))
+        val text = codec.encode(shared)
+        assertThat(text).contains("\"sideBySide\": true")
+        assertThat(ok(text).project).isEqualTo(shared)
+        // Only that row says so: no other row has the line.
+        assertThat(Regex("\"sideBySide\": true").findAll(text).count()).isEqualTo(1)
+        assertThat(codec.encode(Fixtures.richProject(pipSideBySide = false))).doesNotContain("\"sideBySide\"")
+    }
+
+    @Test
+    fun `a stored item whose side does not match its row reads as its row shows it`() {
+        // A small picture row's item stored with a side is shown small; a Side by side row's item stored without one
+        // shares the picture as the video's shape suits.
+        val small = fixture("rich-v13.json").replace(",\n            \"sideBySide\": true", "")
+        assertThat(small).isNotEqualTo(fixture("rich-v13.json"))
+        assertThat((ok(small).project.requireClip(ClipId("pip1")) as MediaClip).pip?.sideBySide).isNull()
+        val bare = fixture("rich-v13.json").replace(",\n                        \"sideBySide\": {\n                            \"side\": \"left\",\n                            \"share\": 0.4\n                        }", "")
+        assertThat(bare).isNotEqualTo(fixture("rich-v13.json"))
+        assertThat((ok(bare).project.requireClip(ClipId("pip1")) as MediaClip).pip?.sideBySide).isEqualTo(SideBySide(SplitSide.RIGHT, 0.5))
     }
 
     @Test

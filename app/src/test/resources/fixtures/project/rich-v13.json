@@ -209,7 +209,8 @@
             ],
             "muted": false,
             "enabled": true,
-            "lowerWhenTalking": true
+            "lowerWhenTalking": true,
+            "sideBySide": true
         },
         {
             "id": "g3",

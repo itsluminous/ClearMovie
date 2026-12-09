@@ -95,23 +95,67 @@ class SideBySideTest {
     }
 
     @Test
-    fun `it starts at half each, side by side on a wide video and one above the other on an upright one, on its side`() {
-        val wide = 16.0 / 9
-        val upright = 9.0 / 16
-        assertThat(SideBySide.startingFrom(PipPlacement(Corner.TOP_RIGHT), wide)).isEqualTo(SideBySide(SplitSide.RIGHT, 0.5))
-        assertThat(SideBySide.startingFrom(PipPlacement(Corner.BOTTOM_LEFT), wide)).isEqualTo(SideBySide(SplitSide.LEFT, 0.5))
-        assertThat(SideBySide.startingFrom(PipPlacement(Corner.TOP_RIGHT), 1.0).side).isEqualTo(SplitSide.RIGHT)
-        assertThat(SideBySide.startingFrom(PipPlacement(Corner.TOP_RIGHT), upright).side).isEqualTo(SplitSide.TOP)
-        assertThat(SideBySide.startingFrom(PipPlacement(Corner.BOTTOM_LEFT), upright).side).isEqualTo(SplitSide.BOTTOM)
-        // Dragged off its corner, where it was dragged decides.
-        assertThat(SideBySide.startingFrom(PipPlacement(Corner.TOP_RIGHT, spot = Spot(0.1, 0.9)), wide).side).isEqualTo(SplitSide.LEFT)
-        assertThat(SideBySide.startingFrom(PipPlacement(Corner.TOP_RIGHT, spot = Spot(0.1, 0.9)), upright).side).isEqualTo(SplitSide.BOTTOM)
+    fun `it starts at half each, on the right of a wide or square video and at the bottom of an upright one`() {
+        assertThat(SideBySide.forShape(16.0 / 9)).isEqualTo(SideBySide(SplitSide.RIGHT, 0.5))
+        assertThat(SideBySide.forShape(1.0)).isEqualTo(SideBySide(SplitSide.RIGHT, 0.5))
+        assertThat(SideBySide.forShape(9.0 / 16)).isEqualTo(SideBySide(SplitSide.BOTTOM, 0.5))
+    }
+
+    @Test
+    fun `laid out the other way it keeps which comes first and its share, and swapped each part keeps its size`() {
+        assertThat(SideBySide(SplitSide.LEFT, 0.3).laidOut(across = false)).isEqualTo(SideBySide(SplitSide.TOP, 0.3))
+        assertThat(SideBySide(SplitSide.RIGHT, 0.3).laidOut(across = false)).isEqualTo(SideBySide(SplitSide.BOTTOM, 0.3))
+        assertThat(SideBySide(SplitSide.TOP, 0.3).laidOut(across = true)).isEqualTo(SideBySide(SplitSide.LEFT, 0.3))
+        assertThat(SideBySide(SplitSide.BOTTOM, 0.3).laidOut(across = true)).isEqualTo(SideBySide(SplitSide.RIGHT, 0.3))
+        assertThat(SideBySide(SplitSide.BOTTOM, 0.3).laidOut(across = false)).isEqualTo(SideBySide(SplitSide.BOTTOM, 0.3))
+        assertThat(SideBySide(SplitSide.RIGHT, 0.3).swapped()).isEqualTo(SideBySide(SplitSide.LEFT, 0.3))
+        assertThat(SideBySide(SplitSide.TOP, 0.7).swapped()).isEqualTo(SideBySide(SplitSide.BOTTOM, 0.7))
+    }
+
+    @Test
+    fun `an item on a Side by side row shares the picture, one on a small picture row does not, and a move changes it`() {
+        val ids = SequentialIds("r")
+        val start = Fixtures.blankWith(Fixtures.video("a", 8000), ids = ids).addSideBySideRow(TrackId("side")).addRow(TrackType.VISUAL, id = TrackId("pip"))
+        val shared = start.addToTrack(TrackId("side"), Fixtures.photo("s", 2000, pip = PipPlacement(Corner.BOTTOM_LEFT, 0.4)), 1000, ids)
+        assertThat((shared.requireClip(ClipId("s")) as MediaClip).pip).isEqualTo(PipPlacement(Corner.BOTTOM_LEFT, 0.4, sideBySide = SideBySide(SplitSide.RIGHT)))
+        val moved = shared.moveClip(ClipId("s"), 1000, TrackId("pip"))
+        assertThat((moved.requireClip(ClipId("s")) as MediaClip).pip).isEqualTo(PipPlacement(Corner.BOTTOM_LEFT, 0.4))
+        // An upright video's starts at the bottom; a full Side by side row overflows to another one, made if need be.
+        val upright = start.setShape(CanvasShape.PORTRAIT).addToTrack(TrackId("side"), Fixtures.photo("s", 2000, pip = PipPlacement.DEFAULT), 1000, ids)
+        assertThat((upright.requireClip(ClipId("s")) as MediaClip).pip?.sideBySide).isEqualTo(SideBySide(SplitSide.BOTTOM))
+        val busy = shared.addTimedClip(Fixtures.photo("t", 2000, pip = PipPlacement(sideBySide = SideBySide())).withStartMs(1500), ids = ids)
+        val t = busy.trackOf(ClipId("t"))!!
+        assertThat(t.sharesPicture).isTrue()
+        assertThat(t.id).isNotEqualTo(TrackId("side"))
+        val smallOne = shared.addTimedClip(Fixtures.photo("u", 2000, pip = PipPlacement.DEFAULT).withStartMs(1500), ids = ids)
+        assertThat(smallOne.trackOf(ClipId("u"))!!.id).isEqualTo(TrackId("pip"))
+        // Only a photo-and-video row may share the picture.
+        assertThat(start.copy(tracks = start.tracks.map { if (it.type == TrackType.MAIN) it.copy(sideBySide = true) else it }).isValid).isFalse()
+    }
+
+    @Test
+    fun `a main-row item shares the picture with the Side by side item over it, the one playing at the time first`() {
+        val ids = SequentialIds("w")
+        val project =
+            Fixtures
+                .blankWith(Fixtures.video("a", 8000), Fixtures.video("b", 4000), ids = ids)
+                .addSideBySideRow(TrackId("side"))
+                .addToTrack(TrackId("side"), Fixtures.photo("s1", 2000, pip = PipPlacement.DEFAULT), 1000, ids)
+                .addToTrack(TrackId("side"), Fixtures.photo("s2", 2000, pip = PipPlacement.DEFAULT), 5000, ids)
+                .addToTrack(TrackId("side"), Fixtures.photo("s3", 2000, pip = PipPlacement.DEFAULT), 7950, ids)
+        assertThat(project.sideBySideWith(ClipId("a"), 0)?.id).isEqualTo(ClipId("s1"))
+        assertThat(project.sideBySideWith(ClipId("a"), 5500)?.id).isEqualTo(ClipId("s2"))
+        // s3 plays for 50 ms of a, under the least that counts, and over b.
+        assertThat(project.sideBySideWith(ClipId("b"), 9000)?.id).isEqualTo(ClipId("s3"))
+        assertThat(project.sideBySideWith(ClipId("nothing"), 0)).isNull()
+        assertThat(project.setTrackEnabled(TrackId("side"), false).sideBySideWith(ClipId("a"), 1500)).isNull()
     }
 
     @Test
     fun `side by side, a picture in picture is drawn in its part, and its small place comes back after`() {
         val small = PipPlacement(Corner.BOTTOM_LEFT, 0.3, Spot(0.25, 0.6))
         val shared = small.copy(sideBySide = SideBySide(SplitSide.TOP, 0.4))
+        // Its rectangle is its part of the window, whatever its small place.
         assertThat(shared.rectIn(room, 16.0 / 9)).isEqualTo(SideBySide(SplitSide.TOP, 0.4).ownRect(room))
         assertThat(shared.copy(sideBySide = null).rectIn(room, 16.0 / 9)).isEqualTo(small.rectIn(room, 16.0 / 9))
     }

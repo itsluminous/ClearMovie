@@ -48,6 +48,7 @@ import com.itsluminous.clearmovie.domain.model.Track
 import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.addRow
+import com.itsluminous.clearmovie.domain.model.addSideBySideRow
 import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.domain.model.deleteClip
 import com.itsluminous.clearmovie.domain.model.insertAt
@@ -203,7 +204,7 @@ internal fun TimedInsertPanel(
         TrackType.VISUAL -> {
             Choice(
                 stringResource(R.string.insert_gallery),
-                stringResource(R.string.insert_pip_body),
+                stringResource(if (track.sharesPicture) R.string.insert_side_body else R.string.insert_pip_body),
                 null,
                 R.drawable.ic_photo_library,
                 insertOptionTag("gallery"),
@@ -521,6 +522,7 @@ internal fun AddRowPanel(
     for ((type, body) in listOf(
         RowType.TEXT to R.string.add_row_text_body,
         RowType.PIP to R.string.add_row_pip_body,
+        RowType.SIDE to R.string.add_row_side_body,
         RowType.FRAME to R.string.add_row_frame_body,
         RowType.MUSIC to R.string.add_row_music_body,
         RowType.VOICE to R.string.add_row_voice_body,
@@ -533,6 +535,7 @@ internal fun AddRowPanel(
                     when (type) {
                         RowType.TEXT -> addRow(TrackType.TEXT, id = id)
                         RowType.PIP -> addRow(TrackType.VISUAL, id = id)
+                        RowType.SIDE -> addSideBySideRow(id)
                         RowType.FRAME -> addRow(TrackType.OVERLAY, id = id)
                         RowType.MUSIC -> addRow(TrackType.AUDIO, AudioRole.MUSIC, id)
                         else -> addRow(TrackType.AUDIO, AudioRole.VOICE, id)

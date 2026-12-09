@@ -39,6 +39,8 @@ enum class SplitSide {
  * [share] of its width (or height, top and bottom), and whatever plays on the
  * main row takes the rest, for as long as the item plays. Each fills its part,
  * cropped round its middle. The line between them is where the two parts meet.
+ * Items on a row that shares the picture ([Track.sharesPicture]) always have
+ * one; a small picture in picture never does.
  */
 @Serializable
 data class SideBySide(
@@ -76,6 +78,17 @@ data class SideBySide(
         return copy(share = clampShare(mine))
     }
 
+    /** This laid out side by side ([across]) or one above the other, keeping which comes first and its share. */
+    fun laidOut(across: Boolean): SideBySide {
+        if (side.across == across) return this
+        val first = side == SplitSide.LEFT || side == SplitSide.TOP
+        val next = if (across) (if (first) SplitSide.LEFT else SplitSide.RIGHT) else (if (first) SplitSide.TOP else SplitSide.BOTTOM)
+        return copy(side = next)
+    }
+
+    /** The two parts swapped: this on the other side, each keeping its size. */
+    fun swapped(): SideBySide = copy(side = side.opposite)
+
     companion object {
         const val DEFAULT_SHARE = 0.5
         const val MIN_SHARE = 0.2
@@ -85,26 +98,10 @@ data class SideBySide(
         fun clampShare(share: Double): Double = (Math.round(share.coerceIn(MIN_SHARE, MAX_SHARE) * 100) / 100.0).coerceIn(MIN_SHARE, MAX_SHARE)
 
         /**
-         * How a picture in picture at [pip] starts sharing the picture: half each, side by side on a
-         * landscape or square video ([canvasAspect] at least 1) and one above the other on an upright one,
-         * on the side it is nearer to (its corner's, or where it was dragged).
+         * How a photo or video starts sharing the picture (cm-split-screen): half each, beside the main row's on the
+         * right on a landscape or square video ([canvasAspect] at least 1), and under them on an upright one.
          */
-        fun startingFrom(
-            pip: PipPlacement,
-            canvasAspect: Double,
-        ): SideBySide {
-            val across = canvasAspect >= 1.0
-            val left = pip.spot?.let { it.x < 0.5 } ?: (pip.corner == Corner.TOP_LEFT || pip.corner == Corner.BOTTOM_LEFT)
-            val top = pip.spot?.let { it.y < 0.5 } ?: (pip.corner == Corner.TOP_LEFT || pip.corner == Corner.TOP_RIGHT)
-            val side =
-                when {
-                    across && left -> SplitSide.LEFT
-                    across -> SplitSide.RIGHT
-                    top -> SplitSide.TOP
-                    else -> SplitSide.BOTTOM
-                }
-            return SideBySide(side)
-        }
+        fun forShape(canvasAspect: Double): SideBySide = SideBySide(if (canvasAspect >= 1.0) SplitSide.RIGHT else SplitSide.BOTTOM)
 
         private fun part(
             room: NormRect,
@@ -122,3 +119,27 @@ data class SideBySide(
         }
     }
 }
+
+/**
+ * The Side by side row item that main-row item [clipId] shares the picture with (cm-split-screen): of the items on
+ * rows switched on that share the picture and play for at least [MIN_SHARED_MS] of its time, the one playing at
+ * [atMs] when there is one, drawn on top first; else the first in time. Null when it shares the picture with none.
+ */
+fun Project.sideBySideWith(
+    clipId: ClipId,
+    atMs: Long,
+): MediaClip? {
+    val slot = mainLayout().firstOrNull { it.clip.id == clipId } ?: return null
+    val start = slot.startMs
+    val end = slot.startMs + slot.durationMs
+    val items =
+        stackingTopFirst
+            .mapNotNull { track(it) }
+            .filter { it.sharesPicture && it.enabled }
+            .flatMap { t -> t.clips.filterIsInstance<MediaClip>() }
+            .filter { minOf(end, it.endMs) - maxOf(start, it.startMs) >= MIN_SHARED_MS }
+    return items.firstOrNull { atMs >= it.startMs && atMs < it.endMs && atMs >= start && atMs < end } ?: items.minByOrNull { it.startMs }
+}
+
+/** A main-row item that shares the picture for less than this offers no Split screen (cm-split-screen). */
+const val MIN_SHARED_MS = 100L

@@ -79,7 +79,7 @@ class TapSeekTest {
     @Test
     fun `while paused only the items seen in the preview move it`() {
         val seen = RowType.entries.filter { TapSeek.seeks(it, playing = false) }
-        assertThat(seen).containsExactly(RowType.MAIN, RowType.TEXT, RowType.FRAME, RowType.PIP)
+        assertThat(seen).containsExactly(RowType.MAIN, RowType.TEXT, RowType.FRAME, RowType.PIP, RowType.SIDE)
         assertThat(RowType.entries.filterNot { it.isPicture() }).containsExactly(RowType.MUSIC, RowType.VOICE, RowType.SOUND)
     }
 

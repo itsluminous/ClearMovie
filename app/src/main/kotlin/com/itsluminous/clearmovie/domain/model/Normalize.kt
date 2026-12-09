@@ -35,6 +35,40 @@ internal fun Project.normalized(relocate: Boolean): Project =
         .normalizeAttachments(relocate)
         .normalizeAnchors(relocate)
         .normalizeFits()
+        .normalizeSideBySide()
+
+/**
+ * Every photo or video on a row that shares the picture with the main row (cm-split-screen) is shown side by side,
+ * as the video's shape suits ([SideBySide.forShape]) until its layout is chosen, and none on a small-picture row is,
+ * so an item moved between the two kinds of row takes the new row's way. Its corner, size and place are kept.
+ */
+private fun Project.normalizeSideBySide(): Project {
+    val mismatched = { t: Track ->
+        t.type == TrackType.VISUAL && t.clips.any { it is MediaClip && it.pip != null && (it.pip?.sideBySide != null) != t.sharesPicture }
+    }
+    if (tracks.none(mismatched)) return this
+    val start = SideBySide.forShape(shape.aspect)
+    return copy(
+        tracks =
+            tracks.map { t ->
+                if (!mismatched(t)) {
+                    t
+                } else {
+                    t.copy(
+                        clips =
+                            t.clips.map { c ->
+                                val pip = (c as? MediaClip)?.pip ?: return@map c
+                                when {
+                                    t.sharesPicture && pip.sideBySide == null -> c.withPip(pip.copy(sideBySide = start))
+                                    !t.sharesPicture && pip.sideBySide != null -> c.withPip(pip.copy(sideBySide = null))
+                                    else -> c
+                                }
+                            },
+                    )
+                }
+            },
+    )
+}
 
 /** Two neighbouring halves of one split, still continuous: the cut between them takes no transition. */
 internal fun isContinuousSplit(

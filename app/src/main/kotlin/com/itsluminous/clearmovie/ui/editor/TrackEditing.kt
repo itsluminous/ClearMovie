@@ -17,7 +17,6 @@ import com.itsluminous.clearmovie.domain.model.PhotoClip
 import com.itsluminous.clearmovie.domain.model.PresetRole
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ResizeRange
-import com.itsluminous.clearmovie.domain.model.SideBySide
 import com.itsluminous.clearmovie.domain.model.TextClip
 import com.itsluminous.clearmovie.domain.model.Track
 import com.itsluminous.clearmovie.domain.model.TrackId
@@ -39,7 +38,6 @@ import com.itsluminous.clearmovie.domain.model.rotate
 import com.itsluminous.clearmovie.domain.model.sendBackward
 import com.itsluminous.clearmovie.domain.model.sendToBottom
 import com.itsluminous.clearmovie.domain.model.setFrameLoop
-import com.itsluminous.clearmovie.domain.model.setPip
 import com.itsluminous.clearmovie.domain.model.setTrackEnabled
 import com.itsluminous.clearmovie.domain.model.setTrackMuted
 import com.itsluminous.clearmovie.domain.model.splitRange
@@ -80,7 +78,7 @@ fun rowTypeOf(track: Track): RowType =
         }
 
         TrackType.VISUAL -> {
-            RowType.PIP
+            if (track.sharesPicture) RowType.SIDE else RowType.PIP
         }
 
         TrackType.AUDIO -> {
@@ -210,7 +208,7 @@ fun timedBar(
             split = splitOffer(project, clip, track),
             loop = (clip as? OverlayClip)?.repeat ?: true,
             canDuplicate = clip is OverlayClip && project.duplicateFrameRoom(clip.id) != null,
-            sideBySide = (clip as? MediaClip)?.pip?.sideBySide != null,
+            sideBySide = track.sharesPicture,
         )
     return ClipActions.forTimed(timedKind(project, clip), facts)
 }
@@ -432,7 +430,7 @@ internal fun onTimedAction(
         }
 
         EditAction.SIDE_BY_SIDE -> {
-            openSideBySide(clip, project, state, actions)
+            openSideBySide(id, state, actions)
         }
 
         EditAction.FIT -> {
@@ -551,22 +549,15 @@ private fun openPipPlace(
 }
 
 /**
- * Side by side (cm-split-screen): a picture in picture that is small starts sharing the picture at once, half each,
- * on its side, and the panel opens on it; its visit, that first step included, is one undo step (Cancel takes it all
- * back). One already side by side only opens the panel.
+ * Split screen (cm-split-screen) on a Side by side row's item, or on a main-row item that shares the picture with one
+ * ([partner]): the panel of how the two share it, on the Side by side row's item, which keeps the choice. Its visit is
+ * one undo step.
  */
-private fun openSideBySide(
-    clip: Clip,
-    project: Project,
+internal fun openSideBySide(
+    partner: ClipId,
     state: EditorScreenState,
-    actions: EditorActions,
+    actions: EditorCallbacks,
 ) {
-    val media = clip as? MediaClip ?: return
-    val pip = media.pip ?: return
     actions.endMerge()
-    if (pip.sideBySide == null) {
-        val split = SideBySide.startingFrom(pip, project.shape.aspect)
-        actions.editMerged(pipMergeKey(clip.id)) { setPip(clip.id, pip.copy(sideBySide = split)) }
-    }
-    state.panel = OpenPanel(Panel.SIDE_BY_SIDE, clip.id)
+    state.panel = OpenPanel(Panel.SIDE_BY_SIDE, partner)
 }

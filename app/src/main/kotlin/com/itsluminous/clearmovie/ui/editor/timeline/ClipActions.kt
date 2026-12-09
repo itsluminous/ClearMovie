@@ -58,7 +58,7 @@ enum class EditAction {
     FADE,
     POSITION,
 
-    /** cm-split-screen: a picture-in-picture item shares the picture with the main row; shows whether it does, opens its panel. */
+    /** cm-split-screen: how a Side by side row's item and the main row's share the picture (its panel). */
     SIDE_BY_SIDE,
 
     /** cm-captions: a caption attached to the selected photo or video. */
@@ -167,8 +167,8 @@ data class TimedFacts(
     /** A frame's Duplicate: false, greyed, where its row has no room right after it. */
     val canDuplicate: Boolean = true,
     /**
-     * A picture in picture shown side by side with the main row (cm-split-screen): its Side by side shows on, and
-     * Fill or fit and Position are greyed, as it fills its part of the picture.
+     * An item on a Side by side row (cm-split-screen): it fills its part of the picture, so it has Split screen (how
+     * the two share it) in place of Fill or fit, and no Position.
      */
     val sideBySide: Boolean = false,
 )
@@ -208,9 +208,12 @@ object ClipActions {
         canSpread: Boolean = false,
         lowerWhenTalking: Boolean? = true,
         canSplit: Boolean = true,
+        splitScreen: Boolean = false,
     ): List<BarAction> {
         val moves = listOf(BarAction(EditAction.MOVE_LEFT, canMoveLeft), BarAction(EditAction.MOVE_RIGHT, canMoveRight))
         val effects = listOf(BarAction(EditAction.TRANSITION, hasNext), BarAction(EditAction.ANIMATION))
+        // A main-row item that shares the picture with a Side by side row's item (cm-split-screen): how they share it.
+        val shared = listOfNotNull(BarAction(EditAction.SIDE_BY_SIDE).takeIf { splitScreen })
         val list =
             when (kind) {
                 SelectionKind.NOTHING -> {
@@ -227,13 +230,13 @@ object ClipActions {
 
                 SelectionKind.PHOTO -> {
                     listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE).map(::BarAction) +
-                        effects + listOf(EditAction.REPLACE, EditAction.DUPLICATE).map(::BarAction) +
+                        shared + effects + listOf(EditAction.REPLACE, EditAction.DUPLICATE).map(::BarAction) +
                         moves + BarAction(EditAction.DELETE)
                 }
 
                 SelectionKind.VIDEO -> {
                     listOf(BarAction(EditAction.TRIM), BarAction(EditAction.SPLIT, canSplit)) +
-                        listOf(EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.FIT).map(::BarAction) + effects +
+                        listOf(EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.FIT).map(::BarAction) + shared + effects +
                         listOf(
                             EditAction.VOLUME,
                             EditAction.SPEED,
@@ -246,13 +249,13 @@ object ClipActions {
                 }
 
                 SelectionKind.TEXT_CARD -> {
-                    listOf(EditAction.EDIT_TEXT, EditAction.DURATION).map(::BarAction) + effects +
+                    listOf(EditAction.EDIT_TEXT, EditAction.DURATION).map(::BarAction) + shared + effects +
                         listOf(EditAction.COLOUR, EditAction.DUPLICATE).map(::BarAction) +
                         moves + BarAction(EditAction.DELETE)
                 }
 
                 SelectionKind.COLOUR_CARD -> {
-                    listOf(EditAction.COLOUR, EditAction.DURATION).map(::BarAction) + effects +
+                    listOf(EditAction.COLOUR, EditAction.DURATION).map(::BarAction) + shared + effects +
                         listOf(EditAction.EDIT_TEXT, EditAction.DUPLICATE).map(::BarAction) +
                         moves + BarAction(EditAction.DELETE)
                 }
@@ -296,14 +299,6 @@ object ClipActions {
         val frameLook = listOf(BarAction(EditAction.KEY_COLOUR), BarAction(EditAction.PICTURE_AREA))
         val trim = listOf(BarAction(EditAction.TRIM)) + listOfNotNull(facts.split?.let { BarAction(EditAction.SPLIT, it) })
         val replace = listOf(BarAction(EditAction.REPLACE))
-        // A picture in picture's place (cm-split-screen): Position, then Side by side, which shows whether it is on.
-        // Side by side, it fills its part of the picture, so Fill or fit and Position wait, greyed.
-        val fit = BarAction(EditAction.FIT, !facts.sideBySide)
-        val place =
-            listOf(
-                BarAction(EditAction.POSITION, !facts.sideBySide),
-                BarAction(EditAction.SIDE_BY_SIDE, checked = facts.sideBySide, opensPanel = true),
-            )
         val list =
             when (kind) {
                 SelectionKind.TEXT -> {
@@ -312,13 +307,20 @@ object ClipActions {
                         BarAction(EditAction.ANIMATION) + moves + delete
                 }
 
+                // On a Side by side row (cm-split-screen) the item fills its part of the picture: Split screen takes Fill or
+                // fit's place, and it has no Position.
                 SelectionKind.PIP_PHOTO -> {
-                    listOf(
-                        BarAction(EditAction.DURATION),
-                        fit,
-                        BarAction(EditAction.ADD_CAPTION),
-                        BarAction(EditAction.ROTATE),
-                    ) + place +
+                    if (facts.sideBySide) {
+                        listOf(EditAction.DURATION, EditAction.SIDE_BY_SIDE, EditAction.ADD_CAPTION, EditAction.ROTATE).map(::BarAction)
+                    } else {
+                        listOf(
+                            EditAction.DURATION,
+                            EditAction.FIT,
+                            EditAction.ADD_CAPTION,
+                            EditAction.ROTATE,
+                            EditAction.POSITION,
+                        ).map(::BarAction)
+                    } +
                         replace +
                         moves +
                         delete
@@ -327,12 +329,17 @@ object ClipActions {
                 // A picture-in-picture video always has its Split (greyed where it can't be cut), so Rotate stays fourth.
                 SelectionKind.PIP_VIDEO -> {
                     listOf(BarAction(EditAction.TRIM), BarAction(EditAction.SPLIT, facts.split == true)) +
-                        listOf(
-                            BarAction(EditAction.ADD_CAPTION),
-                            BarAction(EditAction.ROTATE),
-                            fit,
-                            BarAction(EditAction.VOLUME),
-                        ) + place +
+                        if (facts.sideBySide) {
+                            listOf(EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.SIDE_BY_SIDE, EditAction.VOLUME).map(::BarAction)
+                        } else {
+                            listOf(
+                                EditAction.ADD_CAPTION,
+                                EditAction.ROTATE,
+                                EditAction.FIT,
+                                EditAction.VOLUME,
+                                EditAction.POSITION,
+                            ).map(::BarAction)
+                        } +
                         listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.hasVideoSound }) + replace + moves +
                         delete
                 }

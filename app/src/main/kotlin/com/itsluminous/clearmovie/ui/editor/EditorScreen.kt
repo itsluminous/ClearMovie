@@ -130,6 +130,7 @@ import com.itsluminous.clearmovie.domain.model.rename
 import com.itsluminous.clearmovie.domain.model.resizeClip
 import com.itsluminous.clearmovie.domain.model.rotate
 import com.itsluminous.clearmovie.domain.model.setPhotoDuration
+import com.itsluminous.clearmovie.domain.model.sideBySideWith
 import com.itsluminous.clearmovie.domain.model.splitRange
 import com.itsluminous.clearmovie.domain.model.trimVideo
 import com.itsluminous.clearmovie.render.plan.frameWindow
@@ -435,6 +436,7 @@ fun EditorScreen(
             playing = playhead.playing,
             selected = state.selected,
             panelFor = pipPanelFor,
+            mainSelected = project?.main?.clips?.any { it.id == state.selected } == true,
             avoid = selectedCaption?.let { c -> project?.let { c.style.resolve(it.captionDefaults).box } },
             callbacks = actions,
             onSelect = { id ->
@@ -686,6 +688,10 @@ fun EditorScreen(
 
                     EditAction.FIT -> {
                         state.panel = OpenPanel(Panel.FIT, id)
+                    }
+
+                    EditAction.SIDE_BY_SIDE -> {
+                        project.sideBySideWith(id, playheadMs)?.let { openSideBySide(it.id, state, actions) }
                     }
 
                     EditAction.EDIT_TEXT -> {
@@ -1174,6 +1180,7 @@ private fun barActions(
         lowerWhenTalking = project.main.lowerWhenTalking.takeIf { project.main.hasVideoSound() },
         // A looped video keeps Split on, so its tap can say to turn the loop off first.
         canSplit = (selected.clip as? VideoClip)?.let { it.loops > 1 || project.splitRange(it.id) != null } ?: true,
+        splitScreen = project.sideBySideWith(selected.clip.id, selected.startMs) != null,
     )
 }
 

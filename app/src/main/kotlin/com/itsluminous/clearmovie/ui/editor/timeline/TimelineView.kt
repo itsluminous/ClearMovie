@@ -183,7 +183,8 @@ const val TRIM_START_TAG = "timeline_trim_start"
 const val TRIM_END_TAG = "timeline_trim_end"
 
 /** The kinds of row, for the header icon and name. */
-enum class RowType { MAIN, TEXT, FRAME, PIP, MUSIC, VOICE, SOUND }
+/** The kinds of row on screen. SIDE (cm-split-screen) is a photo-and-video row whose items share the picture with MAIN's. */
+enum class RowType { MAIN, TEXT, FRAME, PIP, SIDE, MUSIC, VOICE, SOUND }
 
 /** Where a picture row is drawn: above [below] of the [count] picture rows (sound rows are mixed, not stacked). */
 @Immutable
@@ -2006,7 +2007,7 @@ private fun rowPlus(
         when (row.type) {
             RowType.TEXT -> Limits.DEFAULT_TEXT_MS
 
-            RowType.PIP -> photoMs
+            RowType.PIP, RowType.SIDE -> photoMs
 
             // Not known until picked (or recorded): a second, so a sound added near the end is heard.
             else -> RowEndPlus.MIN_SEEN_MS
@@ -2489,6 +2490,7 @@ fun rowLook(type: RowType): Pair<Int, Int> =
         RowType.TEXT -> R.drawable.ic_text_fields to R.string.timeline_row_text
         RowType.FRAME -> R.drawable.ic_frame to R.string.timeline_row_frame
         RowType.PIP -> R.drawable.ic_picture_in_picture to R.string.timeline_row_pip
+        RowType.SIDE -> R.drawable.ic_side_by_side to R.string.timeline_row_side
         RowType.MUSIC -> R.drawable.ic_music_note to R.string.timeline_row_music
         RowType.VOICE -> R.drawable.ic_record_voice to R.string.timeline_row_voice
         RowType.SOUND -> R.drawable.ic_volume_up to R.string.timeline_row_sound
@@ -2575,7 +2577,7 @@ private fun TimedRowContent(
         when (row.type) {
             RowType.TEXT -> media.textClip to media.onTextClip
             RowType.FRAME -> media.frameClip to media.onFrameClip
-            RowType.PIP -> media.visualClip to media.onVisualClip
+            RowType.PIP, RowType.SIDE -> media.visualClip to media.onVisualClip
             else -> media.audioClip to media.onAudioClip
         }
     val missingFill = MaterialTheme.colorScheme.errorContainer

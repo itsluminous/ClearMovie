@@ -374,6 +374,7 @@
     <string name="timeline_row_text">लिखावट</string>
     <string name="timeline_row_frame">फ़्रेम</string>
     <string name="timeline_row_pip">तस्वीर में तस्वीर</string>
+    <string name="timeline_row_side">अगल-बगल</string>
     <string name="timeline_row_music">संगीत</string>
     <string name="timeline_row_voice">आवाज़</string>
     <string name="timeline_row_sound">ध्वनि</string>
@@ -502,6 +503,7 @@
     <string name="insert_new_text">नई लिखावट</string>
     <string name="insert_new_text_body">वीडियो पर लिखे शब्द, 3 सेकंड के लिए</string>
     <string name="insert_pip_body">आपकी गैलरी से, कोने में छोटा दिखेगा</string>
+    <string name="insert_side_body">आपकी गैलरी से, मुख्य फ़ोटो और वीडियो के बगल में दिखेगी</string>
     <string name="insert_sound">संगीत या ध्वनि</string>
     <string name="insert_sound_body">आपकी फ़ाइलों से</string>
     <string name="record_voice">आवाज़ रिकॉर्ड करें</string>
@@ -550,15 +552,14 @@
     <string name="pip_bottom_right">नीचे दाएँ</string>
     <string name="pip_size">आकार: %1$d%%</string>
     <string name="pip_touch_hint">आप इसे बड़ी तस्वीर पर उँगली से खिसका भी सकते हैं, और दो उँगलियों से फैलाकर या सिकोड़कर इसे बड़ा या छोटा कर सकते हैं।</string>
-    <string name="side_by_side_title">अगल-बगल</string>
-    <string name="side_by_side_hint">यह तस्वीर का अपना हिस्सा भरेगा, और फ़ोटो और वीडियो की पंक्ति बाक़ी हिस्सा। आप बड़ी तस्वीर पर दोनों के बीच की लाइन को खिसका भी सकते हैं।</string>
-    <string name="side_by_side_left">बाईं तरफ़</string>
-    <string name="side_by_side_right">दाईं तरफ़</string>
-    <string name="side_by_side_top">ऊपर</string>
-    <string name="side_by_side_bottom">नीचे</string>
-    <string name="side_by_side_small">छोटी तस्वीर</string>
-    <string name="side_by_side_small_body">बड़ी तस्वीर के ऊपर, वहाँ जहाँ जगह में रखा है</string>
-    <string name="side_by_side_share">इसका हिस्सा: %1$d%%</string>
+    <string name="side_by_side_title">स्प्लिट स्क्रीन</string>
+    <string name="side_by_side_hint">अगल-बगल पंक्ति की फ़ोटो और वीडियो, दोनों के चलते समय, मुख्य फ़ोटो और वीडियो के साथ तस्वीर बाँटती हैं। आप बड़ी तस्वीर पर दोनों के बीच की लाइन को खिसका भी सकते हैं।</string>
+    <string name="side_by_side_across">अगल-बगल</string>
+    <string name="side_by_side_across_body">एक-दूसरे के बगल में</string>
+    <string name="side_by_side_stacked">ऊपर-नीचे</string>
+    <string name="side_by_side_stacked_body">एक के ऊपर दूसरा</string>
+    <string name="side_by_side_swap">जगह बदलिए</string>
+    <string name="side_by_side_share">अगल-बगल वाले की जगह: %1$d%%</string>
     <string name="side_by_side_line">दोनों के बीच की लाइन</string>
     <string name="move_row_busy">इस समय भरी है, इसलिए नई पंक्ति में जाएगा</string>
     <string name="move_new_row">नई पंक्ति</string>
@@ -566,6 +567,7 @@
     <string name="add_row_title">पंक्ति जोड़ें</string>
     <string name="add_row_text_body">वीडियो पर शब्दों के लिए</string>
     <string name="add_row_pip_body">कोने में छोटी फ़ोटो और वीडियो के लिए</string>
+    <string name="add_row_side_body">उन फ़ोटो और वीडियो के लिए जो, दोनों के चलते समय, मुख्य फ़ोटो और वीडियो के साथ तस्वीर बाँटें</string>
     <string name="add_row_frame_body">रंगीन स्क्रीन वाले फ़्रेम वीडियो के लिए, जैसे हरी स्क्रीन</string>
     <string name="add_row_music_body">पीछे चलने वाले संगीत के लिए</string>
     <string name="add_row_voice_body">किसी के बोलने के लिए</string>
@@ -728,7 +730,7 @@
     <string name="preset_guide_step_done_linked">ClearMovie हर फ़ाइल को वहीं से इस्तेमाल करता है, इसलिए फ़ाइलें फ़ोन पर ही रहने दें।</string>
     <string name="bar_key_colour">रंग</string>
     <string name="bar_picture_area">जगह</string>
-    <string name="bar_side_by_side">अगल-बगल</string>
+    <string name="bar_side_by_side">स्प्लिट स्क्रीन</string>
     <string name="area_bigger">जगह बड़ी करें</string>
     <string name="area_smaller">जगह छोटी करें</string>
     <string name="area_left">जगह बाईं ओर ले जाएँ</string>
