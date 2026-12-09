@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.MediaStore
 import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.data.db.ClearMovieDatabase
@@ -31,18 +32,26 @@ import com.itsluminous.clearmovie.data.project.ProjectRepository
 import com.itsluminous.clearmovie.data.project.ShareDrafts
 import com.itsluminous.clearmovie.data.settings.SettingsRepository
 import com.itsluminous.clearmovie.domain.model.AppSettings
+import com.itsluminous.clearmovie.domain.model.AudioClip
+import com.itsluminous.clearmovie.domain.model.AudioRole
+import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.EndingClip
 import com.itsluminous.clearmovie.domain.model.IntroClip
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.PhotoClip
 import com.itsluminous.clearmovie.domain.model.PresetId
 import com.itsluminous.clearmovie.domain.model.PresetSlot
+import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
 import com.itsluminous.clearmovie.domain.model.ProjectId
 import com.itsluminous.clearmovie.domain.model.ThemeMode
+import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.domain.model.appendSounds
 import com.itsluminous.clearmovie.domain.model.closingMessage
+import com.itsluminous.clearmovie.domain.model.contentStartMs
+import com.itsluminous.clearmovie.domain.model.rename
 import com.itsluminous.clearmovie.domain.model.totalDurationMs
 import com.itsluminous.clearmovie.testing.FakeMediaProvider
 import com.itsluminous.clearmovie.testing.FakeOtherAppProvider
@@ -51,9 +60,11 @@ import com.itsluminous.clearmovie.testing.fileDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -123,9 +134,16 @@ class ShareViewModelTest {
             )
     }
 
+    /** Every view model a test made: stopped before the database closes, so none writes into a closed one afterwards. */
+    private val made = CopyOnWriteArrayList<ShareViewModel>()
+
     @After
     fun tearDown() {
         scopes.forEach { it.cancel() }
+        runBlocking {
+            made.forEach { vm -> vm.viewModelScope.coroutineContext[Job]?.cancelAndJoin() }
+            withTimeoutOrNull(TIMEOUT_MS) { made.forEach { it.intake.cancelAndJoin() } }
+        }
         db.close()
         Dispatchers.resetMain()
         main.close()
@@ -149,12 +167,13 @@ class ShareViewModelTest {
         )
     }
 
-    /** Photos by type; a video plays 5 s. */
+    /** Photos by type; a video plays 5 s, a sound 4 s. */
     private val probe =
         MediaFactsProbe { _, _, mime ->
             when {
                 mime?.startsWith("image/") == true -> MediaFacts(null, hasVideo = false, hasAudio = false, isImage = true)
                 mime?.startsWith("video/") == true -> MediaFacts(5_000, hasVideo = true, hasAudio = true, isImage = false)
+                mime?.startsWith("audio/") == true -> MediaFacts(SOUND_MS, hasVideo = false, hasAudio = true, isImage = false)
                 else -> null
             }
         }
@@ -201,6 +220,7 @@ class ShareViewModelTest {
                     Dispatchers.IO,
                 )
             }
+        made += vm
         val nav = CopyOnWriteArrayList<ShareNav>()
         scope().launch { vm.nav.collect { nav += it } }
         return Made(vm, nav)
@@ -266,7 +286,11 @@ class ShareViewModelTest {
     ): ShareState {
         val before = vm.state.value
         on { receive(intent) }
-        val first = runBlocking { withTimeout(TIMEOUT_MS) { vm.state.first { it != before } } }
+        // A share while a video is open is sorted first, with a Preparing note, before its first question.
+        val first =
+            runBlocking {
+                withTimeout(TIMEOUT_MS) { vm.state.first { it != before && !(it is ShareState.Preparing && it.target != null) } }
+            }
         if (first is ShareState.Waiting) on { begin(access) }
         return first
     }
@@ -922,6 +946,382 @@ class ShareViewModelTest {
             assertThat(repo.projectList().map { it.id }).contains(shown)
         }
 
+    // ---------------------------------------------------------------- cm-share-into-movie
+
+    /** A sound shared from another app (a chat or music app): copied while the grant lasts, or linked when its grant can be kept. */
+    private fun song(
+        name: String,
+        keepGrant: Boolean = false,
+    ): Uri {
+        val uri = Uri.parse("content://$CHAT/files/$name")
+        chat.add(FakeMediaProvider.Row(uri, name, 20, "audio/mpeg", bytes = ByteArray(20) { 3 }))
+        if (keepGrant) grants.persistable += uri.toString()
+        return uri
+    }
+
+    private fun Project.soundRows(role: AudioRole) =
+        tracks.filter {
+            it.type == TrackType.AUDIO && it.audioRole == role &&
+                it.presetRole == null
+        }
+
+    private fun Project.sounds(role: AudioRole) = soundRows(role).flatMap { it.clips }.map { it as AudioClip }
+
+    @Test
+    fun `a shared sound asks Music or Voice first, then waits on the pick on that row`() =
+        runBlocking<Unit> {
+            val repo = repository()
+            val m = make(repo)
+            val a = song("talk.mp3")
+
+            m.share(Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, a))
+            assertThat(m.await<ShareState.AskingRow>()).isEqualTo(ShareState.AskingRow(sounds = 1, visuals = 0))
+            assertThat(m.vm.withSounds.value).isTrue()
+            // Nothing is taken in, and no draft made, before the answer.
+            assertThat(repo.projectList()).isEmpty()
+
+            m.on { chooseSoundRow(AudioRole.VOICE) }
+            assertThat(m.vm.state.value).isEqualTo(ShareState.Waiting(1, null))
+            m.on { begin(MediaAccessState.Full) }
+            val ready = m.await<ShareState.Ready>()
+
+            assertThat(ready.items).isEqualTo(0)
+            assertThat(ready.voice to ready.music).isEqualTo(1 to 0)
+            val draft = repo.open.value!!
+            assertThat(draft.mainClips).isEmpty()
+            val sound = draft.sounds(AudioRole.VOICE).single()
+            // No intro: the first sound starts at the start, and plays its whole file.
+            assertThat(sound.startMs to sound.durationMs).isEqualTo(0L to SOUND_MS)
+            // Copied while the share's grant lasts, as a photo from a chat app is.
+            assertThat(files.copiedFile(ready.draft, sound.media as MediaRef.Copied).readBytes()).isEqualTo(ByteArray(20) { 3 })
+            assertThat(m.vm.shareDraft.value).isEqualTo(ready.draft)
+        }
+
+    @Test
+    fun `a mixed share puts photos on MAIN and sounds on the chosen row, and a preset starts the sounds after its intro`() =
+        runBlocking<Unit> {
+            bindPreset()
+            val repo = repository()
+            val m = make(repo)
+            val pdf = Uri.parse("content://$CHAT/files/doc.pdf")
+            chat.add(FakeMediaProvider.Row(pdf, "doc.pdf", 10, "application/pdf", bytes = ByteArray(10)))
+
+            m.share(send(photo("a.jpg", taken = 1), song("one.mp3"), pdf, song("two.mp3")))
+            assertThat(m.await<ShareState.AskingRow>()).isEqualTo(ShareState.AskingRow(sounds = 2, visuals = 1))
+            m.on { chooseSoundRow(AudioRole.MUSIC) }
+            m.on { begin(MediaAccessState.Full) }
+            val ready = m.await<ShareState.Ready>()
+            assertThat(listOf(ready.items, ready.music, ready.voice)).containsExactly(1, 2, 0).inOrder()
+            assertThat(ready.notes).isEqualTo(ShareNotes(notMedia = 1))
+
+            m.on { choose(PresetId("event-frame")) }
+            m.awaitNav { it == ShareNav.ToEditor(ready.draft) }
+            val project = repo.open.value!!
+            assertThat(project.main.clips.first()).isInstanceOf(IntroClip::class.java)
+            val music = project.sounds(AudioRole.MUSIC)
+            assertThat(music.map { it.startMs }).containsExactly(project.contentStartMs(), project.contentStartMs() + SOUND_MS).inOrder()
+            assertThat(project.contentStartMs()).isGreaterThan(0L)
+            // The preset's spoken ending still closes the video, on its own row.
+            assertThat(project.closingMessage()!!.endMs).isEqualTo(project.totalDurationMs())
+            assertThat(project.mainClips.count { it is PhotoClip }).isEqualTo(1)
+        }
+
+    @Test
+    fun `choosing one of My videos puts the photos and videos at its end and the sounds after its last sound, and drops the draft`() =
+        runBlocking<Unit> {
+            val repo = repository()
+            val home = ProjectId("home1")
+            val old = photo("old.jpg")
+            val oldSong = song("old.mp3", keepGrant = true)
+            val existing =
+                ProjectFactory
+                    .blank(home)
+                    .addToMain(listOf(PhotoClip(ClipId("o1"), MediaRef.Store(old.toString()), 9000)))
+                    .appendSounds(listOf(AudioClip(ClipId("os"), MediaRef.Store(oldSong.toString()), 0, 2500, 2500)), AudioRole.MUSIC)
+                    .rename("Birthday")
+            assertThat(repo.createDraft(existing, inEditor = false)).isTrue()
+            assertThat(repo.close()).isTrue()
+            val m = make(repo)
+            val p = photo("new.jpg", taken = 1)
+            val copied = song("copied.mp3")
+            val linked = song("linked.mp3", keepGrant = true)
+
+            m.share(send(p, copied, linked))
+            m.await<ShareState.AskingRow>()
+            m.on { chooseSoundRow(AudioRole.MUSIC) }
+            m.on { begin(MediaAccessState.Full) }
+            val ready = m.await<ShareState.Ready>()
+            val draftCopy = (
+                repo.open.value!!
+                    .sounds(AudioRole.MUSIC)
+                    .first()
+                    .media as MediaRef.Copied
+            )
+            assertThat(db.grants().usersOf(linked.toString(), ready.draft.value)).isEqualTo(1)
+
+            m.on { chooseVideo(home) }
+            val added = m.await<ShareState.Added>()
+            m.awaitNav { it == ShareNav.ToEditor(home) }
+
+            assertThat(added).isEqualTo(ShareState.Added(1, ShareNotes(), music = 2, voice = 0, afterEnd = false))
+            val project = repo.open.value!!
+            assertThat(project.id).isEqualTo(home)
+            assertThat(project.name).isEqualTo("Birthday")
+            assertThat(project.mainClips.map { (it as PhotoClip).media })
+                .containsExactly(MediaRef.Store(old.toString()), MediaRef.Store(p.toString()))
+                .inOrder()
+            // The video's own photo length, for its new photo too.
+            assertThat(project.mainClips.last().durationMs).isEqualTo(project.photoDurationMs)
+            val music = project.sounds(AudioRole.MUSIC)
+            assertThat(project.soundRows(AudioRole.MUSIC)).hasSize(1)
+            assertThat(music.map { it.startMs }).containsExactly(0L, 2500L, 2500L + SOUND_MS).inOrder()
+            // The copy now lives in the video's own folder; the draft and its folder are gone.
+            val moved = music[1].media as MediaRef.Copied
+            assertThat(moved).isEqualTo(draftCopy)
+            assertThat(files.copiedFile(home, moved).readBytes()).isEqualTo(ByteArray(20) { 3 })
+            assertThat(repo.projectList().map { it.id }).containsExactly(home)
+            assertThat(files.projectDir(ready.draft).exists()).isFalse()
+            // The kept grant moved to the video before the draft went, so it was never given back.
+            assertThat(music[2].media).isEqualTo(MediaRef.Store(linked.toString()))
+            assertThat(db.grants().usersOf(linked.toString(), home.value)).isEqualTo(1)
+            assertThat(grants.released).doesNotContain(linked.toString())
+            m.on { dismiss() }
+            assertThat(m.vm.state.value).isEqualTo(ShareState.Idle)
+            assertThat(m.nav).doesNotContain(ShareNav.Home)
+        }
+
+    @Test
+    fun `a video that cannot be opened keeps the shared items on the pick`() =
+        runBlocking<Unit> {
+            val repo = repository()
+            val m = make(repo)
+            m.share(send(photo("a.jpg")))
+            val ready = m.await<ShareState.Ready>()
+
+            m.on { chooseVideo(ProjectId("gone")) }
+            assertThat(m.await<ShareState.Failed>().reason).isEqualTo(FailReason.VIDEO_GONE)
+            assertThat(
+                m.vm.pick.value
+                    ?.draft,
+            ).isEqualTo(ready.draft)
+            m.on { dismiss() }
+
+            assertThat(m.vm.state.value).isEqualTo(ready)
+            assertThat(repo.projectList().map { it.id }).containsExactly(ready.draft)
+            // The draft itself is not one of the videos to add to.
+            m.on { chooseVideo(ready.draft) }
+            assertThat(m.vm.state.value).isEqualTo(ready)
+        }
+
+    @Test
+    fun `a sound shared while a video is open asks the row first, then add or new, and Add puts it after the last voice`() =
+        runBlocking<Unit> {
+            val repo = repository()
+            val open = ProjectId("open2")
+            val project =
+                ProjectFactory
+                    .blank(open)
+                    .addToMain(listOf(PhotoClip(ClipId("p1"), MediaRef.Store(photo("p.jpg").toString()), 9000)))
+                    .appendSounds(
+                        listOf(AudioClip(ClipId("v0"), MediaRef.Store(song("v0.mp3").toString()), 0, 6000, 6000)),
+                        AudioRole.VOICE,
+                    )
+            assertThat(repo.createDraft(project, inEditor = true)).isTrue()
+            val m = make(repo)
+
+            assertThat(m.share(send(song("hello.mp3")))).isEqualTo(ShareState.AskingRow(1, 0))
+            m.on { chooseSoundRow(AudioRole.VOICE) }
+            assertThat(m.vm.state.value).isEqualTo(ShareState.Asking(1, open, withSounds = true))
+            m.on { addToOpen() }
+            m.on { begin(MediaAccessState.Full) }
+            val done = m.await<ShareState.Added>()
+
+            assertThat(done).isEqualTo(ShareState.Added(0, ShareNotes(), music = 0, voice = 1, afterEnd = false))
+            val voices = repo.open.value!!.sounds(AudioRole.VOICE)
+            assertThat(voices.map { it.id.value }.first()).isEqualTo("v0")
+            assertThat(voices.map { it.startMs }).containsExactly(0L, 6000L).inOrder()
+            assertThat(repo.open.value!!.sounds(AudioRole.MUSIC)).isEmpty()
+
+            // The next sound starts at 10 s, after the 9 s video: it is said.
+            m.on { dismiss() }
+            m.share(send(song("later.mp3")))
+            m.on { chooseSoundRow(AudioRole.VOICE) }
+            m.on { addToOpen() }
+            m.on { begin(MediaAccessState.Full) }
+            assertThat(m.await<ShareState.Added>().afterEnd).isTrue()
+        }
+
+    @Test
+    fun `a process death on the row question asks it again, without counting a skipped item twice`() =
+        runBlocking<Unit> {
+            val saved = SavedStateHandle()
+            val repo = repository()
+            val m = make(repo, saved)
+            val pdf = Uri.parse("content://$CHAT/files/doc.pdf")
+            chat.add(FakeMediaProvider.Row(pdf, "doc.pdf", 10, "application/pdf", bytes = ByteArray(10)))
+            m.share(send(song("s.mp3"), pdf))
+            m.await<ShareState.AskingRow>()
+
+            val again = make(repository(), afterProcessDeath(saved))
+            assertThat(again.await<ShareState.AskingRow>()).isEqualTo(ShareState.AskingRow(1, 0))
+            again.on { chooseSoundRow(AudioRole.MUSIC) }
+            again.on { begin(MediaAccessState.Full) }
+            val ready = again.await<ShareState.Ready>()
+
+            assertThat(ready.music).isEqualTo(1)
+            assertThat(ready.notes).isEqualTo(ShareNotes(notMedia = 1))
+        }
+
+    @Test
+    fun `Cancel on the row question drops the share and leaves nothing behind`() =
+        runBlocking<Unit> {
+            val repo = repository()
+            val m = make(repo)
+            m.share(send(song("s.mp3"), photo("a.jpg")))
+            m.await<ShareState.AskingRow>()
+
+            m.on { cancel() }
+            m.awaitNav { it == ShareNav.Home }
+
+            assertThat(m.vm.state.value).isEqualTo(ShareState.Idle)
+            assertThat(repo.projectList()).isEmpty()
+            assertThat(pendingFileGone()).isTrue()
+        }
+
+    @Test
+    fun `Back or Cancel while the items go into one of My videos waits, so the video gets them whole`() =
+        runBlocking<Unit> {
+            val repo = repository()
+            val home = ProjectId("home2")
+            assertThat(repo.createDraft(ProjectFactory.blank(home).rename("Trip"), inEditor = false)).isTrue()
+            assertThat(repo.close()).isTrue()
+            val m = make(repo)
+            m.share(send(photo("a.jpg"), photo("b.jpg")))
+            val ready = m.await<ShareState.Ready>()
+
+            m.on {
+                chooseVideo(home)
+                // In the same main-thread turn: the add has started and the draft is in use.
+                cancel()
+            }
+            val added = m.await<ShareState.Added>()
+
+            assertThat(added.added).isEqualTo(2)
+            assertThat(repo.open.value!!.id).isEqualTo(home)
+            assertThat(repo.open.value!!.mainClips).hasSize(2)
+            assertThat(repo.projectList().map { it.id }).containsExactly(home)
+            assertThat(files.projectDir(ready.draft).exists()).isFalse()
+        }
+
+    @Test
+    fun `adding a draft whose items the video already has drops the draft and adds nothing twice`() =
+        runBlocking<Unit> {
+            val repo = repository()
+            val drafts = ShareDrafts(presets, repo)
+            val home = ProjectId("home3")
+            assertThat(repo.createDraft(ProjectFactory.blank(home), inEditor = false)).isTrue()
+            val draftId = ProjectId("draft3")
+            val photoClip = PhotoClip(ClipId("shared1"), MediaRef.Store(photo("a.jpg").toString()), 3000)
+            assertThat(repo.createDraft(ProjectFactory.blank(draftId).addToMain(listOf(photoClip)), inEditor = false)).isTrue()
+
+            assertThat(drafts.addTo(draftId, home)).isInstanceOf(com.itsluminous.clearmovie.data.project.ShareAdd.Added::class.java)
+            // As after a process death between writing the video and dropping the draft: the draft is back.
+            assertThat(repo.createDraft(ProjectFactory.blank(draftId).addToMain(listOf(photoClip)), inEditor = false)).isTrue()
+            assertThat(drafts.addTo(draftId, home)).isInstanceOf(com.itsluminous.clearmovie.data.project.ShareAdd.Added::class.java)
+
+            assertThat(repo.read(home)!!.mainClips.map { it.id }).containsExactly(ClipId("shared1"))
+            assertThat(repo.projectList().map { it.id }).containsExactly(home)
+        }
+
+    @Test
+    fun `a sound shared with no type is found by its file and goes on the Music row`() =
+        runBlocking<Unit> {
+            val repo = repository()
+            val m = make(repo)
+            val untyped = Uri.parse("content://$CHAT/files/clip.bin")
+            chat.add(FakeMediaProvider.Row(untyped, "clip.bin", 20, null, bytes = ByteArray(20) { 3 }))
+            val soundProbe =
+                MediaFactsProbe { _, _, _ -> MediaFacts(SOUND_MS, hasVideo = false, hasAudio = true, isImage = false) }
+            val n =
+                runBlocking(main) {
+                    ShareViewModel(
+                        SavedStateHandle(),
+                        repo,
+                        access(),
+                        soundProbe,
+                        times,
+                        ResolverShareProbe(context.contentResolver),
+                        ShareDrafts(presets, repo),
+                        PendingShare(pendingFile),
+                        settings,
+                        Dispatchers.IO,
+                    )
+                }.also { made += it }
+            m.on { cancel() }
+            runBlocking(main) { n.receive(send(untyped)) }
+            runBlocking { withTimeout(TIMEOUT_MS) { n.state.first { it is ShareState.Waiting } } }
+            runBlocking(main) { n.begin(MediaAccessState.Full) }
+            val ready = runBlocking { withTimeout(TIMEOUT_MS) { n.state.first { it is ShareState.Ready } } } as ShareState.Ready
+
+            assertThat(ready.music to ready.items).isEqualTo(1 to 0)
+            assertThat(
+                repo.open.value!!
+                    .sounds(AudioRole.MUSIC)
+                    .single()
+                    .durationMs,
+            ).isEqualTo(SOUND_MS)
+        }
+
+    @Test
+    fun `Cancel while a share is sorted changes nothing of the share waiting behind it, and a process death sorts it again`() =
+        runBlocking<Unit> {
+            val saved = SavedStateHandle()
+            val gate = java.util.concurrent.CountDownLatch(1)
+            val answered = java.util.concurrent.CountDownLatch(1)
+            val resolver = ResolverShareProbe(context.contentResolver)
+            val slow =
+                object : ShareProbe {
+                    override fun typeOf(uri: Uri): String? {
+                        if (!uri.toString().endsWith(".mp3")) return resolver.typeOf(uri)
+                        gate.await()
+                        return resolver.typeOf(uri).also { answered.countDown() }
+                    }
+
+                    override fun durationMs(uri: Uri): Long? = resolver.durationMs(uri)
+                }
+            val m = make(repository(), saved, shareProbe = slow)
+            m.share(send(photo("a.jpg")))
+            val first = m.await<ShareState.Ready>()
+            val notesBefore = saved.get<IntArray>(ShareViewModel.KEY_NOTES)!!.toList()
+
+            val pdf = Uri.parse("content://$CHAT/files/doc.pdf")
+            chat.add(FakeMediaProvider.Row(pdf, "doc.pdf", 10, "application/pdf", bytes = ByteArray(10)))
+            m.on { receive(send(pdf, song("slow.mp3"))) }
+            val sorting =
+                runBlocking {
+                    withTimeout(
+                        TIMEOUT_MS,
+                    ) { m.vm.state.first { it is ShareState.Preparing } }
+                } as ShareState.Preparing
+            assertThat(sorting.sorting).isTrue()
+            // A process death now sorts the share again and asks its first question, the row question.
+            val again = make(repository(), afterProcessDeath(saved))
+            assertThat(again.await<ShareState.AskingRow>()).isEqualTo(ShareState.AskingRow(sounds = 1, visuals = 0))
+
+            // Here, Cancel while it is still sorted: once the provider answers, nothing of it is kept.
+            m.on { cancel() }
+            gate.countDown()
+            assertThat(answered.await(TIMEOUT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)).isTrue()
+            assertThat(m.vm.state.value).isEqualTo(first)
+            assertThat(saved.get<IntArray>(ShareViewModel.KEY_NOTES)!!.toList()).isEqualTo(notesBefore)
+            // Shares are routed one at a time: the next one asking proves the cancelled one's sorting has ended,
+            // and that it kept nothing (no row question for its sound, the first share's pick as it was).
+            assertThat(m.share(send(photo("c.jpg")))).isEqualTo(ShareState.Asking(1, first.draft, toWaitingShare = true))
+            assertThat(m.vm.pick.value).isEqualTo(first)
+            // The counts are the new share's own: no sound, one photo.
+            assertThat(saved.get<IntArray>(ShareViewModel.KEY_SOUND_COUNTS)!!.toList()).containsExactly(0, 1).inOrder()
+        }
+
     private fun makeWithFree(
         repo: ProjectRepository,
         free: Long,
@@ -959,6 +1359,7 @@ class ShareViewModelTest {
                     Dispatchers.IO,
                 )
             }
+        made += vm
         val nav = CopyOnWriteArrayList<ShareNav>()
         scope().launch { vm.nav.collect { nav += it } }
         return Made(vm, nav)
@@ -997,5 +1398,6 @@ class ShareViewModelTest {
         const val TIMEOUT_MS = 20_000L
         const val STALL_MS = 500L
         const val CHAT = "com.example.chat.files"
+        const val SOUND_MS = 4_000L
     }
 }

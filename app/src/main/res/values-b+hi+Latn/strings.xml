@@ -238,8 +238,8 @@
     </plurals>
     <string name="share_choose_preset">Apne video ke liye preset chunein</string>
     <plurals name="share_skipped_not_media">
-        <item quantity="one">%1$d item chhod diya gaya, kyunki woh photo ya video nahi hai</item>
-        <item quantity="other">%1$d items chhod diye gaye, kyunki woh photos ya videos nahi hain</item>
+        <item quantity="one">%1$d item chhod diya gaya, kyunki woh photo, video ya sound nahi hai</item>
+        <item quantity="other">%1$d items chhod diye gaye, kyunki woh photos, videos ya sounds nahi hain</item>
     </plurals>
     <plurals name="share_skipped_unreadable">
         <item quantity="one">%1$d item khul nahi saka. Use apni gallery se phir se share karein.</item>
@@ -263,14 +263,14 @@
     </plurals>
     <string name="share_continue">Aage badhein</string>
     <string name="share_nothing_title">Kuch bhi add nahi ho saka</string>
-    <string name="share_nothing_body">Video me sirf photos aur videos hi add ho sakte hain.</string>
+    <string name="share_nothing_body">Video me sirf photos, videos aur sounds hi add ho sakte hain.</string>
     <string name="share_added_title">Aapke video me add ho gaya</string>
     <plurals name="share_added_body">
         <item quantity="one">%1$d photo ya video add hua.</item>
         <item quantity="other">%1$d photos aur videos add hue.</item>
     </plurals>
     <string name="share_not_saved">Aapka phone bhar gaya hai, isliye share ki gayi photos aur videos add nahi ho sake. Thodi jagah khaali karein aur unhe phir se share karein.</string>
-    <string name="share_nothing_empty">Jo share kiya gaya, usme koi photo ya video nahi tha.</string>
+    <string name="share_nothing_empty">Jo share kiya gaya, usme koi photo, video ya sound nahi tha.</string>
     <string name="share_add_waiting_title">Inhe abhi share kiye gaye items ke saath rakhein?</string>
     <plurals name="share_add_waiting_body">
         <item quantity="one">Is %1$d photo ya video ko pehle share kiye gaye items ke saath ek hi video me rakhein? Alag rakhne par pehle wale items Mere videos me rahenge.</item>
@@ -291,6 +291,49 @@
     <string name="share_drop_keep">Rehne dein</string>
     <string name="share_drop_confirm">Hata dein</string>
     <string name="share_open_not_saved">Aapka phone bhar gaya hai, isliye khula hua video abhi save nahi ho sakta. Thodi jagah khaali karein, phir se share karein.</string>
+    <plurals name="share_row_title">
+        <item quantity="one">Yeh %1$d sound kahan jaaye?</item>
+        <item quantity="other">Yeh %1$d sounds kahan jaayein?</item>
+    </plurals>
+    <string name="share_row_visuals">Photos aur videos hamesha ki tarah aapki baaki photos aur videos ke saath jaayenge.</string>
+    <string name="share_getting_ready_all">Aapke share kiye items ready ho rahe hain</string>
+    <plurals name="share_ready_sounds">
+        <item quantity="one">%1$d sound ready hai</item>
+        <item quantity="other">%1$d sounds ready hain</item>
+    </plurals>
+    <plurals name="share_sounds_music">
+        <item quantity="one">%1$d sound Music wali row me hai</item>
+        <item quantity="other">%1$d sounds Music wali row me hain</item>
+    </plurals>
+    <plurals name="share_sounds_voice">
+        <item quantity="one">%1$d sound Awaaz wali row me hai</item>
+        <item quantity="other">%1$d sounds Awaaz wali row me hain</item>
+    </plurals>
+    <plurals name="share_ready_music">
+        <item quantity="one">%1$d sound Music wali row me jaayega</item>
+        <item quantity="other">%1$d sounds Music wali row me jaayenge</item>
+    </plurals>
+    <plurals name="share_ready_voice">
+        <item quantity="one">%1$d sound Awaaz wali row me jaayega</item>
+        <item quantity="other">%1$d sounds Awaaz wali row me jaayenge</item>
+    </plurals>
+    <string name="share_sounds_only_note">Naye video me photos ya videos bhi chahiye, jinke saath sound baje.</string>
+    <string name="share_sound_after_end">Kam se kam ek sound video khatam hone ke baad shuru hota hai. Use sunne ke liye photos ya videos add karein.</string>
+    <string name="share_add_to_video">Ya apne kisi video me add karein</string>
+    <plurals name="share_add_body_items">
+        <item quantity="one">Yeh %1$d item abhi khule video me add karein, ya isse naya video shuru karein?</item>
+        <item quantity="other">Yeh %1$d items abhi khule video me add karein, ya inse naya video shuru karein?</item>
+    </plurals>
+    <plurals name="share_add_waiting_body_items">
+        <item quantity="one">Is %1$d item ko pehle share kiye gaye items ke saath ek hi video me rakhein? Alag rakhne par pehle wale items Mere videos me rahenge.</item>
+        <item quantity="other">In %1$d items ko pehle share kiye gaye items ke saath ek hi video me rakhein? Alag rakhne par pehle wale items Mere videos me rahenge.</item>
+    </plurals>
+    <plurals name="share_drop_title_items">
+        <item quantity="one">Yeh %1$d item hata dein?</item>
+        <item quantity="other">Yeh %1$d items hata dein?</item>
+    </plurals>
+    <string name="share_video_gone">Woh video khul nahi saka. Koi doosra chunein, ya naya video shuru karein. Aapke share kiye items yahin hain.</string>
+    <string name="share_add_not_saved">Aapka phone bhar gaya hai, isliye share kiye items us video me add nahi ho sake. Thodi jagah khaali karein, phir us video par dobara tap karein. Aapke share kiye items yahin hain.</string>
 
     <!-- cm-timeline: the editor timeline, contextual bar, panels and floating preview. -->
     <string name="action_undo">Undo</string>

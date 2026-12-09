@@ -18,13 +18,17 @@ import com.itsluminous.clearmovie.data.media.ShareProbe
 import com.itsluminous.clearmovie.data.media.ShareTypes
 import com.itsluminous.clearmovie.data.media.SharedLinks
 import com.itsluminous.clearmovie.data.media.newMainItems
+import com.itsluminous.clearmovie.data.media.newSoundItems
 import com.itsluminous.clearmovie.data.project.CrashLog
 import com.itsluminous.clearmovie.data.project.LaunchDecision
 import com.itsluminous.clearmovie.data.project.OpenResult
 import com.itsluminous.clearmovie.data.project.ProjectRepository
+import com.itsluminous.clearmovie.data.project.ShareAdd
 import com.itsluminous.clearmovie.data.project.ShareChoice
 import com.itsluminous.clearmovie.data.project.ShareDrafts
+import com.itsluminous.clearmovie.data.project.sharedSounds
 import com.itsluminous.clearmovie.data.settings.SettingsRepository
+import com.itsluminous.clearmovie.domain.model.AudioRole
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.PhotoClip
 import com.itsluminous.clearmovie.domain.model.PresetId
@@ -32,6 +36,8 @@ import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ProjectId
 import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.domain.model.appendSounds
+import com.itsluminous.clearmovie.domain.model.soundsStartAfterEnd
 import com.itsluminous.clearmovie.domain.model.withEffectDefaultsFor
 import com.itsluminous.clearmovie.ui.media.IntakeState
 import com.itsluminous.clearmovie.ui.media.MediaIntake
@@ -65,7 +71,7 @@ import javax.inject.Named
 
 /** What could not be added from a share, said once in plain words. */
 data class ShareNotes(
-    /** Not photos or videos (a PDF, text, a sound). */
+    /** Not photos, videos or sounds (a PDF, text). */
     val notMedia: Int = 0,
     /** Links that could not be opened: the grant is gone, the file was deleted, or it is not a link the app reads. */
     val unreadable: Int = 0,
@@ -73,6 +79,14 @@ data class ShareNotes(
     val overLimit: Int = 0,
 ) {
     val any: Boolean get() = notMedia + unreadable + overLimit > 0
+
+    operator fun plus(other: ShareNotes) = ShareNotes(notMedia + other.notMedia, unreadable + other.unreadable, overLimit + other.overLimit)
+
+    fun toArray() = intArrayOf(notMedia, unreadable, overLimit)
+
+    companion object {
+        fun of(array: IntArray?): ShareNotes? = array?.takeIf { it.size == 3 }?.let { ShareNotes(it[0], it[1], it[2]) }
+    }
 }
 
 /** Where the share flow is (ARCHITECTURE R3, section 11.12). */
@@ -88,6 +102,18 @@ sealed interface ShareState {
         val count: Int,
         val target: ProjectId,
         val toWaitingShare: Boolean = false,
+        /** The share has sounds as well, so it is said in words that fit them too (cm-share-into-movie). */
+        val withSounds: Boolean = false,
+    ) : ShareState
+
+    /**
+     * The share has [sounds] sounds (and [visuals] photos and videos):
+     * which row should the sounds go on, Music or Voice? Asked once per
+     * share, before where it goes (cm-share-into-movie).
+     */
+    data class AskingRow(
+        val sounds: Int,
+        val visuals: Int,
     ) : ShareState
 
     /** Waiting for the go-ahead: the one-time photo access explainer, for a new video. [target] null means a new video. */
@@ -100,6 +126,8 @@ sealed interface ShareState {
     data class Preparing(
         val count: Int,
         val target: ProjectId?,
+        /** Sorting the share before its first question (cm-share-into-movie): nothing is being added yet. */
+        val sorting: Boolean = false,
     ) : ShareState
 
     /** More than [ShareViewModel.MANY_ITEMS] items: how long the video gets, with Continue and Cancel. */
@@ -108,18 +136,33 @@ sealed interface ShareState {
         val minutes: Int,
     ) : ShareState
 
-    /** The new video's draft holds [items] photos and videos; the preset pick shows. */
+    /**
+     * The new video's draft holds [items] photos and videos, and [music]
+     * and [voice] sounds on those rows; the preset pick shows, with My
+     * videos to add them to instead.
+     */
     data class Ready(
         val draft: ProjectId,
         val items: Int,
         val notes: ShareNotes,
         val choosing: Boolean = false,
-    ) : ShareState
+        val music: Int = 0,
+        val voice: Int = 0,
+    ) : ShareState {
+        val sounds: Int get() = music + voice
+    }
 
-    /** [added] items went onto the open video; [notes] say what could not. */
+    /**
+     * [added] photos and videos, and [music] and [voice] sounds, went onto a
+     * video; [notes] say what could not. [afterEnd]: a sound starts at or
+     * after the video's end, so it is not heard until the video is longer.
+     */
     data class Added(
         val added: Int,
         val notes: ShareNotes,
+        val music: Int = 0,
+        val voice: Int = 0,
+        val afterEnd: Boolean = false,
     ) : ShareState
 
     /** Nothing in the share could be used. */
@@ -127,7 +170,10 @@ sealed interface ShareState {
         val notes: ShareNotes,
     ) : ShareState
 
-    /** It stopped, for [reason]. Nothing was added (except [FailReason.CHOICE_NOT_SAVED], where the items wait on the pick). */
+    /**
+     * It stopped, for [reason]. Nothing was added (with [FailReason.CHOICE_NOT_SAVED], [FailReason.VIDEO_GONE] and
+     * [FailReason.ADD_NOT_SAVED] the items wait on the pick).
+     */
     data class Failed(
         val reason: FailReason,
     ) : ShareState
@@ -149,6 +195,12 @@ enum class FailReason {
 
     /** The chosen preset could not be saved onto the draft (phone full); the items stay on the pick. */
     CHOICE_NOT_SAVED,
+
+    /** The video chosen to add to could not be opened (deleted, or damaged); the items stay on the pick. */
+    VIDEO_GONE,
+
+    /** The items could not be written into the video chosen to add to (phone full); they stay on the pick. */
+    ADD_NOT_SAVED,
 
     /** Anything else (the open video could not be read, for example). */
     OTHER,
@@ -189,6 +241,14 @@ sealed interface ShareNav {
  * draft is written before the preset pick shows. Where the flow is, the
  * draft's id and the notes are kept in the saved state, and the links in
  * [PendingShare], so a process death resumes the share instead of losing it.
+ *
+ * Sounds (cm-share-into-movie): a share with music or a voice recording in
+ * it first asks once which row they go on, Music or Voice
+ * ([ShareState.AskingRow]), before it asks or shows where the share goes.
+ * They go on that row of the draft or the open video, after the last sound
+ * of that kind (`appendSounds`). The preset pick also lists My videos
+ * ([chooseVideo]): the draft's items then go at the end of that video
+ * instead, and the draft is dropped.
  */
 @HiltViewModel
 class ShareViewModel
@@ -233,6 +293,39 @@ class ShareViewModel
 
         /** The new video's draft (or, when adding to a waiting share, that share's draft, which is also [target]). */
         private var draft: ProjectId? = null
+            set(value) {
+                field = value
+                draftFlow.value = value
+            }
+
+        private val draftFlow = MutableStateFlow<ProjectId?>(null)
+
+        /** The share's own draft, while there is one: My videos on the pick leaves it out. */
+        val shareDraft: StateFlow<ProjectId?> = draftFlow.asStateFlow()
+
+        /** Which row this share's sounds go on, once asked ([chooseSoundRow]); null before, or with no sounds. */
+        private var soundRole: AudioRole? = null
+
+        /** After the row question: [PHASE_ASKING] (add to the open video or a waiting share, or not) or the intake. */
+        private var rowThen: String? = null
+
+        /** How many of the share's links are sounds, and how many photos and videos, once classified. */
+        private var soundCount = 0
+        private var visualCount = 0
+
+        private val soundsFlow = MutableStateFlow(false)
+
+        /** The share being taken in has sounds: the pick's header says so while it gets them ready. */
+        val withSounds: StateFlow<Boolean> = soundsFlow.asStateFlow()
+
+        /** A share to sort again once the restore is done: its video, and whether that is a waiting share's draft. */
+        private var sortAfterRestore: Pair<ProjectId, Boolean>? = null
+
+        /** Counts shares routed and settled, so a cancelled share's sorting never writes the next one's state. */
+        private var shareSeq = 0
+
+        /** The notes before the links were classified, so classifying again (after a process death) never counts twice. */
+        private var baseNotes = ShareNotes()
 
         /** The earlier share waiting on its preset pick when this one arrived: shown again if this one is dropped. */
         private var waitingShare: ShareState.Ready? = null
@@ -335,6 +428,21 @@ class ShareViewModel
             // One share at a time, in the order they came: the next waits until this one is settled.
             viewModelScope.launch {
                 restored.join()
+                // A share a process death stopped while it was sorted: sorted again, unless it was cancelled meanwhile.
+                sortAfterRestore?.let { (into, toWaiting) ->
+                    sortAfterRestore = null
+                    val s = stateFlow.value
+                    if (s is ShareState.Preparing && s.sorting) {
+                        try {
+                            sortThenAsk(into, toWaiting)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            target = null
+                            show(ShareState.Failed(FailReason.OTHER))
+                        }
+                    }
+                }
                 for (shared in incoming) {
                     stateFlow.first { !busy(it) }
                     try {
@@ -397,6 +505,7 @@ class ShareViewModel
             val open: ProjectId? = waiting?.draft ?: inEditor
             links = shared.uris
             notes = first
+            baseNotes = first
             saveNotes()
             fileSeq++
             withContext(fileIo) { pending.save(links) }
@@ -405,14 +514,46 @@ class ShareViewModel
             usable = null
             types.clear()
             silentAuthorities.clear()
+            soundRole = null
+            rowThen = null
+            soundCount = 0
+            visualCount = 0
+            soundsFlow.value = false
+            savedState[KEY_SOUND_COUNTS] = null
             waitingShare = waiting
             if (open != null) {
                 target = open
                 draft = waiting?.draft
-                show(ShareState.Asking(links.size, open, toWaitingShare = waiting != null))
+                sortThenAsk(open, toWaitingShare = waiting != null)
             } else {
                 if (editorOnScreen == null) dropEmptyLauncherDraft()
                 startNew()
+            }
+        }
+
+        /**
+         * Sorts the share's links, then asks its first question about the
+         * video [open] (cm-share-into-movie): which row for its sounds, else
+         * add or start new. Asking the sharing app's provider takes a moment:
+         * meanwhile it says so, with Cancel, and a waiting share's pick waits.
+         * A share cancelled meanwhile changes nothing; after a process death
+         * in this step the app sorts again and asks the same way.
+         */
+        private suspend fun sortThenAsk(
+            open: ProjectId,
+            toWaitingShare: Boolean,
+        ) {
+            val seq = ++shareSeq
+            show(ShareState.Preparing(links.size, open, sorting = true))
+            val sorted = sortLinks(links)
+            // Cancel came meanwhile: this share is over, and nothing of it is kept.
+            if (seq != shareSeq || stateFlow.value !is ShareState.Preparing || links.isEmpty()) return
+            val kept = keep(sorted).also { usable = it }
+            if (needsRow(kept)) {
+                rowThen = PHASE_ASKING
+                show(ShareState.AskingRow(soundCount, visualCount))
+            } else {
+                show(ShareState.Asking(links.size, open, toWaitingShare = toWaitingShare, withSounds = soundCount > 0))
             }
         }
 
@@ -473,6 +614,11 @@ class ShareViewModel
                         finishWithNothing()
                         return@launch
                     }
+                    if (needsRow(kept)) {
+                        rowThen = PHASE_TAKING_IN
+                        show(ShareState.AskingRow(soundCount, visualCount))
+                        return@launch
+                    }
                     if (kept.size > MANY_ITEMS && !manyConfirmed) {
                         show(ShareState.ManyItems(kept.size, minutes(kept)))
                         return@launch
@@ -489,6 +635,68 @@ class ShareViewModel
             savedState[KEY_MANY_CONFIRMED] = true
             show(ShareState.Waiting(many.count, target))
             begin(lastAccess)
+        }
+
+        /**
+         * The row question's answer: the share's sounds go on a [role] row
+         * (Music or Voice). Then the share goes on: to its add-or-start-new
+         * question when a video is open, else to the intake.
+         */
+        fun chooseSoundRow(role: AudioRole) {
+            if (stateFlow.value !is ShareState.AskingRow) return
+            soundRole = role
+            val into = target
+            if (rowThen == PHASE_ASKING && into != null) {
+                show(ShareState.Asking(links.size, into, toWaitingShare = waitingShare?.draft == into, withSounds = true))
+            } else {
+                show(ShareState.Waiting(links.size, target))
+            }
+        }
+
+        /**
+         * One of My videos was chosen on the share's pick: the draft's photos
+         * and videos go at its end and its sounds after the last sound of
+         * their kind ([ShareDrafts.addTo]), the draft is dropped, and that
+         * video opens with a word on what was added. When it cannot be done,
+         * the items stay on the pick and it says why.
+         */
+        fun chooseVideo(id: ProjectId) {
+            val ready = stateFlow.value as? ShareState.Ready ?: return
+            if (ready.choosing || id == ready.draft) return
+            show(ready.copy(choosing = true))
+            viewModelScope.launch {
+                when (val result = drafts.addTo(ready.draft, id)) {
+                    is ShareAdd.Added -> {
+                        draft = null
+                        waitingShare = null
+                        target = id
+                        show(ShareState.Added(ready.items, ready.notes, ready.music, ready.voice, result.soundsAfterEnd))
+                        navChannel.send(ShareNav.ToEditor(id))
+                    }
+
+                    ShareAdd.DraftGone -> {
+                        // The draft itself went (deleted from My videos elsewhere): nothing is left to add.
+                        draft = null
+                        show(ShareState.Failed(FailReason.OTHER))
+                    }
+
+                    ShareAdd.TargetGone -> {
+                        waitingShare = ready
+                        show(ShareState.Failed(FailReason.VIDEO_GONE))
+                    }
+
+                    ShareAdd.NotSaved -> {
+                        waitingShare = ready
+                        show(ShareState.Failed(FailReason.ADD_NOT_SAVED))
+                    }
+
+                    ShareAdd.Failed -> {
+                        // Said as for a video that cannot be opened: choose another, and the items are still here.
+                        waitingShare = ready
+                        show(ShareState.Failed(FailReason.VIDEO_GONE))
+                    }
+                }
+            }
         }
 
         /** The copy question's Choose fewer (or the no-space message's only button). */
@@ -516,7 +724,9 @@ class ShareViewModel
          */
         fun cancel() {
             // While the items go onto the timeline (the copies are done) Cancel waits: they would land in a video just dropped.
-            if (stateFlow.value is ShareState.Idle || committing) return
+            // So it does while a preset is applied or the items go into one of My videos: the draft is still in use.
+            val now = stateFlow.value
+            if (now is ShareState.Idle || committing || (now is ShareState.Ready && now.choosing)) return
             job?.cancel()
             intake.cancel()
             val drop = if (target == null) draft else null
@@ -585,11 +795,29 @@ class ShareViewModel
          * as not media), and from a provider that answers at all (one that
          * does not answer in time is counted as could not be opened).
          */
-        private suspend fun classify(): List<Uri> {
+        private suspend fun classify(): List<Uri> = keep(sortLinks(links))
+
+        /** What the providers said about a share's links: the types of those kept, and how many were not media or did not answer. */
+        private class Sorted(
+            val kept: List<Uri>,
+            val types: Map<Uri, String?>,
+            val other: Int,
+            val silent: Int,
+        )
+
+        /**
+         * Asks the providers about [uris], changing nothing of the share's own
+         * state (a cancelled share may still be sorting). The one exception is
+         * the providers that did not answer in time ([silentAuthorities]): that
+         * is about the provider, not the share, and the next share starts with
+         * none.
+         */
+        private suspend fun sortLinks(uris: List<Uri>): Sorted {
             val kept = mutableListOf<Uri>()
+            val found = HashMap<Uri, String?>()
             var other = 0
             var silent = 0
-            for (uri in links) {
+            for (uri in uris) {
                 currentCoroutineContext().ensureActive()
                 val answer = askFor(uri) { shareProbe.typeOf(uri) }
                 when {
@@ -602,15 +830,55 @@ class ShareViewModel
                     }
 
                     else -> {
-                        types[uri] = answer
+                        found[uri] = answer
                         kept += uri
                     }
                 }
             }
-            notes = notes.copy(notMedia = notes.notMedia + other, unreadable = notes.unreadable + silent)
+            return Sorted(kept, found, other, silent)
+        }
+
+        /** Takes [sorted] as the share's own: its types, notes and sound counts. */
+        private fun keep(sorted: Sorted): List<Uri> {
+            val kept = sorted.kept
+            types.putAll(sorted.types)
+            val other = sorted.other
+            val silent = sorted.silent
+            // From the notes the share came with, so classifying again after a process death never counts twice.
+            notes = baseNotes + ShareNotes(notMedia = other, unreadable = silent)
             saveNotes()
+            soundCount = kept.count(::isSound)
+            visualCount = kept.size - soundCount
+            soundsFlow.value = soundCount > 0
+            savedState[KEY_SOUND_COUNTS] = intArrayOf(soundCount, visualCount)
             return kept
         }
+
+        /** Whether the provider calls [uri] a sound (cm-share-into-movie). */
+        private fun isSound(uri: Uri): Boolean = ShareTypes.kindOf(types[uri]) == ShareTypes.Kind.SOUND
+
+        /**
+         * [item] is one of the share's sounds: by the provider's type, as the
+         * row question counted it; with no usable type there, by the type its
+         * file was read with, else by its contents (sound and no picture).
+         * Such a sound, found only now, goes on the row chosen for the others,
+         * or the Music row when none was asked.
+         */
+        private suspend fun isSound(
+            project: ProjectId,
+            item: IntakeItem,
+        ): Boolean {
+            val byProvider = ShareTypes.kindOf(types[item.source])
+            if (byProvider != ShareTypes.Kind.UNKNOWN) return byProvider == ShareTypes.Kind.SOUND
+            val byFile = ShareTypes.kindOf(item.info?.mime)
+            if (byFile != ShareTypes.Kind.UNKNOWN) return byFile == ShareTypes.Kind.SOUND
+            val ref = item.ref ?: return false
+            val facts = probe.probe(project, ref, item.info?.mime) ?: return false
+            return facts.hasAudio && !facts.hasVideo && !facts.isImage
+        }
+
+        /** The row question is still to be asked: [kept] has sounds and no row was chosen for them yet. */
+        private fun needsRow(kept: List<Uri>): Boolean = soundRole == null && kept.any(::isSound)
 
         /**
          * [block] on a provider thread, or [NoAnswer] when it does not return
@@ -656,7 +924,8 @@ class ShareViewModel
                         ?.photoDurationMs
                 } ?: Project.DEFAULT_PHOTO_MS
             var total = 0L
-            for (uri in items) {
+            // Sounds play over the photos and videos: they add no length.
+            for (uri in items.filterNot(::isSound)) {
                 currentCoroutineContext().ensureActive()
                 val video = types[uri].orEmpty().startsWith("video/")
                 total += if (video) (askFor(uri) { shareProbe.durationMs(uri) } as? Long ?: photoMs) else photoMs
@@ -720,22 +989,31 @@ class ShareViewModel
                 fail(FailReason.OTHER)
                 return
             }
-            val made = newMainItems(project, ordered, open.photoDurationMs, open.defaultFit, probe)
+            // Photos and videos on MAIN; sounds on the row chosen for them (Music, should a sound come with no question).
+            val sorted = ordered.map { it to isSound(project, it) }
+            val soundItems = sorted.filter { it.second }.map { it.first }
+            val visualItems = sorted.filterNot { it.second }.map { it.first }
+            val made = newMainItems(project, visualItems, open.photoDurationMs, open.defaultFit, probe)
+            val role = soundRole ?: AudioRole.MUSIC
+            val sounds = newSoundItems(project, soundItems, probe)
+            val none = made.clips.isEmpty() && sounds.clips.isEmpty()
             val added =
-                made.clips.isEmpty() || repository.update { it.addToMain(made.clips).withEffectDefaultsFor(made.clips.map { c -> c.id }) }
+                none ||
+                    repository.update {
+                        // Effect defaults first: a transition into the first item moves where a first sound starts.
+                        it.addToMain(made.clips).withEffectDefaultsFor(made.clips.map { c -> c.id }).appendSounds(sounds.clips, role)
+                    }
             val written = repository.flush()
-            notes = notes.copy(unreadable = notes.unreadable + made.skipped)
+            notes = notes.copy(unreadable = notes.unreadable + made.skipped + sounds.skipped)
             if (!added || !written) {
                 fail(if (added) FailReason.PHONE_FULL else FailReason.OTHER)
                 return
             }
             withContext(fileIo) { pending.clear() }
-            val total =
-                repository.open.value
-                    ?.takeIf { it.id == project }
-                    ?.userItems() ?: made.clips.size
+            val now = repository.open.value?.takeIf { it.id == project }
+            val total = now?.userItems() ?: made.clips.size
             when {
-                made.clips.isEmpty() -> {
+                none -> {
                     // Nothing could be used (for an open video too: never "0 were added").
                     finishWithNothing()
                 }
@@ -743,12 +1021,30 @@ class ShareViewModel
                 target == null || target == draft -> {
                     // A new video, or more items for the share still on its preset pick.
                     waitingShare = null
-                    show(ShareState.Ready(project, total, notes))
+                    val held = now?.sharedSounds().orEmpty()
+                    show(
+                        ShareState.Ready(
+                            project,
+                            total,
+                            notes,
+                            music = held[AudioRole.MUSIC].orEmpty().size,
+                            voice = held[AudioRole.VOICE].orEmpty().size,
+                        ),
+                    )
                     saveNotes()
                 }
 
                 else -> {
-                    show(ShareState.Added(made.clips.size, notes))
+                    val count = sounds.clips.size
+                    show(
+                        ShareState.Added(
+                            made.clips.size,
+                            notes,
+                            music = if (role == AudioRole.MUSIC) count else 0,
+                            voice = if (role == AudioRole.VOICE) count else 0,
+                            afterEnd = now != null && now.soundsStartAfterEnd(sounds.clips.map { it.id }),
+                        ),
+                    )
                     navChannel.send(ShareNav.ToEditor(project))
                 }
             }
@@ -793,6 +1089,7 @@ class ShareViewModel
 
         /** Ends this share: the earlier share's pick shows again if there was one, else nothing is going on. */
         private fun settle() {
+            shareSeq++
             val back = waitingShare
             val seq = fileSeq
             viewModelScope.launch(fileIo) { if (fileSeq == seq) pending.clear() }
@@ -803,6 +1100,12 @@ class ShareViewModel
             waitingShare = null
             usable = null
             manyConfirmed = false
+            soundRole = null
+            rowThen = null
+            soundCount = 0
+            visualCount = 0
+            soundsFlow.value = false
+            savedState[KEY_SOUND_COUNTS] = null
             if (back == null) onPick = false
             job = null
             show(back?.copy(choosing = false) ?: ShareState.Idle)
@@ -822,7 +1125,12 @@ class ShareViewModel
 
                     is ShareState.Asking -> PHASE_ASKING
 
-                    is ShareState.Waiting, is ShareState.Preparing, is ShareState.ManyItems -> PHASE_TAKING_IN
+                    is ShareState.AskingRow -> PHASE_ASKING_ROW
+
+                    // Sorted before its first question: after a process death, sorted again, then that question.
+                    is ShareState.Preparing -> if (state.sorting) PHASE_SORTING else PHASE_TAKING_IN
+
+                    is ShareState.Waiting, is ShareState.ManyItems -> PHASE_TAKING_IN
 
                     is ShareState.Ready -> PHASE_READY
                 }
@@ -833,10 +1141,13 @@ class ShareViewModel
             savedState[KEY_WAITING_DRAFT] = waitingShare?.draft?.value
             savedState[KEY_WAITING_NOTES] = waitingShare?.notes?.let { intArrayOf(it.notMedia, it.unreadable, it.overLimit) }
             savedState[KEY_ON_PICK] = onPick
+            savedState[KEY_SOUND_ROLE] = soundRole?.name
+            savedState[KEY_ROW_THEN] = rowThen
         }
 
         private fun saveNotes() {
-            savedState[KEY_NOTES] = intArrayOf(notes.notMedia, notes.unreadable, notes.overLimit)
+            savedState[KEY_NOTES] = notes.toArray()
+            savedState[KEY_BASE_NOTES] = baseNotes.toArray()
         }
 
         /** After a process death: back to where the share was. A share half taken in is taken in again from its links. */
@@ -854,6 +1165,14 @@ class ShareViewModel
                 savedState.get<IntArray>(KEY_NOTES)?.takeIf { it.size == NOTE_FIELDS }?.let { ShareNotes(it[0], it[1], it[2]) }
                     ?: ShareNotes()
             manyConfirmed = savedState.get<Boolean>(KEY_MANY_CONFIRMED) ?: false
+            baseNotes = ShareNotes.of(savedState.get<IntArray>(KEY_BASE_NOTES)) ?: notes
+            soundRole = savedState.get<String>(KEY_SOUND_ROLE)?.let { name -> AudioRole.entries.firstOrNull { it.name == name } }
+            rowThen = savedState.get<String>(KEY_ROW_THEN)
+            savedState.get<IntArray>(KEY_SOUND_COUNTS)?.takeIf { it.size == 2 }?.let {
+                soundCount = it[0]
+                visualCount = it[1]
+            }
+            soundsFlow.value = soundCount > 0
             val waitingNotes =
                 savedState
                     .get<IntArray>(
@@ -874,10 +1193,25 @@ class ShareViewModel
                     if (into != null &&
                         links.isNotEmpty()
                     ) {
-                        show(ShareState.Asking(links.size, into, toWaitingShare = into == draft))
+                        show(ShareState.Asking(links.size, into, toWaitingShare = into == draft, withSounds = soundCount > 0))
                     } else {
                         settle()
                     }
+                }
+
+                PHASE_SORTING -> {
+                    // Sorted again once the share is back in place (below), so Cancel works at once meanwhile.
+                    val into = target
+                    if (into != null && links.isNotEmpty()) {
+                        show(ShareState.Preparing(links.size, into, sorting = true))
+                        sortAfterRestore = into to (into == draft)
+                    } else {
+                        settle()
+                    }
+                }
+
+                PHASE_ASKING_ROW -> {
+                    if (links.isNotEmpty() && soundCount > 0) show(ShareState.AskingRow(soundCount, visualCount)) else settle()
                 }
 
                 else -> {
@@ -891,7 +1225,14 @@ class ShareViewModel
             notes: ShareNotes,
         ): ShareState.Ready? {
             val project = (repository.open(id, inEditor = false) as? OpenResult.Opened)?.project ?: return null
-            return ShareState.Ready(id, project.userItems(), notes)
+            val held = project.sharedSounds()
+            return ShareState.Ready(
+                id,
+                project.userItems(),
+                notes,
+                music = held[AudioRole.MUSIC].orEmpty().size,
+                voice = held[AudioRole.VOICE].orEmpty().size,
+            )
         }
 
         private fun idOrNull(value: String): ProjectId? = runCatching { ProjectId(value) }.getOrNull()
@@ -918,7 +1259,13 @@ class ShareViewModel
             const val KEY_NOTES = "share_notes"
             const val KEY_WAITING_NOTES = "share_waiting_notes"
             const val KEY_MANY_CONFIRMED = "share_many_confirmed"
+            const val KEY_SOUND_ROLE = "share_sound_role"
+            const val KEY_ROW_THEN = "share_row_then"
+            const val KEY_SOUND_COUNTS = "share_sound_counts"
+            const val KEY_BASE_NOTES = "share_base_notes"
             const val PHASE_ASKING = "asking"
+            const val PHASE_ASKING_ROW = "asking_row"
+            const val PHASE_SORTING = "sorting"
             const val PHASE_TAKING_IN = "taking_in"
             const val PHASE_READY = "ready"
         }

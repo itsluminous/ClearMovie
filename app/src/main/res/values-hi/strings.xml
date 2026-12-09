@@ -230,8 +230,8 @@
     </plurals>
     <string name="share_choose_preset">अपने वीडियो के लिए प्रीसेट चुनें</string>
     <plurals name="share_skipped_not_media">
-        <item quantity="one">%1$d चीज़ छोड़ दी गई, क्योंकि वह फ़ोटो या वीडियो नहीं है</item>
-        <item quantity="other">%1$d चीज़ें छोड़ दी गईं, क्योंकि वे फ़ोटो या वीडियो नहीं हैं</item>
+        <item quantity="one">%1$d चीज़ छोड़ दी गई, क्योंकि वह फ़ोटो, वीडियो या ध्वनि नहीं है</item>
+        <item quantity="other">%1$d चीज़ें छोड़ दी गईं, क्योंकि वे फ़ोटो, वीडियो या ध्वनि नहीं हैं</item>
     </plurals>
     <plurals name="share_skipped_unreadable">
         <item quantity="one">%1$d चीज़ खुल नहीं सकी। उसे अपनी गैलरी से फिर से शेयर करें।</item>
@@ -255,14 +255,14 @@
     </plurals>
     <string name="share_continue">आगे बढ़ें</string>
     <string name="share_nothing_title">कुछ भी नहीं जोड़ा जा सका</string>
-    <string name="share_nothing_body">वीडियो में सिर्फ़ फ़ोटो और वीडियो ही जोड़े जा सकते हैं।</string>
+    <string name="share_nothing_body">वीडियो में सिर्फ़ फ़ोटो, वीडियो और ध्वनि ही जोड़े जा सकते हैं।</string>
     <string name="share_added_title">आपके वीडियो में जोड़ दिया गया</string>
     <plurals name="share_added_body">
         <item quantity="one">%1$d फ़ोटो या वीडियो जोड़ा गया।</item>
         <item quantity="other">%1$d फ़ोटो और वीडियो जोड़े गए।</item>
     </plurals>
     <string name="share_not_saved">आपका फ़ोन भर गया है, इसलिए शेयर की गई फ़ोटो और वीडियो नहीं जोड़े जा सके। थोड़ी जगह खाली करें और उन्हें फिर से शेयर करें।</string>
-    <string name="share_nothing_empty">जो शेयर किया गया, उसमें कोई फ़ोटो या वीडियो नहीं था।</string>
+    <string name="share_nothing_empty">जो शेयर किया गया, उसमें कोई फ़ोटो, वीडियो या ध्वनि नहीं थी।</string>
     <string name="share_add_waiting_title">इन्हें अभी शेयर की गई चीज़ों के साथ रखें?</string>
     <plurals name="share_add_waiting_body">
         <item quantity="one">इस %1$d फ़ोटो या वीडियो को पहले शेयर की गई चीज़ों के साथ एक ही वीडियो में रखें? अलग रखने पर पहले वाली चीज़ें मेरे वीडियो में रहेंगी।</item>
@@ -283,6 +283,49 @@
     <string name="share_drop_keep">रहने दें</string>
     <string name="share_drop_confirm">हटा दें</string>
     <string name="share_open_not_saved">आपका फ़ोन भर गया है, इसलिए खुला हुआ वीडियो अभी सेव नहीं हो सकता। थोड़ी जगह खाली करें, फिर से शेयर करें।</string>
+    <plurals name="share_row_title">
+        <item quantity="one">यह %1$d ध्वनि कहाँ जाए?</item>
+        <item quantity="other">ये %1$d ध्वनियाँ कहाँ जाएँ?</item>
+    </plurals>
+    <string name="share_row_visuals">फ़ोटो और वीडियो हमेशा की तरह आपकी बाकी फ़ोटो और वीडियो के साथ जाएँगे।</string>
+    <string name="share_getting_ready_all">आपकी शेयर की गई चीज़ें तैयार हो रही हैं</string>
+    <plurals name="share_ready_sounds">
+        <item quantity="one">%1$d ध्वनि तैयार है</item>
+        <item quantity="other">%1$d ध्वनियाँ तैयार हैं</item>
+    </plurals>
+    <plurals name="share_sounds_music">
+        <item quantity="one">%1$d ध्वनि संगीत वाली पंक्ति में है</item>
+        <item quantity="other">%1$d ध्वनियाँ संगीत वाली पंक्ति में हैं</item>
+    </plurals>
+    <plurals name="share_sounds_voice">
+        <item quantity="one">%1$d ध्वनि आवाज़ वाली पंक्ति में है</item>
+        <item quantity="other">%1$d ध्वनियाँ आवाज़ वाली पंक्ति में हैं</item>
+    </plurals>
+    <plurals name="share_ready_music">
+        <item quantity="one">%1$d ध्वनि संगीत वाली पंक्ति में जाएगी</item>
+        <item quantity="other">%1$d ध्वनियाँ संगीत वाली पंक्ति में जाएँगी</item>
+    </plurals>
+    <plurals name="share_ready_voice">
+        <item quantity="one">%1$d ध्वनि आवाज़ वाली पंक्ति में जाएगी</item>
+        <item quantity="other">%1$d ध्वनियाँ आवाज़ वाली पंक्ति में जाएँगी</item>
+    </plurals>
+    <string name="share_sounds_only_note">नए वीडियो में फ़ोटो या वीडियो भी चाहिए, जिनके साथ ध्वनि बजे।</string>
+    <string name="share_sound_after_end">कम से कम एक ध्वनि वीडियो खत्म होने के बाद शुरू होती है। उसे सुनने के लिए फ़ोटो या वीडियो जोड़ें।</string>
+    <string name="share_add_to_video">या अपने किसी वीडियो में जोड़ें</string>
+    <plurals name="share_add_body_items">
+        <item quantity="one">यह %1$d चीज़ अभी खुले वीडियो में जोड़ें, या इससे नया वीडियो शुरू करें?</item>
+        <item quantity="other">ये %1$d चीज़ें अभी खुले वीडियो में जोड़ें, या इनसे नया वीडियो शुरू करें?</item>
+    </plurals>
+    <plurals name="share_add_waiting_body_items">
+        <item quantity="one">इस %1$d चीज़ को पहले शेयर की गई चीज़ों के साथ एक ही वीडियो में रखें? अलग रखने पर पहले वाली चीज़ें मेरे वीडियो में रहेंगी।</item>
+        <item quantity="other">इन %1$d चीज़ों को पहले शेयर की गई चीज़ों के साथ एक ही वीडियो में रखें? अलग रखने पर पहले वाली चीज़ें मेरे वीडियो में रहेंगी।</item>
+    </plurals>
+    <plurals name="share_drop_title_items">
+        <item quantity="one">यह %1$d चीज़ हटा दें?</item>
+        <item quantity="other">ये %1$d चीज़ें हटा दें?</item>
+    </plurals>
+    <string name="share_video_gone">वह वीडियो खुल नहीं सका। कोई दूसरा चुनें, या नया वीडियो शुरू करें। आपकी शेयर की गई चीज़ें यहीं हैं।</string>
+    <string name="share_add_not_saved">आपका फ़ोन भर गया है, इसलिए शेयर की गई चीज़ें उस वीडियो में नहीं जोड़ी जा सकीं। थोड़ी जगह खाली करें, फिर उस वीडियो पर दोबारा टैप करें। आपकी शेयर की गई चीज़ें यहीं हैं।</string>
 
     <!-- cm-timeline: the editor timeline, contextual bar, panels and floating preview. -->
     <string name="action_undo">वापस लें</string>

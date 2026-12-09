@@ -271,8 +271,8 @@
     <string name="share_choose_preset">Choose a preset for your video</string>
     <!-- %1$d is a number of shared items. -->
     <plurals name="share_skipped_not_media">
-        <item quantity="one">%1$d item was skipped because it isn\'t a photo or video</item>
-        <item quantity="other">%1$d items were skipped because they aren\'t photos or videos</item>
+        <item quantity="one">%1$d item was skipped because it isn\'t a photo, video or sound</item>
+        <item quantity="other">%1$d items were skipped because they aren\'t photos, videos or sounds</item>
     </plurals>
     <!-- %1$d is a number of shared items. -->
     <plurals name="share_skipped_unreadable">
@@ -300,7 +300,7 @@
     </plurals>
     <string name="share_continue">Continue</string>
     <string name="share_nothing_title">Nothing could be added</string>
-    <string name="share_nothing_body">Only photos and videos can be added to a video.</string>
+    <string name="share_nothing_body">Only photos, videos and sounds can be added to a video.</string>
     <string name="share_added_title">Added to your video</string>
     <!-- %1$d is how many photos and videos went onto the video. -->
     <plurals name="share_added_body">
@@ -308,7 +308,7 @@
         <item quantity="other">%1$d photos and videos were added.</item>
     </plurals>
     <string name="share_not_saved">Your phone is full, so the shared photos and videos could not be added. Free up some space and share them again.</string>
-    <string name="share_nothing_empty">There were no photos or videos in what was shared.</string>
+    <string name="share_nothing_empty">There were no photos, videos or sounds in what was shared.</string>
     <string name="share_add_waiting_title">Put these with the ones you just shared?</string>
     <!-- %1$d is how many photos and videos were shared now. -->
     <plurals name="share_add_waiting_body">
@@ -331,6 +331,59 @@
     <string name="share_drop_keep">Keep them</string>
     <string name="share_drop_confirm">Throw away</string>
     <string name="share_open_not_saved">Your phone is full, so the video you have open can\'t be saved yet. Free up some space, then share again.</string>
+    <!-- cm-share-into-movie: sounds in a share, and adding a share to one of My videos. -->
+    <!-- %1$d is how many sounds were shared. -->
+    <plurals name="share_row_title">
+        <item quantity="one">Where should the sound go?</item>
+        <item quantity="other">Where should these %1$d sounds go?</item>
+    </plurals>
+    <string name="share_row_visuals">Photos and videos go with your other photos and videos, as always.</string>
+    <string name="share_getting_ready_all">Getting your shared items ready</string>
+    <!-- %1$d is how many shared sounds are ready. -->
+    <plurals name="share_ready_sounds">
+        <item quantity="one">%1$d sound is ready</item>
+        <item quantity="other">%1$d sounds are ready</item>
+    </plurals>
+    <!-- %1$d is a number of shared sounds. "Music" is the name of the row on the timeline. -->
+    <plurals name="share_sounds_music">
+        <item quantity="one">%1$d sound is on the Music row</item>
+        <item quantity="other">%1$d sounds are on the Music row</item>
+    </plurals>
+    <!-- %1$d is a number of shared sounds. "Voice" is the name of the row on the timeline. -->
+    <plurals name="share_sounds_voice">
+        <item quantity="one">%1$d sound is on the Voice row</item>
+        <item quantity="other">%1$d sounds are on the Voice row</item>
+    </plurals>
+    <!-- %1$d is a number of shared sounds, before they go into a video. "Music" is the name of the row on the timeline. -->
+    <plurals name="share_ready_music">
+        <item quantity="one">%1$d sound will go on the Music row</item>
+        <item quantity="other">%1$d sounds will go on the Music row</item>
+    </plurals>
+    <!-- %1$d is a number of shared sounds, before they go into a video. "Voice" is the name of the row on the timeline. -->
+    <plurals name="share_ready_voice">
+        <item quantity="one">%1$d sound will go on the Voice row</item>
+        <item quantity="other">%1$d sounds will go on the Voice row</item>
+    </plurals>
+    <string name="share_sounds_only_note">A new video needs photos or videos too. Sounds play over them.</string>
+    <string name="share_sound_after_end">At least one sound starts after the video ends. Add photos or videos to hear it.</string>
+    <string name="share_add_to_video">Or add to one of your videos</string>
+    <!-- %1$d is how many items (photos, videos and sounds) were shared. -->
+    <plurals name="share_add_body_items">
+        <item quantity="one">Add this item to the video you have open, or start a new video with it?</item>
+        <item quantity="other">Add these %1$d items to the video you have open, or start a new video with them?</item>
+    </plurals>
+    <!-- %1$d is how many items (photos, videos and sounds) were shared now. -->
+    <plurals name="share_add_waiting_body_items">
+        <item quantity="one">Put this item with the ones you shared just before, in one video? If you keep it separate, the earlier ones stay in My videos.</item>
+        <item quantity="other">Put these %1$d items with the ones you shared just before, in one video? If you keep them separate, the earlier ones stay in My videos.</item>
+    </plurals>
+    <!-- %1$d is how many shared items (photos, videos and sounds) would be thrown away. -->
+    <plurals name="share_drop_title_items">
+        <item quantity="one">Throw away this item?</item>
+        <item quantity="other">Throw away these %1$d items?</item>
+    </plurals>
+    <string name="share_video_gone">That video could not be opened. Choose another one, or start a new video. What you shared is still here.</string>
+    <string name="share_add_not_saved">Your phone is full, so what you shared could not be added to that video. Free up some space, then tap the video again. What you shared is still here.</string>
 
     <!-- cm-timeline: the editor timeline, contextual bar, panels and floating preview. -->
     <string name="action_undo">Undo</string>

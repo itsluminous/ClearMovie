@@ -170,8 +170,9 @@
                 tools:node="remove" />
         </provider>
 
-        <!-- Share from the gallery (cm-share): photos and videos only, so
-             ClearMovie is not offered for PDFs or text (review F12). A mixed
+        <!-- Share from the gallery (cm-share): photos, videos and (since
+             cm-share-into-movie) sounds only, so ClearMovie is not offered
+             for PDFs or text (review F12). A mixed
              share sent as */* still matches. Android starts a share target in
              the sharing app's task, so this activity shows nothing: it hands
              the links (and only the links, with a read grant) to MainActivity
@@ -188,12 +189,16 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
                 <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
                 <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
             </intent-filter>
         </activity>
 

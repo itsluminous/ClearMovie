@@ -77,6 +77,9 @@ private val MIN_CARD_WIDTH = 340.dp
  * What the share variant of the preset pick says at the top (cm-share):
  * "Getting your photos and videos ready" until [ready], then "N photos and
  * videos are ready", and a line for each kind of item that was left out.
+ * With sounds (cm-share-into-movie): [withSounds] while they are got
+ * ready, then a line for the [music] and the [voice] sounds and the row each
+ * is on ("N sounds are ready" on top when nothing else was shared).
  */
 data class ShareHeader(
     val ready: Boolean,
@@ -85,6 +88,9 @@ data class ShareHeader(
     val unreadable: Int = 0,
     val overLimit: Int = 0,
     val limit: Int = 0,
+    val music: Int = 0,
+    val voice: Int = 0,
+    val withSounds: Boolean = false,
 )
 
 /** Test tag of the share header. */
@@ -101,9 +107,11 @@ const val SHARE_HEADER_TAG = "share_header"
  * Stateless.
  *
  * With [share] it is the share variant (section 11.12): the shared items'
- * header above the presets, a Cancel button instead of Settings, no New
- * preset and no "My videos"; the cards wait until the items are ready. With
- * no presets it offers Start without a preset alone.
+ * header above the presets, a Cancel button instead of Settings and no New
+ * preset; the cards wait until the items are ready. With no presets it
+ * offers Start without a preset alone. Under them, [videos] (My videos
+ * without the share's own draft) come under "Or add them to one of your
+ * videos" (cm-share-into-movie), and none of the heading shows without one.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -240,7 +248,18 @@ fun HomeScreen(
                         item(key = "blank") { BlankCard(enabled = enabled, minHeight = cardHeight, onClick = onStartBlank) }
                         if (!noPresets) newPresetCard()
                     }
-                    if (share != null) return@LazyVerticalGrid
+                    if (share != null) {
+                        // Adding the shared items to one of My videos instead (cm-share-into-movie), newest first.
+                        if (videos.isNotEmpty()) {
+                            item(span = { GridItemSpan(maxLineSpan) }, key = "share-videos") {
+                                Heading(stringResource(R.string.share_add_to_video), Modifier.padding(top = 8.dp))
+                            }
+                            items(videos, key = { "video-" + it.id.value }) { video ->
+                                VideoCard(video, enabled = enabled, onClick = { onVideo(video.id) })
+                            }
+                        }
+                        return@LazyVerticalGrid
+                    }
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Heading(stringResource(R.string.home_my_videos), Modifier.padding(top = 8.dp))
                     }
@@ -268,20 +287,46 @@ private fun ShareHeaderView(header: ShareHeader) {
         modifier = Modifier.fillMaxWidth().testTag(SHARE_HEADER_TAG),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
+        val soundsOnly = header.ready && header.items == 0 && header.music + header.voice > 0
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    painterResource(R.drawable.ic_photo_library),
+                    painterResource(
+                        when {
+                            // The icon of the row the sounds go on, as the row question showed it.
+                            soundsOnly && header.music == 0 -> R.drawable.ic_record_voice
+
+                            soundsOnly -> R.drawable.ic_music_note
+
+                            else -> R.drawable.ic_photo_library
+                        },
+                    ),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(32.dp),
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    if (header.ready) {
-                        pluralStringResource(R.plurals.share_ready, header.items, header.items)
-                    } else {
-                        stringResource(R.string.share_getting_ready)
+                    when {
+                        soundsOnly -> {
+                            pluralStringResource(
+                                R.plurals.share_ready_sounds,
+                                header.music + header.voice,
+                                header.music + header.voice,
+                            )
+                        }
+
+                        header.ready -> {
+                            pluralStringResource(R.plurals.share_ready, header.items, header.items)
+                        }
+
+                        header.withSounds -> {
+                            stringResource(R.string.share_getting_ready_all)
+                        }
+
+                        else -> {
+                            stringResource(R.string.share_getting_ready)
+                        }
                     },
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -290,6 +335,15 @@ private fun ShareHeaderView(header: ShareHeader) {
             }
             val note = MaterialTheme.typography.bodyLarge
             val color = MaterialTheme.colorScheme.onPrimaryContainer
+            // Where the sounds will go: nothing is in a video yet.
+            if (header.ready && header.music > 0) {
+                Text(pluralStringResource(R.plurals.share_ready_music, header.music, header.music), style = note, color = color)
+            }
+            if (header.ready && header.voice > 0) {
+                Text(pluralStringResource(R.plurals.share_ready_voice, header.voice, header.voice), style = note, color = color)
+            }
+            // Only sounds: a video made from them has no length until photos or videos are added (cm-share-into-movie).
+            if (soundsOnly) Text(stringResource(R.string.share_sounds_only_note), style = note, color = color)
             if (header.notMedia > 0) {
                 Text(pluralStringResource(R.plurals.share_skipped_not_media, header.notMedia, header.notMedia), style = note, color = color)
             }

@@ -15,8 +15,10 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.R
+import com.itsluminous.clearmovie.data.project.ProjectSummary
 import com.itsluminous.clearmovie.domain.model.Fixtures
 import com.itsluminous.clearmovie.domain.model.PresetId
+import com.itsluminous.clearmovie.domain.model.ProjectId
 import com.itsluminous.clearmovie.testing.AtSize
 import com.itsluminous.clearmovie.testing.ScreenSize
 import com.itsluminous.clearmovie.ui.theme.ClearMovieTheme
@@ -52,15 +54,24 @@ class SharePickScreenTest {
         onPreset: (PresetId) -> Unit = {},
         onBlank: () -> Unit = {},
         onCancel: () -> Unit = {},
+        videos: List<ProjectSummary> = emptyList(),
+        onVideo: (ProjectId) -> Unit = {},
     ) {
         compose.setContent {
             AtSize(size, fontScale) {
                 ClearMovieTheme(dynamicColor = false) {
-                    HomeScreen(listOf(ready), emptyList(), false, onPreset, onBlank, {}, {}, share = share, onCancelShare = onCancel)
+                    HomeScreen(listOf(ready), videos, false, onPreset, onBlank, onVideo, {}, share = share, onCancelShare = onCancel)
                 }
             }
         }
     }
+
+    /** Two of My videos, newest first, as the share's pick gets them (without the share's own draft). */
+    private val mine =
+        listOf(
+            ProjectSummary(ProjectId("v2"), "Wedding day", null, updatedAt = 2_000_000_000_000),
+            ProjectSummary(ProjectId("v1"), "Picnic", null, updatedAt = 1_900_000_000_000),
+        )
 
     private fun scrollTo(text: String) = compose.onNodeWithTag(HOME_LIST_TAG).performScrollToNode(hasText(text))
 
@@ -79,8 +90,9 @@ class SharePickScreenTest {
             scrollTo(text)
             compose.onNodeWithText(text).assertIsDisplayed()
         }
-        // The share's pick is only for this share: no list of earlier videos.
+        // The share's pick has no "My videos" heading; with no video to add to, no "add to" heading either.
         compose.onNodeWithText(s(R.string.home_my_videos)).assertDoesNotExist()
+        compose.onNodeWithText(s(R.string.share_add_to_video)).assertDoesNotExist()
     }
 
     @Test
@@ -176,5 +188,48 @@ class SharePickScreenTest {
         compose.onNodeWithText(s(R.string.home_start_blank)).assertIsDisplayed()
         scrollTo(q(R.plurals.share_ready, 12))
         compose.onNodeWithText(q(R.plurals.share_ready, 12)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `My videos come under the presets, newest first, and a tap on one chooses it once the items are ready`() {
+        val picked = mutableListOf<String>()
+        showAt(ScreenSize.COMPACT, fontScale = 2f, videos = mine, onVideo = { picked += it.value })
+        for (text in listOf(s(R.string.share_add_to_video), "Wedding day", "Picnic")) {
+            scrollTo(text)
+            compose.onNodeWithText(text).assertIsDisplayed()
+        }
+        compose.onNodeWithText(s(R.string.home_my_videos)).assertDoesNotExist()
+        compose.onNodeWithText("Picnic").assertIsEnabled().performClick()
+        assertThat(picked).containsExactly("v1")
+    }
+
+    @Test
+    fun `while the items are taken in My videos wait too`() {
+        showAt(ScreenSize.COMPACT, share = ShareHeader(ready = false, items = 0, withSounds = true), videos = mine)
+        compose.onNodeWithText(s(R.string.share_getting_ready_all)).assertIsDisplayed()
+        scrollTo("Picnic")
+        compose.onNodeWithText("Picnic").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `shared sounds say how many there are and which row they are on`() {
+        showAt(ScreenSize.COMPACT, share = ShareHeader(ready = true, items = 2, music = 1, voice = 3))
+        compose.onNodeWithText(q(R.plurals.share_ready, 2)).assertIsDisplayed()
+        compose.onNodeWithText(q(R.plurals.share_ready_music, 1)).assertIsDisplayed()
+        compose.onNodeWithText(q(R.plurals.share_ready_voice, 3)).assertIsDisplayed()
+        compose.onNodeWithText(s(R.string.share_sounds_only_note)).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "hi")
+    fun `only sounds, in Hindi, say the sounds are ready`() {
+        showAt(ScreenSize.COMPACT, fontScale = 2f, share = ShareHeader(ready = true, items = 0, music = 2), videos = mine)
+        assertThat(q(R.plurals.share_ready_sounds, 2)).isEqualTo("2 ध्वनियाँ तैयार हैं")
+        compose.onNodeWithText(q(R.plurals.share_ready_sounds, 2)).assertIsDisplayed()
+        compose.onNodeWithText(q(R.plurals.share_ready, 0)).assertDoesNotExist()
+        // A video made from sounds alone has no length yet: it says to add photos or videos.
+        compose.onNodeWithText(s(R.string.share_sounds_only_note)).assertIsDisplayed()
+        scrollTo(s(R.string.share_add_to_video))
+        compose.onNodeWithText(s(R.string.share_add_to_video)).assertIsDisplayed()
     }
 }

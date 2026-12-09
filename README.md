@@ -114,7 +114,12 @@ What ClearMovie on `main` does:
 - **Video shapes** - landscape, portrait or square. A preset has its shape; without a preset,
   ClearMovie asks once, and More options > Video shape changes it later.
 - **Share from your gallery** - select photos and videos in the gallery, tap Share, and
-  choose ClearMovie. They open on the timeline in the order they were taken.
+  choose ClearMovie. They open on the timeline in the order they were taken. Songs and
+  recordings can be shared too, from Files, a music app or a chat: ClearMovie asks
+  whether they go on the Music row or the Voice row. Then pick a preset, Start without a
+  preset, or one of your videos. In a video you already made, the photos and videos go
+  after its last photo or video, and a sound goes right after the last sound on its row.
+  With no sound there yet, it starts with the first photo or video, after the intro.
 - **A timeline that stays simple** - photos and videos on one row you reorder by dragging,
   plus as many text, music, voice, picture-in-picture and frame rows as you want. Each row has an
   icon, rows can be rearranged, and you choose which one shows on top. The timeline opens at
@@ -285,6 +290,7 @@ What has shipped, and what is still to come:
 - [x] Presets can use your files where they are, or keep a copy
 - [x] Add photos and videos with the system photo picker
 - [x] Share photos and videos from the gallery straight into a new video
+- [x] Share songs and recordings too, onto the Music or Voice row, and add a share to a video you already made
 
 **Editing**
 - [x] Drag-to-reorder main row, with Move left and Move right buttons as well

@@ -6,6 +6,7 @@ import android.media.MediaMetadataRetriever
 import androidx.core.net.toUri
 import androidx.exifinterface.media.ExifInterface
 import com.itsluminous.clearmovie.data.files.AppFiles
+import com.itsluminous.clearmovie.domain.model.AudioClip
 import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.Limits
 import com.itsluminous.clearmovie.domain.model.MainClip
@@ -202,4 +203,39 @@ suspend fun newMainItems(
         }
     }
     return NewItems(clips, skipped)
+}
+
+/** New sounds from an intake, and how many could not be used. */
+data class NewSounds(
+    val clips: List<AudioClip>,
+    val skipped: Int,
+)
+
+/**
+ * Turns the shared sounds of a finished intake into sound items, in the
+ * order given, each playing its whole file (cm-share-into-movie). Their
+ * start times are set where they are placed (`appendSounds`). An item that
+ * could not be kept, has no sound the app can play, or is too short or too
+ * long is counted in [NewSounds.skipped]. A file whose type said "sound" but
+ * that turns out to be a video with sound is used for its sound, as a music
+ * or voice row plays it.
+ */
+suspend fun newSoundItems(
+    project: ProjectId,
+    items: List<IntakeItem>,
+    probe: MediaFactsProbe,
+): NewSounds {
+    val clips = mutableListOf<AudioClip>()
+    var skipped = 0
+    for (item in items) {
+        val ref = item.ref
+        val facts = ref?.let { probe.probe(project, it, item.info?.mime) }
+        val ms = facts?.durationMs?.takeIf { facts.hasAudio && it in Limits.MIN_CLIP_MS..Limits.MAX_MEDIA_MS }
+        if (ref == null || ms == null) {
+            skipped++
+        } else {
+            clips += AudioClip(RandomIds.clipId(), ref, startMs = 0, durationMs = ms, sourceDurationMs = ms)
+        }
+    }
+    return NewSounds(clips, skipped)
 }

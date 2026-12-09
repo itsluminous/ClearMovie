@@ -39,13 +39,16 @@ class ResolverShareProbe(
         }
 }
 
-/** Which shared links are photos or videos (ARCHITECTURE section 11.12). */
+/** Which shared links are photos, videos or sounds (ARCHITECTURE section 11.12). */
 object ShareTypes {
     enum class Kind {
         /** `image/...` or `video/...`. */
         MEDIA,
 
-        /** A type that is clearly something else (a PDF, text, a sound): skipped and counted. */
+        /** `audio/...` (and `application/ogg`, which some apps give an Ogg sound): music or a voice (cm-share-into-movie). */
+        SOUND,
+
+        /** A type that is clearly something else (a PDF, text): skipped and counted. */
         OTHER,
 
         /** No usable type: kept, and the item's own contents decide later. */
@@ -57,6 +60,7 @@ object ShareTypes {
         return when {
             type.isEmpty() || type == "*/*" || type == "application/octet-stream" -> Kind.UNKNOWN
             type.startsWith("image/") || type.startsWith("video/") -> Kind.MEDIA
+            type.startsWith("audio/") || type == "application/ogg" -> Kind.SOUND
             else -> Kind.OTHER
         }
     }

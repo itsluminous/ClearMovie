@@ -3,17 +3,22 @@ package com.itsluminous.clearmovie.data.project
 import android.database.SQLException
 import androidx.room.withTransaction
 import com.itsluminous.clearmovie.data.db.ClearMovieDatabase
+import com.itsluminous.clearmovie.data.db.MediaGrantEntity
 import com.itsluminous.clearmovie.data.db.ProjectEntity
 import com.itsluminous.clearmovie.data.db.SessionEntity
 import com.itsluminous.clearmovie.data.files.AppFiles
+import com.itsluminous.clearmovie.data.media.MediaAccess
+import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.PresetId
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ProjectCodec
 import com.itsluminous.clearmovie.domain.model.ProjectDecodeResult
 import com.itsluminous.clearmovie.domain.model.ProjectId
 import com.itsluminous.clearmovie.domain.model.ProjectMigrations
+import com.itsluminous.clearmovie.domain.model.RandomIds
 import com.itsluminous.clearmovie.domain.model.TextRules
 import com.itsluminous.clearmovie.domain.model.validate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +38,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
+import java.io.IOException
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.Files
 
 /** A row of "My videos". [name] is null for an unnamed draft. */
 data class ProjectSummary(
@@ -95,6 +104,16 @@ sealed interface SaveAsResult {
     data object NotWritten : SaveAsResult
 
     data object NothingOpen : SaveAsResult
+}
+
+/** What [ProjectRepository.shareMedia] did for project [to]: each ref's ref there, and the files and grant rows it made. */
+class SharedMedia(
+    val to: ProjectId,
+    val refs: Map<MediaRef, MediaRef>,
+    internal val made: List<File>,
+    internal val grantRows: List<String>,
+) {
+    operator fun get(ref: MediaRef): MediaRef = refs[ref] ?: ref
 }
 
 /** Gives back persisted read permissions that no project uses any more. */
@@ -401,6 +420,120 @@ class ProjectRepository(
         // Only the project's own folder: gallery items, exported videos and preset files are never in it.
         files.deleteProjectFiles(id)
         return true
+    }
+
+    /**
+     * Makes the media [refs] of project [from] usable in project [to] too
+     * (cm-share-into-movie: a share's draft handing its items to one of My
+     * videos), before [from] is deleted. A copy in [from]'s folder gets a
+     * second name in [to]'s folder (a hard link, so it takes no more space,
+     * or a copy where links are not possible), under the same name unless
+     * that is taken by another file; a link kept with a persisted grant gets
+     * a grant row for [to], so deleting [from] keeps the grant. Gallery
+     * links and preset files need nothing. Returns each ref's ref in [to]
+     * (a copy that is gone keeps its ref, and shows as missing there), or
+     * null when it could not be done, leaving nothing behind. [undoShare]
+     * takes it back when [to] could not be written after all.
+     */
+    suspend fun shareMedia(
+        from: ProjectId,
+        to: ProjectId,
+        refs: Collection<MediaRef>,
+    ): SharedMedia? =
+        withContext(Dispatchers.IO) {
+            val made = mutableListOf<File>()
+            val rows = mutableListOf<String>()
+            try {
+                val out = LinkedHashMap<MediaRef, MediaRef>()
+                for (ref in refs.distinct()) {
+                    out[ref] =
+                        when (ref) {
+                            is MediaRef.Copied -> {
+                                handOver(from, to, ref)?.let { (name, file) ->
+                                    file?.let { made += it }
+                                    MediaRef.Copied(name)
+                                } ?: ref
+                            }
+
+                            is MediaRef.Store -> {
+                                if (db.grants().usersOf(ref.uri, from.value) > 0 && db.grants().usersOf(ref.uri, to.value) == 0) {
+                                    db.grants().add(MediaGrantEntity(ref.uri, to.value))
+                                    rows += ref.uri
+                                }
+                                ref
+                            }
+
+                            is MediaRef.Preset -> {
+                                ref
+                            }
+                        }
+                }
+                SharedMedia(to, out, made.toList(), rows.toList())
+            } catch (e: CancellationException) {
+                withContext(NonCancellable) { undoShare(to, made, rows) }
+                throw e
+            } catch (e: Exception) {
+                // The phone is full, the database cannot be written, or a folder is not what it should be.
+                withContext(NonCancellable) { undoShare(to, made, rows) }
+                null
+            }
+        }
+
+    /**
+     * Copy [ref] of [from] under a name in [to]'s folder: the name and the file made, or a null file when the name
+     * already was this same file (a hand-over cut off part way and tried again). Null when the copy in [from] is gone.
+     */
+    private fun handOver(
+        from: ProjectId,
+        to: ProjectId,
+        ref: MediaRef.Copied,
+    ): Pair<String, File?>? {
+        val source = files.copiedFile(from, ref)
+        if (!source.isFile || Files.isSymbolicLink(source.toPath())) return null
+        var name = ref.relPath
+        var target = files.copiedFile(to, MediaRef.Copied(name))
+        if (target.exists()) {
+            if (Files.isSameFile(target.toPath(), source.toPath())) return name to null
+            // Another file has this name in [to]: the same name with a fresh token before it, in the same folder.
+            val folder = name.substringBeforeLast('/', "")
+            val fresh = RandomIds.next().take(MediaAccess.TOKEN_LENGTH) + "_" + source.name
+            name = if (folder.isEmpty()) fresh else "$folder/$fresh"
+            if (!MediaRef.isSafeRelativePath(name)) throw IOException("no free name")
+            target = files.copiedFile(to, MediaRef.Copied(name))
+            if (target.exists()) throw IOException("no free name")
+        }
+        target.parentFile?.mkdirs()
+        try {
+            try {
+                Files.createLink(target.toPath(), source.toPath())
+            } catch (e: UnsupportedOperationException) {
+                Files.copy(source.toPath(), target.toPath())
+            } catch (e: FileAlreadyExistsException) {
+                throw e
+            } catch (e: IOException) {
+                // A folder where links are not allowed: a copy.
+                Files.copy(source.toPath(), target.toPath())
+            }
+        } catch (e: Exception) {
+            // Half a copy is never left behind.
+            if (e !is FileAlreadyExistsException) runCatching { Files.deleteIfExists(target.toPath()) }
+            throw e
+        }
+        return name to target
+    }
+
+    /** Takes back what [shareMedia] made, when the project it was for could not be written. */
+    suspend fun undoShare(shared: SharedMedia) {
+        withContext(NonCancellable + Dispatchers.IO) { undoShare(shared.to, shared.made, shared.grantRows) }
+    }
+
+    private suspend fun undoShare(
+        to: ProjectId,
+        made: Collection<File>,
+        rows: Collection<String>,
+    ) {
+        made.forEach { runCatching { Files.deleteIfExists(it.toPath()) } }
+        rows.forEach { runCatching { db.grants().remove(it, to.value) } }
     }
 
     /**

@@ -6,14 +6,14 @@
     "hi-Latn": "Gallery se video banaiye"
   },
   "summary": {
-    "en": "Choose photos and videos in the phone's gallery and send them to ClearMovie. They go into the video in the order they were taken.",
-    "hi": "फ़ोन की गैलरी में फ़ोटो और वीडियो चुनिए और उन्हें ClearMovie में भेजिए। वे उसी क्रम में वीडियो में आते हैं जिसमें खींचे गए थे।",
-    "hi-Latn": "Phone ki gallery me photos aur videos chuniye aur unhe ClearMovie me bhejiye. Woh usi order me video me aate hain jisme kheenche gaye the."
+    "en": "Choose photos, videos or sounds on the phone and send them to ClearMovie. Start a new video with them, or add them to a video you already made. Photos and videos go in the order they were taken.",
+    "hi": "फ़ोन में फ़ोटो, वीडियो या ध्वनि चुनिए और उन्हें ClearMovie में भेजिए। उनसे नया वीडियो शुरू कीजिए, या पहले से बने किसी वीडियो में जोड़िए। फ़ोटो और वीडियो उसी क्रम में आते हैं जिसमें खींचे गए थे।",
+    "hi-Latn": "Phone me photos, videos ya sound chuniye aur unhe ClearMovie me bhejiye. Unse naya video shuru kariye, ya pehle se bane kisi video me add kariye. Photos aur videos usi order me aate hain jisme kheenche gaye the."
   },
   "keywords": {
-    "en": "gallery photos share send to clearmovie open video add",
-    "hi": "गैलरी फ़ोटो शेयर भेजना जोड़ना",
-    "hi-Latn": "gallery photos share bhejna add"
+    "en": "gallery photos share send to clearmovie open video add music song sound voice recording existing video my videos",
+    "hi": "गैलरी फ़ोटो शेयर भेजना जोड़ना संगीत गाना ध्वनि आवाज़ रिकॉर्डिंग मेरे वीडियो",
+    "hi-Latn": "gallery photos share bhejna add music gaana sound awaaz recording mere videos"
   },
   "blocks": [
     {
@@ -95,6 +95,39 @@
     },
     {
       "type": "sub",
+      "id": "add-to-my-video",
+      "title": {
+        "en": "Add them to a video you already made",
+        "hi": "पहले से बने वीडियो में जोड़िए",
+        "hi-Latn": "Pehle se bane video me add kariye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "On the same screen, slide the list up past the presets until [[share_add_to_video]] shows. Your videos are below it, the newest first.",
+            "hi": "उसी स्क्रीन पर, सूची को प्रीसेट के आगे तक ऊपर खिसकाइए, जब तक [[share_add_to_video]] न दिखे। उसके नीचे आपके वीडियो हैं, सबसे नया सबसे ऊपर।",
+            "hi-Latn": "Usi screen par, list ko presets ke aage tak upar khiskaiye, jab tak [[share_add_to_video]] na dikhe. Uske neeche aapke videos hain, sabse naya sabse upar."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the video you want to add them to.",
+            "hi": "जिस वीडियो में जोड़ना है, उसे दबाइए।",
+            "hi-Latn": "Jis video me add karna hai, use dabaiye."
+          },
+          "result": {
+            "en": "That video opens, and [[share_added_title]] says what was added. The photos and videos are after its last photo or video, before its ending.",
+            "hi": "वह वीडियो खुलेगा, और [[share_added_title]] बताएगा कि क्या जोड़ा गया। फ़ोटो और वीडियो उसकी आख़िरी फ़ोटो या वीडियो के बाद हैं, उसके अंत से पहले।",
+            "hi-Latn": "Woh video khulega, aur [[share_added_title]] batayega ki kya add hua. Photos aur videos uski aakhri photo ya video ke baad hain, uske end se pehle."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
       "id": "add-to-open-video",
       "title": {
         "en": "When a video is already open",
@@ -126,6 +159,78 @@
         "en": "To make a new video with them instead, tap [[share_start_new]] and choose a preset as above. The open video stays under [[home_my_videos]], as it was.",
         "hi": "इनसे नया वीडियो बनाना हो, तो [[share_start_new]] दबाइए और ऊपर की तरह प्रीसेट चुनिए। खुला हुआ वीडियो जैसा था, वैसा ही [[home_my_videos]] में रहेगा।",
         "hi-Latn": "Inse naya video banana ho, toh [[share_start_new]] dabaiye aur upar ki tarah preset chuniye. Khula hua video jaisa tha, waisa hi [[home_my_videos]] me rahega."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "share-sounds",
+      "title": {
+        "en": "Share music or a recording",
+        "hi": "संगीत या रिकॉर्डिंग शेयर कीजिए",
+        "hi-Latn": "Music ya recording share kariye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Open the app that has the song or recording, such as Files, a music app or WhatsApp.",
+            "hi": "वह ऐप खोलिए जिसमें गाना या रिकॉर्डिंग है, जैसे Files, कोई संगीत ऐप या WhatsApp।",
+            "hi-Latn": "Woh app kholiye jisme gaana ya recording hai, jaise Files, koi music app ya WhatsApp."
+          }
+        },
+        {
+          "text": {
+            "en": "Choose the song or recording, then tap [[\"Share\"]] [[icon:share]].",
+            "hi": "गाना या रिकॉर्डिंग चुनिए, फिर [[\"शेयर\"]] [[icon:share]] दबाइए।",
+            "hi-Latn": "Gaana ya recording chuniye, phir [[\"Share\"]] [[icon:share]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"ClearMovie\"]] in the list.",
+            "hi": "सूची में [[\"ClearMovie\"]] दबाइए।",
+            "hi-Latn": "List me [[\"ClearMovie\"]] dabaiye."
+          },
+          "result": {
+            "en": "ClearMovie asks where the sound should go.",
+            "hi": "ClearMovie पूछेगा कि ध्वनि कहाँ जाए।",
+            "hi-Latn": "ClearMovie poochhega ki sound kahan jaaye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[timeline_row_music]] for a song to play under the video, or [[timeline_row_voice]] for someone speaking.",
+            "hi": "वीडियो के पीछे बजने वाले गाने के लिए [[timeline_row_music]] दबाइए, या किसी के बोलने के लिए [[timeline_row_voice]]।",
+            "hi-Latn": "Video ke peeche bajne wale gaane ke liye [[timeline_row_music]] dabaiye, ya kisi ke bolne ke liye [[timeline_row_voice]]."
+          },
+          "result": {
+            "en": "The presets show, with your videos below them, as for photos and videos. If a video is open, see the note below.",
+            "hi": "प्रीसेट दिखेंगे, उनके नीचे आपके वीडियो, जैसे फ़ोटो और वीडियो के लिए। कोई वीडियो खुला हो, तो नीचे की बात देखिए।",
+            "hi-Latn": "Presets dikhenge, unke neeche aapke videos, jaise photos aur videos ke liye. Koi video khula ho, toh neeche ki baat dekhiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap a preset, [[home_start_blank]], or one of your videos.",
+            "hi": "कोई प्रीसेट, [[home_start_blank]], या अपना कोई वीडियो दबाइए।",
+            "hi-Latn": "Koi preset, [[home_start_blank]], ya apna koi video dabaiye."
+          },
+          "result": {
+            "en": "The sound goes on that row, right after the last sound already on it. If that row has no sound yet, it starts with the first photo or video, after the intro.",
+            "hi": "ध्वनि उसी पंक्ति में जाएगी, उसमें पहले से रखी आख़िरी ध्वनि के ठीक बाद। अगर उस पंक्ति में अभी कोई ध्वनि नहीं है, तो वह पहली फ़ोटो या वीडियो के साथ शुरू होगी, इंट्रो के बाद।",
+            "hi-Latn": "Sound usi row me jayega, usme pehle se rakhe aakhri sound ke theek baad. Agar us row me abhi koi sound nahi hai, toh woh pehli photo ya video ke saath shuru hoga, intro ke baad."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A sound plays only while the video plays. A new video made from a sound alone has no length until you add photos or videos to it. If a video is open when you share, ClearMovie asks where the sound goes first, then: [[share_add_title]]",
+        "hi": "ध्वनि तभी बजती है जब वीडियो चलता है। सिर्फ़ ध्वनि से बने नए वीडियो की लंबाई तब तक नहीं होती, जब तक आप उसमें फ़ोटो या वीडियो न जोड़ें। शेयर करते समय कोई वीडियो खुला हो, तो ClearMovie पहले पूछेगा कि ध्वनि कहाँ जाए, फिर: [[share_add_title]]",
+        "hi-Latn": "Sound tabhi bajta hai jab video chalta hai. Sirf sound se bane naye video ki length tab tak nahi hoti, jab tak aap usme photos ya videos na add karein. Share karte waqt koi video khula ho, toh ClearMovie pehle poochhega ki sound kahan jaaye, phir: [[share_add_title]]"
       }
     }
   ]

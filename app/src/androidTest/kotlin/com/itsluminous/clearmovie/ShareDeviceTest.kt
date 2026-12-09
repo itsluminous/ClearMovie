@@ -302,7 +302,7 @@ class ShareDeviceTest {
     }
 
     @Test
-    fun theShareTargetIsOfferedForPhotosAndVideosOnlyAndMainActivityIgnoresADirectSend() {
+    fun theShareTargetIsOfferedForPhotosVideosAndSoundsOnlyAndMainActivityIgnoresADirectSend() {
         val pm = context.packageManager
 
         fun offered(
@@ -313,6 +313,9 @@ class ShareDeviceTest {
         assertThat(offered(Intent.ACTION_SEND, "image/jpeg")).containsExactly(share)
         assertThat(offered(Intent.ACTION_SEND, "video/mp4")).containsExactly(share)
         assertThat(offered(Intent.ACTION_SEND_MULTIPLE, "image/*")).containsExactly(share)
+        // Songs and recordings too (cm-share-into-movie).
+        assertThat(offered(Intent.ACTION_SEND, "audio/mpeg")).containsExactly(share)
+        assertThat(offered(Intent.ACTION_SEND_MULTIPLE, "audio/*")).containsExactly(share)
         assertThat(offered(Intent.ACTION_SEND, "application/pdf")).isEmpty()
         assertThat(offered(Intent.ACTION_SEND, "text/plain")).isEmpty()
 
@@ -337,6 +340,50 @@ class ShareDeviceTest {
         Thread.sleep(1_500)
         compose.onNodeWithTag(SHARE_HEADER_TAG).assertDoesNotExist()
         assertThat(runBlocking { app.projectRepository.projectList() }).isEmpty()
+    }
+
+    @Test
+    fun aSharedSoundAndPhotoGoIntoOneOfMyVideosOnTheChosenRow() {
+        // One of My videos, made earlier from a share: a 5 s video, no sound rows yet.
+        shareFromOtherApp(listOf("n1~clip_light.mp4"))
+        readyHeader(1)
+        startWithoutPreset()
+        val first = waitForProject { it.items().size == 1 }
+        runBlocking {
+            assertThat(
+                app.projectRepository.saveAs("Picnic"),
+            ).isEqualTo(com.itsluminous.clearmovie.data.project.SaveAsResult.Saved)
+        }
+        finishAll()
+        runBlocking { app.projectRepository.close() }
+
+        // A recording and a photo from another app: the row question first, then the pick, which lists Picnic.
+        shareFromOtherApp(listOf("t200~photo_blue.png", "speech.m4a"), action = Intent.ACTION_SEND_MULTIPLE)
+        waitFor(hasText(context.resources.getQuantityString(R.plurals.share_row_title, 1, 1)))
+        tap(s(R.string.timeline_row_voice))
+        waitFor(hasText(q(R.plurals.share_ready_voice, 1)))
+        compose.waitUntil(TIMEOUT_MS) {
+            runCatching { compose.onNodeWithTag(HOME_LIST_TAG).performScrollToNode(hasText("Picnic")) }.isSuccess
+        }
+        tap("Picnic")
+        waitFor(hasText(s(R.string.share_added_title)))
+        tap(s(R.string.action_ok))
+        waitFor(hasTestTag(EDITOR_TIMELINE_TAG))
+
+        val project = waitForProject { it.id == first.id && it.items().size == 2 }
+        assertThat(project.name).isEqualTo("Picnic")
+        assertThat(project.items().map { it::class }).containsExactly(VideoClip::class, PhotoClip::class).inOrder()
+        val voice =
+            project.tracks
+                .single { it.audioRole == com.itsluminous.clearmovie.domain.model.AudioRole.VOICE && it.presetRole == null }
+                .clips
+                .single() as com.itsluminous.clearmovie.domain.model.AudioClip
+        // No sound on that row yet and no intro: it starts with the video, and plays its whole 3 s.
+        assertThat(voice.startMs to voice.durationMs).isEqualTo(0L to 3_000L)
+        // Copied while the grant lasted, into Picnic's own folder; the share's draft is gone.
+        providerCall(SharingAppProvider.METHOD_REVOKE, shared)
+        assertThat(app.mediaAccess.status(project.id, voice.media, MediaAccessState.Full)).isEqualTo(MediaStatus.AVAILABLE)
+        assertThat(runBlocking { app.projectRepository.projectList() }.map { it.id }).containsExactly(first.id)
     }
 
     @Test
