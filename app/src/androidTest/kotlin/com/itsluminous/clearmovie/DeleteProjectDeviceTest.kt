@@ -255,7 +255,7 @@ class DeleteProjectDeviceTest {
             ).apply { writeText("x") }
         try {
             ActivityScenario.launch(MainActivity::class.java).use {
-                // Still running when Delete is tapped: Best of four items takes far longer than this on an emulator.
+                // Still running when Delete is tapped: 48 s of photos at Best takes far longer than this on an emulator.
                 waitFor(hasTestTag(EDITOR_EXPORT_TAG), LAUNCH_TIMEOUT_MS)
                 val before = workManager.getWorkInfoById(id).get()?.state
                 Log.i(ExportHarness.TAG, "Export before Delete: $before")

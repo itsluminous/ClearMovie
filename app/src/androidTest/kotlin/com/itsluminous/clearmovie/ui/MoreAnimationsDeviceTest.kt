@@ -372,7 +372,10 @@ class MoreAnimationsDeviceTest {
         for (y in 0 until 36) {
             for (x in 0 until 64) {
                 val p = sa.getPixel(x, y)
-                if (android.graphics.Color.red(p) < DARK && android.graphics.Color.green(p) < DARK && android.graphics.Color.blue(p) < DARK) dark++
+                val r = android.graphics.Color.red(p)
+                val g = android.graphics.Color.green(p)
+                val b = android.graphics.Color.blue(p)
+                if (r < DARK && g < DARK && b < DARK) dark++
             }
         }
         return dark / (64.0 * 36)
