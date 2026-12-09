@@ -297,8 +297,8 @@ private fun SplitLine(
         val box = lineBox(room, split)
         val start = Offset((box.x * size.width).toFloat(), (box.y * size.height).toFloat())
         val end = Offset(((box.x + box.w) * size.width).toFloat(), ((box.y + box.h) * size.height).toFloat())
-        drawLine(Color.Black.copy(alpha = 0.5f), start, end, 3.dp.toPx())
-        drawLine(Color.White, start, end, 1.dp.toPx())
+        drawLine(Color.Black.copy(alpha = 0.5f), start, end, 4.dp.toPx())
+        drawLine(Color.White, start, end, 2.dp.toPx())
         val middle = (start + end) / 2f
         val long = GRIP_LENGTH.toPx()
         val thick = GRIP_THICKNESS.toPx()

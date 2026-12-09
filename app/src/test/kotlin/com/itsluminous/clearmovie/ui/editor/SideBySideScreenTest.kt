@@ -1,6 +1,7 @@
 package com.itsluminous.clearmovie.ui.editor
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.unit.toSize
@@ -140,6 +142,15 @@ class SideBySideScreenTest {
         panel(SIDE_SWAP_TAG).performClick()
         compose.waitForIdle()
         assertThat(h.split()).isEqualTo(SideBySide(SplitSide.TOP, 0.5))
+        // The slider's value is the top part's share (this item's, after the swap), so it moves as the line does.
+        panel(SIDE_SHARE_TAG).performSemanticsAction(SemanticsActions.SetProgress) { it(30f) }
+        compose.waitForIdle()
+        assertThat(h.split()).isEqualTo(SideBySide(SplitSide.TOP, 0.3))
+        panel(SIDE_SWAP_TAG).performClick()
+        panel(SIDE_SHARE_TAG).performSemanticsAction(SemanticsActions.SetProgress) { it(25f) }
+        compose.waitForIdle()
+        // Now at the bottom: the top part, the main row's, is 25%, so this one has 75%.
+        assertThat(h.split()).isEqualTo(SideBySide(SplitSide.BOTTOM, 0.75))
         panel(PANEL_CANCEL_TAG).performClick()
         compose.waitForIdle()
         assertThat(h.split()).isEqualTo(SideBySide(SplitSide.RIGHT, 0.5))

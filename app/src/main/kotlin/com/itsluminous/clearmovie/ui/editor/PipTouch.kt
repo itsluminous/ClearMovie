@@ -41,7 +41,8 @@ internal object PipTouch {
      * [canvasAspect] wide per unit of height. A row drawn under the photos and
      * videos (Show at bottom) is hidden by them, so it offers nothing to touch,
      * but for an item side by side (cm-split-screen): the photos and videos
-     * leave its part of the picture to it.
+     * leave its part of the picture to it. Only the top one of the items side
+     * by side holds a touch: one under it is drawn in its part, out of sight.
      */
     fun targetsAt(
         project: Project,
@@ -50,12 +51,17 @@ internal object PipTouch {
         canvasAspect: Double = project.shape.aspect,
     ): List<Target> {
         val main = project.stacking.indexOf(project.main.id)
+        var sideSeen = false
         return project.stacking.withIndex().reversed().flatMap { (at, id) ->
             val track = project.track(id)
             if (track == null || track.type != TrackType.VISUAL || !track.enabled) return@flatMap emptyList()
             track.clips.mapNotNull { clip ->
                 if (clip !is MediaClip || ms < clip.startMs || ms >= clip.endMs) return@mapNotNull null
                 if (at < main && clip.pip?.sideBySide == null) return@mapNotNull null
+                if (clip.pip?.sideBySide != null) {
+                    if (sideSeen) return@mapNotNull null
+                    sideSeen = true
+                }
                 val placement = clip.pip ?: PipPlacement.DEFAULT
                 val room = pictureWindow(project, preset, clip.startMs, clip.endMs)
                 Target(clip.id, placement, room, placement.rectIn(room, canvasAspect))

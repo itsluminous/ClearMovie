@@ -12,7 +12,10 @@ object Limits {
     const val MAX_MEDIA_MS = 24L * 60 * 60 * 1000
     const val MAX_LOOPS = 20
 
-    /** Photos and videos side by side with the main row in one video (cm-split-screen): each cuts it in up to two places. */
+    /**
+     * Photos and videos (a looped video once per pass) on Two pictures rows in one video (cm-split-screen): each cuts the
+     * main row's pictures in up to two places.
+     */
     const val MAX_SIDE_BY_SIDE = 300
     const val MIN_VOLUME_DB = -60.0
     const val MAX_VOLUME_DB = 12.0

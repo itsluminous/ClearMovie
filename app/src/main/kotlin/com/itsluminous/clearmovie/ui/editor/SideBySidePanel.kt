@@ -127,9 +127,13 @@ internal fun SideBySidePanel(
             if (firstIsMine) 100 - mine else mine,
         )
     Text(shown, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 16.dp))
+    // The slider's value is the left (or top) part's share, so its thumb moves the way the line does.
     Slider(
-        value = percent,
-        onValueChange = { place(split.copy(share = SideBySide.clampShare(((it / 5).roundToInt() * 5) / 100.0))) },
+        value = if (firstIsMine) percent else 100f - percent,
+        onValueChange = {
+            val first = ((it / 5).roundToInt() * 5) / 100.0
+            place(split.copy(share = SideBySide.clampShare(if (firstIsMine) first else 1.0 - first)))
+        },
         valueRange = (SideBySide.MIN_SHARE * 100).toFloat()..(SideBySide.MAX_SHARE * 100).toFloat(),
         modifier =
             Modifier.fillMaxWidth().testTag(SIDE_SHARE_TAG).semantics { stateDescription = shown },

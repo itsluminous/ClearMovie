@@ -811,7 +811,7 @@ the screen; the playhead is saved by `EditorViewModel`.
   moves without a reload). The gestures come from
   `placeGestures`, a modifier for any box the preview places; it starts a
   gesture only past the touch slop, so the preview's taps work as before.
-- **Side by side** (cm-split-screen, schema 13). Add row offers a Two
+- **Two pictures** (cm-split-screen, schema 13). Add row offers a Two
   pictures row: a picture-in-picture row with `Track.sideBySide`, whose items
   share the picture with MAIN's while both play (`PipPlacement.sideBySide`, a
   `SideBySide`: the side the item takes and its share of the window, 20% to

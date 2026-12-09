@@ -7,7 +7,7 @@ import com.itsluminous.clearmovie.domain.model.NormRect
 import com.itsluminous.clearmovie.domain.model.Project
 
 /**
- * A stretch of the video in which a picture-in-picture item on a Side by side
+ * A stretch of the video in which a picture-in-picture item on a Two pictures
  * row shares the picture (cm-split-screen): from [startUs] to [endUs] item
  * [decider] takes [itemRect] of its frame window and the main row's photos
  * and videos are drawn into [mainRect], each cover-cropped round its middle.
@@ -22,7 +22,7 @@ internal data class SideBySideSpan(
 
 /**
  * The stretches of [project] in which the main row shares the picture, in
- * order and never overlapping, cut to [totalUs]. Every item on a Side by side
+ * order and never overlapping, cut to [totalUs]. Every item on a Two pictures
  * row that is switched on counts; where two play at once, the one drawn on top
  * decides where both parts go (the other is drawn in its part, under it).
  * [roomOf] is an item's frame window, as the item itself is drawn in it.
@@ -68,7 +68,7 @@ internal fun sideBySideSpans(
  * in each stretch it plays through, at [placeIn] of that stretch, and the rest
  * at its own place ([placeIn] given null). A cut nearer than [MIN_PIECE_US] to
  * the part's own start or end, or to another cut, is not made: that sliver
- * keeps the place of the piece before it (the first one, of the one after
+ * keeps the place of the piece before it (the first one, to the one after
  * it), so the export never gets a video item a frame or two long. Each piece
  * keeps its place in its clip ([VisualSegment.Picture.clipOffsetUs]), so a
  * transition or animation runs on across the cut. Neighbouring pieces with the

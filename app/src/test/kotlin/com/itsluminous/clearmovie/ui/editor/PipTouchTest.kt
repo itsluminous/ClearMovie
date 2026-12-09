@@ -11,6 +11,10 @@ import com.itsluminous.clearmovie.domain.model.SideBySide
 import com.itsluminous.clearmovie.domain.model.SplitSide
 import com.itsluminous.clearmovie.domain.model.Spot
 import com.itsluminous.clearmovie.domain.model.TrackId
+import com.itsluminous.clearmovie.domain.model.addSideBySideRow
+import com.itsluminous.clearmovie.domain.model.addTimedClip
+import com.itsluminous.clearmovie.domain.model.addToTrack
+import com.itsluminous.clearmovie.domain.model.bringToTop
 import com.itsluminous.clearmovie.domain.model.rotate
 import com.itsluminous.clearmovie.domain.model.setPhotoDuration
 import com.itsluminous.clearmovie.domain.model.setPip
@@ -52,6 +56,26 @@ class PipTouchTest {
         val under = PipTouch.targetsAt(Fixtures.richProject(), Fixtures.preset, 9_000).single()
         assertThat(under.split).isEqualTo(SideBySide(SplitSide.LEFT, 0.4))
         assertThat(under.rect).isEqualTo(SideBySide(SplitSide.LEFT, 0.4).ownRect(under.room))
+    }
+
+    @Test
+    fun `only the top one of two items side by side holds a touch, as one under it is out of sight`() {
+        val ids =
+            com.itsluminous.clearmovie.domain.model
+                .SequentialIds("c")
+        val project =
+            Fixtures
+                .blankWith(Fixtures.video("a", 8000), ids = ids)
+                .addSideBySideRow(TrackId("lower"))
+                .addToTrack(TrackId("lower"), Fixtures.photo("p", 4000, pip = PipPlacement.DEFAULT), 1000, ids)
+                .addSideBySideRow(TrackId("upper"))
+                .addToTrack(TrackId("upper"), Fixtures.photo("q", 2000, pip = PipPlacement.DEFAULT), 2000, ids)
+                .bringToTop(TrackId("upper"))
+        assertThat(PipTouch.targetsAt(project, null, 1500).map { it.clipId }).containsExactly(ClipId("p"))
+        assertThat(PipTouch.targetsAt(project, null, 2500).map { it.clipId }).containsExactly(ClipId("q"))
+        // A small picture over them still holds one.
+        val withSmall = project.addTimedClip(Fixtures.photo("s", 1000, pip = PipPlacement.DEFAULT).withStartMs(2000), ids = ids)
+        assertThat(PipTouch.targetsAt(withSmall, null, 2500).map { it.clipId }).containsExactly(ClipId("s"), ClipId("q"))
     }
 
     @Test

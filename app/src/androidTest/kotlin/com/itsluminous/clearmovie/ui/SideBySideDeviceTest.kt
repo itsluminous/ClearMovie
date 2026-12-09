@@ -50,6 +50,7 @@ import com.itsluminous.clearmovie.ui.editor.BAR_TAG
 import com.itsluminous.clearmovie.ui.editor.PANEL_DONE_TAG
 import com.itsluminous.clearmovie.ui.editor.PIP_TOUCH_TAG
 import com.itsluminous.clearmovie.ui.editor.PipTouch
+import com.itsluminous.clearmovie.ui.editor.SIDE_SHARE_TAG
 import com.itsluminous.clearmovie.ui.editor.SIDE_STACKED_TAG
 import com.itsluminous.clearmovie.ui.editor.SPLIT_LINE_TAG
 import com.itsluminous.clearmovie.ui.editor.barActionTag
@@ -190,6 +191,9 @@ class SideBySideDeviceTest {
             settle()
             tapBar(EditAction.SIDE_BY_SIDE)
             read { panel(SIDE_STACKED_TAG).performClick() }
+            settle()
+            // The panel scrolled to its slider, so the picture shows Swap places and the share too.
+            read { panel(SIDE_SHARE_TAG) }
             settle()
             shot("side-by-side-3-panel")
             read { panel(PANEL_DONE_TAG).performClick() }
