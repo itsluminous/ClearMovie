@@ -61,6 +61,27 @@ class PlacementGeometryTest {
     }
 
     @Test
+    fun `side by side, a picture fills its part of the window, cropped round its middle, with no border`() {
+        // cm-split-screen: an upright 720 x 1280 video in the right 40% of a 1920 x 1080 video, and a wide one in the rest.
+        val mine = NormRect(0.6, 0.0, 0.4, 1.0)
+        val g = PlacementGeometry.of(Placement.Pip(mine, fit = Fit.FILL_CROP, border = false), 720, 1280, 1920, 1080)
+        assertThat(g.borderX).isEqualTo(0.0)
+        assertThat(g.borderY).isEqualTo(0.0)
+        assertThat(g.content).isEqualTo(mine)
+        assertThat(g.window).isEqualTo(mine)
+        // The part is 768 x 1080 px: the picture's whole width, and the middle 768 / 720 * 1280 / 1080 of its height.
+        assertThat(g.source.w).isWithin(1e-9).of(1.0)
+        assertThat(g.source.h).isWithin(1e-9).of(1080.0 / (1280.0 * 768.0 / 720.0))
+        assertThat(g.source.y + g.source.h / 2).isWithin(1e-9).of(0.5)
+        val theirs = NormRect(0.0, 0.0, 0.6, 1.0)
+        val main = PlacementGeometry.of(Placement.Window(theirs, Fit.FILL_CROP), 1920, 1080, 1920, 1080)
+        // 1152 x 1080 px of a 1920 x 1080 picture: its full height and the middle 1152 px of its width.
+        assertThat(main.source.h).isWithin(1e-9).of(1.0)
+        assertThat(main.source.w).isWithin(1e-9).of(1152.0 / 1920.0)
+        assertThat(main.source.x + main.source.w / 2).isWithin(1e-9).of(0.5)
+    }
+
+    @Test
     fun `a fitted picture in picture shows all of itself in its box, with its blur or bars and the border around the box`() {
         // cm-fit-type: an upright video in the 16:9 picture-in-picture box of a 1920 x 1080 video.
         val rect = NormRect(0.6, 0.05, 0.35, 0.35)

@@ -75,13 +75,25 @@ data class PreviewSchedule(
      * True when this schedule and [other] play the same pictures and sounds and
      * differ at most in their captions (and so in where caption layers sit in
      * [layerOrder]) and in where picture-in-picture items are drawn (their
-     * rectangles, cm-pip-touch): the players need no reload, since the
-     * preview draws both itself.
+     * rectangles, cm-pip-touch) and where the main row's pictures are drawn in
+     * the frame window (their rectangles, as when the line between two videos
+     * side by side is moved, cm-split-screen): the players need no reload,
+     * since the preview places all of them itself.
      */
     fun differsOnlyInDrawing(other: PreviewSchedule): Boolean =
-        copy(captions = other.captions, layerOrder = other.layerOrder, overlays = other.overlays) == other &&
+        copy(
+            captions = other.captions,
+            layerOrder = other.layerOrder,
+            overlays = other.overlays,
+            main = other.main,
+            tail = other.tail,
+            tailLane = other.tailLane,
+        ) == other &&
             layerOrder.filterNot { it is LayerRef.Captions } == other.layerOrder.filterNot { it is LayerRef.Captions } &&
-            overlays.map { it.unplaced() } == other.overlays.map { it.unplaced() }
+            overlays.map { it.unplaced() } == other.overlays.map { it.unplaced() } &&
+            main.map { it.unplaced() } == other.main.map { it.unplaced() } &&
+            tail.map { it.unplaced() } == other.tail.map { it.unplaced() } &&
+            tailLane?.unplaced() == other.tailLane?.unplaced()
 
     /** One drawn layer: the MAIN row, an overlay lane by index, or the captions of one text row. */
     sealed interface LayerRef {
@@ -116,6 +128,9 @@ data class PreviewSchedule(
 
         /** Its clip's time at [us] of the video. */
         fun clipUsAt(us: Long): Long = us - startUs + clipOffsetUs
+
+        /** This entry with its place in the frame window left out: what the MAIN player depends on. */
+        internal fun unplaced(): MainEntry = copy(placement = placement.unplaced(), motion = motion?.unplaced())
     }
 
     /** The end of an outgoing MAIN item during a transition, shown with the incoming one. */
@@ -132,6 +147,9 @@ data class PreviewSchedule(
         val endUs: Long get() = startUs + durationUs
 
         fun clipUsAt(us: Long): Long = us - startUs + clipOffsetUs
+
+        /** This tail with its place in the frame window left out: what the tail player depends on. */
+        internal fun unplaced(): TailEntry = copy(placement = placement.unplaced(), motion = motion?.unplaced())
     }
 
     sealed interface MainContent {
@@ -168,14 +186,12 @@ data class PreviewSchedule(
         /** Whether anything on this row is drawn at all. */
         val drawsAnything: Boolean get() = stills.isNotEmpty() || entries.any { it is LaneEntry.Play }
 
-        /** This lane with every picture-in-picture rectangle left out: what its player depends on. */
+        /** This lane with every picture-in-picture (and frame window) rectangle left out: what its player depends on. */
         internal fun unplaced(): Lane =
             copy(
                 entries = entries.map { e -> if (e is LaneEntry.Play) e.copy(placement = e.placement.unplaced()) else e },
                 stills = stills.map { it.copy(placement = it.placement.unplaced()) },
             )
-
-        private fun Placement.unplaced(): Placement = if (this is Placement.Pip) copy(rect = NormRect.FULL) else this
     }
 
     /** A picture the preview draws itself on a follower's row: [source] at [placement], from [startUs]. */
@@ -242,6 +258,16 @@ data class PreviewSchedule(
     }
 
     companion object {
+        /** A placement with its rectangle left out, for [differsOnlyInDrawing]: the preview places these itself. */
+        private fun Placement.unplaced(): Placement =
+            when (this) {
+                is Placement.Pip -> copy(rect = NormRect.FULL)
+                is Placement.Window -> copy(rect = NormRect.FULL)
+                else -> this
+            }
+
+        private fun PictureMotion.unplaced(): PictureMotion = copy(rect = NormRect.FULL)
+
         /** No item is shorter than this in a player playlist; shorter slivers merge into a neighbour. */
         const val MIN_ENTRY_US = 1_000L
 

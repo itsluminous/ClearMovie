@@ -48,7 +48,7 @@ class CaptionScheduleTest {
 
     @Test
     fun `a picture in picture moved or resized differs only in drawing, a turned one does not`() {
-        val rich = Fixtures.richProject()
+        val rich = Fixtures.richProject(pipSideBySide = false)
         val pip = ClipId("pip1")
         val moved = rich.setPip(pip, PipPlacement(Corner.TOP_RIGHT, 0.6, Spot(0.9, 0.1)))
         val cornered = rich.setPip(pip, PipPlacement(Corner.TOP_LEFT, 0.2))

@@ -589,13 +589,14 @@ fun Project.setFit(
     fit: Fit,
 ): Project = updateTyped<MediaClip>(clipId, "photos and videos") { it.withFit(fit) }
 
-/** Picture-in-picture corner or place (cm-pip-touch), and size. */
+/** Picture-in-picture corner or place (cm-pip-touch), and size, or its share of the picture side by side (cm-split-screen). */
 fun Project.setPip(
     clipId: ClipId,
     pip: PipPlacement,
 ): Project {
     require(pip.scale in PipPlacement.MIN_SCALE..PipPlacement.MAX_SCALE) { "Size out of range" }
     require(pip.spot?.isValid != false) { "Place out of range" }
+    require(pip.sideBySide?.isValid != false) { "Share out of range" }
     return updateTyped<MediaClip>(clipId, "photos and videos") {
         require(it.pip != null) { "Only picture-in-picture items have a placement" }
         it.withPip(pip)

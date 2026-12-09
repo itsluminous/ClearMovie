@@ -57,9 +57,11 @@ class ProjectMigrations(
          * its sound's `fadeInMs` and `fadeOutMs`), and the preset frame plays
          * its own sound, with no frame music row. 12 (cm-pip-touch): a
          * picture-in-picture item dragged on the preview has a place of its
-         * own (`spot`) instead of a corner.
+         * own (`spot`) instead of a corner. 13 (cm-split-screen): a
+         * picture-in-picture item may share the picture with the main row,
+         * side by side or one above the other (`sideBySide`).
          */
-        const val CURRENT_VERSION = 12
+        const val CURRENT_VERSION = 13
 
         /**
          * 1 to 2: nothing to rewrite. A version 1 caption has no `attachedTo`,
@@ -124,6 +126,12 @@ class ProjectMigrations(
          * rectangle as before, in the preview and in the export. An older app
          * refuses a version 12 file rather than put a picture the user
          * dragged back in its corner without a word.
+         *
+         * 12 to 13: nothing to rewrite. An older picture-in-picture item has
+         * no `sideBySide`, so it stays a small picture where it was, and the
+         * main row fills the window as before. An older app refuses a version
+         * 13 file rather than show two videos the user put side by side as a
+         * small picture over the other without a word.
          */
         val APP_STEPS: Map<Int, (JsonObject) -> JsonObject> =
             mapOf(
@@ -138,6 +146,7 @@ class ProjectMigrations(
                 9 to { old -> old },
                 10 to { old -> old },
                 11 to { old -> old },
+                12 to { old -> old },
             )
     }
 }

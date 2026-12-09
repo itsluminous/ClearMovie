@@ -477,6 +477,10 @@ fun EditPanel(
                         (clip as? MediaClip)?.let { PipPlacePanel(it, callbacks, close) }
                     }
 
+                    Panel.SIDE_BY_SIDE -> {
+                        (clip as? MediaClip)?.let { SideBySidePanel(it, project.shape.aspect, callbacks, close) }
+                    }
+
                     Panel.MOVE_TO_ROW -> {
                         clip?.let { MoveToRowPanel(it, project, rows, callbacks, close) }
                     }

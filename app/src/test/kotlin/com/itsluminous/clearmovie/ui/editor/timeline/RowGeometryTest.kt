@@ -167,6 +167,18 @@ class RowGeometryTest {
         assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts.copy(hasVideoSound = true)).map { it.action })
             .containsAtLeast(EditAction.ROTATE, EditAction.LOWER_MUSIC, EditAction.MOVE_EARLIER)
             .inOrder()
+        // cm-split-screen: Side by side right after Position on both, showing whether it is on; side by side, Fill or
+        // fit and Position wait, greyed, as the item fills its part.
+        for (kind in listOf(SelectionKind.PIP_PHOTO, SelectionKind.PIP_VIDEO)) {
+            val small = ClipActions.forTimed(kind, facts)
+            val at = small.indexOfFirst { it.action == EditAction.POSITION }
+            assertThat(small[at + 1]).isEqualTo(BarAction(EditAction.SIDE_BY_SIDE, checked = false, opensPanel = true))
+            assertThat(small.filter { it.action == EditAction.FIT || it.action == EditAction.POSITION }.all { it.enabled }).isTrue()
+            val shared = ClipActions.forTimed(kind, facts.copy(sideBySide = true))
+            assertThat(shared.map { it.action }).isEqualTo(small.map { it.action })
+            assertThat(shared.single { it.action == EditAction.SIDE_BY_SIDE }.checked).isTrue()
+            assertThat(shared.filter { it.action == EditAction.FIT || it.action == EditAction.POSITION }.none { it.enabled }).isTrue()
+        }
         // A picture-in-picture row whose videos are all known to be silent has none.
         assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts).map { it.action }).doesNotContain(EditAction.LOWER_MUSIC)
         // cm-split-all-audio-video: Split right after Trim on music, sounds and voices; a preset's own sound has none,

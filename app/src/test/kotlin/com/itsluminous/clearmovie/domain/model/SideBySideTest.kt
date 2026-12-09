@@ -1,0 +1,142 @@
+package com.itsluminous.clearmovie.domain.model
+
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import org.junit.Assert.assertThrows
+import org.junit.Test
+import kotlin.math.abs
+
+/** Two pictures side by side (cm-split-screen): the parts of the frame window, the line between them, and the start. */
+class SideBySideTest {
+    private val room = NormRect(0.1, 0.2, 0.8, 0.6)
+
+    private fun close(
+        a: Double,
+        b: Double,
+    ) = abs(a - b) < 1e-9
+
+    private fun assertRect(
+        actual: NormRect,
+        x: Double,
+        y: Double,
+        w: Double,
+        h: Double,
+    ) {
+        assertWithMessage("$actual vs ($x, $y, $w, $h)")
+            .that(close(actual.x, x) && close(actual.y, y) && close(actual.w, w) && close(actual.h, h))
+            .isTrue()
+    }
+
+    @Test
+    fun `each side takes its share of the window, and the main row the rest, meeting at the line`() {
+        val left = SideBySide(SplitSide.LEFT, 0.3)
+        assertRect(left.ownRect(room), 0.1, 0.2, 0.24, 0.6)
+        assertRect(left.otherRect(room), 0.34, 0.2, 0.56, 0.6)
+        assertThat(close(left.lineAt(room), 0.34)).isTrue()
+
+        val right = SideBySide(SplitSide.RIGHT, 0.3)
+        assertRect(right.ownRect(room), 0.66, 0.2, 0.24, 0.6)
+        assertRect(right.otherRect(room), 0.1, 0.2, 0.56, 0.6)
+        assertThat(close(right.lineAt(room), 0.66)).isTrue()
+
+        val top = SideBySide(SplitSide.TOP, 0.25)
+        assertRect(top.ownRect(room), 0.1, 0.2, 0.8, 0.15)
+        assertRect(top.otherRect(room), 0.1, 0.35, 0.8, 0.45)
+        assertThat(close(top.lineAt(room), 0.35)).isTrue()
+
+        val bottom = SideBySide(SplitSide.BOTTOM, 0.25)
+        assertRect(bottom.ownRect(room), 0.1, 0.65, 0.8, 0.15)
+        assertRect(bottom.otherRect(room), 0.1, 0.2, 0.8, 0.45)
+        assertThat(close(bottom.lineAt(room), 0.65)).isTrue()
+
+        // The two parts cover the window together, every side, every share in range.
+        for (side in SplitSide.entries) {
+            for (share in listOf(0.2, 0.37, 0.5, 0.8)) {
+                val s = SideBySide(side, share)
+                val a = s.ownRect(room)
+                val b = s.otherRect(room)
+                assertThat(close(a.w * a.h + b.w * b.h, room.w * room.h)).isTrue()
+                assertThat(a.isValid && b.isValid).isTrue()
+                assertThat(side.opposite.opposite).isEqualTo(side)
+                assertThat(side.opposite.across).isEqualTo(side.across)
+            }
+        }
+    }
+
+    @Test
+    fun `a line moved to a place gives the share there, kept in range and to a whole percent`() {
+        for (side in SplitSide.entries) {
+            val s = SideBySide(side, 0.5)
+            for (share in listOf(0.2, 0.33, 0.61, 0.8)) {
+                val there = SideBySide(side, share).lineAt(room)
+                assertThat(s.withLineAt(room, there).share).isEqualTo(share)
+            }
+            // Past either end it stops at 20% or 80%.
+            assertThat(s.withLineAt(room, -5.0).share).isAnyOf(SideBySide.MIN_SHARE, SideBySide.MAX_SHARE)
+            assertThat(s.withLineAt(room, 5.0).share).isAnyOf(SideBySide.MIN_SHARE, SideBySide.MAX_SHARE)
+            assertThat(s.withLineAt(room, Double.NaN)).isEqualTo(s)
+            assertThat(s.withLineAt(room.copy(w = 0.0, h = 0.0), 0.5)).isEqualTo(s)
+        }
+        assertThat(SideBySide(SplitSide.LEFT).withLineAt(room, 0.0).share).isEqualTo(SideBySide.MIN_SHARE)
+        assertThat(SideBySide(SplitSide.RIGHT).withLineAt(room, 0.0).share).isEqualTo(SideBySide.MAX_SHARE)
+        assertThat(SideBySide.clampShare(0.456)).isEqualTo(0.46)
+        assertThat(SideBySide.clampShare(0.01)).isEqualTo(0.2)
+        assertThat(SideBySide.clampShare(0.99)).isEqualTo(0.8)
+    }
+
+    @Test
+    fun `a share outside 20 to 80 percent is not valid`() {
+        assertThat(SideBySide().isValid).isTrue()
+        assertThat(SideBySide(share = 0.2).isValid).isTrue()
+        assertThat(SideBySide(share = 0.8).isValid).isTrue()
+        for (bad in listOf(0.19, 0.81, Double.NaN, Double.POSITIVE_INFINITY)) {
+            assertThat(SideBySide(share = bad).isValid).isFalse()
+        }
+    }
+
+    @Test
+    fun `it starts at half each, side by side on a wide video and one above the other on an upright one, on its side`() {
+        val wide = 16.0 / 9
+        val upright = 9.0 / 16
+        assertThat(SideBySide.startingFrom(PipPlacement(Corner.TOP_RIGHT), wide)).isEqualTo(SideBySide(SplitSide.RIGHT, 0.5))
+        assertThat(SideBySide.startingFrom(PipPlacement(Corner.BOTTOM_LEFT), wide)).isEqualTo(SideBySide(SplitSide.LEFT, 0.5))
+        assertThat(SideBySide.startingFrom(PipPlacement(Corner.TOP_RIGHT), 1.0).side).isEqualTo(SplitSide.RIGHT)
+        assertThat(SideBySide.startingFrom(PipPlacement(Corner.TOP_RIGHT), upright).side).isEqualTo(SplitSide.TOP)
+        assertThat(SideBySide.startingFrom(PipPlacement(Corner.BOTTOM_LEFT), upright).side).isEqualTo(SplitSide.BOTTOM)
+        // Dragged off its corner, where it was dragged decides.
+        assertThat(SideBySide.startingFrom(PipPlacement(Corner.TOP_RIGHT, spot = Spot(0.1, 0.9)), wide).side).isEqualTo(SplitSide.LEFT)
+        assertThat(SideBySide.startingFrom(PipPlacement(Corner.TOP_RIGHT, spot = Spot(0.1, 0.9)), upright).side).isEqualTo(SplitSide.BOTTOM)
+    }
+
+    @Test
+    fun `side by side, a picture in picture is drawn in its part, and its small place comes back after`() {
+        val small = PipPlacement(Corner.BOTTOM_LEFT, 0.3, Spot(0.25, 0.6))
+        val shared = small.copy(sideBySide = SideBySide(SplitSide.TOP, 0.4))
+        assertThat(shared.rectIn(room, 16.0 / 9)).isEqualTo(SideBySide(SplitSide.TOP, 0.4).ownRect(room))
+        assertThat(shared.copy(sideBySide = null).rectIn(room, 16.0 / 9)).isEqualTo(small.rectIn(room, 16.0 / 9))
+    }
+
+    @Test
+    fun `setPip refuses a share out of range, and validation a stored one`() {
+        val project = Fixtures.richProject()
+        val pip = checkNotNull((project.requireClip(ClipId("pip1")) as MediaClip).pip)
+        assertThrows(IllegalArgumentException::class.java) {
+            project.setPip(ClipId("pip1"), pip.copy(sideBySide = SideBySide(SplitSide.RIGHT, 0.9)))
+        }
+        val ok = project.setPip(ClipId("pip1"), pip.copy(sideBySide = SideBySide(SplitSide.RIGHT, 0.8)))
+        assertThat(ok.isValid).isTrue()
+        val stored =
+            project.copy(
+                tracks =
+                    project.tracks.map { t ->
+                        t.copy(
+                            clips =
+                                t.clips.map {
+                                    if (it.id == ClipId("pip1")) (it as MediaClip).withPip(pip.copy(sideBySide = SideBySide(share = 0.05))) else it
+                                },
+                        )
+                    },
+            )
+        assertThat(stored.isValid).isFalse()
+    }
+}

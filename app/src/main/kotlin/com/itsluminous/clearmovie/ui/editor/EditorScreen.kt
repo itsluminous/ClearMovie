@@ -414,9 +414,10 @@ fun EditorScreen(
                 playheadMs in it.startMs until it.endMs &&
                 project?.trackOf(it.id)?.enabled != false
         }
-    // The Position panel's item (cm-pip-touch): a drag or pinch on it joins that visit's undo step. However the
-    // panel closes (Done, Back, another item selected), its visit ends: the next change is a step of its own.
-    val pipPanelFor = state.panel?.takeIf { it.panel == Panel.PIP_PLACE }?.clipId
+    // The Position or Side by side panel's item (cm-pip-touch, cm-split-screen): a drag or pinch on it, or a drag of
+    // the line between it and the main row, joins that visit's undo step. However the panel closes (Done, Back,
+    // another item selected), its visit ends: the next change is a step of its own.
+    val pipPanelFor = state.panel?.takeIf { it.panel == Panel.PIP_PLACE || it.panel == Panel.SIDE_BY_SIDE }?.clipId
     var pipVisit by rememberSaveable { mutableStateOf(pipPanelFor?.value) }
     LaunchedEffect(pipPanelFor) {
         // Only that visit's run: a gesture on another item, which closed the panel, has a run of its own by now.

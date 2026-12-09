@@ -131,6 +131,7 @@ class RenderPlanBuilder(
         val (width, height) = project.shape.size(shortSide)
         val totalUs = project.totalDurationMs() * US
         val ctx = Context(project, totalUs, windowRect(project), width.toDouble() / height, partsPlacement(project), frameBoxFor(project))
+        ctx.sideBySide = sideBySideSpans(project, totalUs) { windowFor(ctx, it.startMs, it.endMs) }
 
         val visual = mutableListOf<VisualLayer>()
         for (id in project.stacking) {
@@ -169,6 +170,9 @@ class RenderPlanBuilder(
         val frameBox: NormRect,
     ) {
         val slots: List<MainSlot> = project.mainLayout()
+
+        /** Where the main row shares the picture with a picture-in-picture item (cm-split-screen). */
+        var sideBySide: List<SideBySideSpan> = emptyList()
 
         /** MAIN lane per slot: switches at each transition, so the two clips can overlap. */
         val lanes: List<Int> =
@@ -219,9 +223,15 @@ class RenderPlanBuilder(
                 slot.takeIf { i < ctx.slots.lastIndex && it.overlapToNextMs > 0 }?.let {
                     TransitionPart(it.clip.transitionToNext!!.kind, durUs - it.overlapToNextMs * US, durUs, TransitionRole.OUT, upper)
                 }
-            for (part in mainParts(ctx, slot)) {
-                val motion = motionFor(slot.clip.animations, durUs, part.placement, into, out)
-                lane.add(part.copy(motion = motion, startUs = slot.startMs * US + part.clipOffsetUs))
+            // The user's photos, videos and cards share the picture where a side-by-side item plays (the preset's
+            // intro and video ending are the preset's own, and stay whole under it).
+            val shares = slot.clip is PhotoClip || slot.clip is VideoClip || slot.clip is CardClip
+            for (whole in mainParts(ctx, slot)) {
+                val pieces = if (shares) halvedBy(whole, slot.startMs * US + whole.clipOffsetUs, ctx.sideBySide) else listOf(whole)
+                for (part in pieces) {
+                    val motion = motionFor(slot.clip.animations, durUs, part.placement, into, out)
+                    lane.add(part.copy(motion = motion, startUs = slot.startMs * US + part.clipOffsetUs))
+                }
             }
         }
         val layers = mutableListOf(VisualLayer(track.id, LayerRole.MAIN, a.finish()))
@@ -287,7 +297,8 @@ class RenderPlanBuilder(
         val (rect, clip) =
             when (placement) {
                 is Placement.Window -> placement.rect to true
-                is Placement.Pip -> placement.rect to false
+                // Side by side (cm-split-screen), a picture moves inside its part of the window, as the main row's do.
+                is Placement.Pip -> placement.rect to !placement.border
                 is Placement.Box -> placement.rect to false
                 Placement.FullFrame -> NormRect.FULL to false
             }
@@ -357,8 +368,15 @@ class RenderPlanBuilder(
                 }
 
                 is MediaClip -> {
-                    val rect = pipRect(clip.pip ?: PipPlacement.DEFAULT, windowFor(ctx, clip.startMs, clip.endMs), ctx.aspect)
-                    val placement = Placement.Pip(rect, clip.rotation, clip.fit)
+                    val pip = clip.pip ?: PipPlacement.DEFAULT
+                    val rect = pipRect(pip, windowFor(ctx, clip.startMs, clip.endMs), ctx.aspect)
+                    // Side by side (cm-split-screen): its part of the window, filled and cropped round its middle, with no border.
+                    val placement =
+                        if (pip.sideBySide != null) {
+                            Placement.Pip(rect, clip.rotation, Fit.FILL_CROP, border = false)
+                        } else {
+                            Placement.Pip(rect, clip.rotation, clip.fit)
+                        }
                     val motion = motionFor(clip.animations, durUs, placement)
                     when (clip) {
                         is PhotoClip -> {

@@ -113,26 +113,32 @@ enum class Corner {
  * [scale] of the room's width, in [corner] (inset by 3% of the room's width)
  * or, once dragged on the preview (cm-pip-touch), at [spot]. A placement
  * with no spot is in its corner, exactly as before schema 12; choosing a
- * corner again clears the spot.
+ * corner again clears the spot. With [sideBySide] (cm-split-screen, schema
+ * 13) it shares the window with the main row's photos and videos instead,
+ * and its corner, size and spot wait, kept, for when it is a small picture
+ * again.
  */
 @Serializable
 data class PipPlacement(
     val corner: Corner = Corner.TOP_RIGHT,
     val scale: Double = DEFAULT_SCALE,
     val spot: Spot? = null,
+    val sideBySide: SideBySide? = null,
 ) {
     /** In its [corner], not moved by hand. */
     val inCorner: Boolean get() = spot == null
 
     /**
      * Its box in canvas units inside [room] (the frame window, or the whole
-     * canvas) on a canvas [canvasAspect] wide per unit of height. The export
-     * and the preview both draw it here.
+     * canvas) on a canvas [canvasAspect] wide per unit of height: its part of
+     * the window when it is [sideBySide]. The export and the preview both
+     * draw it here.
      */
     fun rectIn(
         room: NormRect,
         canvasAspect: Double,
     ): NormRect {
+        sideBySide?.let { return it.ownRect(room) }
         val (w, h) = sizeIn(room, canvasAspect)
         spot?.let { return it.place(room, w, h) }
         return cornerRect(corner, room, w, h, canvasAspect)

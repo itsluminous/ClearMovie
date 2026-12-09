@@ -12,6 +12,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.itsluminous.clearmovie.R
+import com.itsluminous.clearmovie.domain.model.SideBySide
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -85,6 +92,7 @@ internal fun PipTouchLayer(
     val touchPx = with(density) { RectDrag.BODY_MIN.toPx() }
     val reachPx = with(density) { RectDrag.REACH.toPx() }
     val snapPx = with(density) { SNAP.toPx() }
+    val lineLabel = stringResource(R.string.side_by_side_line)
     val gestures =
         object : PlaceGestureCallbacks {
             private val w get() =
@@ -101,6 +109,13 @@ internal fun PipTouchLayer(
                 val x = at.x / w
                 val y = at.y / h
                 if (avoid != null && avoid.near(x, y, reachPx / w, reachPx / h)) return false
+                // The line between two pictures side by side (cm-split-screen) comes first: it sits on both.
+                PipTouch.lineHit(targets, x, y, touchPx / 2 / w, touchPx / 2 / h, selected)?.let {
+                    hold.target = it
+                    hold.line = true
+                    return true
+                }
+                hold.line = false
                 hold.target = PipTouch.hit(targets, x, y, touchPx / w, touchPx / h, selected)
                 return hold.target != null
             }
@@ -108,13 +123,21 @@ internal fun PipTouchLayer(
             override fun tap(at: Offset) {
                 hold.target?.let { onSelect(it.clipId) }
                 hold.target = null
+                hold.line = false
             }
 
             override fun start(at: Offset) {
                 val target = hold.target ?: return
+                // Side by side, its part is not moved or resized by hand: only its line is, and a touch on the part
+                // only selects it.
+                if (target.split != null && !hold.line) return
                 hold.applied = target.placement
-                // Where it already sits counts as no snap: only a line or corner it reaches is felt.
-                hold.snaps = PipTouch.transformed(target, 0.0, 0.0, 1.0, aspect, snapPx / w, snapPx / h).second
+                // Where it already sits counts as no snap: only a line, corner or middle it reaches is felt.
+                if (target.split == null) {
+                    hold.snaps = PipTouch.transformed(target, 0.0, 0.0, 1.0, aspect, snapPx / w, snapPx / h).second
+                } else {
+                    hold.middle = target.split?.share == SideBySide.DEFAULT_SHARE
+                }
                 held = target.clipId
                 onPause()
                 onSelect(target.clipId)
@@ -127,11 +150,23 @@ internal fun PipTouchLayer(
                 zoom: Float,
             ): Boolean {
                 val target = hold.target ?: return false
-                val (next, snapped) = PipTouch.transformed(target, pan.x / w, pan.y / h, zoom.toDouble(), aspect, snapPx / w, snapPx / h)
-                snaps = snapped
-                // A light tick when the box settles on a middle line or into a corner, so the snap is felt as well as seen.
-                if (PipTouch.reaches(hold.snaps, snapped)) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                hold.snaps = snapped
+                val next =
+                    if (target.split != null) {
+                        if (!hold.line) return false
+                        val (split, middle) = PipTouch.movedLine(target, pan.x / w, pan.y / h, snapPx / w, snapPx / h)
+                        // A light tick when the line settles in the middle, half each, as a box's snap is felt.
+                        if (middle && !hold.middle) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        hold.middle = middle
+                        target.placement.copy(sideBySide = split)
+                    } else {
+                        val (placed, snapped) =
+                            PipTouch.transformed(target, pan.x / w, pan.y / h, zoom.toDouble(), aspect, snapPx / w, snapPx / h)
+                        snaps = snapped
+                        // A light tick when the box settles on a middle line or into a corner, so the snap is felt as well as seen.
+                        if (PipTouch.reaches(hold.snaps, snapped)) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        hold.snaps = snapped
+                        placed
+                    }
                 if (next == hold.applied) return true
                 hold.applied = next
                 if (callbacks.editMerged(pipMergeKey(target.clipId)) { setPip(target.clipId, next) }) return true
@@ -144,6 +179,7 @@ internal fun PipTouchLayer(
                 val target = hold.target
                 hold.target = null
                 hold.applied = null
+                hold.line = false
                 held = null
                 snaps = PipTouch.Snaps()
                 if (target != null && panelFor != target.clipId) callbacks.endMerge()
@@ -164,9 +200,14 @@ internal fun PipTouchLayer(
         }
         val room = targets.firstOrNull { it.clipId == held }?.room
         if (room != null && (snaps.centreX || snaps.centreY)) SnapGuides(room, snaps)
+        // Side by side (cm-split-screen), the selected item's line between it and the main row has a grip to drag.
+        outlined?.let { t -> t.split?.let { SplitLine(t.room, it, lineLabel) } }
         // The selected or held box, at the screen's edge, would start the system's Back swipe instead of a drag (playing
-        // too, since a drag pauses): it is kept out of it. Every other place keeps the Back swipe.
-        targets.firstOrNull { it.clipId == (held ?: selected) }?.let { GestureExclusion(it.rect, touchPx) }
+        // too, since a drag pauses): it is kept out of it. Every other place keeps the Back swipe. Side by side, only
+        // its line is dragged, so only the line is kept out of it.
+        targets.firstOrNull { it.clipId == (held ?: selected) }?.let { t ->
+            GestureExclusion(t.split?.let { lineBox(t.room, it) } ?: t.rect, touchPx)
+        }
     }
 }
 
@@ -217,13 +258,73 @@ private fun SnapGuides(
     }
 }
 
-/** The gesture's target, the placement last applied and its snap, and the box's size, kept out of composition (they change on every move). */
+/**
+ * The gesture's target, the placement last applied and its snap, and the box's size, kept out of composition (they
+ * change on every move). [line] is true when the touch holds a side-by-side item's line (cm-split-screen), and
+ * [middle] whether that line is at the middle now.
+ */
 private class Hold {
     var target: PipTouch.Target? = null
     var applied: PipPlacement? = null
     var snaps = PipTouch.Snaps()
+    var line = false
+    var middle = false
     var size: IntSize = IntSize.Zero
 }
+
+/** Where [split]'s line is in [room]: a box with no width (or height) along it. */
+private fun lineBox(
+    room: NormRect,
+    split: SideBySide,
+): NormRect {
+    val at = split.lineAt(room)
+    return if (split.side.across) NormRect(at, room.y, 0.0, room.h) else NormRect(room.x, at, room.w, 0.0)
+}
+
+/**
+ * The line between a side-by-side item and the main row (cm-split-screen), drawn while the item is selected: white over
+ * a dark line, so it shows on any picture, with a rounded grip at its middle that says it can be dragged. TalkBack hears
+ * it as [label]; its size is set in the panel, which has a slider.
+ */
+@Composable
+private fun SplitLine(
+    room: NormRect,
+    split: SideBySide,
+    label: String,
+) {
+    Canvas(
+        Modifier
+            .fillMaxSize()
+            .testTag(SPLIT_LINE_TAG)
+            .semantics { contentDescription = label },
+    ) {
+        val box = lineBox(room, split)
+        val start = Offset((box.x * size.width).toFloat(), (box.y * size.height).toFloat())
+        val end = Offset(((box.x + box.w) * size.width).toFloat(), ((box.y + box.h) * size.height).toFloat())
+        drawLine(Color.Black.copy(alpha = 0.5f), start, end, 3.dp.toPx())
+        drawLine(Color.White, start, end, 1.dp.toPx())
+        val middle = (start + end) / 2f
+        val long = GRIP_LENGTH.toPx()
+        val thick = GRIP_THICKNESS.toPx()
+        val gripSize = if (split.side.across) Size(thick, long) else Size(long, thick)
+        val topLeft = middle - Offset(gripSize.width / 2, gripSize.height / 2)
+        val outline = 1.dp.toPx()
+        drawRoundRect(
+            Color.Black.copy(alpha = 0.5f),
+            topLeft - Offset(outline, outline),
+            Size(gripSize.width + 2 * outline, gripSize.height + 2 * outline),
+            CornerRadius(thick / 2 + outline),
+        )
+        drawRoundRect(Color.White, topLeft, gripSize, CornerRadius(thick / 2))
+    }
+}
+
+/** Test tag of the line between two pictures side by side, drawn while one is selected (cm-split-screen). */
+const val SPLIT_LINE_TAG = "editor_preview_split_line"
+
+/** The grip on that line: long along it, thin across it. */
+private val GRIP_LENGTH = 32.dp
+private val GRIP_THICKNESS = 8.dp
 
 private fun NormRect.near(
     px: Double,

@@ -68,6 +68,9 @@ enum class Panel {
     /** Where a picture-in-picture item sits, and how big. */
     PIP_PLACE,
 
+    /** A picture-in-picture item sharing the picture with the main row: how, and how much (cm-split-screen). */
+    SIDE_BY_SIDE,
+
     /** "Move to another row". */
     MOVE_TO_ROW,
 

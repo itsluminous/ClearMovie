@@ -698,7 +698,8 @@ private fun OverlayLayer(
         val rect = pip?.rect ?: box?.rect
         val turn = pip?.rotation ?: box?.rotation
         var surfaceView by remember { mutableStateOf<TextureView?>(null) }
-        PlacedBox(rect, w, h, framed = pip != null && visible, tagged = pip != null) { winW, winH ->
+        // Side by side (cm-split-screen) it has no border: the two parts meet.
+        PlacedBox(rect, w, h, framed = pip != null && pip.border && visible, tagged = pip != null) { winW, winH ->
             val laid =
                 if (pip != null &&
                     aspect != null
@@ -747,7 +748,7 @@ private fun OverlayLayer(
     val still = lane.stillAt(state.positionUs)
     if (still != null && !visible) {
         val pip = still.placement as? Placement.Pip
-        PlacedBox(pip?.rect, w, h, framed = pip != null, tagged = pip != null) { _, _ ->
+        PlacedBox(pip?.rect, w, h, framed = pip != null && pip.border, tagged = pip != null) { _, _ ->
             val fit = pip?.fit ?: Fit.FILL_CROP
             val rotation = pip?.rotation ?: Rotation.R0
             FitSurround(fit, still.source, rotation, stills, resolver)

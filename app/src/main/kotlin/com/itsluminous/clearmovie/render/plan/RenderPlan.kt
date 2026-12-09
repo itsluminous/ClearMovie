@@ -195,12 +195,14 @@ sealed interface Placement {
     /**
      * Picture in picture: into [rect] by [fit] (cm-fit-type: cover-cropped, or
      * all of it over its own blurred copy or black), with a thin white border
-     * around [rect].
+     * around [rect] unless it shares the picture side by side (cm-split-screen:
+     * no [border], its part of the frame window cover-cropped).
      */
     data class Pip(
         val rect: NormRect,
         val rotation: Rotation = Rotation.R0,
         val fit: Fit = Fit.FILL_CROP,
+        val border: Boolean = true,
     ) : Placement
 
     /**

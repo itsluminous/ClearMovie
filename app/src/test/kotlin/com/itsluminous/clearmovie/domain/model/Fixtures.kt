@@ -153,19 +153,22 @@ object Fixtures {
     /**
      * A project that uses every clip kind, media reference, anchor and
      * optional field at least once: the source of the golden fixture
-     * `fixtures/project/rich-v12.json`. With [legacy] its ids are the ones
+     * `fixtures/project/rich-v13.json`. With [legacy] its ids are the ones
      * the golden files of schemas 1 to 9 have ([legacyIds]); [ids] gives
      * others (the schema 10 file's, [v10Ids]). With [frameControls] (only
      * schemas 11 and later have them, cm-frame-item-controls) the user's frame
      * is trimmed, sped up, turned, given fades and split, so the second part
-     * starts part way into its repeat. With [pipSpot] (only schema 12 has it,
-     * cm-pip-touch) the picture in picture was dragged off its corner.
+     * starts part way into its repeat. With [pipSpot] (only schemas 12 and
+     * later have it, cm-pip-touch) the picture in picture was dragged off its
+     * corner; with [pipSideBySide] (only schema 13 has it, cm-split-screen) it
+     * then shares the picture on the left, keeping that place for later.
      */
     fun richProject(
         legacy: Boolean = false,
         ids: IdSource = if (legacy) legacyIds("g") else SequentialIds("g"),
         frameControls: Boolean = !legacy,
         pipSpot: Boolean = !legacy,
+        pipSideBySide: Boolean = !legacy,
     ): Project {
         val pipRow = TrackId("pip")
         val overlayRow = TrackId("overlay")
@@ -223,7 +226,14 @@ object Fixtures {
                         .splitClip(sparkle, 1000, ClipId("sparkle2"))
                 }
             }.let { p -> if (pipSpot) p.setPip(ClipId("pip1"), PipPlacement(Corner.BOTTOM_LEFT, 0.3, Spot(0.25, 0.6))) else p }
-            .assertValid()
+            .let { p ->
+                if (!pipSideBySide) {
+                    p
+                } else {
+                    val pip = checkNotNull((p.requireClip(ClipId("pip1")) as MediaClip).pip)
+                    p.setPip(ClipId("pip1"), pip.copy(sideBySide = SideBySide(SplitSide.LEFT, 0.4)))
+                }
+            }.assertValid()
     }
 
     /**

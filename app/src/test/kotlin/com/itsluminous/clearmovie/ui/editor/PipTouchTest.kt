@@ -7,6 +7,8 @@ import com.itsluminous.clearmovie.domain.model.Corner
 import com.itsluminous.clearmovie.domain.model.Fixtures
 import com.itsluminous.clearmovie.domain.model.NormRect
 import com.itsluminous.clearmovie.domain.model.PipPlacement
+import com.itsluminous.clearmovie.domain.model.SideBySide
+import com.itsluminous.clearmovie.domain.model.SplitSide
 import com.itsluminous.clearmovie.domain.model.Spot
 import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.rotate
@@ -45,7 +47,47 @@ class PipTouchTest {
         assertThat((drawn.placement as com.itsluminous.clearmovie.render.plan.Placement.Pip).rect).isEqualTo(t.rect)
         // A row switched off shows nothing, and one under the photos and videos is hidden: neither holds a touch.
         assertThat(PipTouch.targetsAt(project.setTrackEnabled(TrackId("pip"), false), Fixtures.preset, 9_000)).isEmpty()
-        assertThat(PipTouch.targetsAt(Fixtures.richProject(), Fixtures.preset, 9_000)).isEmpty()
+        assertThat(PipTouch.targetsAt(Fixtures.richProject(pipSideBySide = false), Fixtures.preset, 9_000)).isEmpty()
+        // Side by side (cm-split-screen) the photos and videos leave it its part, so there it holds a touch.
+        val under = PipTouch.targetsAt(Fixtures.richProject(), Fixtures.preset, 9_000).single()
+        assertThat(under.split).isEqualTo(SideBySide(SplitSide.LEFT, 0.4))
+        assertThat(under.rect).isEqualTo(SideBySide(SplitSide.LEFT, 0.4).ownRect(under.room))
+    }
+
+    @Test
+    fun `the line between two pictures side by side is a 48 dp target along its whole length, the selected one first`() {
+        val left = SideBySide(SplitSide.LEFT, 0.5)
+        val a = PipTouch.Target(ClipId("a"), PipPlacement(sideBySide = left), room, left.ownRect(room))
+        val top = SideBySide(SplitSide.TOP, 0.25)
+        val b = PipTouch.Target(ClipId("b"), PipPlacement(sideBySide = top), room, top.ownRect(room))
+        val small = target(PipPlacement.DEFAULT)
+        // a's line is upright at x 0.5; b's level at y 0.3.
+        assertThat(PipTouch.lineHit(listOf(small, a), 0.52, 0.85, 0.03, 0.03)?.clipId).isEqualTo(ClipId("a"))
+        assertThat(PipTouch.lineHit(listOf(a), 0.54, 0.5, 0.03, 0.03)).isNull()
+        assertThat(PipTouch.lineHit(listOf(a), 0.5, 0.95, 0.03, 0.03)).isNull()
+        assertThat(PipTouch.lineHit(listOf(b), 0.8, 0.32, 0.03, 0.03)?.clipId).isEqualTo(ClipId("b"))
+        assertThat(PipTouch.lineHit(listOf(b), 0.95, 0.3, 0.03, 0.03)).isNull()
+        assertThat(PipTouch.lineHit(listOf(small), 0.5, 0.5, 0.5, 0.5)).isNull()
+        // Where both lines are in reach, the selected item's is held.
+        assertThat(PipTouch.lineHit(listOf(a, b), 0.5, 0.3, 0.03, 0.03)?.clipId).isEqualTo(ClipId("a"))
+        assertThat(PipTouch.lineHit(listOf(a, b), 0.5, 0.3, 0.03, 0.03, preferred = ClipId("b"))?.clipId).isEqualTo(ClipId("b"))
+    }
+
+    @Test
+    fun `a dragged line follows the finger across it, within 20 to 80 percent, and settles in the middle`() {
+        val right = SideBySide(SplitSide.RIGHT, 0.5)
+        val t = PipTouch.Target(ClipId("a"), PipPlacement(sideBySide = right), room, right.ownRect(room))
+        // The room is 0.8 wide: 0.16 to the left gives the right part 70%. Only the move across the line counts.
+        val (moved, middle) = PipTouch.movedLine(t, -0.16, 0.3, snap, snap)
+        assertThat(moved).isEqualTo(SideBySide(SplitSide.RIGHT, 0.7))
+        assertThat(middle).isFalse()
+        assertThat(PipTouch.movedLine(t, -1.0, 0.0, snap, snap).first.share).isEqualTo(SideBySide.MAX_SHARE)
+        assertThat(PipTouch.movedLine(t, 1.0, 0.0, snap, snap).first.share).isEqualTo(SideBySide.MIN_SHARE)
+        val near = PipTouch.Target(ClipId("a"), PipPlacement(sideBySide = right.copy(share = 0.3)), room, right.ownRect(room))
+        assertThat(PipTouch.movedLine(near, -0.155, 0.0, snap, snap)).isEqualTo(right to true)
+        val bottom = SideBySide(SplitSide.BOTTOM, 0.5)
+        val level = PipTouch.Target(ClipId("b"), PipPlacement(sideBySide = bottom), room, bottom.ownRect(room))
+        assertThat(PipTouch.movedLine(level, 0.4, 0.08, snap, snap).first).isEqualTo(SideBySide(SplitSide.BOTTOM, 0.4))
     }
 
     @Test
