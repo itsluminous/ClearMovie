@@ -3,6 +3,7 @@ package com.itsluminous.clearmovie.ui.editor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -49,6 +50,9 @@ class EditorHarness(
 
     /** How many times the screen asked the preview to pause (kept apart from [calls], which tests compare whole). */
     var pauses = 0
+
+    /** How many times the preview was made: once, unless the screen threw it away and made it again. */
+    var previewsMade = 0
 
     /** Whether the session has a step to undo. */
     val canUndo: Boolean get() = session.canUndo
@@ -341,7 +345,14 @@ class EditorHarness(
             ui = ui,
             title = project.name ?: title,
             playhead = PlayheadUi(playheadUs, (ui.slots.lastOrNull()?.endMs ?: 0) * 1000, playing),
-            preview = { m -> Box(m.background(Color.Black).testTag(PREVIEW_TAG)) },
+            preview = { m ->
+                Box(m.background(Color.Black).testTag(PREVIEW_TAG)) {
+                    DisposableEffect(Unit) {
+                        previewsMade++
+                        onDispose {}
+                    }
+                }
+            },
             thumbnail = thumbnail,
             actions = actions,
             state = screen,

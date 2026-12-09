@@ -9,6 +9,9 @@ import com.itsluminous.clearmovie.domain.model.NormRect
 import com.itsluminous.clearmovie.domain.model.PipPlacement
 import com.itsluminous.clearmovie.domain.model.Spot
 import com.itsluminous.clearmovie.domain.model.TrackId
+import com.itsluminous.clearmovie.domain.model.rotate
+import com.itsluminous.clearmovie.domain.model.setPhotoDuration
+import com.itsluminous.clearmovie.domain.model.setPip
 import com.itsluminous.clearmovie.domain.model.setTrackEnabled
 import com.itsluminous.clearmovie.render.plan.RenderPlanBuilder
 import com.itsluminous.clearmovie.ui.components.PlaceGestureMath
@@ -134,5 +137,16 @@ class PipTouchTest {
     fun `placement edits share one merge key per item`() {
         assertThat(pipMergeKey(ClipId("a"))).isEqualTo(pipMergeKey(ClipId("a")))
         assertThat(pipMergeKey(ClipId("a"))).isNotEqualTo(pipMergeKey(ClipId("b")))
+    }
+
+    @Test
+    fun `the preview keeps its players for a picture in picture moved or resized, never for one turned or trimmed`() {
+        val rich = Fixtures.richProject()
+        val pip = ClipId("pip1")
+        val moved = rich.setPip(pip, PipPlacement(Corner.TOP_LEFT, 0.6, Spot(0.2, 0.9)))
+        assertThat(moved).isNotEqualTo(rich)
+        assertThat(moved.withoutDrawing()).isEqualTo(rich.withoutDrawing())
+        assertThat(rich.rotate(pip).withoutDrawing()).isNotEqualTo(rich.withoutDrawing())
+        assertThat(rich.setPhotoDuration(pip, 4000).withoutDrawing()).isNotEqualTo(rich.withoutDrawing())
     }
 }

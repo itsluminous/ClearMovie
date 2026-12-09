@@ -28,8 +28,12 @@ import com.itsluminous.clearmovie.domain.model.PipPlacement
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
 import com.itsluminous.clearmovie.domain.model.SequentialIds
+import com.itsluminous.clearmovie.domain.model.Spot
+import com.itsluminous.clearmovie.domain.model.TextClip
+import com.itsluminous.clearmovie.domain.model.addText
 import com.itsluminous.clearmovie.domain.model.addTimedClip
 import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.domain.model.setPip
 import com.itsluminous.clearmovie.testing.ScreenSize
 import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
 import org.junit.Rule
@@ -214,6 +218,121 @@ class PipTouchScreenTest {
         panel(PANEL_DONE_TAG).performClick()
         compose.waitForIdle()
         assertThat(h.placement()).isEqualTo(before.copy(corner = Corner.BOTTOM_RIGHT))
+        h.actions.undo()
+        compose.waitForIdle()
+        assertThat(h.placement()).isEqualTo(before)
+    }
+
+    @Test
+    fun `a touch on the selected caption's box over the picture moves the caption, not the picture`() {
+        // The picture in picture sits over the caption's usual place, at the bottom middle of the window.
+        val base =
+            project
+                .setPip(
+                    pip,
+                    PipPlacement(Corner.TOP_RIGHT, 0.3, Spot(0.5, 1.0)),
+                ).addText("Hello", 5_000, 3_000, SequentialIds("t"))
+        val caption =
+            base.tracks
+                .flatMap { it.clips }
+                .single { it is TextClip }
+                .id
+        val h = EditorHarness(base, Fixtures.preset)
+        compose.setContent { h.At(ScreenSize.COMPACT) }
+        h.playheadUs = 6_000_000
+        h.state!!.selected = caption
+        compose.waitForIdle()
+        val pipBefore = h.placement()
+        val box = (h.project.clip(caption) as TextClip).style.resolve(h.project.captionDefaults).box
+        val pipRect = PipTouch.targetsAt(h.project, Fixtures.preset, 6_000).single().rect
+        assertThat(
+            box.x < pipRect.x + pipRect.w && pipRect.x < box.x + box.w && box.y < pipRect.y + pipRect.h && pipRect.y < box.y + box.h,
+        ).isTrue()
+        drag(centreOf(box), Offset(0f, -120f))
+        assertThat(h.placement()).isEqualTo(pipBefore)
+        assertThat(
+            (h.project.clip(caption) as TextClip)
+                .style
+                .resolve(h.project.captionDefaults)
+                .box.y,
+        ).isLessThan(box.y)
+    }
+
+    @Test
+    fun `no picture-in-picture gesture while the caption editor is open, and the preview is never made again`() {
+        val base = project.addText("Hello", 5_000, 3_000, SequentialIds("t"))
+        val caption =
+            base.tracks
+                .flatMap { it.clips }
+                .single { it is TextClip }
+                .id
+        val h = EditorHarness(base, Fixtures.preset)
+        compose.setContent { h.At(ScreenSize.COMPACT) }
+        h.playheadUs = 6_000_000
+        compose.waitForIdle()
+        assertThat(h.previewsMade).isEqualTo(1)
+        h.state!!.panel = OpenPanel(Panel.TEXT, caption)
+        compose.waitForIdle()
+        val before = h.placement()
+        val width =
+            compose
+                .onNodeWithTag(PIP_TOUCH_TAG)
+                .fetchSemanticsNode()
+                .size.width
+        drag(h.boxCentre(), Offset(-width * 0.3f, 0f))
+        assertThat(h.placement()).isEqualTo(before)
+        h.state!!.panel = null
+        compose.waitForIdle()
+        // Opening and closing the caption editor kept the same preview.
+        assertThat(h.previewsMade).isEqualTo(1)
+        drag(h.boxCentre(), Offset(-width * 0.3f, 0f))
+        assertThat(h.placement()).isNotEqualTo(before)
+        assertThat(h.previewsMade).isEqualTo(1)
+    }
+
+    @Test
+    fun `a pinch whose fingers come down astride a small picture resizes it`() {
+        val small = project.setPip(pip, PipPlacement(Corner.TOP_RIGHT, PipPlacement.MIN_SCALE, Spot.CENTRE))
+        val h = EditorHarness(small, Fixtures.preset)
+        compose.setContent { h.At(ScreenSize.COMPACT) }
+        h.playheadUs = 6_000_000
+        compose.waitForIdle()
+        val c = h.boxCentre()
+        val r = PipTouch.targetsAt(h.project, Fixtures.preset, 6_000).single().rect
+        val size = compose.onNodeWithTag(PIP_TOUCH_TAG).fetchSemanticsNode().size
+        // Each finger well outside the box (and outside its 48 dp touch area), the middle of the two on it.
+        val apart = (r.w * size.width).toFloat() + 200f
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
+            pinch(c - Offset(apart, 0f), c - Offset(apart * 2, 0f), c + Offset(apart, 0f), c + Offset(apart * 2, 0f), durationMillis = 400)
+        }
+        compose.waitForIdle()
+        assertThat(h.placement().scale).isGreaterThan(PipPlacement.MIN_SCALE * 1.5)
+    }
+
+    @Test
+    fun `however the Position panel closes, its visit ends, and a drag after it is an undo step of its own`() {
+        val h = show()
+        val before = h.placement()
+        h.state!!.selected = pip
+        compose.waitForIdle()
+        tapBar(EditAction.POSITION)
+        panel(pipCornerTag(Corner.BOTTOM_LEFT)).performClick()
+        compose.waitForIdle()
+        val cornered = h.placement()
+        assertThat(cornered).isEqualTo(before.copy(corner = Corner.BOTTOM_LEFT))
+        // Back (or another item chosen) closes the panel without Done: what it showed is kept.
+        h.state!!.panel = null
+        compose.waitForIdle()
+        val width =
+            compose
+                .onNodeWithTag(PIP_TOUCH_TAG)
+                .fetchSemanticsNode()
+                .size.width
+        drag(h.boxCentre(), Offset(width * 0.3f, -width * 0.05f))
+        assertThat(h.placement().inCorner).isFalse()
+        h.actions.undo()
+        compose.waitForIdle()
+        assertThat(h.placement()).isEqualTo(cornered)
         h.actions.undo()
         compose.waitForIdle()
         assertThat(h.placement()).isEqualTo(before)

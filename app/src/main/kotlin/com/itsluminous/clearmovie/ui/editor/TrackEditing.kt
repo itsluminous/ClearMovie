@@ -424,9 +424,7 @@ internal fun onTimedAction(
         }
 
         EditAction.POSITION -> {
-            // A new visit (cm-pip-touch): its choices are one undo step of their own, never joined to an earlier one.
-            actions.endMerge()
-            state.panel = OpenPanel(Panel.PIP_PLACE, id)
+            openPipPlace(id, state, actions)
         }
 
         EditAction.FIT -> {
@@ -533,3 +531,13 @@ private fun soundName(
     project: Project?,
     clip: Clip,
 ): Int = project?.trackOf(clip.id)?.let { rowLook(rowTypeOf(it)).second } ?: R.string.timeline_row_sound
+
+/** Opens the Position panel on [id] (cm-pip-touch): a new visit, whose choices are one undo step, never joined to an earlier one. */
+private fun openPipPlace(
+    id: ClipId,
+    state: EditorScreenState,
+    actions: EditorActions,
+) {
+    actions.endMerge()
+    state.panel = OpenPanel(Panel.PIP_PLACE, id)
+}

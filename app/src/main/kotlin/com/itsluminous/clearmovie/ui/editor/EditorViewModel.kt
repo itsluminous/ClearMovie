@@ -1609,15 +1609,9 @@ class EditorViewModel
  */
 internal fun Project.withoutDrawing(): Project {
     val text = tracks.filter { it.type == TrackType.TEXT }.map { it.id }.toSet()
-    val unplaced =
-        tracks.filterNot { it.id in text }.map { t ->
-            if (t.type !=
-                TrackType.VISUAL
-            ) {
-                t
-            } else {
-                t.copy(clips = t.clips.map { c -> (c as? MediaClip)?.withPip(PipPlacement.DEFAULT) ?: c })
-            }
-        }
+    val unplaced = tracks.filterNot { it.id in text }.map { if (it.type == TrackType.VISUAL) it.unplaced() else it }
     return copy(tracks = unplaced, stacking = stacking.filterNot { it in text })
 }
+
+/** A picture-in-picture row with every item at one place. */
+private fun Track.unplaced(): Track = copy(clips = clips.map { (it as? MediaClip)?.withPip(PipPlacement.DEFAULT) ?: it })

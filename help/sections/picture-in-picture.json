@@ -1,19 +1,19 @@
 {
   "id": "picture-in-picture",
   "title": {
-    "en": "Show a small photo in a corner",
-    "hi": "कोने में एक छोटी फ़ोटो दिखाइए",
-    "hi-Latn": "Kone me ek chhoti photo dikhaiye"
+    "en": "Show a small photo over your video",
+    "hi": "अपने वीडियो के ऊपर एक छोटी फ़ोटो दिखाइए",
+    "hi-Latn": "Apne video ke upar ek chhoti photo dikhaiye"
   },
   "summary": {
-    "en": "Put a small photo or video in a corner of the picture, over your other photos and videos, for example the person whose birthday it is.",
-    "hi": "तस्वीर के किसी कोने में, आपकी बाक़ी फ़ोटो और वीडियो के ऊपर, एक छोटी फ़ोटो या वीडियो रखिए, जैसे जिसका जन्मदिन है उसकी।",
-    "hi-Latn": "Tasveer ke kisi kone me, aapki baaki photos aur videos ke upar, ek chhoti photo ya video rakhiye, jaise jiska janamdin hai uski."
+    "en": "Put a small photo or video over your other photos and videos, in a corner or anywhere you like, for example the person whose birthday it is.",
+    "hi": "आपकी बाक़ी फ़ोटो और वीडियो के ऊपर, किसी कोने में या जहाँ आप चाहें, एक छोटी फ़ोटो या वीडियो रखिए, जैसे जिसका जन्मदिन है उसकी।",
+    "hi-Latn": "Aapki baaki photos aur videos ke upar, kisi kone me ya jahan aap chahein, ek chhoti photo ya video rakhiye, jaise jiska janamdin hai uski."
   },
   "keywords": {
-    "en": "picture in picture pip small photo corner inset overlay",
-    "hi": "तस्वीर में तस्वीर छोटी फ़ोटो कोना",
-    "hi-Latn": "picture in picture pip chhoti photo kona corner"
+    "en": "picture in picture pip small photo corner inset overlay move drag pinch size bigger smaller",
+    "hi": "तस्वीर में तस्वीर छोटी फ़ोटो कोना खिसकाना आकार बड़ा छोटा",
+    "hi-Latn": "picture in picture pip chhoti photo kona corner khiskaiye size bada chhota"
   },
   "blocks": [
     {

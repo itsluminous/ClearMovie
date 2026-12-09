@@ -5,11 +5,9 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroidSize
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -18,13 +16,16 @@ import kotlin.math.abs
 /**
  * What a [placeGestures] layer is told about a touch (cm-pip-touch).
  *
- * [claim] is asked where a first finger lands, in pixels of the layer: true
- * makes the gesture this layer's (a touch on the box it places), false leaves
- * it alone, unconsumed, for whatever is under the layer. A claimed touch that
- * lifts before it moves is a [tap]. Once it moves past the touch slop, or a
- * second finger pinches, [start] is called, then [change] with the pan (in
- * pixels) and the zoom since the gesture started on every move, and [end]
- * once, however the gesture ends (lifted, or cancelled).
+ * [claim] is asked where a first finger lands, in pixels of the layer, and,
+ * when that finger is not claimed, where the middle of the fingers is once a
+ * second one comes down (a pinch made astride a small box): true makes the
+ * gesture this layer's (a touch on the box it places), false leaves it alone,
+ * unconsumed, for whatever else is on the layer. A claimed touch that lifts
+ * before it moves is a [tap]. Once it moves past the touch slop, or the
+ * fingers pinch, [start] is called, then [change] with the pan (in pixels)
+ * and the zoom since the gesture started on every move, and [end] once,
+ * however the gesture ends (lifted, or cancelled). [change] returns false to
+ * end the gesture early (the box it moved is gone).
  */
 interface PlaceGestureCallbacks {
     fun claim(at: Offset): Boolean
@@ -36,7 +37,7 @@ interface PlaceGestureCallbacks {
     fun change(
         pan: Offset,
         zoom: Float,
-    )
+    ): Boolean
 
     fun end() = Unit
 }
@@ -48,53 +49,75 @@ interface PlaceGestureCallbacks {
  * touches on it (a caption's handles): as their parent it sees every
  * finger, the second one of a pinch too, after they have had their turn,
  * and it leaves a touch it does not [claim][PlaceGestureCallbacks.claim]
- * unconsumed, so the others work as before. [callbacks] may change on every
- * recomposition; the gesture in progress carries on with the newest.
+ * unconsumed, so the others work as before. [callbacks] is read on every
+ * event, so the caller hands over its newest (through rememberUpdatedState)
+ * and the gesture in progress carries on with it.
  */
-@Composable
-fun Modifier.placeGestures(callbacks: PlaceGestureCallbacks): Modifier {
-    val latest by rememberUpdatedState(callbacks)
-    return this.then(
-        Modifier.pointerInput(Unit) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                // A touch something on the preview already took (a caption's handle) is not one to claim.
-                if (down.isConsumed || !latest.claim(down.position)) return@awaitEachGesture
-                down.consume()
-                val slop = viewConfiguration.touchSlop
-                var pan = Offset.Zero
-                var zoom = 1f
-                // How far apart the fingers were when the second one came down: a pinch starts once that changes.
-                var firstSpan: Float? = null
-                var started = false
-                var lifted = false
-                try {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        if (event.changes.none { it.pressed }) {
-                            lifted = true
-                            break
-                        }
-                        pan += event.calculatePan()
-                        zoom *= event.calculateZoom()
-                        val span = event.calculateCentroidSize(useCurrent = true)
-                        if (firstSpan == null && event.changes.count { it.pressed } > 1) firstSpan = span
-                        if (!started && PlaceGestureMath.pastSlop(pan, firstSpan ?: span, span, slop)) {
-                            started = true
-                            latest.start(down.position)
-                        }
-                        if (started) {
-                            latest.change(pan, zoom)
-                            event.consumeMoves()
-                        }
-                    }
-                } finally {
-                    if (started) latest.end()
+fun Modifier.placeGestures(callbacks: () -> PlaceGestureCallbacks): Modifier =
+    pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            // A touch something on the preview already took (a caption's handle) is not one to claim.
+            if (down.isConsumed) return@awaitEachGesture
+            val at =
+                if (callbacks().claim(down.position)) {
+                    down.position
+                } else {
+                    secondFingerClaim(callbacks) ?: return@awaitEachGesture
                 }
-                if (lifted && !started) latest.tap(down.position)
+            down.consume()
+            val slop = viewConfiguration.touchSlop
+            var pan = Offset.Zero
+            var zoom = 1f
+            // How far apart the fingers were when the second one came down: a pinch starts once that changes.
+            var firstSpan: Float? = null
+            var started = false
+            var lifted = false
+            try {
+                while (true) {
+                    val event = awaitPointerEvent()
+                    if (event.changes.none { it.pressed }) {
+                        lifted = true
+                        break
+                    }
+                    pan += event.calculatePan()
+                    zoom *= event.calculateZoom()
+                    val span = event.calculateCentroidSize(useCurrent = true)
+                    if (firstSpan == null && event.changes.count { it.pressed } > 1) firstSpan = span
+                    if (!started && PlaceGestureMath.pastSlop(pan, firstSpan ?: span, span, slop)) {
+                        started = true
+                        callbacks().start(at)
+                    }
+                    if (started) {
+                        event.consumeMoves()
+                        if (!callbacks().change(pan, zoom)) break
+                    }
+                }
+            } finally {
+                // A cancelled gesture (the system took the touch) throws out of the loop: never a tap.
+                if (started) callbacks().end()
             }
-        },
-    )
+            if (lifted && !started) callbacks().tap(at)
+        }
+    }
+
+/**
+ * Watches, without taking anything, a touch whose first finger missed: when a
+ * second finger comes down before the first lifts, the middle of the two is
+ * offered to [PlaceGestureCallbacks.claim]. The middle, or null when the
+ * touch ends first, something else takes it, or the middle is not claimed.
+ */
+private suspend fun AwaitPointerEventScope.secondFingerClaim(callbacks: () -> PlaceGestureCallbacks): Offset? {
+    while (true) {
+        val event = awaitPointerEvent()
+        val pressed = event.changes.filter { it.pressed }
+        if (pressed.isEmpty() || event.changes.any { it.isConsumed }) return null
+        if (pressed.size > 1) {
+            // Worked out here: calculateCentroid leaves out a finger in the event that brings it down.
+            val middle = pressed.fold(Offset.Zero) { sum, it -> sum + it.position } / pressed.size.toFloat()
+            return middle.takeIf { callbacks().claim(it) }
+        }
+    }
 }
 
 private fun PointerEvent.consumeMoves() = changes.forEach { if (it.positionChanged()) it.consume() }

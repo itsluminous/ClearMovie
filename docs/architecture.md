@@ -780,15 +780,20 @@ the screen; the playhead is saved by `EditorViewModel`.
 - **Picture in picture by touch** (cm-pip-touch). `PipTouchLayer` is the
   box round the preview and what is drawn over it. A finger on a picture in
   picture showing at the playhead (`PipTouch.targetsAt`, the top row first,
-  each box held over at least 48 dp) drags it, two fingers pinch it bigger
-  or smaller, and a tap selects it; a touch anywhere else, or on the
-  selected caption's box, is left alone, unconsumed. A gesture pauses the
-  video, selects the item and is one undo step (`pipMergeKey`), or joins the
-  Position panel's visit while that is open for the item: the panel shows
-  each choice at once, Done keeps the visit and Cancel takes it back.
+  each box held over at least 48 dp and kept out of the system's Back
+  swipe) drags it, two fingers pinch it bigger or smaller (also when they
+  come down astride it), and a tap selects it; a touch anywhere else, or on
+  the selected caption's box, is left alone, unconsumed. The layer is always
+  the preview's parent, switched off in the caption editor and while a
+  voice is recorded, so the preview is never made again. A gesture pauses
+  the video, selects the item and is one undo step (`pipMergeKey`), or joins
+  the Position panel's visit while that is open for the item: the panel
+  shows each choice at once, Done (or Back) keeps the visit and Cancel takes
+  it back. The preview draws the white border just outside the box, as the
+  export does.
   `PipTouch.transformed` keeps the box inside the frame window, snaps it to
   the window's middle lines (dashed guides while held) and back into a
-  corner within 12 dp. The model is a `PipPlacement`: a corner and a width
+  corner within 12 dp, with a light tick of the phone. The model is a `PipPlacement`: a corner and a width
   scale as before, plus an optional `Spot` (schema 12), the box's share of
   the room left beside it each way, so it stays inside the window at any
   size and shape. With no spot it is the rectangle every earlier version

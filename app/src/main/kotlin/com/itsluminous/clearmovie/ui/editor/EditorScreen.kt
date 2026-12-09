@@ -414,33 +414,38 @@ fun EditorScreen(
                 playheadMs in it.startMs until it.endMs &&
                 project?.trackOf(it.id)?.enabled != false
         }
-    // The Position panel's item (cm-pip-touch): a drag or pinch on it joins that visit's undo step.
+    // The Position panel's item (cm-pip-touch): a drag or pinch on it joins that visit's undo step. However the
+    // panel closes (Done, Back, another item selected), its visit ends: the next change is a step of its own.
     val pipPanelFor = state.panel?.takeIf { it.panel == Panel.PIP_PLACE }?.clipId
+    var pipVisit by rememberSaveable { mutableStateOf(pipPanelFor?.value) }
+    LaunchedEffect(pipPanelFor) {
+        if (pipVisit != null && pipVisit != pipPanelFor?.value) actions.endMerge()
+        pipVisit = pipPanelFor?.value
+    }
     val previewWithBox: @Composable (Modifier) -> Unit = { m ->
-        if (project == null) {
-            Box(m.clipToBounds()) { preview(Modifier.fillMaxSize()) }
-        } else {
-            // Picture in picture dragged and pinched on the preview (cm-pip-touch): not in the caption editor, whose
-            // box takes the preview, nor while a voice is recorded.
-            PipTouchLayer(
-                project = project,
-                preset = ui.preset,
-                playheadMs = playheadMs,
-                playing = playhead.playing,
-                selected = state.selected,
-                panelFor = pipPanelFor,
-                avoid = selectedCaption?.let { it.style.resolve(project.captionDefaults).box },
-                callbacks = actions,
-                onSelect = { id ->
-                    state.selected = id
-                    state.selectedRow = null
-                    if (state.panel?.clipId != id || state.panel?.trackId != null) state.panel = null
-                },
-                onPause = actions::pause,
-                modifier = m.clipToBounds(),
-                enabled = editingCaption == null && recording == null,
-            ) {
-                preview(Modifier.fillMaxSize())
+        // Picture in picture dragged and pinched on the preview (cm-pip-touch): not in the caption editor, whose box
+        // takes the preview, nor while a voice is recorded. One place for the preview either way, so it is never made
+        // again when that changes.
+        PipTouchLayer(
+            project = project,
+            preset = ui.preset,
+            playheadMs = playheadMs,
+            playing = playhead.playing,
+            selected = state.selected,
+            panelFor = pipPanelFor,
+            avoid = selectedCaption?.let { c -> project?.let { c.style.resolve(it.captionDefaults).box } },
+            callbacks = actions,
+            onSelect = { id ->
+                state.selected = id
+                state.selectedRow = null
+                if (state.panel?.clipId != id || state.panel?.trackId != null) state.panel = null
+            },
+            onPause = actions::pause,
+            modifier = m.clipToBounds(),
+            enabled = editingCaption == null && recording == null,
+        ) {
+            preview(Modifier.fillMaxSize())
+            if (project != null) {
                 if (editingCaption != null) {
                     CaptionBoxOverlay(editingCaption, project, captionWindow, actions)
                 } else if (selectedCaption != null) {

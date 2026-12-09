@@ -779,8 +779,9 @@ private fun FitSurround(
 }
 
 /**
- * A box at [rect] (a picture-in-picture rectangle, with its white border when
- * [framed], or a preset frame's own-shape box), or over the whole canvas.
+ * A box at [rect] (a picture-in-picture rectangle, with its white border just
+ * outside it when [framed], as the export draws it, or a preset frame's
+ * own-shape box), or over the whole canvas.
  */
 @Composable
 private fun PlacedBox(
@@ -805,8 +806,17 @@ private fun PlacedBox(
             .then(if (tagged) Modifier.testTag(PREVIEW_PIP_TAG) else Modifier),
     ) {
         content(winW, winH)
-        // The export's thin white border, scaled from its canvas's 1080-pixel short side.
-        if (framed) Box(Modifier.fillMaxSize().border(BorderStroke((minOf(w, h).value * PIP_BORDER_LINES / CANVAS_LINES).dp, Color.White)))
+    }
+    // The export's thin white border, just outside the box (cm-pip-touch: a box dragged against an edge keeps all
+    // of its picture), scaled from the export canvas's 1080-pixel short side.
+    if (framed) {
+        val line = (minOf(w, h).value * PIP_BORDER_LINES / CANVAS_LINES).dp
+        Box(
+            Modifier
+                .offset(w * rect.x.toFloat() - line, h * rect.y.toFloat() - line)
+                .size(winW + line * 2, winH + line * 2)
+                .border(BorderStroke(line, Color.White)),
+        )
     }
 }
 

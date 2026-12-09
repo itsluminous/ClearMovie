@@ -3,17 +3,22 @@ package com.itsluminous.clearmovie.ui.editor
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -35,19 +40,22 @@ const val PIP_TOUCH_TAG = "editor_preview_pip_touch"
  * Picture in picture placed by touch on the preview (cm-pip-touch): the box
  * that holds the preview and what is drawn over it ([content], a caption's
  * box among them). A finger on a picture-in-picture item showing at the
- * playhead drags it and two fingers pinch it bigger or smaller, live, each
- * gesture one undo step (or part of the Position panel's visit while that is
- * open for the item, [panelFor]); a tap on one selects it. A gesture pauses
- * the video and selects the item it holds. The box stays inside the frame
- * window, snaps to the window's middle lines (drawn while it is held) and
- * back into a corner. The selected item has the selection outline while the
- * video is paused. A touch anywhere else, and one on [avoid] (the selected
- * caption's box, which has its own handles), is left to [content]. Without
- * [enabled] it only holds [content].
+ * playhead drags it and two fingers pinch it bigger or smaller (also when
+ * they come down astride a small one), live, each gesture one undo step (or
+ * part of the Position panel's visit while that is open for the item,
+ * [panelFor]); a tap on one selects it. A gesture pauses the video and
+ * selects the item it holds. The box stays inside the frame window, snaps to
+ * the window's middle lines (drawn while it is held) and back into a corner,
+ * with a light tick of the phone each time it snaps. The selected item has
+ * the selection outline while the video is paused. A touch anywhere else,
+ * and one on [avoid] (the selected caption's box, which has its own
+ * handles), is left to [content]. Without [enabled] (or a [project]) it
+ * takes no touch and draws nothing, but [content] stays where it is, so the
+ * preview is never made again when it is switched.
  */
 @Composable
 internal fun PipTouchLayer(
-    project: Project,
+    project: Project?,
     preset: Preset?,
     playheadMs: Long,
     playing: Boolean,
@@ -61,16 +69,18 @@ internal fun PipTouchLayer(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    if (!enabled) {
-        Box(modifier) { content() }
-        return
-    }
-    val aspect = project.shape.aspect
-    val targets = remember(project, preset, playheadMs) { PipTouch.targetsAt(project, preset, playheadMs) }
+    val active = enabled && project != null
+    // The preview's own canvas shape (its plan is made at PREVIEW_HEIGHT), so a box is held where it is drawn.
+    val aspect = project?.shape?.size(EditorViewModel.PREVIEW_HEIGHT)?.let { (w, h) -> w.toDouble() / h } ?: 1.0
+    val targets =
+        remember(project, preset, playheadMs, active) {
+            if (active && project != null) PipTouch.targetsAt(project, preset, playheadMs, aspect) else emptyList()
+        }
     val hold = remember { Hold() }
     var held by remember { mutableStateOf<ClipId?>(null) }
     var snaps by remember { mutableStateOf(PipTouch.Snaps()) }
     val density = LocalDensity.current
+    val haptics = LocalHapticFeedback.current
     val touchPx = with(density) { RectDrag.BODY_MIN.toPx() }
     val reachPx = with(density) { RectDrag.REACH.toPx() }
     val snapPx = with(density) { SNAP.toPx() }
@@ -86,6 +96,7 @@ internal fun PipTouchLayer(
                     .toDouble()
 
             override fun claim(at: Offset): Boolean {
+                if (!active) return false
                 val x = at.x / w
                 val y = at.y / h
                 if (avoid != null && avoid.near(x, y, reachPx / w, reachPx / h)) return false
@@ -101,6 +112,7 @@ internal fun PipTouchLayer(
             override fun start(at: Offset) {
                 val target = hold.target ?: return
                 hold.applied = target.placement
+                hold.snaps = if (target.placement.inCorner) PipTouch.Snaps(corner = target.placement.corner) else PipTouch.Snaps()
                 held = target.clipId
                 onPause()
                 onSelect(target.clipId)
@@ -111,13 +123,17 @@ internal fun PipTouchLayer(
             override fun change(
                 pan: Offset,
                 zoom: Float,
-            ) {
-                val target = hold.target ?: return
+            ): Boolean {
+                val target = hold.target ?: return false
                 val (next, snapped) = PipTouch.transformed(target, pan.x / w, pan.y / h, zoom.toDouble(), aspect, snapPx / w, snapPx / h)
                 snaps = snapped
-                if (next == hold.applied) return
+                // A light tick when the box settles on a middle line or into a corner, so the snap is felt as well as seen.
+                if (snapped != hold.snaps && snapped != PipTouch.Snaps()) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                hold.snaps = snapped
+                if (next == hold.applied) return true
                 hold.applied = next
-                callbacks.editMerged(pipMergeKey(target.clipId)) { setPip(target.clipId, next) }
+                // Refused (the item went away under the fingers): the gesture ends, rather than ask again on every move.
+                return callbacks.editMerged(pipMergeKey(target.clipId)) { setPip(target.clipId, next) }
             }
 
             override fun end() {
@@ -129,11 +145,12 @@ internal fun PipTouchLayer(
                 if (target != null && panelFor != target.clipId) callbacks.endMerge()
             }
         }
+    val latest by rememberUpdatedState(gestures)
     Box(
         modifier
             .onSizeChanged { hold.size = it }
             .testTag(PIP_TOUCH_TAG)
-            .placeGestures(gestures),
+            .placeGestures { latest },
     ) {
         content()
         val outlined = targets.firstOrNull { it.clipId == (held ?: selected) }?.takeIf { !playing || held != null }
@@ -143,7 +160,31 @@ internal fun PipTouchLayer(
         }
         val room = targets.firstOrNull { it.clipId == held }?.room
         if (room != null && (snaps.centreX || snaps.centreY)) SnapGuides(room, snaps)
+        // A box at the screen's edge would start the system's Back swipe instead of a drag: kept out of it.
+        for (t in targets) GestureExclusion(t.rect, touchPx)
     }
+}
+
+/** Keeps [rect] (at least [minPx] each way) out of the system's edge gestures. */
+@Composable
+private fun GestureExclusion(
+    rect: NormRect,
+    minPx: Float,
+) {
+    Box(
+        Modifier.fillMaxSize().systemGestureExclusion { coordinates ->
+            val w = coordinates.size.width
+            val h = coordinates.size.height
+            val padX = ((minPx - rect.w * w) / 2).coerceAtLeast(0.0)
+            val padY = ((minPx - rect.h * h) / 2).coerceAtLeast(0.0)
+            Rect(
+                (rect.x * w - padX).toFloat(),
+                (rect.y * h - padY).toFloat(),
+                ((rect.x + rect.w) * w + padX).toFloat(),
+                ((rect.y + rect.h) * h + padY).toFloat(),
+            )
+        },
+    )
 }
 
 /** The frame window's middle lines a held box snapped to, dashed, white over a dark line so they show on any picture. */
@@ -171,10 +212,11 @@ private fun SnapGuides(
     }
 }
 
-/** The gesture's target, the placement last applied and the box's size, kept out of composition (they change on every move). */
+/** The gesture's target, the placement last applied and its snap, and the box's size, kept out of composition (they change on every move). */
 private class Hold {
     var target: PipTouch.Target? = null
     var applied: PipPlacement? = null
+    var snaps = PipTouch.Snaps()
     var size: IntSize = IntSize.Zero
 }
 
