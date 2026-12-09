@@ -1,0 +1,21 @@
+{
+  "source": "looks-pip-shape",
+  "display": "detail",
+  "alt": {
+    "en": "The box [[action_shape]], with the shapes [[shape_landscape]], [[shape_portrait]], [[pip_shape_circle]] (ringed, chosen) and [[pip_shape_cloud]] side by side, each with a small picture of its shape, and [[action_done]] at the top right.",
+    "hi": "डिब्बा [[action_shape]], जिसमें आकृतियाँ [[shape_landscape]], [[shape_portrait]], [[pip_shape_circle]] (घेरा, चुनी हुई) और [[pip_shape_cloud]] अगल-बगल हैं, हर एक के साथ उसकी आकृति की छोटी तस्वीर, और ऊपर दाईं तरफ़ [[action_done]]।",
+    "hi-Latn": "Dabba [[action_shape]], jisme shapes [[shape_landscape]], [[shape_portrait]], [[pip_shape_circle]] (ghera, chuni hui) aur [[pip_shape_cloud]] agal-bagal hain, har ek ke saath uske shape ki chhoti tasveer, aur upar right side me [[action_done]]."
+  },
+  "marks": [
+    {
+      "target": {
+        "string": "pip_shape_circle"
+      },
+      "box": true
+    }
+  ],
+  "crop": {
+    "top": 0.68,
+    "bottom": 1.0
+  }
+}

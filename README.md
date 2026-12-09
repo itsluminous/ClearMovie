@@ -178,6 +178,10 @@ What ClearMovie on `main` does:
   the bar of either one, chooses Side by side or Top and bottom, swaps their places and sets the
   room with a slider. When the second one ends, the main photos and videos fill the picture
   again. Both keep their own sound.
+  and a size slider, and shows what your fingers did. Shape, next to Position, makes it a
+  landscape or a portrait rectangle (whatever the video's shape), a circle or a soft cloud.
+  The photo or video fills the shape, from its middle, and the thin white border follows
+  the edge, in the preview and in the saved video.
 - **Captions** - start from the preset's position, font and size, then change any of
   them. Drag a caption's box to move it, or a handle on its edge to make it wider or
   narrower; the words wrap again at their size. Hindi (Devanagari) and English fonts are
@@ -307,6 +311,7 @@ What has shipped, and what is still to come:
 - [x] Fill or fit on every photo and video (picture in picture too): fill the frame window (default), fit with a blurred background, or fit with black bars
 - [x] Picture in picture placed by touch: slide it on the preview, pinch it to resize, or use Position's corners and size
 - [x] Two photos or videos side by side, or one above the other, with a line you drag to share the space
+- [x] Picture in picture as a landscape or portrait rectangle, a circle or a cloud, with its border following the shape
 - [x] Audio overlay with volume, fade and automatic ducking
 - [x] Lower for talk: choose how low music, a frame's sound or your videos' sound goes under the layers above it
 - [x] Trim handles at both ends of a selected item, just outside it when it is very thin

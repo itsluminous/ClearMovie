@@ -2,6 +2,7 @@ package com.itsluminous.clearmovie.render.media3
 
 import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.domain.model.Rotation
 import com.itsluminous.clearmovie.render.plan.Placement
 import kotlin.math.max
@@ -19,6 +20,8 @@ import kotlin.math.roundToInt
  *   [content] when nothing is painted.
  * - [background]: the part of the picture blurred behind it ([Mode.BLUR]).
  * - [borderX], [borderY]: a white frame drawn just outside [window] (PiP).
+ * - [shape]: what [window] is cut to (cm-pip-shapes): itself, or a circle or
+ *   a cloud in it, with the white frame just outside that edge instead.
  */
 data class PlacementGeometry(
     val content: NormRect,
@@ -29,6 +32,7 @@ data class PlacementGeometry(
     val quarterTurns: Int,
     val borderX: Double = 0.0,
     val borderY: Double = 0.0,
+    val shape: PipShape = PipShape.RECTANGLE,
 ) {
     enum class Mode(
         val code: Int,
@@ -71,7 +75,7 @@ data class PlacementGeometry(
                     if (!placement.border) return g
                     // Measured on the short side, so an upright video's border is as thin as a landscape one's.
                     val px = max(1.0, (BORDER_PX_AT_1080 * min(canvasWidth, canvasHeight) / 1080.0).roundToInt().toDouble())
-                    g.copy(borderX = px / canvasWidth, borderY = px / canvasHeight)
+                    g.copy(borderX = px / canvasWidth, borderY = px / canvasHeight, shape = placement.shape)
                 }
             }
         }

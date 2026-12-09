@@ -5,13 +5,16 @@ import androidx.media3.common.util.Size
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.GlEffect
 import androidx.media3.effect.GlShaderProgram
+import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.render.plan.Placement
 
 /**
  * Draws one picture onto a transparent canvas-sized frame (ARCHITECTURE
  * section 7, `Placement`): full frame, into the frame window by fit (cover
  * and crop, fit with bars, fit over a blurred copy), picture in picture with
- * a white border, or stretched into a caption box. Every layer of the
+ * a white border (cut to a circle or a cloud, with the border following it,
+ * by a mask drawn once from [PipShapeMask], cm-pip-shapes), or stretched
+ * into a caption box. Every layer of the
  * composition is canvas-sized, so the compositor only has to stack them.
  *
  * [fromBitmap] marks pictures Media3 loads as Android bitmaps (photos,
@@ -58,6 +61,9 @@ class PlacementEffect(
         private var blur: BlurPasses? = null
         private var geometry: PlacementGeometry? = null
 
+        /** A shaped picture in picture's mask (cm-pip-shapes), made once: it depends on the placement alone. */
+        private var maskTex = -1
+
         override fun outputSize(
             inputWidth: Int,
             inputHeight: Int,
@@ -70,6 +76,18 @@ class PlacementEffect(
             program.setFloatUniform("uMode", g.mode.code.toFloat())
             program.setFloatUniform("uTurns", g.quarterTurns.toFloat())
             program.setFloatUniform("uUnpremultiply", if (fromBitmap) 1f else 0f)
+            program.setFloatUniform("uShaped", if (g.shape == PipShape.RECTANGLE) 0f else 1f)
+            if (g.shape != PipShape.RECTANGLE && maskTex < 0) {
+                val mask = PipShapeMask.of(g.shape, g.window, canvasWidth, canvasHeight, g.borderX * canvasWidth)
+                if (mask != null) {
+                    maskTex =
+                        androidx.media3.common.util.GlUtil
+                            .createTexture(mask.bitmap)
+                    mask.bitmap.recycle()
+                    program.setFloatsUniform("uMaskRect", mask.rect.toFloats())
+                }
+            }
+            if (maskTex < 0) program.setFloatsUniform("uMaskRect", floatArrayOf(0f, 0f, 0f, 0f))
             geometry = g
             if (g.mode == PlacementGeometry.Mode.BLUR) {
                 val w = (g.window.w * canvasWidth).toInt()
@@ -93,6 +111,8 @@ class PlacementEffect(
             // The blurred background, on texture unit 1 (a 1x1 stand-in when there is none).
             blur?.let { program.setSamplerTexIdUniform("uBlurTex", it.resultTexId, 1) }
                 ?: program.setSamplerTexIdUniform("uBlurTex", placeholder(), 1)
+            // The shape's mask on unit 2 (the stand-in for a rectangle, which reads none).
+            program.setSamplerTexIdUniform("uMaskTex", if (maskTex >= 0) maskTex else placeholder(), 2)
         }
 
         private var placeholderTex = -1
@@ -114,6 +134,11 @@ class PlacementEffect(
                     .deleteTexture(placeholderTex)
             }
             placeholderTex = -1
+            if (maskTex >= 0) {
+                androidx.media3.common.util.GlUtil
+                    .deleteTexture(maskTex)
+            }
+            maskTex = -1
         }
     }
 
@@ -133,6 +158,9 @@ uniform sampler2D uBlurTex;
 uniform float uMode;
 uniform float uTurns;
 uniform float uUnpremultiply;
+uniform float uShaped;
+uniform vec4 uMaskRect;
+uniform sampler2D uMaskTex;
 varying vec2 vUv;
 
 bool inside(vec2 p, vec4 r) {
@@ -156,11 +184,48 @@ vec4 samplePicture(vec2 q) {
   return c;
 }
 
-void main() {
-  vec2 p = vec2(vUv.x, 1.0 - vUv.y);
+// What the box shows at p, before any shape cuts it: the picture, or the bars or blur of a fitted one.
+vec4 boxColor(vec2 p) {
   if (inside(p, uContent)) {
     vec2 q = uSource.xy + (p - uContent.xy) / uContent.zw * uSource.zw;
-    gl_FragColor = samplePicture(q);
+    return samplePicture(q);
+  }
+  if (inside(p, uWindow)) {
+    if (uMode > 1.5) {
+      // The blurred cover crop, drawn by the passes before this one, laid over the window.
+      vec2 w = (p - uWindow.xy) / uWindow.zw;
+      vec4 c = texture2D(uBlurTex, vec2(w.x, 1.0 - w.y));
+      return vec4(c.rgb * 0.8, 1.0);
+    }
+    if (uMode > 0.5) {
+      return vec4(0.0, 0.0, 0.0, 1.0);
+    }
+  }
+  return vec4(0.0);
+}
+
+void main() {
+  vec2 p = vec2(vUv.x, 1.0 - vUv.y);
+  if (uShaped > 0.5) {
+    // A circle or a cloud (cm-pip-shapes): the mask's red is the shape, its alpha the shape and its border,
+    // one mask pixel per canvas pixel, drawn top row first.
+    vec4 m = vec4(0.0);
+    if (inside(p, uMaskRect)) {
+      m = texture2D(uMaskTex, (p - uMaskRect.xy) / uMaskRect.zw);
+    }
+    float shape = clamp(m.r, 0.0, 1.0);
+    float ring = clamp(m.a - shape, 0.0, 1.0);
+    vec4 c = boxColor(p);
+    float a = c.a * shape + ring;
+    if (a <= 0.0) {
+      gl_FragColor = vec4(0.0);
+      return;
+    }
+    gl_FragColor = vec4((c.rgb * c.a * shape + vec3(ring)) / a, a);
+    return;
+  }
+  if (inside(p, uContent)) {
+    gl_FragColor = boxColor(p);
     return;
   }
   // The PiP border, just outside its box (the window): around the bars or blur of a fitted picture.
@@ -169,20 +234,7 @@ void main() {
     gl_FragColor = vec4(1.0);
     return;
   }
-  if (inside(p, uWindow)) {
-    if (uMode > 1.5) {
-      // The blurred cover crop, drawn by the passes before this one, laid over the window.
-      vec2 w = (p - uWindow.xy) / uWindow.zw;
-      vec4 c = texture2D(uBlurTex, vec2(w.x, 1.0 - w.y));
-      gl_FragColor = vec4(c.rgb * 0.8, 1.0);
-      return;
-    }
-    if (uMode > 0.5) {
-      gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-      return;
-    }
-  }
-  gl_FragColor = vec4(0.0);
+  gl_FragColor = boxColor(p);
 }
 """
     }

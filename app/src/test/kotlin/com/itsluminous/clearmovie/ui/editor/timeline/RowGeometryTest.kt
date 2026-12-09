@@ -164,6 +164,12 @@ class RowGeometryTest {
         assertThat(ClipActions.forTimed(SelectionKind.PIP_PHOTO, facts).map { it.action }.take(5))
             .containsExactly(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.POSITION)
             .inOrder()
+        // cm-pip-shapes: Shape right after Position, on a picture-in-picture photo and video alike.
+        for (kind in listOf(SelectionKind.PIP_PHOTO, SelectionKind.PIP_VIDEO)) {
+            val bar = ClipActions.forTimed(kind, facts).map { it.action }
+            assertThat(bar.indexOf(EditAction.SHAPE)).isEqualTo(bar.indexOf(EditAction.POSITION) + 1)
+        }
+        assertThat(ClipActions.forTimed(SelectionKind.SOUND, facts).map { it.action }).doesNotContain(EditAction.SHAPE)
         assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts.copy(hasVideoSound = true)).map { it.action })
             .containsAtLeast(EditAction.ROTATE, EditAction.LOWER_MUSIC, EditAction.MOVE_EARLIER)
             .inOrder()

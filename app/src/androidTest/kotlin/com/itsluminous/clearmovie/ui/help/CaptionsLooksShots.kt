@@ -67,6 +67,7 @@ import com.itsluminous.clearmovie.ui.editor.EDITOR_TIMELINE_TAG
 import com.itsluminous.clearmovie.ui.editor.PANEL_CANCEL_TAG
 import com.itsluminous.clearmovie.ui.editor.PANEL_DONE_TAG
 import com.itsluminous.clearmovie.ui.editor.PANEL_TAG
+import com.itsluminous.clearmovie.ui.editor.PipShapeChoice
 import com.itsluminous.clearmovie.ui.editor.REMOVE_ROW_CONFIRM_TAG
 import com.itsluminous.clearmovie.ui.editor.SHAPE_CHANGE_TAG
 import com.itsluminous.clearmovie.ui.editor.TEXT_FIELD_TAG
@@ -77,6 +78,7 @@ import com.itsluminous.clearmovie.ui.editor.barActionTag
 import com.itsluminous.clearmovie.ui.editor.captionPlaceTag
 import com.itsluminous.clearmovie.ui.editor.captionTabTag
 import com.itsluminous.clearmovie.ui.editor.insertOptionTag
+import com.itsluminous.clearmovie.ui.editor.pipShapeTag
 import com.itsluminous.clearmovie.ui.editor.rowMenuTag
 import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
 import com.itsluminous.clearmovie.ui.editor.timeline.RowType
@@ -467,6 +469,15 @@ class CaptionsLooksShots {
                 bar(EditAction.POSITION)
                 waitFor(hasTestTag(PANEL_TAG))
             }
+            closePanel()
+            // cm-pip-shapes: the Shape panel, with Circle chosen; Landscape again after, so later pictures are as before.
+            state("looks-pip-shape", "Picture in picture: Shape, Circle chosen") {
+                bar(EditAction.SHAPE)
+                waitFor(hasTestTag(pipShapeTag(PipShapeChoice.CIRCLE)))
+                tap(pipShapeTag(PipShapeChoice.CIRCLE))
+                Thread.sleep(THUMBS_MS)
+            }
+            if (exists(hasTestTag(pipShapeTag(PipShapeChoice.LANDSCAPE)))) tap(pipShapeTag(PipShapeChoice.LANDSCAPE))
             closePanel()
             if (pipRow != null) {
                 state("looks-row-selected", "The Picture in picture row selected by its icon: its bar") {

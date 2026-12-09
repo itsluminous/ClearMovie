@@ -2,6 +2,7 @@ package com.itsluminous.clearmovie.domain.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.math.sqrt
 
 /** Bounds every clip respects; `validate()` enforces them. */
 object Limits {
@@ -122,7 +123,15 @@ enum class Corner {
  * corner again clears the spot. With [sideBySide] (cm-split-screen, schema
  * 13) it shares the window with the main row's photos and videos instead,
  * and its corner, size and spot wait, kept, for when it is a small picture
- * again.
+ * again. Its [shape] and [orientation] (cm-pip-shapes,
+ * schema 14) cut the box: a landscape rectangle is the box as before, a
+ * portrait one is the same box turned upright, a circle is cut from a
+ * square box and a cloud from a wide one. Each shape's box has the area of
+ * the landscape box at the same [scale], so a size reads the same in every
+ * shape. The [orientation] is the rectangle's; a circle and a cloud keep
+ * their own shape and leave it as it was, for when the rectangle is chosen
+ * again. Side by side, the item fills its part with no shape; its shape
+ * waits too.
  */
 @Serializable
 data class PipPlacement(
@@ -130,9 +139,20 @@ data class PipPlacement(
     val scale: Double = DEFAULT_SCALE,
     val spot: Spot? = null,
     val sideBySide: SideBySide? = null,
+    val shape: PipShape = PipShape.RECTANGLE,
+    val orientation: PipOrientation = PipOrientation.LANDSCAPE,
 ) {
     /** In its [corner], not moved by hand. */
     val inCorner: Boolean get() = spot == null
+
+    /** Its box's width per unit of height, in pixels: 16:9, 9:16 upright, square for a circle, wide for a cloud. */
+    val boxAspect: Double
+        get() =
+            when (shape) {
+                PipShape.RECTANGLE -> if (orientation == PipOrientation.PORTRAIT) 1 / WIDE else WIDE
+                PipShape.CIRCLE -> 1.0
+                PipShape.CLOUD -> WIDE
+            }
 
     /**
      * Its box in canvas units inside [room] (the frame window, or the whole
@@ -150,11 +170,14 @@ data class PipPlacement(
         return cornerRect(corner, room, w, h, canvasAspect)
     }
 
-    /** The width and height (canvas units) of a box [scale] of [room]'s width: 16:9 on the canvas, never past the room. */
+    /** The width and height (canvas units) of its box at its [scale] in [room]: see [sizeAt]. */
     fun sizeIn(
         room: NormRect,
         canvasAspect: Double,
-    ): Pair<Double, Double> = sizeAt(scale, room, canvasAspect)
+    ): Pair<Double, Double> = sizeAt(scale, room, canvasAspect, boxAspect, keepShape = !isLandscapeBox)
+
+    /** The landscape rectangle, sized exactly as before schema 14. */
+    val isLandscapeBox: Boolean get() = shape == PipShape.RECTANGLE && orientation == PipOrientation.LANDSCAPE
 
     companion object {
         const val DEFAULT_SCALE = 0.35
@@ -165,15 +188,31 @@ data class PipPlacement(
         /** The inset from a corner, as a share of the room's width (the same distance in pixels each way). */
         const val CORNER_INSET = 0.03
 
-        /** The width and height (canvas units) of a box [scale] of [room]'s width. */
+        /** A landscape box's width per unit of height (16:9). */
+        const val WIDE = 16.0 / 9.0
+
+        /**
+         * The width and height (canvas units) of a box [scale] of [room]'s width at [boxAspect] (pixels' width
+         * per height). By default it is the landscape rectangle's: 16:9, [scale] of the room's width, its height
+         * cut to the room's, exactly as before schema 14. With [keepShape] (every other shape) the box has that
+         * box's area, before the cut, at its own aspect, and is made smaller as a whole where it would not fit,
+         * so a circle stays round and a cloud keeps its shape.
+         */
         fun sizeAt(
             scale: Double,
             room: NormRect,
             canvasAspect: Double,
+            boxAspect: Double = WIDE,
+            keepShape: Boolean = false,
         ): Pair<Double, Double> {
             val w = (room.w * scale).coerceAtMost(room.w)
-            val h = (w * canvasAspect * 9.0 / 16.0).coerceAtMost(room.h)
-            return w to h
+            if (!keepShape) return w to (w * canvasAspect * 9.0 / 16.0).coerceAtMost(room.h)
+            // In pixels of a canvas one unit high: the landscape box's area at this aspect, then fitted to the room.
+            val area = (w * canvasAspect) * (w * canvasAspect * 9.0 / 16.0)
+            val pw = sqrt(area * boxAspect)
+            val ph = sqrt(area / boxAspect)
+            val fit = minOf(1.0, room.w * canvasAspect / pw, room.h / ph)
+            return pw * fit / canvasAspect to ph * fit
         }
 
         /** A box [w] x [h] in [corner] of [room], inset by [CORNER_INSET] of its width (as before schema 12). */

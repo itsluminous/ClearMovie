@@ -61,6 +61,9 @@ enum class EditAction {
     /** cm-split-screen: how a Two pictures row's item and the main row's share the picture (its panel). */
     SIDE_BY_SIDE,
 
+    /** cm-pip-shapes: a picture in picture's shape (a rectangle held either way, a circle or a cloud). */
+    SHAPE,
+
     /** cm-captions: a caption attached to the selected photo or video. */
     ADD_CAPTION,
 
@@ -319,6 +322,7 @@ object ClipActions {
                             EditAction.ADD_CAPTION,
                             EditAction.ROTATE,
                             EditAction.POSITION,
+                            EditAction.SHAPE,
                         ).map(::BarAction)
                     } +
                         replace +
@@ -338,6 +342,7 @@ object ClipActions {
                                 EditAction.FIT,
                                 EditAction.VOLUME,
                                 EditAction.POSITION,
+                                EditAction.SHAPE,
                             ).map(::BarAction)
                         } +
                         listOfNotNull(lowerMusic(facts.lowerWhenTalking).takeIf { facts.hasVideoSound }) + replace + moves +

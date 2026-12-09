@@ -168,7 +168,8 @@ internal object PipTouch {
     ): Pair<PipPlacement, Snaps> {
         val scale = (from.placement.scale * zoom).coerceIn(PipPlacement.MIN_SCALE, PipPlacement.MAX_SCALE)
         val room = from.room
-        val (w, h) = PipPlacement.sizeAt(scale, room, canvasAspect)
+        // Its own shape's box (cm-pip-shapes): a drag or pinch keeps the shape and the orientation.
+        val (w, h) = from.placement.copy(scale = scale).sizeIn(room, canvasAspect)
         if (from.placement.inCorner && abs(panX) <= snapX && abs(panY) <= snapY) {
             return from.placement.copy(scale = scale) to Snaps(corner = from.placement.corner)
         }
@@ -179,12 +180,12 @@ internal object PipTouch {
         for (corner in Corner.entries) {
             val c = PipPlacement.cornerRect(corner, room, w, h, canvasAspect)
             if (abs(placed.x - c.x) <= snapX && abs(placed.y - c.y) <= snapY) {
-                return PipPlacement(corner, scale) to Snaps(corner = corner)
+                return from.placement.copy(corner = corner, scale = scale, spot = null) to Snaps(corner = corner)
             }
         }
         val centreX = abs(placed.x + w / 2 - (room.x + room.w / 2)) <= snapX
         val centreY = abs(placed.y + h / 2 - (room.y + room.h / 2)) <= snapY
         val snapped = Spot(if (centreX) 0.5 else spot.x, if (centreY) 0.5 else spot.y)
-        return PipPlacement(from.placement.corner, scale, snapped) to Snaps(centreX, centreY)
+        return from.placement.copy(scale = scale, spot = snapped) to Snaps(centreX, centreY)
     }
 }

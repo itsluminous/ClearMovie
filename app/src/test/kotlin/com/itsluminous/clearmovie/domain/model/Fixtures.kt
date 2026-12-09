@@ -153,15 +153,18 @@ object Fixtures {
     /**
      * A project that uses every clip kind, media reference, anchor and
      * optional field at least once: the source of the golden fixture
-     * `fixtures/project/rich-v13.json`. With [legacy] its ids are the ones
+     * `fixtures/project/rich-v14.json`. With [legacy] its ids are the ones
      * the golden files of schemas 1 to 9 have ([legacyIds]); [ids] gives
      * others (the schema 10 file's, [v10Ids]). With [frameControls] (only
      * schemas 11 and later have them, cm-frame-item-controls) the user's frame
      * is trimmed, sped up, turned, given fades and split, so the second part
      * starts part way into its repeat. With [pipSpot] (only schemas 12 and
      * later have it, cm-pip-touch) the picture in picture was dragged off its
-     * corner; with [pipSideBySide] (only schema 13 has it, cm-split-screen) its
-     * row is a Two pictures row, and it shares the picture on the left.
+     * corner; with [pipSideBySide] (only schemas 13 and later have it,
+     * cm-split-screen) its row is a Two pictures row, and it shares the
+     * picture on the left. With [pipShape] (only schema 14 has it,
+     * cm-pip-shapes) it is a cloud, its rectangle's way kept as portrait,
+     * waiting for when it is a small picture again.
      */
     fun richProject(
         legacy: Boolean = false,
@@ -169,6 +172,7 @@ object Fixtures {
         frameControls: Boolean = !legacy,
         pipSpot: Boolean = !legacy,
         pipSideBySide: Boolean = !legacy,
+        pipShape: Boolean = !legacy,
     ): Project {
         val pipRow = TrackId("pip")
         val overlayRow = TrackId("overlay")
@@ -227,11 +231,32 @@ object Fixtures {
                 }
             }.let { p -> if (pipSpot) p.setPip(ClipId("pip1"), PipPlacement(Corner.BOTTOM_LEFT, 0.3, Spot(0.25, 0.6))) else p }
             .let { p ->
+                // Shaped first (cm-pip-shapes), so the shape waits through the Two pictures row below.
+                val shaped =
+                    if (!pipShape) {
+                        p
+                    } else {
+                        val pip = (p.requireClip(ClipId("pip1")) as MediaClip).pip!!
+                        p.setPip(ClipId("pip1"), pip.copy(shape = PipShape.CLOUD, orientation = PipOrientation.PORTRAIT))
+                    }
                 if (!pipSideBySide) {
-                    p
+                    shaped
                 } else {
                     // Its row shares the picture with the main row: the picture keeps its small place for later.
-                    val shared = p.copy(tracks = p.tracks.map { if (it.id == pipRow) it.copy(sideBySide = true) else it }).normalized()
+                    val shared =
+                        shaped
+                            .copy(
+                                tracks =
+                                    shaped.tracks.map {
+                                        if (it.id ==
+                                            pipRow
+                                        ) {
+                                            it.copy(sideBySide = true)
+                                        } else {
+                                            it
+                                        }
+                                    },
+                            ).normalized()
                     val pip = checkNotNull((shared.requireClip(ClipId("pip1")) as MediaClip).pip)
                     shared.setPip(ClipId("pip1"), pip.copy(sideBySide = SideBySide(SplitSide.LEFT, 0.4)))
                 }

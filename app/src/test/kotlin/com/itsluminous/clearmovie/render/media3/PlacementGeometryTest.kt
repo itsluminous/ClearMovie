@@ -3,6 +3,7 @@ package com.itsluminous.clearmovie.render.media3
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.domain.model.Rotation
 import com.itsluminous.clearmovie.render.plan.Placement
 import org.junit.Test
@@ -48,6 +49,23 @@ class PlacementGeometryTest {
         // Rotated, the 16:9 landscape becomes portrait, so it fits by height.
         assertThat(g.content.h).isWithin(1e-9).of(window.h)
         assertThat(g.content.w).isLessThan(window.w / 2)
+    }
+
+    @Test
+    fun `a picture in picture keeps its shape, with the same box, crop and border as a rectangle`() {
+        // cm-pip-shapes: the shape only cuts the box; the picture is placed in it exactly as in a rectangle.
+        val rect = NormRect(0.6, 0.05, 0.2, 0.35)
+        for (fit in Fit.entries) {
+            val plain = PlacementGeometry.of(Placement.Pip(rect, fit = fit), 720, 1280, 1920, 1080)
+            assertThat(plain.shape).isEqualTo(PipShape.RECTANGLE)
+            for (shape in listOf(PipShape.CIRCLE, PipShape.CLOUD)) {
+                val g = PlacementGeometry.of(Placement.Pip(rect, fit = fit, shape = shape), 720, 1280, 1920, 1080)
+                assertThat(g).isEqualTo(plain.copy(shape = shape))
+            }
+        }
+        // Only a picture in picture is cut.
+        assertThat(PlacementGeometry.of(Placement.Window(window, Fit.FILL_CROP), 1920, 1080, 1920, 1080).shape)
+            .isEqualTo(PipShape.RECTANGLE)
     }
 
     @Test

@@ -1,5 +1,5 @@
 {
-    "schemaVersion": 13,
+    "schemaVersion": 14,
     "id": "p1",
     "tracks": [
         {
@@ -168,7 +168,9 @@
                     "fit": "fillCrop",
                     "pip": {
                         "corner": "bottomLeft",
-                        "scale": 0.3
+                        "scale": 0.3,
+                        "shape": "rectangle",
+                        "orientation": "landscape"
                     },
                     "animations": {}
                 }

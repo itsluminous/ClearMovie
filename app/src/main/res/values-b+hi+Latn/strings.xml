@@ -615,6 +615,11 @@
     <string name="side_by_side_top">Upar</string>
     <string name="side_by_side_right">Right</string>
     <string name="side_by_side_left">Left</string>
+    <!-- cm-pip-shapes: a picture in picture's shape. -->
+    <string name="action_shape">Shape</string>
+    <string name="pip_shape_hint">Tasveer is shape mein bhar jaati hai, apni jagah par rehti hai, aur lagbhag pehle jitni hi badi rehti hai.</string>
+    <string name="pip_shape_circle">Gol</string>
+    <string name="pip_shape_cloud">Baadal</string>
     <string name="move_row_busy">Is samay bhari hai, isliye nayi row me jaayega</string>
     <string name="move_new_row">Nayi row</string>
     <string name="move_new_row_body">Iska samay wahi rahega</string>

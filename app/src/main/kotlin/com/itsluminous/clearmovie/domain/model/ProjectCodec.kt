@@ -59,9 +59,12 @@ class ProjectMigrations(
          * picture-in-picture item dragged on the preview has a place of its
          * own (`spot`) instead of a corner. 13 (cm-split-screen): a
          * picture-in-picture item may share the picture with the main row,
-         * side by side or one above the other (`sideBySide`).
+         * side by side or one above the other (`sideBySide`). 14
+         * (cm-pip-shapes): a picture-in-picture item's `shape` (a rectangle, a
+         * circle or a cloud) and its rectangle's `orientation` (landscape or
+         * portrait).
          */
-        const val CURRENT_VERSION = 13
+        const val CURRENT_VERSION = 14
 
         /**
          * 1 to 2: nothing to rewrite. A version 1 caption has no `attachedTo`,
@@ -132,6 +135,12 @@ class ProjectMigrations(
          * main row fills the window as before. An older app refuses a version
          * 13 file rather than show two videos the user put side by side as a
          * small picture over the other without a word.
+         *
+         * 13 to 14: nothing to rewrite. An older picture-in-picture item has
+         * no `shape` or `orientation`, so it reads as the landscape
+         * rectangle it always was, at the same place and size. An older app
+         * refuses a version 14 file rather than show a circle or a cloud as
+         * a rectangle without a word.
          */
         val APP_STEPS: Map<Int, (JsonObject) -> JsonObject> =
             mapOf(
@@ -147,6 +156,7 @@ class ProjectMigrations(
                 10 to { old -> old },
                 11 to { old -> old },
                 12 to { old -> old },
+                13 to { old -> old },
             )
     }
 }

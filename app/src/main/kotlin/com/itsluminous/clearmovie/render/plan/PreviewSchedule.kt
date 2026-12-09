@@ -5,6 +5,7 @@ import com.itsluminous.clearmovie.domain.model.CaptionStyle
 import com.itsluminous.clearmovie.domain.model.KeySpec
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.domain.model.Speed
 import com.itsluminous.clearmovie.domain.model.TrackId
 
@@ -258,11 +259,14 @@ data class PreviewSchedule(
     }
 
     companion object {
-        /** A placement with its rectangle left out, for [differsOnlyInDrawing]: the preview places these itself. */
+        /** A placement with its rectangle (and shape) left out, for [differsOnlyInDrawing]: the preview places these itself. */
         private fun Placement.unplaced(): Placement =
             when (this) {
-                is Placement.Pip -> copy(rect = NormRect.FULL)
+                // A picture in picture's shape too (cm-pip-shapes): the preview cuts it itself.
+                is Placement.Pip -> copy(rect = NormRect.FULL, shape = PipShape.RECTANGLE)
+
                 is Placement.Window -> copy(rect = NormRect.FULL)
+
                 else -> this
             }
 

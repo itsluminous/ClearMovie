@@ -83,7 +83,7 @@ class VoicePickTest {
 
     @Test
     fun `a project keeps its pick in its schema, as the older form plus its lines at the end, and reads it back`() {
-        val text = fixture("blank-v13.json")
+        val text = fixture("blank-v14.json")
         val read = (codec.decode(text) as ProjectDecodeResult.Ok).project
         val picked = read.copy(voicePick = VoicePick(VoiceChoice.INDIAN_FEMALE, SpokenLanguage.HINDI))
         val expected =
@@ -93,7 +93,7 @@ class VoicePickTest {
             )
         assertThat(expected).isNotEqualTo(text)
         assertThat(codec.encode(picked)).isEqualTo(expected)
-        assertThat(expected).startsWith("{\n    \"schemaVersion\": 13,")
+        assertThat(expected).startsWith("{\n    \"schemaVersion\": 14,")
         assertThat((codec.decode(expected) as ProjectDecodeResult.Ok).project).isEqualTo(picked)
         // No change is a pick too, with its language.
         val none = read.copy(voicePick = VoicePick(VoiceChoice.NONE, SpokenLanguage.ENGLISH), defaultVoiceLanguage = SpokenLanguage.HINDI)
@@ -102,7 +102,7 @@ class VoicePickTest {
 
     @Test
     fun `a project from before the pick reads with none and is written back byte for byte`() {
-        for (name in listOf("rich-v13.json", "blank-v13.json")) {
+        for (name in listOf("rich-v14.json", "blank-v14.json")) {
             val text = fixture(name)
             val read = (codec.decode(text) as ProjectDecodeResult.Ok).project
             assertThat(read.voicePick).isNull()
@@ -122,7 +122,7 @@ class VoicePickTest {
 
     @Test
     fun `a pick or language this version does not know is left out, and the video still opens`() {
-        val text = fixture("blank-v13.json")
+        val text = fixture("blank-v14.json")
         for (extra in listOf(
             "\"voicePick\": {\"voice\": \"future_voice\", \"language\": \"hi\"}",
             "\"voicePick\": {\"voice\": \"indian_male\", \"language\": \"ta\"}",

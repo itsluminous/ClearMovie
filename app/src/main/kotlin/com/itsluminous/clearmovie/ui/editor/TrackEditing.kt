@@ -433,6 +433,10 @@ internal fun onTimedAction(
             openSideBySide(id, state, actions)
         }
 
+        EditAction.SHAPE -> {
+            state.panel = OpenPanel(Panel.PIP_SHAPE, id)
+        }
+
         EditAction.FIT -> {
             state.panel = OpenPanel(Panel.FIT, id)
         }

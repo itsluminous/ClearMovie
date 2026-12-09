@@ -834,6 +834,28 @@ the screen; the playhead is saved by `EditorViewModel`.
   Two pictures items play at once, the top one decides both parts and the
   other is drawn in its part, under it (`sideItemPieces`). Both videos sound by the existing rules (the same rank, so
   neither lowers the other).
+- **Picture-in-picture shapes** (cm-pip-shapes). A `PipPlacement` also has
+  a `PipShape` (rectangle, circle or cloud) and a `PipOrientation` for the
+  rectangle (landscape or portrait, whatever the video's shape), schema 14;
+  an older one is the landscape rectangle it was. `rectIn` stays the
+  shape's box, and drag, pinch and the 48 dp hit test use it as before. The
+  landscape rectangle keeps the old size rule exactly; every other shape's
+  box (9:16, square, or 16:9 for the cloud) has the landscape box's area at
+  its own aspect, made smaller as a whole where the window is too small, so
+  a circle stays round. `PipOutline` is the edge, in pixels of the box: the
+  box's largest circle, or a cloud of five domes joined by round valleys
+  over a flat bottom with round corners. The preview clips to that outline
+  (`PipShapeMask.path`) and draws the border as a ring from half a pixel
+  inside the edge to the border's width outside it (`PipShapeMask.Ring`);
+  the export's `PlacementEffect` draws a mask once from the
+  same path (red the shape, alpha the shape and its border, one pixel per
+  canvas pixel) and cuts with it, so the two show the same edge. The
+  picture fills the box exactly as for a rectangle (centred, by its fit),
+  and the shape only cuts it. The Shape button, after Position, opens
+  `PipShapePanel`: four tiles side by side (two rows of two when a name
+  would not fit), each a choice applied at once as one undo step. An item
+  on a Two pictures row has no Shape: it fills its part, and its shape
+  waits, kept, for when it is a small picture again.
 - **Edits.** The bar's actions and the panels change the model through
   `EditSession` (one undo step each, 50 kept; a change from elsewhere is a
   step too). "+" opens a chooser: photos and videos from the gallery, a text

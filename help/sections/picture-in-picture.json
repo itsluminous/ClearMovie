@@ -11,9 +11,9 @@
     "hi-Latn": "Aapki baaki photos aur videos ke upar, kisi kone me ya jahan aap chahein, ek chhoti photo ya video rakhiye, jaise jiska janamdin hai uski."
   },
   "keywords": {
-    "en": "picture in picture pip small photo corner inset overlay move drag pinch size bigger smaller",
-    "hi": "तस्वीर में तस्वीर छोटी फ़ोटो कोना खिसकाना आकार बड़ा छोटा सिकोड़ना",
-    "hi-Latn": "picture in picture pip chhoti photo kona corner khiskaiye khiskana sikodna size bada chhota"
+    "en": "picture in picture pip small photo corner inset overlay move drag pinch size bigger smaller shape circle round cloud portrait upright tall landscape wide",
+    "hi": "तस्वीर में तस्वीर छोटी फ़ोटो कोना खिसकाना आकार बड़ा छोटा सिकोड़ना आकृति गोल बादल पोर्ट्रेट लैंडस्केप खड़ा चौड़ा",
+    "hi-Latn": "picture in picture pip chhoti photo kona corner khiskaiye khiskana sikodna size bada chhota shape gol circle baadal cloud portrait landscape khada chauda"
   },
   "blocks": [
     {
@@ -228,6 +228,64 @@
             "en": "It grows or shrinks as your fingers move.",
             "hi": "उँगलियाँ चलाते समय वह बड़ी या छोटी होती जाएगी।",
             "hi-Latn": "Ungliyan chalaate samay woh badi ya chhoti hoti jaayegi."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "pip-shape",
+      "title": {
+        "en": "Change its shape",
+        "hi": "उसकी आकृति बदलिए",
+        "hi-Latn": "Uska shape badliye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "If the small photo has no border, tap it on its row.",
+            "hi": "अगर छोटी फ़ोटो के चारों ओर किनारा नहीं है, तो उसकी पंक्ति पर उसे दबाइए।",
+            "hi-Latn": "Agar chhoti photo ke chaaron taraf kinaara nahi hai, toh uski row par use dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_shape]]. If you can't see it, slide the buttons at the bottom to the left.",
+            "hi": "नीचे [[action_shape]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[action_shape]] dabaiye. Na dikhe, toh neeche ke buttons ko left side me khiskaiye."
+          },
+          "result": {
+            "en": "A box opens: [[action_shape]], with four shapes side by side.",
+            "hi": "एक डिब्बा खुलेगा: [[action_shape]], जिसमें चार आकृतियाँ अगल-बगल हैं।",
+            "hi-Latn": "Ek dabba khulega: [[action_shape]], jisme chaar shapes agal-bagal hain."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap a shape: [[shape_landscape]], [[shape_portrait]], [[pip_shape_circle]] or [[pip_shape_cloud]].",
+            "hi": "कोई आकृति दबाइए: [[shape_landscape]], [[shape_portrait]], [[pip_shape_circle]] या [[pip_shape_cloud]]।",
+            "hi-Latn": "Koi shape dabaiye: [[shape_landscape]], [[shape_portrait]], [[pip_shape_circle]] ya [[pip_shape_cloud]]."
+          },
+          "result": {
+            "en": "The small photo takes that shape at once, in the same place and about the same size, and the photo fills it. [[shape_portrait]] stands it upright, even in a wide video.",
+            "hi": "छोटी फ़ोटो उसी समय वह आकृति ले लेगी, उसी जगह पर और लगभग उसी आकार में, और फ़ोटो उसमें भर जाएगी। [[shape_portrait]] उसे खड़ा कर देता है, चौड़े वीडियो में भी।",
+            "hi-Latn": "Chhoti photo usi samay woh shape le legi, usi jagah par aur lagbhag usi size me, aur photo usme bhar jaayegi. [[shape_portrait]] use khada kar deta hai, chaude video me bhi."
+          },
+          "image": "picture-in-picture-shape"
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "The box closes. [[action_undo]] [[icon:undo]] at the top takes back the last shape you chose.",
+            "hi": "डिब्बा बंद हो जाएगा। ऊपर [[action_undo]] [[icon:undo]] आपकी चुनी आख़िरी आकृति वापस ले लेता है।",
+            "hi-Latn": "Dabba band ho jaayega. Upar [[action_undo]] [[icon:undo]] aapka chuna aakhri shape wapas le leta hai."
           }
         }
       ]

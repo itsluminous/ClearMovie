@@ -7,6 +7,7 @@ import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.KeySpec
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.domain.model.Rotation
 import com.itsluminous.clearmovie.domain.model.Speed
 import com.itsluminous.clearmovie.domain.model.TrackId
@@ -196,13 +197,17 @@ sealed interface Placement {
      * Picture in picture: into [rect] by [fit] (cm-fit-type: cover-cropped, or
      * all of it over its own blurred copy or black), with a thin white border
      * around [rect] unless it shares the picture side by side (cm-split-screen:
-     * no [border], its part of the frame window cover-cropped).
+     * no [border], its part of the frame window cover-cropped). It is cut to
+     * [shape] (cm-pip-shapes: [rect] itself, or the circle or cloud of
+     * [com.itsluminous.clearmovie.domain.model.PipOutline] in it), the border
+     * just outside that edge.
      */
     data class Pip(
         val rect: NormRect,
         val rotation: Rotation = Rotation.R0,
         val fit: Fit = Fit.FILL_CROP,
         val border: Boolean = true,
+        val shape: PipShape = PipShape.RECTANGLE,
     ) : Placement
 
     /**

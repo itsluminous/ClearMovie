@@ -6,7 +6,9 @@ import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.Corner
 import com.itsluminous.clearmovie.domain.model.Fixtures
 import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PipOrientation
 import com.itsluminous.clearmovie.domain.model.PipPlacement
+import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.domain.model.SideBySide
 import com.itsluminous.clearmovie.domain.model.SplitSide
 import com.itsluminous.clearmovie.domain.model.Spot
@@ -226,5 +228,35 @@ class PipTouchTest {
         assertThat(PipTouch.reaches(none, PipTouch.Snaps(corner = Corner.TOP_LEFT))).isTrue()
         assertThat(PipTouch.reaches(PipTouch.Snaps(corner = Corner.TOP_LEFT), PipTouch.Snaps(corner = Corner.TOP_LEFT))).isFalse()
         assertThat(PipTouch.reaches(PipTouch.Snaps(corner = Corner.TOP_LEFT), PipTouch.Snaps(corner = Corner.TOP_RIGHT))).isTrue()
+    }
+
+    @Test
+    fun `a drag, a pinch or a snap keeps the picture's shape and way, and moves its own shape's box`() {
+        // cm-pip-shapes: the box is the shape's (a circle's is square), and a gesture never turns it back.
+        for (shape in PipShape.entries) {
+            for (orientation in PipOrientation.entries) {
+                val from = target(PipPlacement(Corner.TOP_RIGHT, 0.3, Spot(0.2, 0.25), shape = shape, orientation = orientation))
+                val (dragged, _) = PipTouch.transformed(from, 0.05, 0.03, 1.0, aspect, snap, snap)
+                val (pinched, _) = PipTouch.transformed(from, 0.0, 0.0, 1.5, aspect, snap, snap)
+                val (cornered, snaps) = PipTouch.transformed(from, 1.0, -1.0, 1.0, aspect, 0.05, 0.05)
+                for (p in listOf(dragged, pinched, cornered)) {
+                    assertThat(p.shape).isEqualTo(shape)
+                    assertThat(p.orientation).isEqualTo(orientation)
+                }
+                assertThat(snaps.corner).isEqualTo(Corner.TOP_RIGHT)
+                assertThat(cornered.inCorner).isTrue()
+                val r = dragged.rectIn(room, aspect)
+                assertThat(r.w * aspect / r.h).isWithin(1e-9).of(from.placement.boxAspect)
+                assertThat(r.x + r.w / 2).isWithin(1e-9).of(from.rect.x + from.rect.w / 2 + 0.05)
+            }
+        }
+    }
+
+    @Test
+    fun `the preview keeps its players for a picture in picture given another shape`() {
+        val rich = Fixtures.richProject(pipSideBySide = false)
+        val pip = ClipId("pip1")
+        val circle = rich.setPip(pip, PipPlacement(Corner.TOP_LEFT, 0.4, shape = PipShape.CIRCLE))
+        assertThat(circle.withoutDrawing()).isEqualTo(rich.withoutDrawing())
     }
 }

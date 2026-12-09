@@ -378,7 +378,7 @@ class RenderPlanBuilder(
                         if (pip.sideBySide != null) {
                             Placement.Pip(rect, clip.rotation, Fit.FILL_CROP, border = false)
                         } else {
-                            Placement.Pip(rect, clip.rotation, clip.fit)
+                            Placement.Pip(rect, clip.rotation, clip.fit, shape = pip.shape)
                         }
                     val motion = motionFor(clip.animations, durUs, placement)
                     val pictures =
@@ -836,7 +836,8 @@ class RenderPlanBuilder(
         /**
          * Picture-in-picture rectangle (section 7): a 16:9 box [PipPlacement.scale]
          * of the window's width, in its corner, inset by 3% of the window width,
-         * or where it was dragged to (cm-pip-touch): see [PipPlacement.rectIn].
+         * or where it was dragged to (cm-pip-touch), at its shape's aspect
+         * (cm-pip-shapes): see [PipPlacement.rectIn].
          */
         fun pipRect(
             pip: PipPlacement,

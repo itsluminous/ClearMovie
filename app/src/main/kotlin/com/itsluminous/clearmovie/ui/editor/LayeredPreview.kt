@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -39,10 +40,13 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,8 +59,11 @@ import androidx.media3.common.util.UnstableApi
 import com.itsluminous.clearmovie.domain.model.ArgbColor
 import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PipOutline
+import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.domain.model.Rotation
 import com.itsluminous.clearmovie.render.media3.MediaResolver
+import com.itsluminous.clearmovie.render.media3.PipShapeMask
 import com.itsluminous.clearmovie.render.plan.Mask
 import com.itsluminous.clearmovie.render.plan.MotionFrame
 import com.itsluminous.clearmovie.render.plan.MotionMath
@@ -699,7 +706,7 @@ private fun OverlayLayer(
         val turn = pip?.rotation ?: box?.rotation
         var surfaceView by remember { mutableStateOf<TextureView?>(null) }
         // Side by side (cm-split-screen) it has no border: the two parts meet.
-        PlacedBox(rect, w, h, framed = pip != null && pip.border && visible, tagged = pip != null) { winW, winH ->
+        PlacedBox(rect, w, h, framed = pip != null && pip.border && visible, tagged = pip != null, shape = pip?.shape) { winW, winH ->
             val laid =
                 if (pip != null &&
                     aspect != null
@@ -748,7 +755,7 @@ private fun OverlayLayer(
     val still = lane.stillAt(state.positionUs)
     if (still != null && !visible) {
         val pip = still.placement as? Placement.Pip
-        PlacedBox(pip?.rect, w, h, framed = pip != null && pip.border, tagged = pip != null) { _, _ ->
+        PlacedBox(pip?.rect, w, h, framed = pip != null && pip.border, tagged = pip != null, shape = pip?.shape) { _, _ ->
             val fit = pip?.fit ?: Fit.FILL_CROP
             val rotation = pip?.rotation ?: Rotation.R0
             FitSurround(fit, still.source, rotation, stills, resolver)
@@ -782,7 +789,9 @@ private fun FitSurround(
 /**
  * A box at [rect] (a picture-in-picture rectangle, with its white border just
  * outside it when [framed], as the export draws it, or a preset frame's
- * own-shape box), or over the whole canvas.
+ * own-shape box), or over the whole canvas. A picture in picture cut to a
+ * circle or a cloud ([shape], cm-pip-shapes) is clipped to the same outline
+ * the export masks with, and its border follows that outline.
  */
 @Composable
 private fun PlacedBox(
@@ -791,6 +800,7 @@ private fun PlacedBox(
     h: Dp,
     framed: Boolean,
     tagged: Boolean,
+    shape: PipShape? = null,
     content: @Composable androidx.compose.foundation.layout.BoxScope.(Dp, Dp) -> Unit,
 ) {
     if (rect == null) {
@@ -799,19 +809,47 @@ private fun PlacedBox(
     }
     val winW = w * rect.w.toFloat()
     val winH = h * rect.h.toFloat()
+    // The export's thin white border, just outside the box or the shape (cm-pip-touch: a box dragged against an
+    // edge keeps all of its picture), scaled from the export canvas's 1080-pixel short side.
+    val line = (minOf(w, h).value * PIP_BORDER_LINES / CANVAS_LINES).dp
+    val density = LocalDensity.current
+    val outline =
+        remember(shape, winW, winH, density) {
+            val boxW = with(density) { winW.toPx() }
+            val boxH = with(density) { winH.toPx() }
+            if (shape == null || boxW <= 0f || boxH <= 0f) null else PipOutline.of(shape, boxW.toDouble(), boxH.toDouble())
+        }
+    if (framed && outline != null) {
+        // Under the picture: a ring just outside the edge, reaching half a pixel under it so the picture's soft edge
+        // lies on white. Inside that, nothing is white: a see-through photo, or one still loading, shows what is
+        // behind it, as in the export. The path is made once per outline and border, so a drag reuses it.
+        Box(
+            Modifier
+                .offset(w * rect.x.toFloat() - line, h * rect.y.toFloat() - line)
+                .size(winW + line * 2, winH + line * 2)
+                .drawWithCache {
+                    val px = line.toPx()
+                    val ring = PipShapeMask.Ring(PipShapeMask.path(outline, px, px), px, android.graphics.Color.WHITE)
+                    onDrawBehind { ring.draw(drawContext.canvas.nativeCanvas) }
+                },
+        )
+    }
     Box(
         Modifier
             .offset(w * rect.x.toFloat(), h * rect.y.toFloat())
             .size(winW, winH)
-            .clipToBounds()
-            .then(if (tagged) Modifier.testTag(PREVIEW_PIP_TAG) else Modifier),
+            .then(
+                if (outline == null) {
+                    Modifier.clipToBounds()
+                } else {
+                    val path = PipShapeMask.path(outline).asComposePath()
+                    Modifier.clipToBounds().drawWithContent { clipPath(path) { this@drawWithContent.drawContent() } }
+                },
+            ).then(if (tagged) Modifier.testTag(PREVIEW_PIP_TAG) else Modifier),
     ) {
         content(winW, winH)
     }
-    // The export's thin white border, just outside the box (cm-pip-touch: a box dragged against an edge keeps all
-    // of its picture), scaled from the export canvas's 1080-pixel short side.
-    if (framed) {
-        val line = (minOf(w, h).value * PIP_BORDER_LINES / CANVAS_LINES).dp
+    if (framed && outline == null) {
         Box(
             Modifier
                 .offset(w * rect.x.toFloat() - line, h * rect.y.toFloat() - line)

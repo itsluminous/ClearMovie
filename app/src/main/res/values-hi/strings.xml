@@ -607,6 +607,11 @@
     <string name="side_by_side_top">ऊपर</string>
     <string name="side_by_side_right">दाएँ</string>
     <string name="side_by_side_left">बाएँ</string>
+    <!-- cm-pip-shapes: a picture in picture's shape. -->
+    <string name="action_shape">आकृति</string>
+    <string name="pip_shape_hint">तस्वीर इस आकृति में भर जाती है, अपनी जगह पर रहती है, और लगभग पहले जितनी ही बड़ी रहती है।</string>
+    <string name="pip_shape_circle">गोल</string>
+    <string name="pip_shape_cloud">बादल</string>
     <string name="move_row_busy">इस समय भरी है, इसलिए नई पंक्ति में जाएगा</string>
     <string name="move_new_row">नई पंक्ति</string>
     <string name="move_new_row_body">इसका समय वही रहेगा</string>
