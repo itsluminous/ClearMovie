@@ -200,7 +200,8 @@ sealed interface Placement {
      * no [border], its part of the frame window cover-cropped). It is cut to
      * [shape] (cm-pip-shapes: [rect] itself, or the circle or cloud of
      * [com.itsluminous.clearmovie.domain.model.PipOutline] in it), the border
-     * just outside that edge.
+     * just outside that edge. Side by side it is never shaped: it fills its
+     * part, so the preview and the export, which read [shape] apart, agree.
      */
     data class Pip(
         val rect: NormRect,
@@ -208,7 +209,11 @@ sealed interface Placement {
         val fit: Fit = Fit.FILL_CROP,
         val border: Boolean = true,
         val shape: PipShape = PipShape.RECTANGLE,
-    ) : Placement
+    ) : Placement {
+        init {
+            require(border || shape == PipShape.RECTANGLE) { "A picture side by side fills its part, with no shape" }
+        }
+    }
 
     /**
      * Stretched into [rect]: a caption bitmap drawn at its box size, or a frame at its own shape; a frame turned by

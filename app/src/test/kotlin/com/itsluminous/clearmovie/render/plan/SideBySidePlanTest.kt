@@ -11,6 +11,7 @@ import com.itsluminous.clearmovie.domain.model.MainClip
 import com.itsluminous.clearmovie.domain.model.NormRect
 import com.itsluminous.clearmovie.domain.model.PhotoClip
 import com.itsluminous.clearmovie.domain.model.PipPlacement
+import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.domain.model.PresetMedia
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
@@ -114,6 +115,45 @@ class SideBySidePlanTest {
         val p = plan.pictures(LayerRole.VISUAL).single()
         assertThat(p.placement).isEqualTo(Placement.Pip(mine, Rotation.R0, Fit.FILL_CROP, border = false))
         assertThat(p.startUs to p.endUs).isEqualTo(1_000_000L to 5_000_000L)
+    }
+
+    @Test
+    fun `a shaped item on a Two pictures row fills its part with no shape, its shape kept for later`() {
+        // cm-pip-shapes: the rich project's Two pictures item has a cloud waiting, held portrait.
+        val project = Fixtures.richProject()
+        val pip = (project.requireClip(ClipId("pip1")) as com.itsluminous.clearmovie.domain.model.MediaClip).pip!!
+        assertThat(pip.shape).isEqualTo(PipShape.CLOUD)
+        assertThat(pip.sideBySide).isNotNull()
+        val pieces =
+            RenderPlanBuilder(Fixtures.preset)
+                .build(project)
+                .visual
+                .first { it.trackId == TrackId("pip") }
+                .segments
+                .filterIsInstance<VisualSegment.Picture>()
+        assertThat(pieces).isNotEmpty()
+        for (piece in pieces) {
+            val placement = piece.placement as Placement.Pip
+            assertThat(placement.border).isFalse()
+            assertThat(placement.shape).isEqualTo(PipShape.RECTANGLE)
+        }
+        // Shaped placements side by side cannot be made at all.
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            Placement.Pip(NormRect.FULL, border = false, shape = PipShape.CIRCLE)
+        }
+        // Back to a small picture, the same item is a cloud again.
+        val moved = Fixtures.richProject(pipSideBySide = false)
+        val placed =
+            RenderPlanBuilder(Fixtures.preset)
+                .build(moved)
+                .visual
+                .first { it.trackId == TrackId("pip") }
+                .segments
+                .filterIsInstance<VisualSegment.Picture>()
+                .single()
+                .placement as Placement.Pip
+        assertThat(placed.shape).isEqualTo(PipShape.CLOUD)
+        assertThat(placed.border).isTrue()
     }
 
     @Test
