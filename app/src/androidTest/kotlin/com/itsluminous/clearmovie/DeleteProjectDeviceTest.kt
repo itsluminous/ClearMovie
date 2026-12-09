@@ -21,9 +21,16 @@ import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.itsluminous.clearmovie.domain.export.ExportQuality
+import com.itsluminous.clearmovie.domain.model.CanvasShape
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.PhotoClip
 import com.itsluminous.clearmovie.domain.model.Project
+import com.itsluminous.clearmovie.domain.model.ProjectFactory
+import com.itsluminous.clearmovie.domain.model.ProjectId
+import com.itsluminous.clearmovie.domain.model.RandomIds
+import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.domain.model.rename
+import com.itsluminous.clearmovie.domain.model.setShape
 import com.itsluminous.clearmovie.export.ExportHarness
 import com.itsluminous.clearmovie.ui.editor.DELETE_BUSY_DIALOG_TAG
 import com.itsluminous.clearmovie.ui.editor.DELETE_CANCEL_TAG
@@ -219,7 +226,21 @@ class DeleteProjectDeviceTest {
 
     @Test
     fun whileTheVideoIsBeingSavedDeleteSaysToWaitAndRemovesNothing() {
-        val project = h.project(h.typicalItems(), "Saving", caption = null)
+        // Photos only, with no preset: the save then needs no video decoder that the editor's preview could take
+        // from it. On CI's emulator, with four hardware H.264 decoders, opening the editor over a save of
+        // videos had the save's decoder released by the system, so the save had already failed when Delete was
+        // tapped. Most of a minute of photos at Best still takes far longer to save than this test needs.
+        val project =
+            runBlocking {
+                val p =
+                    ProjectFactory
+                        .blank(ProjectId(RandomIds.next()))
+                        .addToMain((1..SAVING_PHOTOS).map { h.photo(SAVING_PHOTO_MS) })
+                        .setShape(CanvasShape.LANDSCAPE)
+                        .rename("Saving")
+                assertThat(repository.createDraft(p, inEditor = false)).isTrue()
+                p
+            }
         openInEditor(project)
         val workManager = WorkManager.getInstance(h.context)
         val id = ExportWorker.enqueue(workManager, project.id, ExportQuality.BEST, "Saving", replace = true)
@@ -273,5 +294,9 @@ class DeleteProjectDeviceTest {
     private companion object {
         const val TIMEOUT_MS = 20_000L
         const val LAUNCH_TIMEOUT_MS = 60_000L
+
+        /** The video being saved while Delete is tapped: 8 photos of 6 s, 48 s at Best. */
+        const val SAVING_PHOTOS = 8
+        const val SAVING_PHOTO_MS = 6_000L
     }
 }

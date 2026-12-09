@@ -342,9 +342,12 @@ class MoreAnimationsDeviceTest {
                 val next = preview("more-anim-preview-screen-caption-swivel")
                 val same = difference(c, next) < 0.5
                 c = next
-                if (same) break
+                // The photo has not been shown before this seek, so the preview loads it now. Until it has (seconds
+                // on Android 10's CI emulator), the picture is dark under the caption, and two such screens agree too.
+                if (same && darkShare(c) < MOSTLY_DARK) break
             }
             RenderHarness.savePng(c, "more-anim-preview-caption-swivel")
+            assertWithMessage("the photo is drawn in the preview").that(darkShare(c)).isLessThan(MOSTLY_DARK)
             val outcome = runBlocking { h.pipeline().run(video.id, ExportQuality.SMALL, "more-animations-video") {} }
             val done = (outcome as ExportOutcome.Done).done
             h.exported(done.uri)
@@ -360,6 +363,19 @@ class MoreAnimationsDeviceTest {
             assertWithMessage("caption preview and export").that(match).isLessThan(MATCH_LIMIT)
             assertWithMessage("the caption is turning").that(turned).isGreaterThan(0.3)
         }
+    }
+
+    /** The share of [a], shrunk to 64 x 36, that is near-black in every colour (see [DARK]): 0 to 1. */
+    private fun darkShare(a: Bitmap): Double {
+        val sa = Bitmap.createScaledBitmap(a, 64, 36, true)
+        var dark = 0
+        for (y in 0 until 36) {
+            for (x in 0 until 64) {
+                val p = sa.getPixel(x, y)
+                if (android.graphics.Color.red(p) < DARK && android.graphics.Color.green(p) < DARK && android.graphics.Color.blue(p) < DARK) dark++
+            }
+        }
+        return dark / (64.0 * 36)
     }
 
     /**
@@ -478,5 +494,8 @@ class MoreAnimationsDeviceTest {
 
         /** Below this, a colour channel counts as black. */
         const val DARK = 24
+
+        /** A preview at least this share near-black has not drawn the photo that fills it yet. */
+        const val MOSTLY_DARK = 0.5
     }
 }
