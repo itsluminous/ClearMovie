@@ -129,41 +129,37 @@ class PreviewPausedLaneDeviceTest {
                 val atUs = light.startUs + clipMs * 1000
                 var blinks = 0
                 val seen = mutableListOf<String>()
+
+                // Looked at every 40 ms for [SETTLE_MS] after a size change. The frame's surface may first show the
+                // picture its effects drew for the old size (it did so before this change too, until the next seek
+                // played it); once whole again it must stay whole (one dip at most), and the Two pictures row must
+                // never show anything but clip_light.
+                fun watch() {
+                    var dips = 0
+                    var whole = true
+                    val until = System.currentTimeMillis() + SETTLE_MS
+                    while (System.currentTimeMillis() < until) {
+                        val edge = bitmapOf(views[frameLane])?.let { RenderHarness.rgb(it, 0.995, 0.5, r = 1) }
+                        val isWhole = edge?.let { it[0] > 150 && it[1] < 80 } == true
+                        if (whole && !isWhole) dips++
+                        whole = isWhole
+                        val row = bitmapOf(views[side])?.let { RenderHarness.rgb(it, 0.5, 0.8) }
+                        val rowOk = row != null && RenderHarness.close(row, LIGHT, 40)
+                        if (!rowOk) blinks++
+                        seen += (if (isWhole) "F" else "f") + (if (rowOk) "R" else "r${row?.toList()}")
+                        Thread.sleep(40)
+                    }
+                    if (dips > 1) blinks += dips - 1
+                    if (!whole) blinks++
+                    seen += "|"
+                }
                 if (change == Change.RESIZED || change == Change.RESHAPED) {
                     // Smaller (or, reshaped, only narrower, as a Two pictures line drag makes a part), then back.
                     val h = if (change == Change.RESIZED) VIEW_H * 7 / 10 else VIEW_H
                     instrumentation.runOnMainSync { views.forEach { it.layoutParams = FrameLayout.LayoutParams(VIEW_W * 7 / 10, h) } }
-                    Thread.sleep(SETTLE_MS)
+                    watch()
                     instrumentation.runOnMainSync { views.forEach { it.layoutParams = FrameLayout.LayoutParams(VIEW_W, VIEW_H) } }
-                    // Looked at every 40 ms while it is drawn again. The frame may show the picture drawn for the
-                    // smaller size until it is drawn again (as it did before, until the seek that followed); once
-                    // drawn again it stays whole, and the Two pictures row never shows anything but clip_light.
-                    var whole = false
-                    var stale = false
-                    val until = System.currentTimeMillis() + SETTLE_MS
-                    while (System.currentTimeMillis() < until) {
-                        val f = bitmapOf(views[frameLane])
-                        val edge = f?.let { RenderHarness.rgb(it, 0.995, 0.5, r = 1) }
-                        val isWhole = edge?.let { it[0] > 150 && it[1] < 80 } == true
-                        if (!isWhole) stale = true
-                        if (stale && whole && !isWhole) blinks++
-                        if (stale) whole = whole || isWhole
-                        val row = bitmapOf(views[side])?.let { RenderHarness.rgb(it, 0.5, 0.8) }
-                        if (row == null || !RenderHarness.close(row, LIGHT, 40)) blinks++
-                        seen +=
-                            "${if (isWhole) "F" else "f"}${if (row != null &&
-                                RenderHarness.close(
-                                    row,
-                                    LIGHT,
-                                    40,
-                                )
-                            ) {
-                                "R"
-                            } else {
-                                "r${row?.toList()}"
-                            }}"
-                        Thread.sleep(40)
-                    }
+                    watch()
                 }
                 instrumentation.runOnMainSync {
                     if (change == Change.NEW_SURFACES) {

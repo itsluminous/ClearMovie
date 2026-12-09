@@ -209,11 +209,6 @@ class FitBlurVideoRenderTest {
         picture: Pair<Double, Double>,
         band: Pair<Double, Double>,
         name: String,
-        /**
-         * Wait for the band to match the picture shown rather than the model's second (see the PiP test): a
-         * picture of the second wanted or the one after it, never the moment before the seek still on the surface.
-         */
-        asShown: Boolean = false,
         /** Gets each grab, at any moment, whose picture or background is the darkening over no picture. */
         empties: MutableList<String>? = null,
     ): List<String> =
@@ -229,9 +224,8 @@ class FitBlurVideoRenderTest {
                 b = rgb(shot, band.first, band.second, r = 3)
                 p = rgb(shot, picture.first, picture.second, r = 3)
                 if (isEmptyTint(b) || isEmptyTint(p)) empties?.add("${us / 1000} ms: picture ${p.toList()} band ${b.toList()}")
-                val second = if (asShown) secondOf(p, darkened = false).takeIf { it == wanted } else wanted
             } while (
-                (!isASecondsBackground(b) || second == null || secondOf(b) != second || secondOf(p, darkened = false) != second) &&
+                (!isASecondsBackground(b) || secondOf(b) != wanted || secondOf(p, darkened = false) != wanted) &&
                 System.currentTimeMillis() < until
             )
             savePng(checkNotNull(shot), "$name-at${us / 1000}ms")
@@ -335,7 +329,6 @@ class FitBlurVideoRenderTest {
                     picture = rect.x + rect.w / 2 to rect.y + rect.h / 2,
                     band = rect.x + rect.w * 0.1 to rect.y + rect.h / 2,
                     name = "fit-blur-pip-preview",
-                    asShown = true,
                     empties = empties,
                 )
             // Its surface empty, before its first picture, the box shows the item's first frame blurred, never the

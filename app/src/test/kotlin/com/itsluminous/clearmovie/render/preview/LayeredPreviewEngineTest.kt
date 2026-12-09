@@ -13,13 +13,17 @@ import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.Fixtures
 import com.itsluminous.clearmovie.domain.model.KeySpec
 import com.itsluminous.clearmovie.domain.model.MediaRef
+import com.itsluminous.clearmovie.domain.model.PipPlacement
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
 import com.itsluminous.clearmovie.domain.model.SequentialIds
 import com.itsluminous.clearmovie.domain.model.Speed
+import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.Transition
 import com.itsluminous.clearmovie.domain.model.TransitionKind
 import com.itsluminous.clearmovie.domain.model.VideoClip
+import com.itsluminous.clearmovie.domain.model.addSideBySideRow
 import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.domain.model.applyTransitionToAll
 import com.itsluminous.clearmovie.domain.model.mainSlot
 import com.itsluminous.clearmovie.render.media3.MediaResolver
@@ -685,6 +689,52 @@ class LayeredPreviewEngineTest {
         scope.advanceTimeBy(LayeredPreviewEngine.REDRAW_SETTLE_MS + 1)
         idle()
         assertThat(frame.seeks.drop(seeks)).hasSize(2)
+    }
+
+    @Test
+    fun `a keyed frame resized at the very start of its item steps a millisecond on and back`() {
+        val view = TextureView(ApplicationProvider.getApplicationContext())
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        engine.setOverlaySurface(0, view)
+        val lane = schedule.overlays.single()
+        val i = lane.entries.indexOfFirst { it is PreviewSchedule.LaneEntry.Play }
+        engine.seekTo(lane.entries[i].startUs)
+        val frame = overlays().single()
+        val seeks = frame.seeks.size
+        view.layout(0, 0, 200, 100)
+        scope.advanceTimeBy(LayeredPreviewEngine.REDRAW_SETTLE_MS + 1)
+        idle()
+        assertThat(frame.seeks.drop(seeks)).containsExactly(i to 1L, i to 0L).inOrder()
+    }
+
+    @Test
+    fun `a Two pictures row resized while paused is not sought again, its picture is only scaled`() {
+        val row = TrackId("side")
+        val p1 = project.mainSlot(ClipId("p1"))!!
+        val withSide =
+            project
+                .addSideBySideRow(row)
+                .addToTrack(row, Fixtures.video("s1", 3000, pip = PipPlacement.DEFAULT), p1.startMs)
+        val sideSchedule = PreviewSchedule.of(RenderPlanBuilder(Fixtures.preset).build(withSide))
+        val side =
+            sideSchedule.overlays.indexOfFirst { lane ->
+                lane.entries.any { it is PreviewSchedule.LaneEntry.Play && it.key == null }
+            }
+        assertThat(side).isAtLeast(0)
+        val view = TextureView(ApplicationProvider.getApplicationContext())
+        engine.load(sideSchedule, resolver, startUs = 0, play = false)
+        engine.setOverlaySurface(side, view)
+        engine.seekTo((p1.startMs + 500) * 1000)
+        val player = live().filter { it.role == PlayerRole.OVERLAY && it.key == null }.single()
+        val seeks = player.seeks.size
+        // A line drag: the part's surface changes size at every step, and rests.
+        for (w in 200..240 step 10) {
+            view.layout(0, 0, w, 100)
+            scope.advanceTimeBy(20)
+        }
+        scope.advanceTimeBy(LayeredPreviewEngine.REDRAW_SETTLE_MS * 3)
+        idle()
+        assertThat(player.seeks.size).isEqualTo(seeks)
     }
 
     @Test

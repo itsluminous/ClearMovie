@@ -354,9 +354,10 @@ class LayeredPreviewEngine(
     /**
      * A keyed frame's surface laid out at another size while paused (a panel opened or closed, the preview shrunk
      * or turned, the frame made smaller) kept the picture its video effects drew for the old size: smaller than
-     * its surface, in a corner. Once the size settles, the frame is drawn again at its moment. Other rows are left
-     * alone: a surface without effects shows its picture scaled to its new size, and a Two pictures line or a
-     * picture in picture being dragged changes its size at every step.
+     * its surface, in a corner. Once the size has held for [REDRAW_SETTLE_MS], the frame is drawn again at its
+     * moment: after a panel's animation, or at each rest while a frame is pinched. Other rows are left alone: a
+     * surface without effects shows its picture scaled to its new size, and a Two pictures line or a picture in
+     * picture being dragged changes its size at every step.
      */
     private fun watchSize(
         index: Int,
@@ -397,7 +398,8 @@ class LayeredPreviewEngine(
 
     /**
      * Draws [player]'s picture at [t] again, paused. ExoPlayer ignores a seek to where a player already is (to the
-     * millisecond), so it is first sought a millisecond of its file away, a moment of the same picture, then back.
+     * millisecond), so it is first sought a millisecond of its file away, then back. Both seeks are queued on the
+     * player's thread together, before the first can be decoded, so only the picture at [t] is drawn.
      */
     private fun redrawAt(
         player: PreviewPlayer,
