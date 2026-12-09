@@ -915,8 +915,9 @@ private fun PlacedBox(
     val winH = h * rect.h.toFloat()
     // The export's thin white border, just outside the box or the shape (cm-pip-touch: a box dragged against an
     // edge keeps all of its picture), scaled from the export canvas's 1080-pixel short side.
-    val line = (minOf(w, h).value * PIP_BORDER_LINES / CANVAS_LINES).dp
+    // Never under a pixel, as the export's is never under one: a small phone's preview would otherwise draw a hairline.
     val density = LocalDensity.current
+    val line = maxOf((minOf(w, h).value * PIP_BORDER_LINES / CANVAS_LINES).dp, with(density) { 1.toDp() })
     val outline =
         remember(shape, winW, winH, density) {
             val boxW = with(density) { winW.toPx() }
