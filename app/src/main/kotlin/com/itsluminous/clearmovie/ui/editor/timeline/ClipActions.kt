@@ -58,7 +58,7 @@ enum class EditAction {
     FADE,
     POSITION,
 
-    /** cm-split-screen: how a Side by side row's item and the main row's share the picture (its panel). */
+    /** cm-split-screen: how a Two pictures row's item and the main row's share the picture (its panel). */
     SIDE_BY_SIDE,
 
     /** cm-captions: a caption attached to the selected photo or video. */
@@ -167,7 +167,7 @@ data class TimedFacts(
     /** A frame's Duplicate: false, greyed, where its row has no room right after it. */
     val canDuplicate: Boolean = true,
     /**
-     * An item on a Side by side row (cm-split-screen): it fills its part of the picture, so it has Split screen (how
+     * An item on a Two pictures row (cm-split-screen): it fills its part of the picture, so it has Two pictures (how
      * the two share it) in place of Fill or fit, and no Position.
      */
     val sideBySide: Boolean = false,
@@ -212,7 +212,7 @@ object ClipActions {
     ): List<BarAction> {
         val moves = listOf(BarAction(EditAction.MOVE_LEFT, canMoveLeft), BarAction(EditAction.MOVE_RIGHT, canMoveRight))
         val effects = listOf(BarAction(EditAction.TRANSITION, hasNext), BarAction(EditAction.ANIMATION))
-        // A main-row item that shares the picture with a Side by side row's item (cm-split-screen): how they share it.
+        // A main-row item that shares the picture with a Two pictures row's item (cm-split-screen): how they share it.
         val shared = listOfNotNull(BarAction(EditAction.SIDE_BY_SIDE).takeIf { splitScreen })
         val list =
             when (kind) {
@@ -307,7 +307,7 @@ object ClipActions {
                         BarAction(EditAction.ANIMATION) + moves + delete
                 }
 
-                // On a Side by side row (cm-split-screen) the item fills its part of the picture: Split screen takes Fill or
+                // On a Two pictures row (cm-split-screen) the item fills its part of the picture: Two pictures takes Fill or
                 // fit's place, and it has no Position.
                 SelectionKind.PIP_PHOTO -> {
                     if (facts.sideBySide) {

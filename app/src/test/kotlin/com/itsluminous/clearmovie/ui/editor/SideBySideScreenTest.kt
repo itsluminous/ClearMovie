@@ -45,8 +45,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Two photos or videos side by side in the editor (cm-split-screen): an item on a Side by side row shares the picture
- * with the main row's; Split screen in either one's bar opens how they share it, each choice shown at once; the line
+ * Two photos or videos side by side in the editor (cm-split-screen): an item on a Two pictures row shares the picture
+ * with the main row's; Two pictures in either one's bar opens how they share it, each choice shown at once; the line
  * between the two is dragged on the preview; a panel visit is one undo step, and Cancel takes it all back.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -123,7 +123,7 @@ class SideBySideScreenTest {
     }
 
     @Test
-    fun `an item on a Side by side row shares the picture on the right, half each, with Split screen in Fill or fit's place`() {
+    fun `an item on a Two pictures row shares the picture on the right, half each, with Two pictures in Fill or fit's place`() {
         val h = show()
         assertThat(h.split()).isEqualTo(SideBySide(SplitSide.RIGHT, 0.5))
         compose.onNodeWithTag(barActionTag(EditAction.SIDE_BY_SIDE)).assertExists()
@@ -156,12 +156,18 @@ class SideBySideScreenTest {
     }
 
     @Test
-    fun `the main row's item that shares the picture has Split screen too, which changes the Side by side item`() {
+    fun `the main row's item that shares the picture has Two pictures too, which changes the Side by side item`() {
         val h = show()
         h.state!!.selected = ClipId("v2")
         compose.waitForIdle()
-        // Its line shows while it is selected, too.
+        // Its line shows while it is selected, too, and a drag of it keeps the main item selected, with its bar.
         compose.onNodeWithTag(SPLIT_LINE_TAG).assertExists()
+        val room = target(h).room
+        drag(onLine(h), Offset(-(room.w * previewSize().width).toFloat() * 0.1f, 0f))
+        assertThat(h.split().share).isWithin(0.02).of(0.6)
+        assertThat(h.state!!.selected).isEqualTo(ClipId("v2"))
+        h.actions.undo()
+        compose.waitForIdle()
         tapBar(EditAction.SIDE_BY_SIDE)
         assertThat(h.state!!.panel).isEqualTo(OpenPanel(Panel.SIDE_BY_SIDE, side))
         panel(SIDE_STACKED_TAG).performClick()
@@ -203,7 +209,16 @@ class SideBySideScreenTest {
         val size = previewSize()
         val inside = Offset(((t.rect.x + t.rect.w / 2) * size.width).toFloat(), ((t.rect.y + t.rect.h / 2) * size.height).toFloat())
         h.state!!.selected = null
+        // While it plays the line is not drawn, and a drag where it is moves nothing.
+        h.playing = true
         compose.waitForIdle()
+        compose.onNodeWithTag(SPLIT_LINE_TAG).assertDoesNotExist()
+        drag(onLine(h), Offset(-200f, 0f))
+        assertThat(h.split()).isEqualTo(start)
+        h.playing = false
+        compose.waitForIdle()
+        // Paused, the line shows with nothing selected.
+        compose.onNodeWithTag(SPLIT_LINE_TAG).assertExists()
         compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput { click(inside) }
         compose.waitForIdle()
         assertThat(h.state!!.selected).isEqualTo(side)
@@ -230,7 +245,7 @@ class SideBySideScreenTest {
     }
 
     @Test
-    fun `Add row offers a Side by side row, and an item moved onto a small picture row is small again`() {
+    fun `Add row offers a Two pictures row, and an item moved onto a small picture row is small again`() {
         val h = show()
         h.state!!.selected = null
         compose.waitForIdle()

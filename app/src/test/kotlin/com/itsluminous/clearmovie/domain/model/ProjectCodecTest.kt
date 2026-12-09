@@ -262,7 +262,7 @@ class ProjectCodecTest {
     }
 
     @Test
-    fun `a Side by side row and its item's side and share are kept through a save, and a small picture row is unchanged`() {
+    fun `a Two pictures row and its item's side and share are kept through a save, and a small picture row is unchanged`() {
         val rich = Fixtures.richProject()
         val shared = rich.setPip(ClipId("pip1"), PipPlacement(Corner.TOP_RIGHT, 0.55, Spot(1.0, 0.0), SideBySide(SplitSide.BOTTOM, 0.65)))
         val text = codec.encode(shared)
@@ -275,7 +275,7 @@ class ProjectCodecTest {
 
     @Test
     fun `a stored item whose side does not match its row reads as its row shows it`() {
-        // A small picture row's item stored with a side is shown small; a Side by side row's item stored without one
+        // A small picture row's item stored with a side is shown small; a Two pictures row's item stored without one
         // shares the picture as the video's shape suits.
         val small = fixture("rich-v13.json").replace(",\n            \"sideBySide\": true", "")
         assertThat(small).isNotEqualTo(fixture("rich-v13.json"))

@@ -549,8 +549,8 @@ private fun openPipPlace(
 }
 
 /**
- * Split screen (cm-split-screen) on a Side by side row's item, or on a main-row item that shares the picture with one
- * ([partner]): the panel of how the two share it, on the Side by side row's item, which keeps the choice. Its visit is
+ * Two pictures (cm-split-screen) on a Two pictures row's item, or on a main-row item that shares the picture with one
+ * ([partner]): the panel of how the two share it, on the Two pictures row's item, which keeps the choice. Its visit is
  * one undo step.
  */
 internal fun openSideBySide(

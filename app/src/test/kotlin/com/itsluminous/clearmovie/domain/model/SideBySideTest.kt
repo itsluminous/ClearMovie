@@ -164,6 +164,41 @@ class SideBySideTest {
     }
 
     @Test
+    fun `a shape change between wide and upright lays the two out again, each keeping its place and share`() {
+        val ids = SequentialIds("h")
+        val wide =
+            Fixtures
+                .blankWith(Fixtures.video("a", 8000), ids = ids)
+                .addSideBySideRow(TrackId("side"))
+                .addToTrack(TrackId("side"), Fixtures.photo("s", 2000, pip = PipPlacement.DEFAULT), 1000, ids)
+                .let { it.setPip(ClipId("s"), PipPlacement(sideBySide = SideBySide(SplitSide.LEFT, 0.3))) }
+        val upright = wide.setShape(CanvasShape.PORTRAIT)
+        assertThat((upright.requireClip(ClipId("s")) as MediaClip).pip?.sideBySide).isEqualTo(SideBySide(SplitSide.TOP, 0.3))
+        // Square is wide too: from upright it goes back side by side; from wide to square nothing changes.
+        assertThat((upright.setShape(CanvasShape.SQUARE).requireClip(ClipId("s")) as MediaClip).pip?.sideBySide)
+            .isEqualTo(SideBySide(SplitSide.LEFT, 0.3))
+        assertThat(wide.setShape(CanvasShape.SQUARE).tracks).isEqualTo(wide.tracks)
+    }
+
+    @Test
+    fun `a stored flag on a row that is not one of photos and videos is dropped, and too many items are refused`() {
+        val start = Fixtures.blankWith(Fixtures.video("a", 8000))
+        val flagged = start.copy(tracks = start.tracks.map { it.copy(sideBySide = true) })
+        assertThat(flagged.isValid).isFalse()
+        assertThat(flagged.normalized().tracks.none { it.sideBySide != null }).isTrue()
+        assertThat(flagged.normalized().isValid).isTrue()
+        val base = start.addSideBySideRow(TrackId("side"))
+        val clips =
+            (0 until Limits.MAX_SIDE_BY_SIDE + 1).map {
+                Fixtures.photo("p$it", 100, pip = PipPlacement(sideBySide = SideBySide())).withStartMs(it * 100L)
+            }
+        val many = base.copy(tracks = base.tracks.map { if (it.id == TrackId("side")) it.copy(clips = clips) else it })
+        assertThat(many.isValid).isFalse()
+        val fewer = base.copy(tracks = base.tracks.map { if (it.id == TrackId("side")) it.copy(clips = clips.dropLast(1)) else it })
+        assertThat(fewer.isValid).isTrue()
+    }
+
+    @Test
     fun `a main-row item shares the picture with the Side by side item over it, the one playing at the time first`() {
         val ids = SequentialIds("w")
         val project =

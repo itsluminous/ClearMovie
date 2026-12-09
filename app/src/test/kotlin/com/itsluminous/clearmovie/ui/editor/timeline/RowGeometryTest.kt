@@ -167,7 +167,7 @@ class RowGeometryTest {
         assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts.copy(hasVideoSound = true)).map { it.action })
             .containsAtLeast(EditAction.ROTATE, EditAction.LOWER_MUSIC, EditAction.MOVE_EARLIER)
             .inOrder()
-        // cm-split-screen: on a Side by side row, Split screen takes Fill or fit's place, Rotate stays fourth, and
+        // cm-split-screen: on a Two pictures row, Two pictures takes Fill or fit's place, Rotate stays fourth, and
         // there is no Position; a small picture in picture has neither change.
         assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts.copy(split = true, sideBySide = true)).map { it.action }.take(6))
             .containsExactly(
@@ -186,7 +186,7 @@ class RowGeometryTest {
             assertThat(shared).containsNoneOf(EditAction.FIT, EditAction.POSITION)
             assertThat(ClipActions.forTimed(kind, facts).map { it.action }).doesNotContain(EditAction.SIDE_BY_SIDE)
         }
-        // A main-row photo, video or card that shares the picture with one: Split screen, before its transition.
+        // A main-row photo, video or card that shares the picture with one: Two pictures, before its transition.
         for (kind in listOf(SelectionKind.PHOTO, SelectionKind.VIDEO, SelectionKind.TEXT_CARD, SelectionKind.COLOUR_CARD)) {
             val alone = ClipActions.forSelection(kind).map { it.action }
             val shared = ClipActions.forSelection(kind, splitScreen = true).map { it.action }

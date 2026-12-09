@@ -190,6 +190,10 @@ private fun Project.checkTrack(
     ) {
         fail(Violation.Rule.TRACK_ROLE, "$where: an item not shown as its row shows them")
     }
+    // Each one cuts the main row's pictures in up to two places: a bound keeps the plan under its piece limit.
+    if (track.sharesPicture && tracks.filter { it.sharesPicture }.sumOf { it.clips.size } > Limits.MAX_SIDE_BY_SIDE) {
+        fail(Violation.Rule.RANGE, "$where: too many photos and videos side by side")
+    }
     when (track.presetRole) {
         PresetRole.FRAME -> {
             if (track.type != TrackType.OVERLAY) fail(Violation.Rule.TRACK_ROLE, "$where: the frame row is a frame row")

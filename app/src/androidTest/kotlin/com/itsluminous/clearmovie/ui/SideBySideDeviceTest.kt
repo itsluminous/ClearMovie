@@ -67,9 +67,9 @@ import java.io.FileOutputStream
 
 /**
  * Two videos side by side in the real app (cm-split-screen), in the preset's frame: the main row plays
- * seconds.mp4 (one flat colour per second, a 440 Hz tone) and a Side by side row clip_light.mp4 (grey 200 with a
+ * seconds.mp4 (one flat colour per second, a 440 Hz tone) and a Two pictures row clip_light.mp4 (grey 200 with a
  * moving grey block, a 550 Hz tone), then the first 3 s of seconds.mp4 again. The first shares the picture side by
- * side, its line dragged to give it more room; the second is made Top and bottom from its Split screen panel and its
+ * side, its line dragged to give it more room; the second is made Top and bottom from its Two pictures panel and its
  * line dragged down, so both parts change colour each second. The
  * saved video has each part where the preview showed it. Screens and the export are kept in render-tests/.
  */
@@ -185,7 +185,7 @@ class SideBySideDeviceTest {
             assertThat(across.share).isWithin(0.03).of(0.7)
             val acrossScreen = drawn("side-by-side-2-dragged", FIRST_MS + 1, across)
 
-            // The second one: Split screen, Top and bottom, Done, then its line dragged down.
+            // The second one: Two pictures, Top and bottom, Done, then its line dragged down.
             read { node(clipTag(second)).performClick() }
             settle()
             tapBar(EditAction.SIDE_BY_SIDE)

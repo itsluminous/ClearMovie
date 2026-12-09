@@ -166,11 +166,11 @@ What ClearMovie on `main` does:
   it with two fingers to make it bigger or smaller. Near the middle or a corner it settles
   there. Each slide or pinch is one Undo. Position at the bottom still has the four corners
   and a size slider, and shows what your fingers did.
-- **Two videos side by side** - Add row has a Side by side row. While a photo or video on it
+- **Two videos side by side** - Add row has a Two pictures row. While a photo or video on it
   plays, it and the main photos and videos share the picture: side by side on a landscape or
   square video, one above the other on an upright one, each cropped to fill its part. Drag the
-  line between the two to give one more room, from 20% to 80% of the picture. Split screen, in
-  the bar of either one, chooses side by side or top and bottom, swaps their places and sets the
+  line between the two to give one more room, from 20% to 80% of the picture. Two pictures, in
+  the bar of either one, chooses Side by side or Top and bottom, swaps their places and sets the
   room with a slider. When the second one ends, the main photos and videos fill the picture
   again. Both keep their own sound.
 - **Captions** - start from the preset's position, font and size, then change any of

@@ -8,7 +8,7 @@
   "summary": {
     "en": "Play a second photo or video next to your main ones, or above or below them, both full size, for example two people talking at the same time.",
     "hi": "अपनी मुख्य फ़ोटो और वीडियो के बगल में, या उनके ऊपर या नीचे, एक दूसरी फ़ोटो या वीडियो चलाइए, दोनों पूरे आकार में, जैसे एक ही समय पर बात करते दो लोग।",
-    "hi-Latn": "Apni main photos aur videos ke bagal me, ya unke upar ya neeche, ek doosri photo ya video chalaiye, dono poore size me, jaise ek hi samay par baat karte do log."
+    "hi-Latn": "Apni mukhya photos aur videos ke bagal me, ya unke upar ya neeche, ek doosri photo ya video chalaiye, dono poore size me, jaise ek hi samay par baat karte do log."
   },
   "keywords": {
     "en": "side by side split screen two videos together top bottom beside divider line share half",
@@ -64,9 +64,21 @@
         },
         {
           "text": {
-            "en": "At the bottom, tap [[bar_add_here]], then [[insert_gallery]] in the box that opens.",
-            "hi": "नीचे [[bar_add_here]] दबाइए, फिर खुलने वाले डिब्बे में [[insert_gallery]]।",
-            "hi-Latn": "Neeche [[bar_add_here]] dabaiye, phir khulne wale dabbe me [[insert_gallery]]."
+            "en": "At the bottom, tap [[bar_add_here]].",
+            "hi": "नीचे [[bar_add_here]] दबाइए।",
+            "hi-Latn": "Neeche [[bar_add_here]] dabaiye."
+          },
+          "result": {
+            "en": "A box opens with [[insert_gallery]].",
+            "hi": "एक डिब्बा खुलेगा, उसमें [[insert_gallery]] होगा।",
+            "hi-Latn": "Ek dabba khulega, usme [[insert_gallery]] hoga."
+          }
+        },
+        {
+          "text": {
+            "en": "In the box, tap [[insert_gallery]].",
+            "hi": "डिब्बे में [[insert_gallery]] दबाइए।",
+            "hi-Latn": "Dabbe me [[insert_gallery]] dabaiye."
           },
           "result": {
             "en": "Your phone's gallery opens.",
@@ -76,14 +88,21 @@
         },
         {
           "text": {
-            "en": "Tap the video you want, then [[\"Add\"]] at the bottom of the gallery.",
-            "hi": "जो वीडियो चाहिए उसे दबाइए, फिर गैलरी में नीचे [[\"Add\"]]।",
-            "hi-Latn": "Jo video chahiye use dabaiye, phir gallery me neeche [[\"Add\"]]."
+            "en": "Tap the video you want.",
+            "hi": "जो वीडियो चाहिए उसे दबाइए।",
+            "hi-Latn": "Jo video chahiye use dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[\"Add\"]] at the bottom of the gallery.",
+            "hi": "गैलरी में नीचे [[\"Add\"]] दबाइए।",
+            "hi-Latn": "Gallery me neeche [[\"Add\"]] dabaiye."
           },
           "result": {
             "en": "While both play, the big picture shows the two, each filling its half: side by side on a video held sideways, one above the other on an upright one. When the second video ends, your main photos and videos fill the picture again.",
             "hi": "जब तक दोनों चलेंगे, बड़ी तस्वीर में दोनों दिखेंगे, हर एक अपना आधा हिस्सा भरेगा: आड़े वीडियो पर अगल-बगल, खड़े वीडियो पर एक के ऊपर दूसरा। दूसरा वीडियो ख़त्म होने पर आपकी मुख्य फ़ोटो और वीडियो फिर से पूरी तस्वीर भरेंगे।",
-            "hi-Latn": "Jab tak dono chalenge, badi tasveer me dono dikhenge, har ek apna aadha hissa bharega: aade video par agal-bagal, khade video par ek ke upar doosra. Doosra video khatam hone par aapki main photos aur videos phir se poori tasveer bharenge."
+            "hi-Latn": "Jab tak dono chalenge, badi tasveer me dono dikhenge, har ek apna aadha hissa bharega: aade video par agal-bagal, khade video par ek ke upar doosra. Doosra video khatam hone par aapki mukhya photos aur videos phir se poori tasveer bharenge."
           }
         }
       ]
@@ -159,14 +178,28 @@
         },
         {
           "text": {
-            "en": "Tap [[side_by_side_across]] or [[side_by_side_stacked]]. [[side_by_side_swap]] puts each where the other was.",
-            "hi": "[[side_by_side_across]] या [[side_by_side_stacked]] दबाइए। [[side_by_side_swap]] दोनों को एक-दूसरे की जगह रख देता है।",
-            "hi-Latn": "[[side_by_side_across]] ya [[side_by_side_stacked]] dabaiye. [[side_by_side_swap]] dono ko ek doosre ki jagah rakh deta hai."
+            "en": "Tap [[side_by_side_across]] or [[side_by_side_stacked]].",
+            "hi": "[[side_by_side_across]] या [[side_by_side_stacked]] दबाइए।",
+            "hi-Latn": "[[side_by_side_across]] ya [[side_by_side_stacked]] dabaiye."
           },
           "result": {
-            "en": "The big picture changes at once. The bar below the choices sets the room too, if you find it easier than the line.",
-            "hi": "बड़ी तस्वीर उसी समय बदल जाएगी। अगर लाइन से आसान लगे, तो चुनने वाले बटनों के नीचे की पट्टी से भी जगह तय होती है।",
-            "hi-Latn": "Badi tasveer usi samay badal jaayegi. Agar line se aasaan lage, toh chunne wale buttons ke neeche ki patti se bhi jagah tay hoti hai."
+            "en": "The big picture changes at once.",
+            "hi": "बड़ी तस्वीर उसी समय बदल जाएगी।",
+            "hi-Latn": "Badi tasveer usi samay badal jaayegi."
+          }
+        },
+        {
+          "text": {
+            "en": "To put each where the other is, tap [[side_by_side_swap]].",
+            "hi": "दोनों को एक-दूसरे की जगह रखने के लिए [[side_by_side_swap]] दबाइए।",
+            "hi-Latn": "Dono ko ek doosre ki jagah rakhne ke liye [[side_by_side_swap]] dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "To give one more room without the line, slide the small upright bar on the slider below: the numbers above it say how much each one gets.",
+            "hi": "लाइन के बिना किसी एक को ज़्यादा जगह देने के लिए, नीचे वाली लाइन पर छोटी खड़ी पट्टी खिसकाइए: उसके ऊपर लिखे अंक बताते हैं कि किसे कितनी जगह मिलेगी।",
+            "hi-Latn": "Line ke bina kisi ek ko zyada jagah dene ke liye, neeche wali line par chhoti khadi patti khiskaiye: uske upar likhe ank batate hain ki kise kitni jagah milegi."
           }
         },
         {

@@ -1,29 +1,33 @@
 package com.itsluminous.clearmovie.render.plan
 
+import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.MediaClip
 import com.itsluminous.clearmovie.domain.model.NormRect
 import com.itsluminous.clearmovie.domain.model.Project
-import com.itsluminous.clearmovie.domain.model.TrackType
 
 /**
- * A stretch of the video in which a picture-in-picture item shares the
- * picture side by side (cm-split-screen): from [startUs] to [endUs] the main
- * row's photos and videos are drawn into [mainRect], cover-cropped round
- * their middle, and the item takes the rest of its frame window.
+ * A stretch of the video in which a picture-in-picture item on a Side by side
+ * row shares the picture (cm-split-screen): from [startUs] to [endUs] item
+ * [decider] takes [itemRect] of its frame window and the main row's photos
+ * and videos are drawn into [mainRect], each cover-cropped round its middle.
  */
 internal data class SideBySideSpan(
     val startUs: Long,
     val endUs: Long,
     val mainRect: NormRect,
+    val itemRect: NormRect = mainRect,
+    val decider: ClipId? = null,
 )
 
 /**
  * The stretches of [project] in which the main row shares the picture, in
- * order and never overlapping, cut to [totalUs]. Every side-by-side item on a
- * picture-in-picture row that is switched on counts; where two play at once,
- * the one drawn on top decides where the main row goes. [roomOf] is an item's
- * frame window, as the item itself is drawn in it.
+ * order and never overlapping, cut to [totalUs]. Every item on a Side by side
+ * row that is switched on counts; where two play at once, the one drawn on top
+ * decides where both parts go (the other is drawn in its part, under it).
+ * [roomOf] is an item's frame window, as the item itself is drawn in it.
+ * Neighbouring stretches of one item stay apart only where it changes, so a
+ * line dragged to match another item's never changes how the main row is cut.
  */
 internal fun sideBySideSpans(
     project: Project,
@@ -34,62 +38,63 @@ internal fun sideBySideSpans(
     val items =
         project.stacking
             .mapNotNull { project.track(it) }
-            .filter { it.type == TrackType.VISUAL && it.enabled }
+            .filter { it.sharesPicture && it.enabled }
             .flatMap { track -> track.clips.filterIsInstance<MediaClip>().filter { it.pip?.sideBySide != null } }
             .map { clip ->
                 val split = clip.pip!!.sideBySide!!
-                Triple(
-                    clip.startMs * RenderPlanBuilder.US,
-                    minOf(clip.endMs * RenderPlanBuilder.US, totalUs),
-                    split.otherRect(roomOf(clip)),
-                )
-            }.filter { (start, end, _) -> end > start }
+                val room = roomOf(clip)
+                val start = clip.startMs * RenderPlanBuilder.US
+                val end = minOf(clip.endMs * RenderPlanBuilder.US, totalUs)
+                SideBySideSpan(start, end, split.otherRect(room), split.ownRect(room), clip.id)
+            }.filter { it.endUs > it.startUs }
     if (items.isEmpty()) return emptyList()
-    val cuts = items.flatMap { listOf(it.first, it.second) }.distinct().sorted()
+    val cuts = items.flatMap { listOf(it.startUs, it.endUs) }.distinct().sorted()
     val out = mutableListOf<SideBySideSpan>()
     for ((a, b) in cuts.zipWithNext()) {
-        val rect = items.lastOrNull { it.first <= a && it.second >= b }?.third ?: continue
+        val top = items.lastOrNull { it.startUs <= a && it.endUs >= b } ?: continue
         val last = out.lastOrNull()
         out +=
-            if (last != null && last.endUs == a && last.mainRect == rect) {
+            if (last != null && last.endUs == a && last.decider == top.decider) {
                 out.removeAt(out.lastIndex).copy(endUs = b)
             } else {
-                SideBySideSpan(a, b, rect)
+                top.copy(startUs = a, endUs = b)
             }
     }
     return out
 }
 
 /**
- * [part] of a main-row photo, video or card (a picture placed in the frame
- * window, from [startUs] of the video) as the pieces that [spans] draw in
- * their part of the window, and the rest as it was. A cut nearer than
- * [MIN_PIECE_US] to the part's own start or end, or to another cut, is not
- * made: that sliver keeps the place of the piece next to it, so the export
- * never gets a video item a frame or two long. Each piece keeps its place in
- * its clip ([VisualSegment.Picture.clipOffsetUs]), so a transition or
- * animation runs on across the cut.
+ * [part] (a picture from [startUs] of the video) as the pieces [spans] draw:
+ * in each stretch it plays through, at [placeIn] of that stretch, and the rest
+ * at its own place ([placeIn] given null). A cut nearer than [MIN_PIECE_US] to
+ * the part's own start or end, or to another cut, is not made: that sliver
+ * keeps the place of the piece before it (the first one, of the one after
+ * it), so the export never gets a video item a frame or two long. Each piece
+ * keeps its place in its clip ([VisualSegment.Picture.clipOffsetUs]), so a
+ * transition or animation runs on across the cut. Neighbouring pieces with the
+ * same [SideBySideSpan.decider] are one piece.
  */
-internal fun halvedBy(
+internal fun piecesBy(
     part: VisualSegment.Picture,
     startUs: Long,
     spans: List<SideBySideSpan>,
+    placeIn: (SideBySideSpan?) -> Placement?,
 ): List<VisualSegment.Picture> {
-    val window = part.placement as? Placement.Window ?: return listOf(part)
     val endUs = startUs + part.durationUs
     val mine = spans.filter { it.endUs > startUs && it.startUs < endUs }
     if (mine.isEmpty()) return listOf(part)
-    // Where the part changes place, and where it goes from there (null: its own place).
+    // Where the part changes place, and the stretch it is in from there (null: its own place).
     var pieces =
         joined(
-            listOf<Pair<Long, NormRect?>>(startUs to null) +
+            listOf<Pair<Long, SideBySideSpan?>>(startUs to null) +
                 mine.flatMap { span ->
-                    listOfNotNull(maxOf(span.startUs, startUs) to span.mainRect, (span.endUs to null).takeIf { span.endUs < endUs })
+                    listOfNotNull(maxOf(span.startUs, startUs) to span, (span.endUs to null).takeIf { span.endUs < endUs })
                 },
         )
     // A stretch too short for a piece of its own goes to the one before it (the first, to the one after it).
     while (pieces.size > 1) {
-        val short = pieces.indices.firstOrNull { i -> (pieces.getOrNull(i + 1)?.first ?: endUs) - pieces[i].first < MIN_PIECE_US } ?: break
+        val short =
+            pieces.indices.firstOrNull { i -> (pieces.getOrNull(i + 1)?.first ?: endUs) - pieces[i].first < MIN_PIECE_US } ?: break
         pieces =
             if (short == 0) {
                 joined(listOf(startUs to pieces[1].second) + pieces.drop(2))
@@ -97,28 +102,59 @@ internal fun halvedBy(
                 joined(pieces.filterIndexed { i, _ -> i != short })
             }
     }
-    return pieces.mapIndexed { i, (at, rect) ->
+    return pieces.mapIndexed { i, (at, span) ->
         val until = pieces.getOrNull(i + 1)?.first ?: endUs
         val piece = part.trimmedFront(at - startUs).copy(durationUs = until - at)
-        if (rect == null) piece else piece.copy(placement = Placement.Window(rect, Fit.FILL_CROP, window.rotation))
+        placeIn(span)?.let { piece.copy(placement = it) } ?: piece
     }
 }
 
-/** [stretches] in time order with one place per moment (the last given wins) and no two in a row at the same place. */
-private fun joined(stretches: List<Pair<Long, NormRect?>>): List<Pair<Long, NormRect?>> {
-    val out = mutableListOf<Pair<Long, NormRect?>>()
+/**
+ * [part] of a main-row photo, video or card (placed in the frame window) as the pieces [spans] draw in their part
+ * of the window, cover-cropped, and the rest at its own place. See [piecesBy].
+ */
+internal fun halvedBy(
+    part: VisualSegment.Picture,
+    startUs: Long,
+    spans: List<SideBySideSpan>,
+): List<VisualSegment.Picture> {
+    val window = part.placement as? Placement.Window ?: return listOf(part)
+    return piecesBy(part, startUs, spans) { span -> span?.let { Placement.Window(it.mainRect, Fit.FILL_CROP, window.rotation) } }
+}
+
+/**
+ * [part] of side-by-side item [id] as its pieces: in its own part of the window, and where another item drawn over
+ * it decides, in that item's part, under it, so it never covers the main row's pictures. See [piecesBy].
+ */
+internal fun sideItemPieces(
+    id: ClipId,
+    part: VisualSegment.Picture,
+    startUs: Long,
+    spans: List<SideBySideSpan>,
+): List<VisualSegment.Picture> {
+    val pip = part.placement as? Placement.Pip ?: return listOf(part)
+    val others = spans.filter { it.decider != id }
+    return piecesBy(part, startUs, others) { span -> span?.let { pip.copy(rect = it.itemRect) } }
+}
+
+/** [stretches] in time order with one place per moment (the last given wins) and no two in a row in the same stretch. */
+private fun joined(stretches: List<Pair<Long, SideBySideSpan?>>): List<Pair<Long, SideBySideSpan?>> {
+    val out = mutableListOf<Pair<Long, SideBySideSpan?>>()
     for (s in stretches) {
         val last = out.lastOrNull()
         when {
             last != null && last.first == s.first -> out[out.lastIndex] = s
-            last != null && last.second == s.second -> Unit
+            last != null && last.second?.decider == s.second?.decider && (last.second == null) == (s.second == null) -> Unit
             else -> out += s
         }
-        // A place given for a moment that the one before it already reached is the same as that one.
-        if (out.size > 1 && out[out.lastIndex - 1].second == out.last().second) out.removeAt(out.lastIndex)
+        if (out.size > 1 && out[out.lastIndex - 1].second?.decider == out.last().second?.decider &&
+            (out[out.lastIndex - 1].second == null) == (out.last().second == null)
+        ) {
+            out.removeAt(out.lastIndex)
+        }
     }
     return out
 }
 
-/** No piece of a main-row picture cut at a side-by-side item's start or end is shorter than this (a frame and a half). */
+/** No piece of a picture cut at a side-by-side item's start or end is shorter than this (a frame and a half). */
 internal const val MIN_PIECE_US = 50_000L

@@ -40,11 +40,16 @@ internal fun Project.normalized(relocate: Boolean): Project =
 /**
  * Every photo or video on a row that shares the picture with the main row (cm-split-screen) is shown side by side,
  * as the video's shape suits ([SideBySide.forShape]) until its layout is chosen, and none on a small-picture row is,
- * so an item moved between the two kinds of row takes the new row's way. Its corner, size and place are kept.
+ * so an item moved between the two kinds of row takes the new row's way. Its corner, size and place are kept. A
+ * row of another kind loses the flag.
  */
 private fun Project.normalizeSideBySide(): Project {
     val mismatched = { t: Track ->
-        t.type == TrackType.VISUAL && t.clips.any { it is MediaClip && it.pip != null && (it.pip?.sideBySide != null) != t.sharesPicture }
+        (t.type != TrackType.VISUAL && t.sideBySide != null) ||
+            (
+                t.type == TrackType.VISUAL &&
+                    t.clips.any { it is MediaClip && it.pip != null && (it.pip?.sideBySide != null) != t.sharesPicture }
+            )
     }
     if (tracks.none(mismatched)) return this
     val start = SideBySide.forShape(shape.aspect)
@@ -53,6 +58,9 @@ private fun Project.normalizeSideBySide(): Project {
             tracks.map { t ->
                 if (!mismatched(t)) {
                     t
+                } else if (t.type != TrackType.VISUAL) {
+                    // Only a photo-and-video row can share the picture: the flag on any other row means nothing.
+                    t.copy(sideBySide = null)
                 } else {
                     t.copy(
                         clips =

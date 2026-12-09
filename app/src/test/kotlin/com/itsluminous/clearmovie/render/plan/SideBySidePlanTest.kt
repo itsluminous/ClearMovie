@@ -192,6 +192,63 @@ class SideBySidePlanTest {
     }
 
     @Test
+    fun `under the item on top, another one is drawn in that one's part, so neither covers the main row`() {
+        val ids = SequentialIds("u")
+        val top = SideBySide(SplitSide.LEFT, 0.3)
+        val p =
+            Fixtures
+                .blankWith(video("a", 8000), ids = ids)
+                .addTimedClip(
+                    VideoClip(ClipId("p"), Fixtures.media("p"), 4000, startMs = 1000, pip = PipPlacement(sideBySide = split)),
+                    ids = ids,
+                ).addSideBySideRow(TrackId("upper"))
+                .addToTrack(
+                    TrackId("upper"),
+                    VideoClip(ClipId("q"), Fixtures.media("q"), 2000, pip = PipPlacement(sideBySide = top)),
+                    2000,
+                    ids,
+                ).bringToTop(TrackId("upper"))
+        val plan = RenderPlanBuilder().build(p)
+        plan.assertGapFree()
+        val lower =
+            plan.visual
+                .filter { it.role == LayerRole.VISUAL }
+                .flatMap { it.segments.filterIsInstance<VisualSegment.Picture>() }
+                .filter { (it.source as Source.Video).media == Fixtures.media("p") }
+        assertThat(lower.map { it.startUs to (it.placement as Placement.Pip).rect })
+            .containsExactly(1_000_000L to mine, 2_000_000L to top.ownRect(NormRect.FULL), 4_000_000L to mine)
+            .inOrder()
+        // Each piece plays on in its file where the one before stopped.
+        assertThat(lower.map { (it.source as Source.Video).clipStartUs }).containsExactly(0L, 1_000_000L, 3_000_000L).inOrder()
+    }
+
+    @Test
+    fun `two neighbours made to share alike still cut the main row as before, so the preview does not reload`() {
+        val ids = SequentialIds("n")
+        val a =
+            Fixtures
+                .blankWith(video("a", 8000), ids = ids)
+                .addTimedClip(
+                    VideoClip(ClipId("p"), Fixtures.media("p"), 2000, startMs = 1000, pip = PipPlacement(sideBySide = split)),
+                    ids = ids,
+                ).addTimedClip(
+                    VideoClip(
+                        ClipId("q"),
+                        Fixtures.media("q"),
+                        2000,
+                        startMs = 3000,
+                        pip = PipPlacement(sideBySide = split.copy(share = 0.6)),
+                    ),
+                    ids = ids,
+                )
+        val b = a.setPip(ClipId("q"), PipPlacement(sideBySide = split))
+        val sa = PreviewSchedule.of(RenderPlanBuilder().build(a))
+        val sb = PreviewSchedule.of(RenderPlanBuilder().build(b))
+        assertThat(sb.main.map { it.startUs }).isEqualTo(sa.main.map { it.startUs })
+        assertThat(sb.differsOnlyInDrawing(sa)).isTrue()
+    }
+
+    @Test
     fun `in the preset's frame the window is shared, and the intro stays whole under the item`() {
         val ids = SequentialIds("x")
         val preset = Fixtures.preset

@@ -381,14 +381,14 @@ class RenderPlanBuilder(
                             Placement.Pip(rect, clip.rotation, clip.fit)
                         }
                     val motion = motionFor(clip.animations, durUs, placement)
-                    when (clip) {
-                        is PhotoClip -> {
-                            lane.add(VisualSegment.Picture(startUs, durUs, Source.Photo(clip.media), placement, motion = motion))
-                        }
+                    val pictures =
+                        when (clip) {
+                            is PhotoClip -> {
+                                listOf(VisualSegment.Picture(startUs, durUs, Source.Photo(clip.media), placement, motion = motion))
+                            }
 
-                        is VideoClip -> {
-                            videoCopies(clip, durUs).forEach { (offset, length) ->
-                                lane.add(
+                            is VideoClip -> {
+                                videoCopies(clip, durUs).map { (offset, length) ->
                                     VisualSegment.Picture(
                                         startUs + offset,
                                         length,
@@ -396,9 +396,24 @@ class RenderPlanBuilder(
                                         placement,
                                         motion = motion,
                                         clipOffsetUs = offset,
-                                    ),
-                                )
+                                    )
+                                }
                             }
+                        }
+                    for (p in pictures) {
+                        // Where another side-by-side item drawn over it decides (cm-split-screen), it is in that one's
+                        // part, under it, so it never covers the main row's pictures.
+                        val pieces = if (pip.sideBySide != null) sideItemPieces(clip.id, p, p.startUs, ctx.sideBySide) else listOf(p)
+                        for (piece in pieces) {
+                            val moved =
+                                if (piece.placement ==
+                                    placement
+                                ) {
+                                    piece
+                                } else {
+                                    piece.copy(motion = motionFor(clip.animations, durUs, piece.placement))
+                                }
+                            lane.add(moved)
                         }
                     }
                 }

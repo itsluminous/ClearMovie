@@ -22,12 +22,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.MediaClip
 import com.itsluminous.clearmovie.domain.model.NormRect
@@ -94,7 +90,10 @@ internal fun PipTouchLayer(
     val touchPx = with(density) { RectDrag.BODY_MIN.toPx() }
     val reachPx = with(density) { RectDrag.REACH.toPx() }
     val snapPx = with(density) { SNAP.toPx() }
-    val lineLabel = stringResource(R.string.side_by_side_line)
+    // Side by side (cm-split-screen): the line between the two pictures shows, with a grip, whenever the video is
+    // paused and two share the picture (or while it is held), and only then can it be dragged. The top one's line.
+    var lineHeld by remember { mutableStateOf<ClipId?>(null) }
+    val lineTarget = targets.firstOrNull { it.split != null }?.takeIf { !playing || it.clipId == lineHeld }
     val gestures =
         object : PlaceGestureCallbacks {
             private val w get() =
@@ -112,7 +111,7 @@ internal fun PipTouchLayer(
                 val y = at.y / h
                 if (avoid != null && avoid.near(x, y, reachPx / w, reachPx / h)) return false
                 // The line between two pictures side by side (cm-split-screen) comes first: it sits on both.
-                PipTouch.lineHit(targets, x, y, touchPx / 2 / w, touchPx / 2 / h, selected)?.let {
+                PipTouch.lineHit(listOfNotNull(lineTarget), x, y, touchPx / 2 / w, touchPx / 2 / h)?.let {
                     hold.target = it
                     hold.line = true
                     return true
@@ -141,8 +140,10 @@ internal fun PipTouchLayer(
                     hold.middle = target.split?.share == SideBySide.DEFAULT_SHARE
                 }
                 held = target.clipId
+                if (hold.line) lineHeld = target.clipId
                 onPause()
-                onSelect(target.clipId)
+                // A drag of the line keeps a main-row item (or this item) selected, so its bar stays.
+                if (!hold.line || (selected != target.clipId && !mainSelected)) onSelect(target.clipId)
                 // A run of edits left from before (its panel closed some other way) is not this gesture's.
                 if (panelFor != target.clipId) callbacks.endMerge()
             }
@@ -183,6 +184,7 @@ internal fun PipTouchLayer(
                 hold.applied = null
                 hold.line = false
                 held = null
+                lineHeld = null
                 snaps = PipTouch.Snaps()
                 if (target != null && panelFor != target.clipId) callbacks.endMerge()
             }
@@ -202,19 +204,12 @@ internal fun PipTouchLayer(
         }
         val room = targets.firstOrNull { it.clipId == held }?.room
         if (room != null && (snaps.centreX || snaps.centreY)) SnapGuides(room, snaps)
-        // Side by side (cm-split-screen), the line between the two has a grip to drag while either is selected, or the
-        // Split screen panel is open for it, with the video paused (or the line held).
-        targets
-            .firstOrNull { t ->
-                t.split != null &&
-                    (t.clipId == held || (!playing && (t.clipId == selected || t.clipId == panelFor || mainSelected)))
-            }?.let { t -> SplitLine(t.room, t.split!!, lineLabel) }
+        lineTarget?.let { t -> SplitLine(t.room, t.split!!) }
         // The selected or held box, at the screen's edge, would start the system's Back swipe instead of a drag (playing
         // too, since a drag pauses): it is kept out of it. Every other place keeps the Back swipe. Side by side, only
-        // its line is dragged, so only the line is kept out of it.
-        targets.firstOrNull { it.clipId == (held ?: selected) }?.let { t ->
-            GestureExclusion(t.split?.let { lineBox(t.room, it) } ?: t.rect, touchPx)
-        }
+        // the line is dragged: the line that shows is kept out of it.
+        targets.firstOrNull { it.clipId == (held ?: selected) && it.split == null }?.let { GestureExclusion(it.rect, touchPx) }
+        lineTarget?.let { t -> GestureExclusion(lineBox(t.room, t.split!!), touchPx) }
     }
 }
 
@@ -289,22 +284,16 @@ private fun lineBox(
 }
 
 /**
- * The line between a side-by-side item and the main row (cm-split-screen), drawn while the item is selected: white over
- * a dark line, so it shows on any picture, with a rounded grip at its middle that says it can be dragged. TalkBack hears
- * it as [label]; its size is set in the panel, which has a slider.
+ * The line between a side-by-side item and the main row (cm-split-screen): white over a dark line, so it shows on any
+ * picture, with a rounded grip at its middle that says it can be dragged. Drawing only: TalkBack sets the share with
+ * the slider in the item's two-pictures panel.
  */
 @Composable
 private fun SplitLine(
     room: NormRect,
     split: SideBySide,
-    label: String,
 ) {
-    Canvas(
-        Modifier
-            .fillMaxSize()
-            .testTag(SPLIT_LINE_TAG)
-            .semantics { contentDescription = label },
-    ) {
+    Canvas(Modifier.fillMaxSize().testTag(SPLIT_LINE_TAG)) {
         val box = lineBox(room, split)
         val start = Offset((box.x * size.width).toFloat(), (box.y * size.height).toFloat())
         val end = Offset(((box.x + box.w) * size.width).toFloat(), ((box.y + box.h) * size.height).toFloat())
@@ -330,8 +319,8 @@ private fun SplitLine(
 const val SPLIT_LINE_TAG = "editor_preview_split_line"
 
 /** The grip on that line: long along it, thin across it. */
-private val GRIP_LENGTH = 32.dp
-private val GRIP_THICKNESS = 8.dp
+private val GRIP_LENGTH = 40.dp
+private val GRIP_THICKNESS = 10.dp
 
 private fun NormRect.near(
     px: Double,

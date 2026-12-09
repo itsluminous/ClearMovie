@@ -4,7 +4,8 @@ package com.itsluminous.clearmovie.domain.model
  * "Video shape" (cm-aspect-ratio): the video becomes [shape], as one undo
  * step. Photos and videos keep their own fit (crop, blur or bars) and are
  * placed again on the new canvas when it is drawn; picture in picture keeps
- * its corner and size.
+ * its corner and size. Two pictures sharing the picture are laid out for the
+ * new shape (cm-split-screen).
  *
  * Captions (and the caption style new ones start from) keep their share of
  * the width and the height of their middle, and get the height their words
@@ -38,6 +39,25 @@ fun Project.setShape(
                                     clip.copy(style = clip.style.copy(box = refitBox(clip.style.box, from, shape)))
                                 } else {
                                     clip
+                                }
+                            },
+                    )
+                }
+
+                // Two pictures sharing the picture (cm-split-screen) are laid out for the new shape: side by side on a
+                // landscape or square video, one above the other on an upright one, each keeping its place and share.
+                track.sharesPicture && (from.aspect >= 1.0) != (shape.aspect >= 1.0) -> {
+                    track.copy(
+                        clips =
+                            track.clips.map { clip ->
+                                val pip = (clip as? MediaClip)?.pip
+                                val split = pip?.sideBySide
+                                if (split ==
+                                    null
+                                ) {
+                                    clip
+                                } else {
+                                    clip.withPip(pip.copy(sideBySide = split.laidOut(across = shape.aspect >= 1.0)))
                                 }
                             },
                     )

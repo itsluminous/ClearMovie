@@ -122,7 +122,7 @@ data class SideBySide(
 }
 
 /**
- * The Side by side row item that main-row item [clipId] shares the picture with (cm-split-screen): of the items on
+ * The Two pictures row item that main-row item [clipId] shares the picture with (cm-split-screen): of the items on
  * rows switched on that share the picture and play for at least [MIN_SHARED_MS] of its time, the one playing at
  * [atMs] when there is one, drawn on top first; else the first in time. Null when it shares the picture with none.
  */
@@ -142,5 +142,5 @@ fun Project.sideBySideWith(
     return items.firstOrNull { atMs >= it.startMs && atMs < it.endMs && atMs >= start && atMs < end } ?: items.minByOrNull { it.startMs }
 }
 
-/** A main-row item that shares the picture for less than this offers no Split screen (cm-split-screen). */
+/** A main-row item that shares the picture for less than this offers no Two pictures (cm-split-screen). */
 const val MIN_SHARED_MS = 100L

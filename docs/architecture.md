@@ -283,7 +283,7 @@ Rendering has two layers, both under `render`:
   frame row is on; picture in picture goes in its corner of the window, or
   at its own place once dragged (`PipPlacement.rectIn`, below), a
   16:9 box it fills or fits by its own fit, as MAIN's items do, with the
-  white border round the box. An item on a Side by side row (cm-split-screen,
+  white border round the box. An item on a Two pictures row (cm-split-screen,
   below) takes its part of the window instead, cover-cropped round its middle
   with no border, and while it plays MAIN's photos, videos and cards are cut
   where it starts and ends (`halvedBy`, `SideBySidePlan.kt`) and drawn
@@ -811,8 +811,8 @@ the screen; the playhead is saved by `EditorViewModel`.
   moves without a reload). The gestures come from
   `placeGestures`, a modifier for any box the preview places; it starts a
   gesture only past the touch slop, so the preview's taps work as before.
-- **Side by side** (cm-split-screen, schema 13). Add row offers a Side by
-  side row: a picture-in-picture row with `Track.sideBySide`, whose items
+- **Side by side** (cm-split-screen, schema 13). Add row offers a Two
+  pictures row: a picture-in-picture row with `Track.sideBySide`, whose items
   share the picture with MAIN's while both play (`PipPlacement.sideBySide`, a
   `SideBySide`: the side the item takes and its share of the window, 20% to
   80%). Normalising gives every item on such a row a side (the right on a
@@ -821,15 +821,18 @@ the screen; the playhead is saved by `EditorViewModel`.
   of row takes the new row's way and keeps its small place; validation
   refuses a mismatch, which reading repairs. When the item ends, MAIN fills
   the window again; when MAIN's item changes under it, the next one takes
-  its part. Split screen, in the bar of the item (in Fill or fit's place,
+  its part. Two pictures, in the bar of the item (in Fill or fit's place,
   with no Position) and of any MAIN item it plays over
   (`Project.sideBySideWith`), opens its panel: Side by side or Top and
   bottom, Swap places, and the share; each shows at once, and the visit is
-  one undo step that Cancel takes back. While either is selected and the
-  video paused, `PipTouchLayer` draws the line between the two with a grip;
-  a drag within 24 dp of it moves it (`PipTouch.lineHit`, `movedLine`),
-  settling at the middle with a tick; a drag or pinch on the item's part only
-  selects it. Both videos sound by the existing rules (the same rank, so
+  one undo step that Cancel takes back. Changing the video's shape between
+  wide and upright lays every one out again (`setShape`). While the video is
+  paused, `PipTouchLayer` draws the line between the two with a grip, and
+  only then a drag within 24 dp of it moves it (`PipTouch.lineHit`,
+  `movedLine`), settling at the middle with a tick, without changing what is
+  selected; a drag or pinch on the item's part only selects it. Where two
+  Two pictures items play at once, the top one decides both parts and the
+  other is drawn in its part, under it (`sideItemPieces`). Both videos sound by the existing rules (the same rank, so
   neither lowers the other).
 - **Edits.** The bar's actions and the panels change the model through
   `EditSession` (one undo step each, 50 kept; a change from elsewhere is a

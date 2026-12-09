@@ -161,7 +161,7 @@ object Fixtures {
      * starts part way into its repeat. With [pipSpot] (only schemas 12 and
      * later have it, cm-pip-touch) the picture in picture was dragged off its
      * corner; with [pipSideBySide] (only schema 13 has it, cm-split-screen) its
-     * row is a Side by side row, and it shares the picture on the left.
+     * row is a Two pictures row, and it shares the picture on the left.
      */
     fun richProject(
         legacy: Boolean = false,
