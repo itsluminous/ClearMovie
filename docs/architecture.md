@@ -283,7 +283,15 @@ Rendering has two layers, both under `render`:
   frame row is on; picture in picture goes in its corner of the window, or
   at its own place once dragged (`PipPlacement.rectIn`, below), a
   16:9 box it fills or fits by its own fit, as MAIN's items do, with the
-  white border round the box. The
+  white border round the box. An item on a Side by side row (cm-split-screen,
+  below) takes its part of the window instead, cover-cropped round its middle
+  with no border, and while it plays MAIN's photos, videos and cards are cut
+  where it starts and ends (`halvedBy`, `SideBySidePlan.kt`) and drawn
+  cover-cropped in the rest of that window; the preset's intro and video
+  ending stay whole. Where two play at once, the one drawn on top decides.
+  A cut nearer than 50 ms to an item's edge is not made, so the export never
+  gets a sliver of a video. Each piece keeps its clip time, so a transition
+  or animation runs on across the cut, moving in the piece's own part. The
   frame repeats and its last copy is cut. A spoken ending adds no picture:
   the last items play on under the closing message. Sound is planned per row with a `GainEnvelope` in each item's own
   time: volume, loudness normalisation, fades, an equal-power crossfade (a
@@ -798,9 +806,31 @@ the screen; the playhead is saved by `EditorViewModel`.
   it stays inside the window at any size and shape. With no spot it is the
   rectangle every earlier version drew. The preview draws a picture in picture
   itself, so a move needs no player reload
-  (`PreviewSchedule.differsOnlyInDrawing`). The gestures come from
+  (`PreviewSchedule.differsOnlyInDrawing`, which also leaves out where MAIN's
+  pictures sit in the window, so the line between two pictures side by side
+  moves without a reload). The gestures come from
   `placeGestures`, a modifier for any box the preview places; it starts a
   gesture only past the touch slop, so the preview's taps work as before.
+- **Side by side** (cm-split-screen, schema 13). Add row offers a Side by
+  side row: a picture-in-picture row with `Track.sideBySide`, whose items
+  share the picture with MAIN's while both play (`PipPlacement.sideBySide`, a
+  `SideBySide`: the side the item takes and its share of the window, 20% to
+  80%). Normalising gives every item on such a row a side (the right on a
+  landscape or square video, the bottom on an upright one, half each) and
+  takes it from items on other rows, so an item moved between the two kinds
+  of row takes the new row's way and keeps its small place; validation
+  refuses a mismatch, which reading repairs. When the item ends, MAIN fills
+  the window again; when MAIN's item changes under it, the next one takes
+  its part. Split screen, in the bar of the item (in Fill or fit's place,
+  with no Position) and of any MAIN item it plays over
+  (`Project.sideBySideWith`), opens its panel: Side by side or Top and
+  bottom, Swap places, and the share; each shows at once, and the visit is
+  one undo step that Cancel takes back. While either is selected and the
+  video paused, `PipTouchLayer` draws the line between the two with a grip;
+  a drag within 24 dp of it moves it (`PipTouch.lineHit`, `movedLine`),
+  settling at the middle with a tick; a drag or pinch on the item's part only
+  selects it. Both videos sound by the existing rules (the same rank, so
+  neither lowers the other).
 - **Edits.** The bar's actions and the panels change the model through
   `EditSession` (one undo step each, 50 kept; a change from elsewhere is a
   step too). "+" opens a chooser: photos and videos from the gallery, a text

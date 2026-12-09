@@ -1,0 +1,195 @@
+{
+  "id": "side-by-side",
+  "title": {
+    "en": "Show two videos side by side",
+    "hi": "दो वीडियो अगल-बगल दिखाइए",
+    "hi-Latn": "Do videos agal-bagal dikhaiye"
+  },
+  "summary": {
+    "en": "Play a second photo or video next to your main ones, or above or below them, both full size, for example two people talking at the same time.",
+    "hi": "अपनी मुख्य फ़ोटो और वीडियो के बगल में, या उनके ऊपर या नीचे, एक दूसरी फ़ोटो या वीडियो चलाइए, दोनों पूरे आकार में, जैसे एक ही समय पर बात करते दो लोग।",
+    "hi-Latn": "Apni main photos aur videos ke bagal me, ya unke upar ya neeche, ek doosri photo ya video chalaiye, dono poore size me, jaise ek hi samay par baat karte do log."
+  },
+  "keywords": {
+    "en": "side by side split screen two videos together top bottom beside divider line share half",
+    "hi": "अगल-बगल स्प्लिट स्क्रीन दो वीडियो साथ ऊपर नीचे बगल लाइन आधा हिस्सा",
+    "hi-Latn": "agal-bagal side by side split screen do videos saath upar neeche bagal line aadha hissa"
+  },
+  "blocks": [
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the times above the rows at the moment the second video should start.",
+            "hi": "पंक्तियों के ऊपर लिखे समय पर, उस पल पर दबाइए जहाँ से दूसरा वीडियो शुरू होना चाहिए।",
+            "hi-Latn": "Rows ke upar likhe time par, us pal par dabaiye jahan se doosra video shuru hona chahiye."
+          },
+          "result": {
+            "en": "The upright line across the rows moves there.",
+            "hi": "पंक्तियों के आर-पार खड़ी लाइन वहाँ आ जाएगी।",
+            "hi-Latn": "Rows ke aar-paar khadi line wahan aa jaayegi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the empty space below the rows, so that nothing has a border.",
+            "hi": "पंक्तियों के नीचे ख़ाली जगह पर दबाइए, ताकि किसी के चारों ओर किनारा न रहे।",
+            "hi-Latn": "Rows ke neeche khaali jagah par dabaiye, taaki kisi ke chaaron taraf kinaara na rahe."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[action_add_row]]. If you can't see it, slide the buttons at the bottom to the left.",
+            "hi": "नीचे [[action_add_row]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[action_add_row]] dabaiye. Na dikhe, toh neeche ke buttons ko left side me khiskaiye."
+          },
+          "result": {
+            "en": "A box opens: [[add_row_title]].",
+            "hi": "एक डिब्बा खुलेगा: [[add_row_title]]।",
+            "hi-Latn": "Ek dabba khulega: [[add_row_title]]."
+          }
+        },
+        {
+          "text": {
+            "en": "In the box, tap [[timeline_row_side]].",
+            "hi": "डिब्बे में [[timeline_row_side]] दबाइए।",
+            "hi-Latn": "Dabbe me [[timeline_row_side]] dabaiye."
+          },
+          "result": {
+            "en": "A new, empty row comes in, chosen, with the buttons for the row at the bottom.",
+            "hi": "एक नई, ख़ाली पंक्ति आ जाएगी, चुनी हुई, और नीचे पंक्ति के बटन होंगे।",
+            "hi-Latn": "Ek nayi, khaali row aa jaayegi, chuni hui, aur neeche row ke buttons honge."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[bar_add_here]], then [[insert_gallery]] in the box that opens.",
+            "hi": "नीचे [[bar_add_here]] दबाइए, फिर खुलने वाले डिब्बे में [[insert_gallery]]।",
+            "hi-Latn": "Neeche [[bar_add_here]] dabaiye, phir khulne wale dabbe me [[insert_gallery]]."
+          },
+          "result": {
+            "en": "Your phone's gallery opens.",
+            "hi": "आपके फ़ोन की गैलरी खुलेगी।",
+            "hi-Latn": "Aapke phone ki gallery khulegi."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the video you want, then [[\"Add\"]] at the bottom of the gallery.",
+            "hi": "जो वीडियो चाहिए उसे दबाइए, फिर गैलरी में नीचे [[\"Add\"]]।",
+            "hi-Latn": "Jo video chahiye use dabaiye, phir gallery me neeche [[\"Add\"]]."
+          },
+          "result": {
+            "en": "While both play, the big picture shows the two, each filling its half: side by side on a video held sideways, one above the other on an upright one. When the second video ends, your main photos and videos fill the picture again.",
+            "hi": "जब तक दोनों चलेंगे, बड़ी तस्वीर में दोनों दिखेंगे, हर एक अपना आधा हिस्सा भरेगा: आड़े वीडियो पर अगल-बगल, खड़े वीडियो पर एक के ऊपर दूसरा। दूसरा वीडियो ख़त्म होने पर आपकी मुख्य फ़ोटो और वीडियो फिर से पूरी तस्वीर भरेंगे।",
+            "hi-Latn": "Jab tak dono chalenge, badi tasveer me dono dikhenge, har ek apna aadha hissa bharega: aade video par agal-bagal, khade video par ek ke upar doosra. Doosra video khatam hone par aapki main photos aur videos phir se poori tasveer bharenge."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "side-by-side-line",
+      "title": {
+        "en": "Give one of the two more room",
+        "hi": "दोनों में से एक को ज़्यादा जगह दीजिए",
+        "hi-Latn": "Dono me se ek ko zyada jagah dijiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap one of the two on its row, at a moment when both show in the big picture.",
+            "hi": "किसी ऐसे पल पर, जब दोनों बड़ी तस्वीर में दिख रहे हों, दोनों में से एक को उसकी पंक्ति पर दबाइए।",
+            "hi-Latn": "Kisi aise pal par, jab dono badi tasveer me dikh rahe hon, dono me se ek ko uski row par dabaiye."
+          },
+          "result": {
+            "en": "A white line with a small handle in its middle shows between the two in the big picture.",
+            "hi": "बड़ी तस्वीर में दोनों के बीच एक सफ़ेद लाइन दिखेगी, उसके बीच में एक छोटा हत्था होगा।",
+            "hi-Latn": "Badi tasveer me dono ke beech ek safed line dikhegi, uske beech me ek chhota hattha hoga."
+          }
+        },
+        {
+          "text": {
+            "en": "Put a finger on the line and slide it towards the one that should get less room.",
+            "hi": "लाइन पर उँगली रखिए और उसे उसकी तरफ़ खिसकाइए जिसे कम जगह मिलनी चाहिए।",
+            "hi-Latn": "Line par ungli rakhiye aur use uski taraf khiskaiye jise kam jagah milni chahiye."
+          },
+          "result": {
+            "en": "The two change size as you slide, each still filling its part. Near the middle the line settles there, half each.",
+            "hi": "खिसकाते समय दोनों का आकार बदलता जाएगा, और हर एक अपना हिस्सा भरता रहेगा। बीच के पास लाइन वहीं टिक जाएगी, आधा-आधा।",
+            "hi-Latn": "Khiskaate samay dono ka size badalta jaayega, aur har ek apna hissa bharta rahega. Beech ke paas line wahin tik jaayegi, aadha-aadha."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "side-by-side-layout",
+      "title": {
+        "en": "Choose side by side or top and bottom",
+        "hi": "अगल-बगल या ऊपर-नीचे चुनिए",
+        "hi-Latn": "Agal-bagal ya upar-neeche chuniye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap one of the two on its row.",
+            "hi": "दोनों में से एक को उसकी पंक्ति पर दबाइए।",
+            "hi-Latn": "Dono me se ek ko uski row par dabaiye."
+          }
+        },
+        {
+          "text": {
+            "en": "At the bottom, tap [[bar_side_by_side]]. If you can't see it, slide the buttons at the bottom to the left.",
+            "hi": "नीचे [[bar_side_by_side]] दबाइए। न दिखे, तो नीचे के बटनों को बाईं तरफ़ खिसकाइए।",
+            "hi-Latn": "Neeche [[bar_side_by_side]] dabaiye. Na dikhe, toh neeche ke buttons ko left side me khiskaiye."
+          },
+          "result": {
+            "en": "A box opens: [[side_by_side_title]].",
+            "hi": "एक डिब्बा खुलेगा: [[side_by_side_title]]।",
+            "hi-Latn": "Ek dabba khulega: [[side_by_side_title]]."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[side_by_side_across]] or [[side_by_side_stacked]]. [[side_by_side_swap]] puts each where the other was.",
+            "hi": "[[side_by_side_across]] या [[side_by_side_stacked]] दबाइए। [[side_by_side_swap]] दोनों को एक-दूसरे की जगह रख देता है।",
+            "hi-Latn": "[[side_by_side_across]] ya [[side_by_side_stacked]] dabaiye. [[side_by_side_swap]] dono ko ek doosre ki jagah rakh deta hai."
+          },
+          "result": {
+            "en": "The big picture changes at once. The bar below the choices sets the room too, if you find it easier than the line.",
+            "hi": "बड़ी तस्वीर उसी समय बदल जाएगी। अगर लाइन से आसान लगे, तो चुनने वाले बटनों के नीचे की पट्टी से भी जगह तय होती है।",
+            "hi-Latn": "Badi tasveer usi samay badal jaayegi. Agar line se aasaan lage, toh chunne wale buttons ke neeche ki patti se bhi jagah tay hoti hai."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap [[action_done]] at the top right of the box.",
+            "hi": "डिब्बे में ऊपर दाईं तरफ़ [[action_done]] दबाइए।",
+            "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
+          },
+          "result": {
+            "en": "The box closes and the two stay as they are. [[action_cancel]] instead puts them back as they were before you opened the box.",
+            "hi": "डिब्बा बंद हो जाएगा और दोनों वैसे ही रहेंगे। इसकी जगह [[action_cancel]] दबाने पर वे वैसे हो जाएँगे जैसे डिब्बा खोलने से पहले थे।",
+            "hi-Latn": "Dabba band ho jaayega aur dono waise hi rahenge. Iski jagah [[action_cancel]] dabane par woh waise ho jaayenge jaise dabba kholne se pehle the."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "Both videos keep their own sound. To make one quieter, tap it, then [[action_volume]]. [[action_undo]] [[icon:undo]] at the top takes back the last change.",
+        "hi": "दोनों वीडियो की अपनी आवाज़ रहती है। किसी एक को धीमा करने के लिए उसे दबाइए, फिर [[action_volume]]। ऊपर [[action_undo]] [[icon:undo]] आख़िरी बदलाव वापस ले लेता है।",
+        "hi-Latn": "Dono videos ki apni awaaz rehti hai. Kisi ek ko dheema karne ke liye use dabaiye, phir [[action_volume]]. Upar [[action_undo]] [[icon:undo]] aakhri badlaav wapas le leta hai."
+      }
+    }
+  ]
+}

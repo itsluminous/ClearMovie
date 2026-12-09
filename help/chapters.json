@@ -38,7 +38,7 @@
     {
       "id": "looks",
       "title": {"en": "Transitions, frames and more", "hi": "ट्रांज़िशन, फ़्रेम और बहुत कुछ", "hi-Latn": "Transitions, frames aur bahut kuch"},
-      "sections": ["transitions", "animations", "picture-in-picture", "add-frame", "rows", "video-shape"]
+      "sections": ["transitions", "animations", "picture-in-picture", "side-by-side", "add-frame", "rows", "video-shape"]
     },
     {
       "id": "presets",

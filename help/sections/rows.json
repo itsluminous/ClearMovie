@@ -41,9 +41,9 @@
         },
         {
           "text": {
-            "en": "Tap the kind you want: [[timeline_row_text]], [[timeline_row_pip]] or [[timeline_row_frame]]. Slide the box up for [[timeline_row_music]] and [[timeline_row_voice]].",
-            "hi": "जो चाहिए वह दबाइए: [[timeline_row_text]], [[timeline_row_pip]] या [[timeline_row_frame]]। [[timeline_row_music]] और [[timeline_row_voice]] के लिए डिब्बे को ऊपर खिसकाइए।",
-            "hi-Latn": "Jo chahiye woh dabaiye: [[timeline_row_text]], [[timeline_row_pip]] ya [[timeline_row_frame]]. [[timeline_row_music]] aur [[timeline_row_voice]] ke liye dabbe ko upar khiskaiye."
+            "en": "Tap the kind you want: [[timeline_row_text]], [[timeline_row_pip]], [[timeline_row_side]] or [[timeline_row_frame]]. Slide the box up for [[timeline_row_music]] and [[timeline_row_voice]].",
+            "hi": "जो चाहिए वह दबाइए: [[timeline_row_text]], [[timeline_row_pip]], [[timeline_row_side]] या [[timeline_row_frame]]। [[timeline_row_music]] और [[timeline_row_voice]] के लिए डिब्बे को ऊपर खिसकाइए।",
+            "hi-Latn": "Jo chahiye woh dabaiye: [[timeline_row_text]], [[timeline_row_pip]], [[timeline_row_side]] ya [[timeline_row_frame]]. [[timeline_row_music]] aur [[timeline_row_voice]] ke liye dabbe ko upar khiskaiye."
           },
           "result": {
             "en": "The new, empty row comes in, chosen, with its own buttons at the bottom. [[bar_add_here]] puts something on it.",
