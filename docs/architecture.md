@@ -851,8 +851,9 @@ the screen; the playhead is saved by `EditorViewModel`.
   box (9:16, square, or 16:9 for the cloud) has the landscape box's area at
   its own aspect, made smaller as a whole where the window is too small, so
   a circle stays round. `PipOutline` is the edge, in pixels of the box: the
-  box's largest circle, or a cloud of five domes joined by round valleys
-  over a flat bottom with round corners. The preview clips to that outline
+  box's largest circle, or a cloud of eight equal round puffs all the way
+  round, their middles evenly spaced on an ellipse inset by a puff's
+  radius, each joined to the next by a round valley. The preview clips to that outline
   (`PipShapeMask.path`) and draws the border as a ring from half a pixel
   inside the edge to the border's width outside it (`PipShapeMask.Ring`);
   the export's `PlacementEffect` draws a mask once from the

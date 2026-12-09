@@ -137,92 +137,103 @@ data class PipOutline(
             return PipOutline(cx + r, cy, listOf(Piece.Arc(cx, cy, r, 0.0, 180.0), Piece.Arc(cx, cy, r, 180.0, 180.0)))
         }
 
-        /**
-         * A cloud's top: five domes, left to right, as (where the middle is, a share of the box's width; how far
-         * down it is, a share of the box's height; its radius, a share of the height). The first and the last
-         * touch the box's sides and the middle one its top. Calm and nearly even, with no small bumps, so it
-         * reads as a cloud rather than a cartoon.
-         */
-        private val DOMES =
-            listOf(
-                Triple(0.0, 0.64, 0.24),
-                Triple(0.27, 0.46, 0.30),
-                Triple(0.50, 0.40, 0.40),
-                Triple(0.74, 0.50, 0.30),
-                Triple(1.0, 0.64, 0.22),
-            )
+        /** How many equal puffs a cloud has, all the way round. */
+        private const val PUFFS = 8
 
-        /** The round valleys between the domes, left to right (shares of the height): softer at the shoulders. */
-        private val VALLEYS = listOf(0.12, 0.07, 0.07, 0.12)
+        /** A puff's radius, as a share of the box's short side. */
+        private const val PUFF = 0.30
 
-        /** The radius of the flat bottom's corners, a share of the height. */
-        private const val BOTTOM_CORNER = 0.14
+        /** The round valley between two puffs, as a share of the box's short side: it keeps the border smooth there. */
+        private const val VALLEY = 0.06
+
+        /** Points along the ellipse the puffs' middles lie on, for spacing them evenly by length. */
+        private const val ELLIPSE_STEPS = 720
 
         /**
-         * A soft cloud filling a [w] x [h] box (made for a wide box): a flat bottom with round corners, straight
-         * sides up to the end domes, and five domes along the top joined by round valleys.
+         * A soft cloud filling a [w] x [h] box (made for a wide box): [PUFFS] equal round puffs all the way round,
+         * their middles evenly spaced along an ellipse inset from the box by a puff's radius, so the outermost puffs
+         * touch each side, each joined to the next by a round valley. Even all round, so it reads as a calm cloud
+         * rather than a cartoon.
          */
         private fun cloud(
             w: Double,
             h: Double,
         ): PipOutline {
             val s = min(w, h)
-            val domes =
-                DOMES.mapIndexed { i, (share, down, radius) ->
-                    val r = radius * s
-                    val cx =
-                        when (i) {
-                            0 -> r
-                            DOMES.lastIndex -> w - r
-                            else -> share * w
-                        }
-                    Triple(cx, down * s, r)
-                }
-            val rc = BOTTOM_CORNER * s
+            val r = PUFF * s
+            val f = VALLEY * s
+            val centres = evenlyOnEllipse(w / 2, h / 2, w / 2 - r, h / 2 - r, PUFFS)
+            val mid = w / 2 to h / 2
+            // The valley after each puff: its round's middle, outside the shape, as far from the middle as it can be.
+            val valleys = centres.indices.map { i -> outer(centres[i], centres[(i + 1) % centres.size], r + f, mid) }
             val pieces = mutableListOf<Piece>()
-            pieces += Piece.Arc(rc, h - rc, rc, 90.0, 90.0)
-            pieces += Piece.Line(0.0, domes.first().second)
-            var angle = 180.0
-            for (i in 0 until domes.lastIndex) {
-                val (x1, y1, r1) = domes[i]
-                val (x2, y2, r2) = domes[i + 1]
-                val f = VALLEYS[i] * s
-                val (fx, fy) = above(x1, y1, r1 + f, x2, y2, r2 + f)
-                val t1 = degrees(atan2(fy - y1, fx - x1)).upFrom(angle)
-                pieces += Piece.Arc(x1, y1, r1, angle, t1 - angle)
-                val b0 = degrees(atan2(y1 - fy, x1 - fx))
-                val b1 = degrees(atan2(y2 - fy, x2 - fx)).downFrom(b0)
-                pieces += Piece.Arc(fx, fy, f, b0, b1 - b0)
-                angle = degrees(atan2(fy - y2, fx - x2))
+            var startX = 0.0
+            var startY = 0.0
+            for (i in centres.indices) {
+                val (cx, cy) = centres[i]
+                val (inX, inY) = valleys[(i + centres.size - 1) % centres.size]
+                val (outX, outY) = valleys[i]
+                val a0 = degrees(atan2(inY - cy, inX - cx))
+                val a1 = degrees(atan2(outY - cy, outX - cx)).upFrom(a0)
+                if (i == 0) {
+                    startX = cx + r * cos(a0 * PI / 180)
+                    startY = cy + r * sin(a0 * PI / 180)
+                }
+                pieces += Piece.Arc(cx, cy, r, a0, a1 - a0)
+                val (nx, ny) = centres[(i + 1) % centres.size]
+                val b0 = degrees(atan2(cy - outY, cx - outX))
+                val b1 = degrees(atan2(ny - outY, nx - outX)).downFrom(b0)
+                pieces += Piece.Arc(outX, outY, f, b0, b1 - b0)
             }
-            val (xk, yk, rk) = domes.last()
-            // On along the last dome to its right-most point, where the right side starts.
-            pieces += Piece.Arc(xk, yk, rk, angle, 0.0.upFrom(angle) - angle)
-            pieces += Piece.Line(w, h - rc)
-            pieces += Piece.Arc(w - rc, h - rc, rc, 0.0, 90.0)
-            pieces += Piece.Line(rc, h)
-            return PipOutline(rc, h, pieces)
+            return PipOutline(startX, startY, pieces)
         }
 
-        /** The upper (smaller y) of the two points [r1] from ([x1], [y1]) and [r2] from ([x2], [y2]). */
-        private fun above(
-            x1: Double,
-            y1: Double,
-            r1: Double,
-            x2: Double,
-            y2: Double,
-            r2: Double,
+        /** [n] points evenly spaced by length round the ellipse at ([cx], [cy]) with half-axes [a] and [b], from its right end, clockwise on the screen. */
+        private fun evenlyOnEllipse(
+            cx: Double,
+            cy: Double,
+            a: Double,
+            b: Double,
+            n: Int,
+        ): List<Pair<Double, Double>> {
+            val at = { t: Double -> cx + a * cos(t) to cy + b * sin(t) }
+            val lengths = DoubleArray(ELLIPSE_STEPS + 1)
+            var last = at(0.0)
+            for (k in 1..ELLIPSE_STEPS) {
+                val p = at(2 * PI * k / ELLIPSE_STEPS)
+                lengths[k] = lengths[k - 1] + hypot(p.first - last.first, p.second - last.second)
+                last = p
+            }
+            val total = lengths[ELLIPSE_STEPS]
+            var k = 0
+            return (0 until n).map { i ->
+                val want = total * i / n
+                while (lengths[k + 1] < want) k++
+                // Between the two steps, by length.
+                val part = if (lengths[k + 1] > lengths[k]) (want - lengths[k]) / (lengths[k + 1] - lengths[k]) else 0.0
+                at(2 * PI * (k + part) / ELLIPSE_STEPS)
+            }
+        }
+
+        /** Of the two points [r] from both [c1] and [c2], the one farther from [mid]. */
+        private fun outer(
+            c1: Pair<Double, Double>,
+            c2: Pair<Double, Double>,
+            r: Double,
+            mid: Pair<Double, Double>,
         ): Pair<Double, Double> {
+            val (x1, y1) = c1
+            val (x2, y2) = c2
             val dx = x2 - x1
             val dy = y2 - y1
             val d = hypot(dx, dy)
-            val a = (r1 * r1 - r2 * r2 + d * d) / (2 * d)
-            val k = sqrt(max(r1 * r1 - a * a, 0.0))
-            val mx = x1 + a * dx / d
-            val my = y1 + a * dy / d
+            val k = sqrt(max(r * r - d * d / 4, 0.0))
+            val mx = x1 + dx / 2
+            val my = y1 + dy / 2
             val p = mx + k * dy / d to my - k * dx / d
             val q = mx - k * dy / d to my + k * dx / d
-            return if (p.second < q.second) p else q
+            val far = { o: Pair<Double, Double> -> hypot(o.first - mid.first, o.second - mid.second) }
+            return if (far(p) >= far(q)) p else q
         }
 
         private fun degrees(radians: Double) = radians * 180 / PI

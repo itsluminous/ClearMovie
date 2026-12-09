@@ -112,14 +112,14 @@ class PipShapeTest {
     }
 
     @Test
-    fun `the cloud fills its box, touching every side, with a flat bottom and a domed top`() {
+    fun `the cloud fills its box, touching every side, with even puffs all the way round`() {
         for ((w, h) in listOf(320.0 to 180.0, 1728.0 to 972.0, 96.0 to 54.0)) {
             val o = PipOutline.of(PipShape.CLOUD, w, h)!!
             val p = o.points(0.5)
-            assertThat(p.minOf { it.first }).isWithin(1e-6).of(0.0)
-            assertThat(p.maxOf { it.first }).isWithin(1e-6).of(w)
-            assertThat(p.minOf { it.second }).isWithin(h * 0.005).of(0.0)
-            assertThat(p.maxOf { it.second }).isWithin(1e-6).of(h)
+            assertThat(p.minOf { it.first }).isWithin(w * 0.002).of(0.0)
+            assertThat(p.maxOf { it.first }).isWithin(w * 0.002).of(w)
+            assertThat(p.minOf { it.second }).isWithin(h * 0.01).of(0.0)
+            assertThat(p.maxOf { it.second }).isWithin(h * 0.01).of(h)
             for ((x, y) in p) {
                 assertThat(x).isIn(
                     com.google.common.collect.Range
@@ -130,13 +130,23 @@ class PipShapeTest {
                         .closed(-1e-6, h + 1e-6),
                 )
             }
-            // The middle, and the whole of the bottom but its round corners, are inside.
             assertThat(o.contains(w / 2, h / 2)).isTrue()
-            for (k in 1..9) assertThat(o.contains(w * (0.15 + 0.07 * k), h * 0.98)).isTrue()
-            // The top corners are cut away, and so is a valley between the domes.
-            assertThat(o.contains(w * 0.02, h * 0.05)).isFalse()
-            assertThat(o.contains(w * 0.98, h * 0.05)).isFalse()
-            assertThat(o.contains(w * 0.30, h * 0.05)).isFalse()
+            // All four corners are cut away: curves on every side, the bottom as well as the top.
+            for ((x, y) in listOf(0.02 to 0.05, 0.98 to 0.05, 0.02 to 0.95, 0.98 to 0.95)) assertThat(o.contains(w * x, h * y)).isFalse()
+            // Eight equal puffs, mirrored top to bottom and left to right.
+            val puffs = o.pieces.filterIsInstance<PipOutline.Piece.Arc>().filter { it.sweepDeg > 0 }
+            assertThat(puffs).hasSize(8)
+            assertThat(puffs.map { it.r }.distinct().size).isEqualTo(1)
+            for ((x, y) in listOf(0.3 to 0.1, 0.1 to 0.4, 0.6 to 0.85, 0.85 to 0.3)) {
+                for ((mx, my) in listOf(x to y, 1 - x to y, x to 1 - y)) {
+                    assertWithMessage("($x, $y) against ($mx, $my) at $w x $h").that(o.contains(w * mx, h * my)).isEqualTo(
+                        o.contains(
+                            w * x,
+                            h * y,
+                        ),
+                    )
+                }
+            }
         }
     }
 
@@ -178,9 +188,14 @@ class PipShapeTest {
         }
         // It ends where it began.
         assertThat(abs(x - o.startX) + abs(y - o.startY)).isLessThan(1e-6)
-        // Its dents are shallow: across the middle of the top, the edge stays within a fifth of the height of the top.
-        val top = o.points(0.5).filter { it.first in 320 * 0.3..320 * 0.7 && it.second < 90.0 }
-        assertThat(top.maxOf { it.second }).isLessThan(180 * 0.2)
+        // Its dents are soft: every valley is a round of its own, and none reaches past a quarter of the height in.
+        val valleys = o.pieces.filterIsInstance<PipOutline.Piece.Arc>().filter { it.sweepDeg < 0 }
+        assertThat(valleys).hasSize(8)
+        for ((x, y) in o.points(0.5)) {
+            val inX = minOf(x, 320 - x)
+            val inY = minOf(y, 180 - y)
+            assertThat(minOf(inX, inY)).isLessThan(180 * 0.25)
+        }
     }
 
     @Test
