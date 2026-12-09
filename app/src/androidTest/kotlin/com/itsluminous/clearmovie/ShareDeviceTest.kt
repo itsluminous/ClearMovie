@@ -378,8 +378,14 @@ class ShareDeviceTest {
                 .single { it.audioRole == com.itsluminous.clearmovie.domain.model.AudioRole.VOICE && it.presetRole == null }
                 .clips
                 .single() as com.itsluminous.clearmovie.domain.model.AudioClip
-        // No sound on that row yet and no intro: it starts with the video, and plays its whole 3 s.
-        assertThat(voice.startMs to voice.durationMs).isEqualTo(0L to 3_000L)
+        // No sound on that row yet and no intro: it starts with the video, and plays its whole file (3 s; Android 10 reads
+        // an AAC file's length a few ms longer, with its encoder delay).
+        assertThat(voice.startMs).isEqualTo(0L)
+        assertThat(voice.durationMs).isIn(
+            com.google.common.collect.Range
+                .closed(2_950L, 3_100L),
+        )
+        assertThat(voice.durationMs).isEqualTo(voice.sourceDurationMs)
         // Copied while the grant lasted, into Picnic's own folder; the share's draft is gone.
         providerCall(SharingAppProvider.METHOD_REVOKE, shared)
         assertThat(app.mediaAccess.status(project.id, voice.media, MediaAccessState.Full)).isEqualTo(MediaStatus.AVAILABLE)
