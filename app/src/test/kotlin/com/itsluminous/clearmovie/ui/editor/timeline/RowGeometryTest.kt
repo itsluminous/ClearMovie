@@ -170,6 +170,10 @@ class RowGeometryTest {
             assertThat(bar.indexOf(EditAction.SHAPE)).isEqualTo(bar.indexOf(EditAction.POSITION) + 1)
         }
         assertThat(ClipActions.forTimed(SelectionKind.SOUND, facts).map { it.action }).doesNotContain(EditAction.SHAPE)
+        // On a Two pictures row the item fills its part of the picture: it has no Shape, as it has no Position.
+        for (kind in listOf(SelectionKind.PIP_PHOTO, SelectionKind.PIP_VIDEO)) {
+            assertThat(ClipActions.forTimed(kind, facts.copy(sideBySide = true)).map { it.action }).doesNotContain(EditAction.SHAPE)
+        }
         assertThat(ClipActions.forTimed(SelectionKind.PIP_VIDEO, facts.copy(hasVideoSound = true)).map { it.action })
             .containsAtLeast(EditAction.ROTATE, EditAction.LOWER_MUSIC, EditAction.MOVE_EARLIER)
             .inOrder()

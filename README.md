@@ -170,7 +170,10 @@ What ClearMovie on `main` does:
   on a small photo or video in the preview and slide it anywhere inside the picture, or pinch
   it with two fingers to make it bigger or smaller. Near the middle or a corner it settles
   there. Each slide or pinch is one Undo. Position at the bottom still has the four corners
-  and a size slider, and shows what your fingers did.
+  and a size slider, and shows what your fingers did. Shape, next to Position, makes it a
+  landscape or a portrait rectangle (whatever the video's shape), a circle or a soft cloud.
+  The photo or video fills the shape, from its middle, and the thin white border follows
+  the edge, in the preview and in the saved video.
 - **Two videos side by side** - Add row has a Two pictures row. While a photo or video on it
   plays, it and the main photos and videos share the picture: side by side on a landscape or
   square video, one above the other on an upright one, each cropped to fill its part. Drag the
@@ -178,10 +181,6 @@ What ClearMovie on `main` does:
   the bar of either one, chooses Side by side or Top and bottom, swaps their places and sets the
   room with a slider. When the second one ends, the main photos and videos fill the picture
   again. Both keep their own sound.
-  and a size slider, and shows what your fingers did. Shape, next to Position, makes it a
-  landscape or a portrait rectangle (whatever the video's shape), a circle or a soft cloud.
-  The photo or video fills the shape, from its middle, and the thin white border follows
-  the edge, in the preview and in the saved video.
 - **Captions** - start from the preset's position, font and size, then change any of
   them. Drag a caption's box to move it, or a handle on its edge to make it wider or
   narrower; the words wrap again at their size. Hindi (Devanagari) and English fonts are
