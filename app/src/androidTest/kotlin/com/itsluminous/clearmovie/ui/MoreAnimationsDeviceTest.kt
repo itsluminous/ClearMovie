@@ -241,6 +241,7 @@ class MoreAnimationsDeviceTest {
                 val by = System.currentTimeMillis() + TIMEOUT_MS
                 while (System.currentTimeMillis() < by) {
                     Thread.sleep(1000)
+                    composeWhatChanged()
                     val next = Bitmap.createBitmap(shot("more-anim-preview-screen-$name"), crop.left, crop.top, crop.width(), crop.height())
                     val same = difference(c, next) < 0.5
                     c = next
@@ -339,11 +340,12 @@ class MoreAnimationsDeviceTest {
             val drawnBy = System.currentTimeMillis() + TIMEOUT_MS
             while (System.currentTimeMillis() < drawnBy) {
                 Thread.sleep(1000)
+                composeWhatChanged()
                 val next = preview("more-anim-preview-screen-caption-swivel")
                 val same = difference(c, next) < 0.5
                 c = next
-                // The photo has not been shown before this seek, so the preview loads it now. Until it has (seconds
-                // on Android 10's CI emulator), the picture is dark under the caption, and two such screens agree too.
+                // The photo has not been shown before this seek, so the preview loads it now. Until it has, the
+                // picture is dark under the caption, and two such screens agree too.
                 if (same && darkShare(c) < MOSTLY_DARK) break
             }
             RenderHarness.savePng(c, "more-anim-preview-caption-swivel")
@@ -428,6 +430,15 @@ class MoreAnimationsDeviceTest {
         val bitmap = checkNotNull(automation.takeScreenshot())
         FileOutputStream(File(RenderHarness.outDir, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         return bitmap
+    }
+
+    /**
+     * Lets Compose apply what changed since the last look. The rule's test clock moves only when the test waits for
+     * Compose, so a photo the preview loads after a seek stays undrawn until then; the app's own frame clock draws it
+     * at once (on Android 10's emulator the load ends after [settle]'s wait, and the preview stayed dark).
+     */
+    private fun composeWhatChanged() {
+        runCatching { compose.waitForIdle() }
     }
 
     /** Gives the preview time to draw what the model now says (a still is drawn by the preview itself). */
