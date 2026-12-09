@@ -29,9 +29,10 @@
 -keep class com.itsluminous.clearmovie.ui.help.HelpPages { *; }
 
 # Android 10 and 11 have no android.media.metrics.LogSessionId (API 31). Media3 keeps one in a few fields, always
-# null there. Merged into another class by R8, such a field became an Object read back through a cast to
-# LogSessionId, and that cast fails on Android 10 even for null: saving a video crashed with NoClassDefFoundError
-# (cm-release-014). A class that has such a field is kept as it is, so it is never merged.
--keepclasseswithmembers,allowshrinking,allowobfuscation class * {
+# null there. Merged into another class by R8 (AGP 9.1.1), such a field became an Object read back through a cast
+# to LogSessionId, and that cast fails on Android 10 even for null: saving a video crashed with NoClassDefFoundError
+# (cm-release-014). A class that has such a field is kept as it is, so it is never merged; it may still be removed
+# when unused. Check this again when AGP or Media3 changes.
+-keepclasseswithmembers,allowshrinking class * {
     android.media.metrics.LogSessionId *;
 }

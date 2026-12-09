@@ -433,12 +433,19 @@ class MoreAnimationsDeviceTest {
     }
 
     /**
-     * Lets Compose apply what changed since the last look. The rule's test clock moves only when the test waits for
-     * Compose, so a photo the preview loads after a seek stays undrawn until then; the app's own frame clock draws it
-     * at once (on Android 10's emulator the load ends after [settle]'s wait, and the preview stayed dark).
+     * Lets Compose apply what changed since the last look. The rule's test clock moves only when the test syncs with
+     * Compose, which a screenshot does not, so a photo the preview loads after a seek stays undrawn until then; the
+     * app's own frame clock draws it within a second (on Android 10's emulator the load ends after [settle]'s wait,
+     * and the preview stayed dark). Compose may not go idle while the preview's players post frames: that is expected.
      */
     private fun composeWhatChanged() {
-        runCatching { compose.waitForIdle() }
+        try {
+            compose.waitForIdle()
+        } catch (e: ComposeNotIdleException) {
+            // The players kept Compose busy; what changed is applied anyway.
+        } catch (e: ComposeTimeoutException) {
+            // As above.
+        }
     }
 
     /** Gives the preview time to draw what the model now says (a still is drawn by the preview itself). */
