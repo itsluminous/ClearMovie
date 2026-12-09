@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.junit4.android.ComposeNotIdleException
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.percentOffset
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -167,6 +169,9 @@ class SideBySideDeviceTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             upright(scenario)
             compose.waitUntil(LAUNCH_TIMEOUT_MS) { notYetIfBusy { exists(clipTag(first)) && exists(PIP_TOUCH_TAG) } }
+            // The whole video across the timeline, so both items are on screen to tap on a phone of any size (CI's is
+            // smaller than a Pixel's).
+            tapBar(EditAction.FIT_ALL)
             // On its row it already shares the picture: on the right of this landscape video, half each.
             assertThat(split(first)).isEqualTo(SideBySide(SplitSide.RIGHT, 0.5))
             read { node(clipTag(first)).performClick() }
@@ -187,7 +192,8 @@ class SideBySideDeviceTest {
             val acrossScreen = drawn("side-by-side-2-dragged", FIRST_MS + 1, across)
 
             // The second one: Two pictures, Top and bottom, Done, then its line dragged down.
-            read { node(clipTag(second)).performClick() }
+            // Near its right end: the "+" after the selected first item can reach over the second's middle.
+            read { node(clipTag(second)).performTouchInput { click(percentOffset(0.9f, 0.5f)) } }
             settle()
             tapBar(EditAction.SIDE_BY_SIDE)
             read { panel(SIDE_STACKED_TAG).performClick() }
