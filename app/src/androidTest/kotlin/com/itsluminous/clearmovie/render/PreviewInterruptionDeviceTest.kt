@@ -118,13 +118,6 @@ class PreviewInterruptionDeviceTest {
 
     private fun playersPlaying() = onMain { made.filter { it.playWhenReady }.map { it.role } }
 
-    /**
-     * The players playing that make a sound. Paused, a keyed frame player plays on, silent, only until its
-     * paused picture is up, as after Pause; with no surface in this test that picture never comes, so the frame
-     * is checked by the seeks instead.
-     */
-    private fun soundsPlaying() = playersPlaying().filter { it != PlayerRole.OVERLAY }
-
     /** Takes the sound as the phone app does when a call rings, or for good as a music app does. */
     private fun takeTheSound(gain: Int) {
         val request =
@@ -166,9 +159,9 @@ class PreviewInterruptionDeviceTest {
         val movedBack = seeks() - seeksAt
         val playing = onMain { engine.isPlaying }
         val shown = onMain { engine.state.value.playing }
-        val stillPlaying = soundsPlaying()
+        val stillPlaying = playersPlaying()
         val line =
-            "during the call: playing=$playing, button shows playing=$shown, players with sound still playing=$stillPlaying, " +
+            "during the call: playing=$playing, button shows playing=$shown, players still playing=$stillPlaying, " +
                 "time $ringingAt..$ringingLater ms (played from $before), followers moved back $movedBack times in $HOLD_MS ms"
         report(line)
         assertWithMessage(line).that(playing).isFalse()
@@ -195,8 +188,7 @@ class PreviewInterruptionDeviceTest {
     /**
      * A check that the preview is paused, every player with it, when another app takes the sound for good. ExoPlayer
      * already stopped MAIN here, and the old engine stopped the followers at its next tick, so this passes on the
-     * old code too: the engine now stops them at once and puts the frame's paused picture up, which the unit tests
-     * check.
+     * old code too: the engine now stops them at once, and none of them plays on, which the unit tests check.
      */
     @Test
     fun anotherAppTakingTheSoundForGoodPausesEveryPlayer() {
@@ -204,10 +196,10 @@ class PreviewInterruptionDeviceTest {
         Thread.sleep(PLAY_MS)
         takeTheSound(AudioManager.AUDIOFOCUS_GAIN)
         Thread.sleep(SETTLE_MS)
-        val line = "focus lost for good: playing=${onMain { engine.isPlaying }}, players with sound still playing=${soundsPlaying()}"
+        val line = "focus lost for good: playing=${onMain { engine.isPlaying }}, players still playing=${playersPlaying()}"
         report(line)
         assertWithMessage(line).that(onMain { engine.state.value.playing }).isFalse()
-        assertWithMessage(line).that(soundsPlaying()).isEmpty()
+        assertWithMessage(line).that(playersPlaying()).isEmpty()
         giveTheSoundBack()
         val at = positionMs()
         instrumentation.runOnMainSync { engine.play() }

@@ -221,7 +221,7 @@ class LayeredPreviewEngineTest {
         idle()
         assertThat(frame.seeks.size).isGreaterThan(seeksBefore)
         engine.pause()
-        // Paused: MAIN and the sound stop; the frame plays on only to put its picture up (see below).
+        // Paused: MAIN, the sound and the frame stop (see below).
         assertThat(main().playWhenReady).isFalse()
         assertThat(sounds().none { it.playWhenReady }).isTrue()
         assertThat(engine.state.value.playing).isFalse()
@@ -655,7 +655,7 @@ class LayeredPreviewEngineTest {
     }
 
     @Test
-    fun `a row's surface laid out at another size while paused is drawn again at the playhead once the size settles`() {
+    fun `a keyed frame's surface laid out at another size while paused is drawn again at the playhead once it settles`() {
         val view = TextureView(ApplicationProvider.getApplicationContext())
         engine.load(schedule, resolver, startUs = 0, play = false)
         engine.setOverlaySurface(0, view)
@@ -676,22 +676,9 @@ class LayeredPreviewEngineTest {
         assertThat(frame.seeks.size).isEqualTo(seeks)
         scope.advanceTimeBy(LayeredPreviewEngine.REDRAW_SETTLE_MS + 1)
         idle()
-        // Once: a step away within the item, then back to the exact moment (ExoPlayer draws nothing for a seek to
+        // Once: a millisecond of its file away, then back to the exact moment (ExoPlayer draws nothing for a seek to
         // where a player already is), and nothing plays.
-        assertThat(frame.seeks.drop(seeks)).hasSize(2)
-        assertThat(
-            frame.seeks
-                .drop(seeks)
-                .first()
-                .first,
-        ).isEqualTo(i)
-        assertThat(
-            frame.seeks
-                .drop(seeks)
-                .first()
-                .second,
-        ).isNotEqualTo(exact.second)
-        assertThat(frame.seeks.last()).isEqualTo(exact)
+        assertThat(frame.seeks.drop(seeks)).containsExactly(i to exact.second - 1, exact).inOrder()
         assertThat(live().none { it.playWhenReady }).isTrue()
         // The same size again draws nothing more.
         view.layout(0, 0, 400, 200)
@@ -720,6 +707,8 @@ class LayeredPreviewEngineTest {
         engine.load(schedule, resolver, startUs = 0, play = false)
         engine.setOverlaySurface(0, view)
         engine.release()
+        // Loaded again with the view not attached again: had release left it watched, its new size would redraw.
+        engine.load(schedule, resolver, startUs = 0, play = false)
         val seeks = made.sumOf { it.seeks.size }
         view.layout(0, 0, 200, 100)
         scope.advanceTimeBy(LayeredPreviewEngine.REDRAW_SETTLE_MS + 1)

@@ -352,9 +352,11 @@ class LayeredPreviewEngine(
     private var redraw: Job? = null
 
     /**
-     * A row's surface laid out at another size while paused (a panel opened or closed, the preview shrunk or
-     * turned, a frame made smaller) keeps the picture drawn for the old size: a keyed frame's was drawn
-     * smaller than its surface, in a corner. Once the size settles, the row is drawn again at its moment.
+     * A keyed frame's surface laid out at another size while paused (a panel opened or closed, the preview shrunk
+     * or turned, the frame made smaller) kept the picture its video effects drew for the old size: smaller than
+     * its surface, in a corner. Once the size settles, the frame is drawn again at its moment. Other rows are left
+     * alone: a surface without effects shows its picture scaled to its new size, and a Two pictures line or a
+     * picture in picture being dragged changes its size at every step.
      */
     private fun watchSize(
         index: Int,
@@ -363,7 +365,8 @@ class LayeredPreviewEngine(
         if (sizeWatchers[index] != null) return
         val listener =
             View.OnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
-                if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) sizeChanged(index)
+                val resized = right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop
+                if (resized && overlays.getOrNull(index)?.let { it in keyed } == true) sizeChanged(index)
             }
         view.addOnLayoutChangeListener(listener)
         sizeWatchers[index] = view to listener
@@ -393,18 +396,19 @@ class LayeredPreviewEngine(
     }
 
     /**
-     * Draws [player]'s picture at [t] again, paused. ExoPlayer ignores a seek to where a player already is, so it
-     * first steps a little way within the item, then comes back: the picture shown is the one at [t].
+     * Draws [player]'s picture at [t] again, paused. ExoPlayer ignores a seek to where a player already is (to the
+     * millisecond), so it is first sought a millisecond of its file away, a moment of the same picture, then back.
      */
     private fun redrawAt(
         player: PreviewPlayer,
         entries: List<LaneEntry>,
         t: Long,
     ) {
-        val e = entries.getOrNull(entries.indexOfLast { it.startUs <= t }) as? LaneEntry.Play ?: return
-        val away = if (t - REDRAW_STEP_US >= e.startUs) t - REDRAW_STEP_US else (t + REDRAW_STEP_US).coerceAtMost(e.endUs - 1)
-        if (away != t) seekLane(player, entries, away)
-        seekLane(player, entries, t)
+        val i = entries.indexOfLast { it.startUs <= t }
+        val e = entries.getOrNull(i) as? LaneEntry.Play ?: return
+        val ms = mediaMsAt(e, t)
+        player.seekTo(i, if (ms > 0) ms - 1 else ms + 1)
+        player.seekTo(i, ms)
     }
 
     /** Shows the transition tail on [view]; like [setMainSurface], safe to call on every update. */
@@ -701,10 +705,16 @@ class LayeredPreviewEngine(
     ) {
         if (entries.isEmpty()) return
         val i = entries.indexOfLast { it.startUs <= t }.coerceAtLeast(0)
-        val e = entries[i]
+        player.seekTo(i, mediaMsAt(entries[i], t))
+    }
+
+    /** Where in [e]'s own playlist item [t] of the video's time is, in ms (at the item's speed). */
+    private fun mediaMsAt(
+        e: LaneEntry,
+        t: Long,
+    ): Long {
         val within = (t - e.startUs).coerceIn(0, e.durationUs)
-        val mediaUs = if (e is LaneEntry.Play) within * e.speed.numerator / e.speed.denominator else within
-        player.seekTo(i, mediaUs / 1000)
+        return (if (e is LaneEntry.Play) within * e.speed.numerator / e.speed.denominator else within) / 1000
     }
 
     /**
@@ -824,7 +834,7 @@ class LayeredPreviewEngine(
         ) {
             // Focus lost for good (another app plays music), or refused to a Play (ExoPlayer answers that from its
             // own thread, after play() has returned): ExoPlayer stops MAIN itself; the followers stop with it at
-            // once rather than at the next tick, and the paused frame is put up as Pause does.
+            // once rather than at the next tick, and are held at the paused moment as Pause does.
             // Not when it was not playing (stopped at its end, where ExoPlayer keeps playWhenReady set).
             val wasPlaying = stateFlow.value.playing
             if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS && wasPlaying) pausedBySystemNow()
@@ -930,10 +940,7 @@ class LayeredPreviewEngine(
         private const val WAKE_SLACK_MS = 20L
 
         /** How long a surface's size must stay the same before its row is drawn again at it (see watchSize). */
-        internal const val REDRAW_SETTLE_MS = 150L
-
-        /** How far a redraw steps within the item and back (see redrawAt): more than a frame at any speed. */
-        private const val REDRAW_STEP_US = 100_000L
+        internal const val REDRAW_SETTLE_MS = 100L
 
         internal fun gainOf(db: Double?): Float = if (db == null) 0f else GainEnvelope.dbToGain(db).coerceIn(0f, 1f)
 

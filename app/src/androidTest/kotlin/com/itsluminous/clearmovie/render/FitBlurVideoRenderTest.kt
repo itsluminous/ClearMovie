@@ -229,7 +229,7 @@ class FitBlurVideoRenderTest {
                 b = rgb(shot, band.first, band.second, r = 3)
                 p = rgb(shot, picture.first, picture.second, r = 3)
                 if (isEmptyTint(b) || isEmptyTint(p)) empties?.add("${us / 1000} ms: picture ${p.toList()} band ${b.toList()}")
-                val second = if (asShown) secondOf(p, darkened = false).takeIf { it == wanted || it == wanted + 1 } else wanted
+                val second = if (asShown) secondOf(p, darkened = false).takeIf { it == wanted } else wanted
             } while (
                 (!isASecondsBackground(b) || second == null || secondOf(b) != second || secondOf(p, darkened = false) != second) &&
                 System.currentTimeMillis() < until
@@ -341,12 +341,11 @@ class FitBlurVideoRenderTest {
             // Its surface empty, before its first picture, the box shows the item's first frame blurred, never the
             // darkening over nothing: a flat grey, which is nearest to second 2's yellow and passed for it.
             assertWithMessage("never the background of an empty surface").that(empties).isEmpty()
-            // A stopped picture-in-picture video plays on a little past a seek until its first frame is on screen
-            // (LayeredPreviewEngine.showStill), so its picture may be the next second's: the background is checked
-            // against the picture shown, at each moment, and must move with it.
+            // A stopped picture-in-picture video is held at the moment it was sought to (cm-two-pictures-paused): the
+            // picture is that moment's, and the background is the picture's own and moves with it.
             val pairs = seen.map { it.substringAfter(':').split('/').map(String::toInt) }
-            assertWithMessage("the picture is the moment stopped at, or just after it: $seen")
-                .that(pairs.map { it[0] }.zip(moments.map { it.second }).all { (p, wanted) -> p == wanted || p == wanted + 1 })
+            assertWithMessage("the picture is the moment stopped at: $seen")
+                .that(pairs.map { it[0] }.zip(moments.map { it.second }).all { (p, wanted) -> p == wanted })
                 .isTrue()
             assertWithMessage("the background is the picture's own: $seen").that(pairs.all { (p, b) -> p == b }).isTrue()
             assertWithMessage("it moved with the picture: $seen").that(pairs.map { it[0] }.distinct()).hasSize(2)
