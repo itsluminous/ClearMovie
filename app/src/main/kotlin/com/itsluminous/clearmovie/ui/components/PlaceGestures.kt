@@ -90,7 +90,19 @@ fun Modifier.placeGestures(callbacks: () -> PlaceGestureCallbacks): Modifier =
                     if (fingersChanged) firstSpan = null
                     val span = event.calculateCentroidSize(useCurrent = true)
                     if (!fingersChanged && firstSpan == null && event.changes.count { it.pressed } > 1) firstSpan = span
-                    if (!started && !fingersChanged && PlaceGestureMath.pastSlop(pan, firstSpan ?: span, span, slop)) {
+                    // On such an event only how far the fingers moved counts.
+                    val past =
+                        if (fingersChanged) {
+                            pan.getDistance() > slop
+                        } else {
+                            PlaceGestureMath.pastSlop(
+                                pan,
+                                firstSpan ?: span,
+                                span,
+                                slop,
+                            )
+                        }
+                    if (!started && past) {
                         started = true
                         callbacks().start(at)
                     }

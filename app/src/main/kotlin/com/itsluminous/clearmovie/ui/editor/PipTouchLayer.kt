@@ -135,9 +135,9 @@ internal fun PipTouchLayer(
                 if (next == hold.applied) return true
                 hold.applied = next
                 if (callbacks.editMerged(pipMergeKey(target.clipId)) { setPip(target.clipId, next) }) return true
-                // Refused because the item went away under the fingers: the gesture ends, rather than ask again on every
-                // move. A change that only met where the video already is (no step made) carries on.
-                return (project?.clip(target.clipId) as? MediaClip)?.pip != null
+                // No step because the item is already there (another hand moved it): the gesture carries on. Refused (the
+                // item went away under the fingers): it ends, rather than ask again on every move.
+                return (project?.clip(target.clipId) as? MediaClip)?.pip == next
             }
 
             override fun end() {
@@ -164,11 +164,9 @@ internal fun PipTouchLayer(
         }
         val room = targets.firstOrNull { it.clipId == held }?.room
         if (room != null && (snaps.centreX || snaps.centreY)) SnapGuides(room, snaps)
-        // The selected or held box, at the screen's edge, would start the system's Back swipe instead of a drag: it is
-        // kept out of it, while paused. Every other place keeps the Back swipe.
-        if (!playing || held != null) {
-            targets.firstOrNull { it.clipId == (held ?: selected) }?.let { GestureExclusion(it.rect, touchPx) }
-        }
+        // The selected or held box, at the screen's edge, would start the system's Back swipe instead of a drag (playing
+        // too, since a drag pauses): it is kept out of it. Every other place keeps the Back swipe.
+        targets.firstOrNull { it.clipId == (held ?: selected) }?.let { GestureExclusion(it.rect, touchPx) }
     }
 }
 
