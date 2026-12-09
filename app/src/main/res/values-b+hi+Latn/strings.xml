@@ -557,6 +557,7 @@
     <string name="pip_bottom_left">Neeche left</string>
     <string name="pip_bottom_right">Neeche right</string>
     <string name="pip_size">Size: %1$d%%</string>
+    <string name="pip_touch_hint">Aap ise badi tasveer par ungli se khiska bhi sakte hain, aur do ungliyon se phaila kar ya sikod kar ise bada ya chhota kar sakte hain.</string>
     <string name="move_row_busy">Is samay bhari hai, isliye nayi row me jaayega</string>
     <string name="move_new_row">Nayi row</string>
     <string name="move_new_row_body">Iska samay wahi rahega</string>

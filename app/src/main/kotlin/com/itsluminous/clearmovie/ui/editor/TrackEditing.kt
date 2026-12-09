@@ -407,58 +407,112 @@ internal fun onTimedAction(
     val id = clip.id
     val track = project.trackOf(id) ?: return
     when (action) {
-        EditAction.EDIT_TEXT -> state.panel = OpenPanel(Panel.TEXT, id)
+        EditAction.EDIT_TEXT -> {
+            state.panel = OpenPanel(Panel.TEXT, id)
+        }
 
-        EditAction.ADD_CAPTION -> startCaption(id, project, actions, state)
+        EditAction.ADD_CAPTION -> {
+            startCaption(id, project, actions, state)
+        }
 
-        EditAction.ANIMATION -> state.panel = OpenPanel(Panel.ANIMATION, id)
+        EditAction.ANIMATION -> {
+            state.panel = OpenPanel(Panel.ANIMATION, id)
+        }
 
-        EditAction.DURATION -> state.panel = OpenPanel(Panel.DURATION, id)
+        EditAction.DURATION -> {
+            state.panel = OpenPanel(Panel.DURATION, id)
+        }
 
-        EditAction.POSITION -> state.panel = OpenPanel(Panel.PIP_PLACE, id)
+        EditAction.POSITION -> {
+            // A new visit (cm-pip-touch): its choices are one undo step of their own, never joined to an earlier one.
+            actions.endMerge()
+            state.panel = OpenPanel(Panel.PIP_PLACE, id)
+        }
 
-        EditAction.FIT -> state.panel = OpenPanel(Panel.FIT, id)
+        EditAction.FIT -> {
+            state.panel = OpenPanel(Panel.FIT, id)
+        }
 
-        EditAction.ROTATE -> actions.edit { rotate(id) }
+        EditAction.ROTATE -> {
+            actions.edit { rotate(id) }
+        }
 
-        EditAction.TRIM -> state.panel = OpenPanel(if (clip is AudioClip) Panel.SOUND_TRIM else Panel.TRIM, id)
+        EditAction.TRIM -> {
+            state.panel = OpenPanel(if (clip is AudioClip) Panel.SOUND_TRIM else Panel.TRIM, id)
+        }
 
-        EditAction.SPLIT -> state.panel = OpenPanel(Panel.SPLIT, id)
+        EditAction.SPLIT -> {
+            state.panel = OpenPanel(Panel.SPLIT, id)
+        }
 
-        EditAction.VOLUME -> state.panel = OpenPanel(Panel.VOLUME, id)
+        EditAction.VOLUME -> {
+            state.panel = OpenPanel(Panel.VOLUME, id)
+        }
 
-        EditAction.FADE -> state.panel = OpenPanel(Panel.FADE, id)
+        EditAction.FADE -> {
+            state.panel = OpenPanel(Panel.FADE, id)
+        }
 
-        EditAction.CHANGE_VOICE -> state.panel = OpenPanel(Panel.VOICE, id)
+        EditAction.CHANGE_VOICE -> {
+            state.panel = OpenPanel(Panel.VOICE, id)
+        }
 
-        EditAction.LOWER_MUSIC -> state.panel = OpenPanel(Panel.TALK_LOWER, id, trackId = track.id)
+        EditAction.LOWER_MUSIC -> {
+            state.panel = OpenPanel(Panel.TALK_LOWER, id, trackId = track.id)
+        }
 
-        EditAction.FOLLOW_ITEM -> actions.edit { followItem(id) }
+        EditAction.FOLLOW_ITEM -> {
+            actions.edit { followItem(id) }
+        }
 
-        EditAction.FRAME_ON -> actions.edit { setTrackEnabled(track.id, !track.enabled) }
+        EditAction.FRAME_ON -> {
+            actions.edit { setTrackEnabled(track.id, !track.enabled) }
+        }
 
-        EditAction.MOVE_EARLIER -> actions.edit { nudgeClip(id, -NUDGE_MS) }
+        EditAction.MOVE_EARLIER -> {
+            actions.edit { nudgeClip(id, -NUDGE_MS) }
+        }
 
-        EditAction.MOVE_LATER -> actions.edit { nudgeClip(id, NUDGE_MS) }
+        EditAction.MOVE_LATER -> {
+            actions.edit { nudgeClip(id, NUDGE_MS) }
+        }
 
-        EditAction.MOVE_TO_ROW -> state.panel = OpenPanel(Panel.MOVE_TO_ROW, id)
+        EditAction.MOVE_TO_ROW -> {
+            state.panel = OpenPanel(Panel.MOVE_TO_ROW, id)
+        }
 
-        EditAction.KEY_COLOUR -> state.panel = OpenPanel(Panel.FRAME_COLOUR, id)
+        EditAction.KEY_COLOUR -> {
+            state.panel = OpenPanel(Panel.FRAME_COLOUR, id)
+        }
 
-        EditAction.PICTURE_AREA -> state.panel = OpenPanel(Panel.FRAME_AREA, id)
+        EditAction.PICTURE_AREA -> {
+            state.panel = OpenPanel(Panel.FRAME_AREA, id)
+        }
 
-        EditAction.PLAY -> actions.playPart(id)
+        EditAction.PLAY -> {
+            actions.playPart(id)
+        }
 
-        EditAction.REPLACE -> actions.pickForReplace(id)
+        EditAction.REPLACE -> {
+            actions.pickForReplace(id)
+        }
 
         // A frame's video controls (cm-frame-item-controls): Speed opens its panel, Loop is a switch.
-        EditAction.SPEED -> state.panel = OpenPanel(Panel.SPEED, id)
+        EditAction.SPEED -> {
+            state.panel = OpenPanel(Panel.SPEED, id)
+        }
 
-        EditAction.LOOP -> (clip as? OverlayClip)?.let { f -> actions.edit { setFrameLoop(id, !f.repeat) } }
+        EditAction.LOOP -> {
+            (clip as? OverlayClip)?.let { f -> actions.edit { setFrameLoop(id, !f.repeat) } }
+        }
 
-        EditAction.DUPLICATE -> if (clip is OverlayClip) actions.edit { duplicateFrame(id) }
+        EditAction.DUPLICATE -> {
+            if (clip is OverlayClip) actions.edit { duplicateFrame(id) }
+        }
 
-        else -> Unit
+        else -> {
+            Unit
+        }
     }
 }
 

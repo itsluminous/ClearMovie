@@ -153,17 +153,19 @@ object Fixtures {
     /**
      * A project that uses every clip kind, media reference, anchor and
      * optional field at least once: the source of the golden fixture
-     * `fixtures/project/rich-v11.json`. With [legacy] its ids are the ones
+     * `fixtures/project/rich-v12.json`. With [legacy] its ids are the ones
      * the golden files of schemas 1 to 9 have ([legacyIds]); [ids] gives
      * others (the schema 10 file's, [v10Ids]). With [frameControls] (only
-     * the current schema has them, cm-frame-item-controls) the user's frame
+     * schemas 11 and later have them, cm-frame-item-controls) the user's frame
      * is trimmed, sped up, turned, given fades and split, so the second part
-     * starts part way into its repeat.
+     * starts part way into its repeat. With [pipSpot] (only schema 12 has it,
+     * cm-pip-touch) the picture in picture was dragged off its corner.
      */
     fun richProject(
         legacy: Boolean = false,
         ids: IdSource = if (legacy) legacyIds("g") else SequentialIds("g"),
         frameControls: Boolean = !legacy,
+        pipSpot: Boolean = !legacy,
     ): Project {
         val pipRow = TrackId("pip")
         val overlayRow = TrackId("overlay")
@@ -220,7 +222,8 @@ object Fixtures {
                         .setAudioFades(sparkle, 200, 300)
                         .splitClip(sparkle, 1000, ClipId("sparkle2"))
                 }
-            }.assertValid()
+            }.let { p -> if (pipSpot) p.setPip(ClipId("pip1"), PipPlacement(Corner.BOTTOM_LEFT, 0.3, Spot(0.25, 0.6))) else p }
+            .assertValid()
     }
 
     /**

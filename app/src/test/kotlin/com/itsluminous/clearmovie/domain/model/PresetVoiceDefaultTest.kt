@@ -107,7 +107,7 @@ class PresetVoiceDefaultTest {
 
     @Test
     fun `a project with a default voice is stored as the older form plus one line, after askShape`() {
-        val text = fixture("blank-v11.json")
+        val text = fixture("blank-v12.json")
         val voiced = (codec.decode(text) as ProjectDecodeResult.Ok).project.copy(defaultVoice = VoiceChoice.INDIAN_FEMALE)
         val expected = text.replace("    \"askShape\": false\n}", "    \"askShape\": false,\n    \"defaultVoice\": \"indian_female\"\n}")
         assertThat(expected).isNotEqualTo(text)
@@ -117,7 +117,7 @@ class PresetVoiceDefaultTest {
 
     @Test
     fun `a project from before the default voice reads as No change and is written back byte for byte`() {
-        for (name in listOf("rich-v11.json", "blank-v11.json")) {
+        for (name in listOf("rich-v12.json", "blank-v12.json")) {
             val text = fixture(name)
             val result = codec.decode(text) as ProjectDecodeResult.Ok
             assertThat(result.project.defaultVoice).isNull()
@@ -137,7 +137,7 @@ class PresetVoiceDefaultTest {
                 "piper_hindi_male" to VoiceChoice.INDIAN_MALE,
                 "piper_hindi_female" to VoiceChoice.INDIAN_FEMALE,
             )
-        val blank = fixture("blank-v11.json")
+        val blank = fixture("blank-v12.json")
         for ((id, kept) in retired) {
             val r = parse(withVoice("\"$id\""))
             assertThat(r.preset.voice).isEqualTo(kept)

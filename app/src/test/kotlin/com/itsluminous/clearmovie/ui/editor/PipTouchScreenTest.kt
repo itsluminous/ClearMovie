@@ -1,0 +1,234 @@
+package com.itsluminous.clearmovie.ui.editor
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.unit.toSize
+import com.google.common.truth.Truth.assertThat
+import com.itsluminous.clearmovie.domain.model.ClipId
+import com.itsluminous.clearmovie.domain.model.Corner
+import com.itsluminous.clearmovie.domain.model.Fixtures
+import com.itsluminous.clearmovie.domain.model.MediaClip
+import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PipPlacement
+import com.itsluminous.clearmovie.domain.model.Project
+import com.itsluminous.clearmovie.domain.model.ProjectFactory
+import com.itsluminous.clearmovie.domain.model.SequentialIds
+import com.itsluminous.clearmovie.domain.model.addTimedClip
+import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.testing.ScreenSize
+import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * Picture in picture dragged and pinched on the preview (cm-pip-touch): a
+ * drag moves it, a pinch resizes it, each one undo step; a tap selects it; a
+ * touch elsewhere changes nothing; the Position panel shows and keeps what
+ * touch did, and its Cancel takes the whole visit back.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w1300dp-h1300dp-xxhdpi")
+class PipTouchScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val pip = ClipId("pip1")
+
+    private val project: Project =
+        ProjectFactory
+            .fromPreset(Fixtures.PROJECT_ID, Fixtures.preset, Fixtures.presetMedia, SequentialIds("e"))
+            .addToMain(listOf(Fixtures.photo("p1"), Fixtures.video("v2", 4000), Fixtures.photo("p3"), Fixtures.photo("p4")))
+            .addTimedClip(
+                Fixtures.photo("pip1", 3000, pip = PipPlacement(Corner.TOP_RIGHT, 0.3)).withStartMs(5_000),
+                ids = SequentialIds("k"),
+            )
+
+    private fun show(size: ScreenSize = ScreenSize.COMPACT): EditorHarness {
+        val h = EditorHarness(project, Fixtures.preset)
+        compose.setContent { h.At(size) }
+        compose.waitForIdle()
+        h.playheadUs = 6_000_000
+        compose.waitForIdle()
+        return h
+    }
+
+    private fun EditorHarness.placement(): PipPlacement = (project.clip(pip) as MediaClip).pip!!
+
+    /** The middle of the item's box, in pixels of the preview's node. */
+    private fun EditorHarness.boxCentre(): Offset {
+        val t = PipTouch.targetsAt(project, Fixtures.preset, playheadUs / 1000).single { it.clipId == pip }
+        return centreOf(t.rect)
+    }
+
+    private fun centreOf(r: NormRect): Offset {
+        val size =
+            compose
+                .onNodeWithTag(PIP_TOUCH_TAG)
+                .fetchSemanticsNode()
+                .size
+                .toSize()
+        return Offset(((r.x + r.w / 2) * size.width).toFloat(), ((r.y + r.h / 2) * size.height).toFloat())
+    }
+
+    private fun drag(
+        from: Offset,
+        by: Offset,
+    ) {
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
+            down(from)
+            for (i in 1..10) moveTo(from + by * (i / 10f))
+            up()
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `a drag moves the picture in picture with the finger, as one undo step`() {
+        val h = show()
+        val before = h.placement()
+        val width =
+            compose
+                .onNodeWithTag(PIP_TOUCH_TAG)
+                .fetchSemanticsNode()
+                .size.width
+        drag(h.boxCentre(), Offset(-width * 0.3f, width * 0.1f))
+        val after = h.placement()
+        assertThat(after.inCorner).isFalse()
+        assertThat(after.scale).isEqualTo(before.scale)
+        val room = PipTouch.targetsAt(h.project, Fixtures.preset, 6_000).single().room
+        val was = before.rectIn(room, h.project.shape.aspect)
+        val now = after.rectIn(room, h.project.shape.aspect)
+        assertThat(now.x).isLessThan(was.x)
+        assertThat(now.y).isGreaterThan(was.y)
+        // The drag selected it and paused the video.
+        assertThat(h.state!!.selected).isEqualTo(pip)
+        assertThat(h.pauses).isAtLeast(1)
+        // One step: one Undo puts it back in its corner.
+        h.actions.undo()
+        compose.waitForIdle()
+        assertThat(h.placement()).isEqualTo(before)
+    }
+
+    @Test
+    fun `a pinch makes it bigger or smaller, as one undo step`() {
+        val h = show()
+        val before = h.placement()
+        val c = h.boxCentre()
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
+            pinch(c - Offset(20f, 0f), c - Offset(80f, 0f), c + Offset(20f, 0f), c + Offset(80f, 0f), durationMillis = 400)
+        }
+        compose.waitForIdle()
+        val bigger = h.placement()
+        assertThat(bigger.scale).isGreaterThan(before.scale * 2)
+        assertThat(bigger.scale).isAtMost(PipPlacement.MAX_SCALE)
+        h.actions.undo()
+        compose.waitForIdle()
+        assertThat(h.placement()).isEqualTo(before)
+        val c2 = h.boxCentre()
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
+            pinch(c2 - Offset(60f, 0f), c2 - Offset(10f, 0f), c2 + Offset(60f, 0f), c2 + Offset(10f, 0f), durationMillis = 400)
+        }
+        compose.waitForIdle()
+        assertThat(h.placement().scale).isLessThan(before.scale)
+    }
+
+    @Test
+    fun `a tap on it selects it, and a touch elsewhere or away from its time changes nothing`() {
+        val h = show()
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput { click(h.boxCentre()) }
+        compose.waitForIdle()
+        assertThat(h.state!!.selected).isEqualTo(pip)
+        assertThat(h.canUndo).isFalse()
+        val before = h.project
+        // The far corner of the preview, away from the box.
+        drag(
+            Offset(
+                10f,
+                compose
+                    .onNodeWithTag(PIP_TOUCH_TAG)
+                    .fetchSemanticsNode()
+                    .size.height - 10f,
+            ),
+            Offset(100f, -50f),
+        )
+        assertThat(h.project).isEqualTo(before)
+        // Before its time it is not on the picture: a drag where it would be changes nothing.
+        val at = h.boxCentre()
+        h.playheadUs = 1_000_000
+        compose.waitForIdle()
+        drag(at, Offset(-200f, 0f))
+        assertThat(h.project).isEqualTo(before)
+    }
+
+    @Test
+    fun `the Position panel shows what touch did, keeps it on Done, and Cancel takes the whole visit back`() {
+        val h = show()
+        val before = h.placement()
+        h.state!!.selected = pip
+        compose.waitForIdle()
+        tapBar(EditAction.POSITION)
+        assertThat(h.state!!.panel?.panel).isEqualTo(Panel.PIP_PLACE)
+        // In its corner: that corner is chosen.
+        compose.onNodeWithTag(pipCornerTag(Corner.TOP_RIGHT), useUnmergedTree = false).assertIsSelected()
+        // Dragged while the panel is open: no corner is chosen any more, and the panel stays.
+        val width =
+            compose
+                .onNodeWithTag(PIP_TOUCH_TAG)
+                .fetchSemanticsNode()
+                .size.width
+        drag(h.boxCentre(), Offset(-width * 0.3f, 0f))
+        assertThat(h.placement().inCorner).isFalse()
+        assertThat(h.state!!.panel?.panel).isEqualTo(Panel.PIP_PLACE)
+        compose.onNodeWithTag(pipCornerTag(Corner.TOP_RIGHT), useUnmergedTree = false).assertIsNotSelected()
+        // A corner from the panel puts it back in a corner, at once.
+        panel(pipCornerTag(Corner.BOTTOM_LEFT)).performClick()
+        compose.waitForIdle()
+        assertThat(h.placement()).isEqualTo(before.copy(corner = Corner.BOTTOM_LEFT))
+        // Cancel: the drag and the corner both go.
+        panel(PANEL_CANCEL_TAG).performClick()
+        compose.waitForIdle()
+        assertThat(h.placement()).isEqualTo(before)
+        assertThat(h.canUndo).isFalse()
+        // Done keeps the visit, as one undo step.
+        tapBar(EditAction.POSITION)
+        drag(h.boxCentre(), Offset(-width * 0.2f, width * 0.05f))
+        panel(pipCornerTag(Corner.BOTTOM_RIGHT)).performClick()
+        panel(PANEL_DONE_TAG).performClick()
+        compose.waitForIdle()
+        assertThat(h.placement()).isEqualTo(before.copy(corner = Corner.BOTTOM_RIGHT))
+        h.actions.undo()
+        compose.waitForIdle()
+        assertThat(h.placement()).isEqualTo(before)
+    }
+
+    private fun tapBar(action: EditAction) {
+        val scroller = compose.onAllNodes(hasScrollToNodeAction() and hasAnyAncestor(hasTestTag(BAR_TAG)))
+        if (scroller.fetchSemanticsNodes().isNotEmpty()) scroller.onFirst().performScrollToNode(hasTestTag(barActionTag(action)))
+        compose.onNodeWithTag(barActionTag(action)).performClick()
+        compose.waitForIdle()
+    }
+
+    private fun panel(tag: String): SemanticsNodeInteraction {
+        val node = compose.onNodeWithTag(tag)
+        val inScroll = compose.onAllNodes(hasTestTag(tag) and hasAnyAncestor(hasScrollAction())).fetchSemanticsNodes().isNotEmpty()
+        return if (inScroll) node.performScrollTo() else node
+    }
+}

@@ -2,18 +2,23 @@ package com.itsluminous.clearmovie.render.plan
 
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.domain.model.ClipId
+import com.itsluminous.clearmovie.domain.model.Corner
 import com.itsluminous.clearmovie.domain.model.Fixtures
+import com.itsluminous.clearmovie.domain.model.PipPlacement
 import com.itsluminous.clearmovie.domain.model.Project
 import com.itsluminous.clearmovie.domain.model.ProjectFactory
 import com.itsluminous.clearmovie.domain.model.SequentialIds
+import com.itsluminous.clearmovie.domain.model.Spot
 import com.itsluminous.clearmovie.domain.model.TextClip
 import com.itsluminous.clearmovie.domain.model.addCaptionFor
 import com.itsluminous.clearmovie.domain.model.addToMain
+import com.itsluminous.clearmovie.domain.model.rotate
 import com.itsluminous.clearmovie.domain.model.setPhotoDuration
+import com.itsluminous.clearmovie.domain.model.setPip
 import com.itsluminous.clearmovie.domain.model.setText
 import org.junit.Test
 
-/** The preview takes a caption-only change without reloading its players (cm-captions). */
+/** The preview takes a caption-only change, or a picture in picture moved, without reloading its players (cm-captions, cm-pip-touch). */
 class CaptionScheduleTest {
     private val preset = Fixtures.preset
 
@@ -34,10 +39,23 @@ class CaptionScheduleTest {
                 .id
         val typed = base.setText(id, "Hello there")
         val added = base.addCaptionFor(ClipId("b"), "Second", SequentialIds("d"))
-        assertThat(schedule(typed).differsOnlyInCaptions(schedule(base))).isTrue()
-        assertThat(schedule(added).differsOnlyInCaptions(schedule(base))).isTrue()
+        assertThat(schedule(typed).differsOnlyInDrawing(schedule(base))).isTrue()
+        assertThat(schedule(added).differsOnlyInDrawing(schedule(base))).isTrue()
         assertThat(schedule(typed)).isNotEqualTo(schedule(base))
         val longer = base.setPhotoDuration(ClipId("a"), 5000)
-        assertThat(schedule(longer).differsOnlyInCaptions(schedule(base))).isFalse()
+        assertThat(schedule(longer).differsOnlyInDrawing(schedule(base))).isFalse()
+    }
+
+    @Test
+    fun `a picture in picture moved or resized differs only in drawing, a turned one does not`() {
+        val rich = Fixtures.richProject()
+        val pip = ClipId("pip1")
+        val moved = rich.setPip(pip, PipPlacement(Corner.TOP_RIGHT, 0.6, Spot(0.9, 0.1)))
+        val cornered = rich.setPip(pip, PipPlacement(Corner.TOP_LEFT, 0.2))
+        assertThat(schedule(moved)).isNotEqualTo(schedule(rich))
+        assertThat(schedule(moved).differsOnlyInDrawing(schedule(rich))).isTrue()
+        assertThat(schedule(cornered).differsOnlyInDrawing(schedule(moved))).isTrue()
+        // A turn changes what its player shows: a reload.
+        assertThat(schedule(rich.rotate(pip)).differsOnlyInDrawing(schedule(rich))).isFalse()
     }
 }

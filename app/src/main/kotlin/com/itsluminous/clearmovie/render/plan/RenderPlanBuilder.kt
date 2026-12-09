@@ -6,7 +6,6 @@ import com.itsluminous.clearmovie.domain.model.AudioClip
 import com.itsluminous.clearmovie.domain.model.AudioRole
 import com.itsluminous.clearmovie.domain.model.CanvasShape
 import com.itsluminous.clearmovie.domain.model.CardClip
-import com.itsluminous.clearmovie.domain.model.Corner
 import com.itsluminous.clearmovie.domain.model.EndingClip
 import com.itsluminous.clearmovie.domain.model.EndingKind
 import com.itsluminous.clearmovie.domain.model.Fit
@@ -800,23 +799,14 @@ class RenderPlanBuilder(
 
         /**
          * Picture-in-picture rectangle (section 7): a 16:9 box [PipPlacement.scale]
-         * of the window's width, in its corner, inset by 3% of the window width.
+         * of the window's width, in its corner, inset by 3% of the window width,
+         * or where it was dragged to (cm-pip-touch): see [PipPlacement.rectIn].
          */
         fun pipRect(
             pip: PipPlacement,
             window: NormRect,
             canvasAspect: Double,
-        ): NormRect {
-            val w = (window.w * pip.scale).coerceAtMost(window.w)
-            val h = (w * canvasAspect * 9.0 / 16.0).coerceAtMost(window.h)
-            val mx = window.w * 0.03
-            val my = (mx * canvasAspect).coerceAtMost((window.h - h) / 2)
-            val left = pip.corner == Corner.TOP_LEFT || pip.corner == Corner.BOTTOM_LEFT
-            val top = pip.corner == Corner.TOP_LEFT || pip.corner == Corner.TOP_RIGHT
-            val x = if (left) window.x + mx else window.x + window.w - mx - w
-            val y = if (top) window.y + my else window.y + window.h - my - h
-            return NormRect(x.coerceAtLeast(window.x), y.coerceAtLeast(window.y), w, h)
-        }
+        ): NormRect = pip.rectIn(window, canvasAspect)
 
         /**
          * The ducking curve for [intervals]: each lowers the gain to its level,

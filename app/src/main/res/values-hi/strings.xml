@@ -549,6 +549,7 @@
     <string name="pip_bottom_left">नीचे बाएँ</string>
     <string name="pip_bottom_right">नीचे दाएँ</string>
     <string name="pip_size">आकार: %1$d%%</string>
+    <string name="pip_touch_hint">आप इसे बड़ी तस्वीर पर उँगली से खिसका भी सकते हैं, और दो उँगलियों से फैलाकर या सिकोड़कर इसे बड़ा या छोटा कर सकते हैं।</string>
     <string name="move_row_busy">इस समय भरी है, इसलिए नई पंक्ति में जाएगा</string>
     <string name="move_new_row">नई पंक्ति</string>
     <string name="move_new_row_body">इसका समय वही रहेगा</string>

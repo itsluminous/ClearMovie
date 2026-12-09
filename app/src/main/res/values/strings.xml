@@ -604,6 +604,7 @@
     <string name="pip_bottom_left">Bottom left</string>
     <string name="pip_bottom_right">Bottom right</string>
     <string name="pip_size">Size: %1$d%%</string>
+    <string name="pip_touch_hint">You can also drag it on the big picture, and pinch it with two fingers to make it bigger or smaller.</string>
     <string name="move_row_busy">Busy at this time, so it goes on a new row</string>
     <string name="move_new_row">A new row</string>
     <string name="move_new_row_body">It keeps its time</string>

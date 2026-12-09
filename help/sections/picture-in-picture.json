@@ -147,6 +147,11 @@
             "hi": "कोई कोना दबाइए: [[pip_top_left]], [[pip_top_right]], [[pip_bottom_left]] या [[pip_bottom_right]]।",
             "hi-Latn": "Koi kona dabaiye: [[pip_top_left]], [[pip_top_right]], [[pip_bottom_left]] ya [[pip_bottom_right]]."
           },
+          "result": {
+            "en": "The small photo moves to that corner at once.",
+            "hi": "छोटी फ़ोटो उसी समय उस कोने में चली जाएगी।",
+            "hi-Latn": "Chhoti photo usi samay us kone me chali jaayegi."
+          },
           "image": "picture-in-picture-position"
         },
         {
@@ -161,6 +166,11 @@
             "en": "Slide the small upright bar on that line: to the right for bigger, to the left for smaller.",
             "hi": "उस लाइन पर छोटी खड़ी पट्टी को खिसकाइए: बड़ा करने के लिए दाईं तरफ़, छोटा करने के लिए बाईं तरफ़।",
             "hi-Latn": "Us line par chhoti khadi patti ko khiskaiye: bada karne ke liye right side, chhota karne ke liye left side."
+          },
+          "result": {
+            "en": "The small photo grows or shrinks as you slide.",
+            "hi": "खिसकाते समय छोटी फ़ोटो बड़ी या छोटी होती जाएगी।",
+            "hi-Latn": "Khiskaate samay chhoti photo badi ya chhoti hoti jaayegi."
           }
         },
         {
@@ -170,12 +180,65 @@
             "hi-Latn": "Dabbe me upar right side me [[action_done]] dabaiye."
           },
           "result": {
-            "en": "The small photo moves to that corner, at that size.",
-            "hi": "छोटी फ़ोटो उस कोने में, उस आकार में चली जाएगी।",
-            "hi-Latn": "Chhoti photo us kone me, us size me chali jaayegi."
+            "en": "The box closes and the small photo stays where it is. [[action_cancel]] instead puts it back where it was before you opened the box.",
+            "hi": "डिब्बा बंद हो जाएगा और छोटी फ़ोटो वहीं रहेगी। इसकी जगह [[action_cancel]] दबाने पर वह वहीं लौट जाएगी जहाँ डिब्बा खोलने से पहले थी।",
+            "hi-Latn": "Dabba band ho jaayega aur chhoti photo wahin rahegi. Iski jagah [[action_cancel]] dabane par woh wahin laut jaayegi jahan dabba kholne se pehle thi."
           }
         }
       ]
+    },
+    {
+      "type": "sub",
+      "id": "pip-drag",
+      "title": {
+        "en": "Move it or change its size with your fingers",
+        "hi": "उँगलियों से उसे खिसकाइए या उसका आकार बदलिए",
+        "hi-Latn": "Ungliyon se use khiskaiye ya uska size badliye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the times above the rows at a moment when the small photo shows in the big picture.",
+            "hi": "पंक्तियों के ऊपर लिखे समय पर, किसी ऐसे पल पर दबाइए जब छोटी फ़ोटो बड़ी तस्वीर में दिख रही हो।",
+            "hi-Latn": "Rows ke upar likhe time par, kisi aise pal par dabaiye jab chhoti photo badi tasveer me dikh rahi ho."
+          }
+        },
+        {
+          "text": {
+            "en": "Put one finger on the small photo in the big picture, and slide it to where you want it.",
+            "hi": "बड़ी तस्वीर में छोटी फ़ोटो पर एक उँगली रखिए, और उसे वहाँ खिसकाइए जहाँ आप उसे चाहते हैं।",
+            "hi-Latn": "Badi tasveer me chhoti photo par ek ungli rakhiye, aur use wahan khiskaiye jahan aap use chahte hain."
+          },
+          "result": {
+            "en": "It moves with your finger and stays inside the picture. Near the middle or a corner it settles there by itself. If the video was playing, it stops.",
+            "hi": "वह आपकी उँगली के साथ चलेगी और तस्वीर के अंदर ही रहेगी। बीच में या किसी कोने के पास वह अपने आप वहीं टिक जाएगी। अगर वीडियो चल रहा था, तो रुक जाएगा।",
+            "hi-Latn": "Woh aapki ungli ke saath chalegi aur tasveer ke andar hi rahegi. Beech me ya kisi kone ke paas woh apne aap wahin tik jaayegi. Agar video chal raha tha, toh ruk jaayega."
+          }
+        },
+        {
+          "text": {
+            "en": "To make it bigger, put two fingers on it and move them apart. To make it smaller, move them together.",
+            "hi": "बड़ा करने के लिए, उस पर दो उँगलियाँ रखिए और उन्हें एक-दूसरे से दूर ले जाइए। छोटा करने के लिए, उन्हें पास लाइए।",
+            "hi-Latn": "Bada karne ke liye, us par do ungliyan rakhiye aur unhe ek doosre se door le jaiye. Chhota karne ke liye, unhe paas laiye."
+          },
+          "result": {
+            "en": "It grows or shrinks as your fingers move.",
+            "hi": "उँगलियाँ चलाते समय वह बड़ी या छोटी होती जाएगी।",
+            "hi-Latn": "Ungliyan chalaate samay woh badi ya chhoti hoti jaayegi."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "[[action_undo]] [[icon:undo]] at the top takes back the last slide or pinch. The buttons in [[pip_title]] still work for the same small photo, if you find them easier.",
+        "hi": "ऊपर [[action_undo]] [[icon:undo]] आख़िरी बार खिसकाना या उँगलियों से बदला आकार वापस ले लेता है। अगर आपको आसान लगे, तो [[pip_title]] वाले बटन भी उसी छोटी फ़ोटो के लिए काम करते हैं।",
+        "hi-Latn": "Upar [[action_undo]] [[icon:undo]] aakhri baar khiskaana ya ungliyon se badla size wapas le leta hai. Agar aapko aasaan lage, toh [[pip_title]] wale buttons bhi usi chhoti photo ke liye kaam karte hain."
+      }
     },
     {
       "type": "note",

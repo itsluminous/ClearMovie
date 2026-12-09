@@ -117,15 +117,15 @@ class LayeredPreviewEngine(
 
     /**
      * Takes [next] in place of the loaded schedule when the two differ only in
-     * their captions (a caption typed, styled, moved or added), without
-     * reloading any player, so the change shows at once and the picture never
-     * blinks. False, and nothing changes, when anything else differs: then
-     * [load] it.
+     * what the preview draws itself (a caption typed, styled, moved or added, a
+     * picture in picture moved or resized), without reloading any player, so
+     * the change shows at once and the picture never blinks. False, and
+     * nothing changes, when anything else differs: then [load] it.
      */
-    fun updateCaptions(next: PreviewSchedule): Boolean {
+    fun updateDrawing(next: PreviewSchedule): Boolean {
         checkMainThread()
         val now = schedule ?: return false
-        if (!next.differsOnlyInCaptions(now)) return false
+        if (!next.differsOnlyInDrawing(now)) return false
         schedule = next
         return true
     }

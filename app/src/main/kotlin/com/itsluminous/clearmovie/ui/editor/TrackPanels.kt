@@ -398,7 +398,12 @@ internal fun FadePanel(
 private const val MAX_FADE_MS = 10_000L
 private const val FADE_STEP_MS = 100f
 
-/** Where a picture-in-picture item shows (a corner of the frame window) and how big it is. */
+/**
+ * Where a picture-in-picture item shows (a corner of the frame window) and how big it is. Each choice
+ * shows at once on the preview, where the item can also be dragged and pinched (cm-pip-touch); the panel
+ * follows those too, since it reads the item as it is now. The whole visit is one undo step: Done keeps
+ * it, Cancel takes it back. A corner is shown chosen only while the item is in it, not once dragged away.
+ */
 @Composable
 internal fun PipPlacePanel(
     clip: MediaClip,
@@ -406,20 +411,27 @@ internal fun PipPlacePanel(
     close: () -> Unit,
 ) {
     val pip = clip.pip ?: PipPlacement.DEFAULT
-    var corner by rememberSaveable(clip.id.value) { mutableStateOf(pip.corner) }
-    var percent by rememberSaveable(clip.id.value) { mutableFloatStateOf((pip.scale * 100).toFloat()) }
+    val key = pipMergeKey(clip.id)
+
+    fun place(next: PipPlacement) {
+        if (next != pip) callbacks.editMerged(key) { setPip(clip.id, next) }
+    }
     PanelTitle(
         stringResource(R.string.pip_title),
         onDone = {
-            callbacks.edit {
-                setPip(
-                    clip.id,
-                    PipPlacement(corner, (percent / 100.0).coerceIn(PipPlacement.MIN_SCALE, PipPlacement.MAX_SCALE)),
-                )
-            }
+            callbacks.endMerge()
             close()
         },
-        onCancel = close,
+        onCancel = {
+            callbacks.revertMerge(key)
+            close()
+        },
+    )
+    Text(
+        stringResource(R.string.pip_touch_hint),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 8.dp),
     )
     for ((c, label) in listOf(
         Corner.TOP_LEFT to R.string.pip_top_left,
@@ -433,16 +445,26 @@ internal fun PipPlacePanel(
                 scaleX = if (c == Corner.TOP_LEFT || c == Corner.BOTTOM_LEFT) -1f else 1f
                 scaleY = if (c == Corner.TOP_LEFT || c == Corner.TOP_RIGHT) -1f else 1f
             }
-        Choice(stringResource(label), null, corner == c, R.drawable.ic_picture_in_picture, pipCornerTag(c), iconModifier = flip) {
-            corner =
-                c
+        Choice(
+            stringResource(label),
+            null,
+            pip.inCorner && pip.corner == c,
+            R.drawable.ic_picture_in_picture,
+            pipCornerTag(c),
+            iconModifier = flip,
+        ) {
+            place(pip.copy(corner = c, spot = null))
         }
     }
+    val percent = (pip.scale * 100).toFloat()
     val shown = stringResource(R.string.pip_size, percent.roundToInt())
     Text(shown, style = MaterialTheme.typography.bodyLarge)
     Slider(
         value = percent,
-        onValueChange = { percent = (it / 5).roundToInt() * 5f },
+        onValueChange = {
+            val stepped = ((it / 5).roundToInt() * 5 / 100.0).coerceIn(PipPlacement.MIN_SCALE, PipPlacement.MAX_SCALE)
+            place(pip.copy(scale = stepped))
+        },
         valueRange = (PipPlacement.MIN_SCALE * 100).toFloat()..(PipPlacement.MAX_SCALE * 100).toFloat(),
         modifier =
             Modifier.fillMaxWidth().semantics {

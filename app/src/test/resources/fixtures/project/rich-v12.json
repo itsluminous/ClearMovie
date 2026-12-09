@@ -1,5 +1,5 @@
 {
-    "schemaVersion": 11,
+    "schemaVersion": 12,
     "id": "p1",
     "tracks": [
         {
@@ -30,12 +30,12 @@
             "lowerWhenTalking": true
         },
         {
-            "id": "g3",
+            "id": "g2",
             "type": "text",
             "clips": [
                 {
                     "type": "text",
-                    "id": "g11",
+                    "id": "g8",
                     "startMs": 6500,
                     "durationMs": 3600,
                     "text": "Welcome",
@@ -60,7 +60,7 @@
                 },
                 {
                     "type": "text",
-                    "id": "g12",
+                    "id": "g9",
                     "startMs": 12000,
                     "durationMs": 2500,
                     "text": "Line one\nLine two",
@@ -87,7 +87,7 @@
                         "relPath": "sparkle.mp4"
                     },
                     "startMs": 10000,
-                    "durationMs": 3000,
+                    "durationMs": 1000,
                     "sourceDurationMs": 1500,
                     "key": {
                         "color": "#00FF00",
@@ -97,13 +97,39 @@
                     "repeat": true,
                     "animations": {},
                     "volumeDb": -8.0,
-                    "trimStartMs": 0,
-                    "trimEndMs": 1500,
-                    "speed": "1",
+                    "trimStartMs": 100,
+                    "trimEndMs": 1400,
+                    "speed": "2",
                     "phaseMs": 0,
-                    "rotation": "0",
-                    "fadeInMs": 0,
+                    "rotation": "90",
+                    "fadeInMs": 200,
                     "fadeOutMs": 0
+                },
+                {
+                    "type": "overlay",
+                    "id": "sparkle2",
+                    "media": {
+                        "type": "copied",
+                        "relPath": "sparkle.mp4"
+                    },
+                    "startMs": 11000,
+                    "durationMs": 2000,
+                    "sourceDurationMs": 1500,
+                    "key": {
+                        "color": "#00FF00",
+                        "tolerance": 0.2,
+                        "softness": 0.1
+                    },
+                    "repeat": true,
+                    "animations": {},
+                    "volumeDb": -8.0,
+                    "trimStartMs": 100,
+                    "trimEndMs": 1400,
+                    "speed": "2",
+                    "phaseMs": 700,
+                    "rotation": "90",
+                    "fadeInMs": 0,
+                    "fadeOutMs": 300
                 }
             ],
             "muted": false,
@@ -111,12 +137,12 @@
             "lowerWhenTalking": true
         },
         {
-            "id": "g6",
+            "id": "g5",
             "type": "overlay",
             "clips": [
                 {
                     "type": "overlay",
-                    "id": "g5",
+                    "id": "g4",
                     "media": {
                         "type": "preset",
                         "slot": "frame"
@@ -168,7 +194,11 @@
                     "fit": "fillCrop",
                     "pip": {
                         "corner": "bottomLeft",
-                        "scale": 0.3
+                        "scale": 0.3,
+                        "spot": {
+                            "x": 0.25,
+                            "y": 0.6
+                        }
                     },
                     "animations": {}
                 }
@@ -178,7 +208,7 @@
             "lowerWhenTalking": true
         },
         {
-            "id": "g4",
+            "id": "g3",
             "type": "main",
             "clips": [
                 {
@@ -318,12 +348,12 @@
             "lowerWhenTalking": true
         },
         {
-            "id": "g10",
+            "id": "g7",
             "type": "audio",
             "clips": [
                 {
                     "type": "audio",
-                    "id": "g9",
+                    "id": "g6",
                     "media": {
                         "type": "preset",
                         "slot": "ending"
@@ -351,10 +381,10 @@
     ],
     "stacking": [
         "pip",
-        "g4",
-        "g6",
+        "g3",
+        "g5",
         "overlay",
-        "g3"
+        "g2"
     ],
     "name": "Family day",
     "presetId": "event-frame",

@@ -161,6 +161,11 @@ What ClearMovie on `main` does:
   fill the frame, fit over a blurred copy of itself, or fit with black bars. A video's
   blurred copy moves with it, in the preview and in the saved video. A preset can set which
   one new photos and videos start with.
+- **Picture in picture where you want it** - with the video stopped or playing, put a finger
+  on a small photo or video in the preview and slide it anywhere inside the picture, or pinch
+  it with two fingers to make it bigger or smaller. Near the middle or a corner it settles
+  there. Each slide or pinch is one Undo. Position at the bottom still has the four corners
+  and a size slider, and shows what your fingers did.
 - **Captions** - start from the preset's position, font and size, then change any of
   them. Drag a caption's box to move it, or a handle on its edge to make it wider or
   narrower; the words wrap again at their size. Hindi (Devanagari) and English fonts are
@@ -287,6 +292,7 @@ What has shipped, and what is still to come:
 - [x] A frame has a video's controls: trim, split, rotate, volume, speed, loop, replace, duplicate, earlier, later and delete, with its own sound in the frame item
 - [x] Photo duration
 - [x] Fill or fit on every photo and video (picture in picture too): fill the frame window (default), fit with a blurred background, or fit with black bars
+- [x] Picture in picture placed by touch: slide it on the preview, pinch it to resize, or use Position's corners and size
 - [x] Audio overlay with volume, fade and automatic ducking
 - [x] Lower for talk: choose how low music, a frame's sound or your videos' sound goes under the layers above it
 - [x] Trim handles at both ends of a selected item, just outside it when it is very thin

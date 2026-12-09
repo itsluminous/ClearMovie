@@ -39,11 +39,11 @@ class ProjectCodecTest {
      * frame music row, which reading moves onto the frame: cm-frame-item-controls).
      */
     private fun current(name: String): String =
-        if (name == "rich") codec.encode(Fixtures.richProject(legacy = true)) else fixture("$name-v11.json")
+        if (name == "rich") codec.encode(Fixtures.richProject(legacy = true)) else fixture("$name-v12.json")
 
     @Test
     fun `golden fixtures round-trip byte for byte`() {
-        for (name in listOf("rich-v11.json", "blank-v11.json")) {
+        for (name in listOf("rich-v12.json", "blank-v12.json")) {
             val text = fixture(name)
             assertThat(codec.encode(ok(text).project)).isEqualTo(text)
         }
@@ -219,6 +219,48 @@ class ProjectCodecTest {
     }
 
     @Test
+    fun `a schema 11 project reads exactly as before, its picture in picture in its corner, and saves at the current schema`() {
+        // cm-pip-touch: schema 12 lets a picture in picture be dragged off its corner (`spot`). A schema 11 one has
+        // none, so it stays in its corner at its size, and nothing needs saving back.
+        for (name in listOf("rich", "blank")) {
+            val result = ok(fixture("$name-v11.json"))
+            assertThat(result.fromVersion).isEqualTo(11)
+            assertThat(result.repaired).isFalse()
+        }
+        val rich = ok(fixture("rich-v11.json")).project
+        assertThat(rich).isEqualTo(Fixtures.richProject(pipSpot = false))
+        val pip = (rich.requireClip(ClipId("pip1")) as MediaClip).pip
+        assertThat(pip).isEqualTo(PipPlacement(Corner.BOTTOM_LEFT, 0.3))
+        assertThat(pip?.inCorner).isTrue()
+        assertThat(codec.encode(ok(fixture("blank-v11.json")).project)).isEqualTo(fixture("blank-v12.json"))
+        // Written back at schema 12 with no spot, and read again: the same project.
+        val saved = codec.encode(rich)
+        assertThat(saved).startsWith("{\n    \"schemaVersion\": 12,")
+        assertThat(saved).doesNotContain("\"spot\"")
+        assertThat(ok(saved).project).isEqualTo(rich)
+    }
+
+    @Test
+    fun `a dragged picture in picture keeps its place through a save`() {
+        val rich = Fixtures.richProject()
+        val dragged = rich.setPip(ClipId("pip1"), PipPlacement(Corner.TOP_RIGHT, 0.55, Spot(1.0, 0.0)))
+        assertThat(ok(codec.encode(dragged)).project).isEqualTo(dragged)
+        // Back in a corner, the place is gone from the file.
+        val cornered = dragged.setPip(ClipId("pip1"), PipPlacement(Corner.TOP_LEFT, 0.55))
+        assertThat(codec.encode(cornered)).doesNotContain("\"spot\"")
+    }
+
+    @Test
+    fun `a picture in picture placed outside its room is refused`() {
+        val text = fixture("rich-v12.json").replace("\"x\": 0.25,", "\"x\": 1.5,")
+        assertThat(text).isNotEqualTo(fixture("rich-v12.json"))
+        assertThat(failed(text)).isEqualTo(ProjectDecodeResult.Reason.INVALID)
+        assertThrows(IllegalArgumentException::class.java) {
+            Fixtures.richProject().setPip(ClipId("pip1"), PipPlacement(Corner.TOP_LEFT, 0.3, Spot(-0.1, 0.5)))
+        }
+    }
+
+    @Test
     fun `a schema 6 file's own Lower for talk choices are read as written`() {
         // The frame music row turned off, and the user's frame row at its own level, as a schema 6 app wrote them.
         val v6 =
@@ -280,8 +322,8 @@ class ProjectCodecTest {
     fun `the rich fixture is the project the test builds`() {
         // If the model changes shape, this fails before the byte comparison
         // hides why; regenerate the fixture only for an intended change.
-        assertThat(ok(fixture("rich-v11.json")).project).isEqualTo(Fixtures.richProject())
-        assertThat(codec.encode(Fixtures.richProject())).isEqualTo(fixture("rich-v11.json"))
+        assertThat(ok(fixture("rich-v12.json")).project).isEqualTo(Fixtures.richProject())
+        assertThat(codec.encode(Fixtures.richProject())).isEqualTo(fixture("rich-v12.json"))
     }
 
     @Test
@@ -291,7 +333,7 @@ class ProjectCodecTest {
         val result = ok(fixture("rich-v10.json"))
         assertThat(result.fromVersion).isEqualTo(10)
         assertThat(result.repaired).isTrue()
-        assertThat(result.project).isEqualTo(Fixtures.richProject(ids = Fixtures.v10Ids("g"), frameControls = false))
+        assertThat(result.project).isEqualTo(Fixtures.richProject(ids = Fixtures.v10Ids("g"), frameControls = false, pipSpot = false))
         assertThat(result.project.tracks.none { it.presetRole == PresetRole.FRAME_MUSIC }).isTrue()
     }
 
@@ -302,7 +344,7 @@ class ProjectCodecTest {
             val result = ok(fixture(name))
             assertThat(result.fromVersion).isEqualTo(1)
             assertThat(result.repaired).isEqualTo(name.startsWith("rich"))
-            assertThat(codec.encode(result.project)).startsWith("{\n    \"schemaVersion\": 11,")
+            assertThat(codec.encode(result.project)).startsWith("{\n    \"schemaVersion\": 12,")
         }
         val rich = ok(fixture("rich-v1.json")).project
         assertThat(rich).isEqualTo(Fixtures.richProjectV1())
@@ -316,7 +358,7 @@ class ProjectCodecTest {
         assertThat(ok(codec.encode(rich)).project).isEqualTo(rich)
         // The app's chain starts at schema 1.
         assertThat(ProjectMigrations().oldestVersion).isEqualTo(1)
-        assertThat(ProjectMigrations.CURRENT_VERSION).isEqualTo(11)
+        assertThat(ProjectMigrations.CURRENT_VERSION).isEqualTo(12)
     }
 
     @Test
@@ -411,7 +453,7 @@ class ProjectCodecTest {
         // The file as stored is repaired too, but only for its spoken ending (cm-ending-audio).
         assertThat(ok(rich).project).isEqualTo(Fixtures.richProjectV1())
         // The same at the current schema, where nothing else needs repairing: only a stale span is flagged.
-        val current = fixture("rich-v11.json")
+        val current = fixture("rich-v12.json")
         val staleNow =
             current.replace(
                 "\"startMs\": 6500,\n                    \"durationMs\": 21933",
@@ -428,7 +470,7 @@ class ProjectCodecTest {
         // cm-ending-audio: its spoken ending's held frame leaves MAIN; cm-frame-item-controls: its frame music row
         // moves onto the frame. Pinned here so a later change to the migration shows; regenerate only for an
         // intended change.
-        val golden = fixture("rich-v9-read-v11.json")
+        val golden = fixture("rich-v9-read-v12.json")
         for (v in listOf(2, 3, 5, 6, 7, 8, 9)) {
             assertWithMessage("rich-v$v").that(codec.encode(ok(fixture("rich-v$v.json")).project)).isEqualTo(golden)
         }
@@ -497,7 +539,7 @@ class ProjectCodecTest {
 
     @Test
     fun `a project from a newer app is refused`() {
-        val newer = fixture("blank-v11.json").replace("\"schemaVersion\": 11", "\"schemaVersion\": 12")
+        val newer = fixture("blank-v12.json").replace("\"schemaVersion\": 12", "\"schemaVersion\": 13")
         assertThat(failed(newer)).isEqualTo(ProjectDecodeResult.Reason.NEWER_VERSION)
     }
 

@@ -74,11 +74,14 @@ data class PreviewSchedule(
     /**
      * True when this schedule and [other] play the same pictures and sounds and
      * differ at most in their captions (and so in where caption layers sit in
-     * [layerOrder]): the players need no reload.
+     * [layerOrder]) and in where picture-in-picture items are drawn (their
+     * rectangles, cm-pip-touch): the players need no reload, since the
+     * preview draws both itself.
      */
-    fun differsOnlyInCaptions(other: PreviewSchedule): Boolean =
-        copy(captions = other.captions, layerOrder = other.layerOrder) == other &&
-            layerOrder.filterNot { it is LayerRef.Captions } == other.layerOrder.filterNot { it is LayerRef.Captions }
+    fun differsOnlyInDrawing(other: PreviewSchedule): Boolean =
+        copy(captions = other.captions, layerOrder = other.layerOrder, overlays = other.overlays) == other &&
+            layerOrder.filterNot { it is LayerRef.Captions } == other.layerOrder.filterNot { it is LayerRef.Captions } &&
+            overlays.map { it.unplaced() } == other.overlays.map { it.unplaced() }
 
     /** One drawn layer: the MAIN row, an overlay lane by index, or the captions of one text row. */
     sealed interface LayerRef {
@@ -164,6 +167,15 @@ data class PreviewSchedule(
 
         /** Whether anything on this row is drawn at all. */
         val drawsAnything: Boolean get() = stills.isNotEmpty() || entries.any { it is LaneEntry.Play }
+
+        /** This lane with every picture-in-picture rectangle left out: what its player depends on. */
+        internal fun unplaced(): Lane =
+            copy(
+                entries = entries.map { e -> if (e is LaneEntry.Play) e.copy(placement = e.placement.unplaced()) else e },
+                stills = stills.map { it.copy(placement = it.placement.unplaced()) },
+            )
+
+        private fun Placement.unplaced(): Placement = if (this is Placement.Pip) copy(rect = NormRect.FULL) else this
     }
 
     /** A picture the preview draws itself on a follower's row: [source] at [placement], from [startUs]. */

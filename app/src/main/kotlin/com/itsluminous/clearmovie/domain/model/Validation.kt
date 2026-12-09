@@ -363,6 +363,7 @@ private fun Project.checkClipRanges(
     }
     if (clip is MediaClip) {
         clip.pip?.let { if (!(it.scale.isFinite() && it.scale in PipPlacement.MIN_SCALE..PipPlacement.MAX_SCALE)) bad("picture size") }
+        clip.pip?.spot?.let { if (!it.isValid) bad("picture place") }
     }
     val style =
         when (clip) {

@@ -1,0 +1,138 @@
+package com.itsluminous.clearmovie.ui.editor
+
+import androidx.compose.ui.geometry.Offset
+import com.google.common.truth.Truth.assertThat
+import com.itsluminous.clearmovie.domain.model.ClipId
+import com.itsluminous.clearmovie.domain.model.Corner
+import com.itsluminous.clearmovie.domain.model.Fixtures
+import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PipPlacement
+import com.itsluminous.clearmovie.domain.model.Spot
+import com.itsluminous.clearmovie.domain.model.TrackId
+import com.itsluminous.clearmovie.domain.model.setTrackEnabled
+import com.itsluminous.clearmovie.render.plan.RenderPlanBuilder
+import com.itsluminous.clearmovie.ui.components.PlaceGestureMath
+import org.junit.Test
+
+/** Picture in picture placed by touch on the preview (cm-pip-touch): which item a touch holds, and where it goes. */
+class PipTouchTest {
+    private val aspect = 16.0 / 9
+    private val room = NormRect(0.1, 0.1, 0.8, 0.8)
+    private val snap = 0.01
+
+    private fun target(placement: PipPlacement) = PipTouch.Target(ClipId("p"), placement, room, placement.rectIn(room, aspect))
+
+    @Test
+    fun `the items showing at the playhead are the targets, where the plan draws them, the top one first`() {
+        // In the rich project the row is drawn under the photos and videos: here it is brought to the top.
+        val project = Fixtures.richProject().stack(TrackId("pip"), StackMove.TO_TOP)
+        // pip1 shows from 8 s for 2.5 s.
+        assertThat(PipTouch.targetsAt(project, Fixtures.preset, 7_999)).isEmpty()
+        assertThat(PipTouch.targetsAt(project, Fixtures.preset, 10_500)).isEmpty()
+        val targets = PipTouch.targetsAt(project, Fixtures.preset, 9_000)
+        assertThat(targets.map { it.clipId }).containsExactly(ClipId("pip1"))
+        val t = targets.single()
+        val plan = RenderPlanBuilder(Fixtures.preset).build(project)
+        val drawn =
+            plan.visual
+                .first { it.trackId == TrackId("pip") }
+                .segments
+                .filterIsInstance<com.itsluminous.clearmovie.render.plan.VisualSegment.Picture>()
+                .single()
+        assertThat((drawn.placement as com.itsluminous.clearmovie.render.plan.Placement.Pip).rect).isEqualTo(t.rect)
+        // A row switched off shows nothing, and one under the photos and videos is hidden: neither holds a touch.
+        assertThat(PipTouch.targetsAt(project.setTrackEnabled(TrackId("pip"), false), Fixtures.preset, 9_000)).isEmpty()
+        assertThat(PipTouch.targetsAt(Fixtures.richProject(), Fixtures.preset, 9_000)).isEmpty()
+    }
+
+    @Test
+    fun `a touch holds the selected item first, else the top one under it, and a small box is a 48 dp target`() {
+        val a = PipTouch.Target(ClipId("a"), PipPlacement.DEFAULT, room, NormRect(0.4, 0.4, 0.2, 0.2))
+        val b = PipTouch.Target(ClipId("b"), PipPlacement.DEFAULT, room, NormRect(0.5, 0.5, 0.2, 0.2))
+        val both = listOf(a, b)
+        assertThat(PipTouch.hit(both, 0.55, 0.55, 0.0, 0.0)?.clipId).isEqualTo(ClipId("a"))
+        assertThat(PipTouch.hit(both, 0.55, 0.55, 0.0, 0.0, preferred = ClipId("b"))?.clipId).isEqualTo(ClipId("b"))
+        assertThat(PipTouch.hit(both, 0.65, 0.65, 0.0, 0.0, preferred = ClipId("a"))?.clipId).isEqualTo(ClipId("b"))
+        assertThat(PipTouch.hit(both, 0.1, 0.1, 0.0, 0.0)).isNull()
+        val tiny = PipTouch.Target(ClipId("t"), PipPlacement.DEFAULT, room, NormRect(0.5, 0.5, 0.02, 0.02))
+        assertThat(PipTouch.hit(listOf(tiny), 0.53, 0.53, 0.0, 0.0)).isNull()
+        assertThat(PipTouch.hit(listOf(tiny), 0.53, 0.53, 0.1, 0.1)?.clipId).isEqualTo(ClipId("t"))
+    }
+
+    @Test
+    fun `a drag moves the box with the finger, kept inside its room`() {
+        val from = target(PipPlacement(Corner.TOP_LEFT, 0.3))
+        val (moved, snaps) = PipTouch.transformed(from, 0.2, 0.15, 1.0, aspect, snap, snap)
+        assertThat(moved.inCorner).isFalse()
+        assertThat(moved.scale).isEqualTo(0.3)
+        assertThat(snaps).isEqualTo(PipTouch.Snaps())
+        val r = moved.rectIn(room, aspect)
+        assertThat(r.x).isWithin(1e-9).of(from.rect.x + 0.2)
+        assertThat(r.y).isWithin(1e-9).of(from.rect.y + 0.15)
+        // Far past the bottom right: against that edge, never outside.
+        val (far, _) = PipTouch.transformed(from, 5.0, 5.0, 1.0, aspect, snap, snap)
+        assertThat(far.spot).isEqualTo(Spot(1.0, 1.0))
+        val fr = far.rectIn(room, aspect)
+        assertThat(fr.x + fr.w).isWithin(1e-9).of(room.x + room.w)
+        assertThat(fr.y + fr.h).isWithin(1e-9).of(room.y + room.h)
+    }
+
+    @Test
+    fun `a pinch resizes the box about its middle within the size range, and one in its corner stays there`() {
+        val free = target(PipPlacement(Corner.TOP_LEFT, 0.3, Spot.CENTRE))
+        val (bigger, _) = PipTouch.transformed(free, 0.0, 0.0, 2.0, aspect, snap, snap)
+        assertThat(bigger.scale).isWithin(1e-9).of(0.6)
+        assertThat(bigger.spot).isEqualTo(Spot.CENTRE)
+        val (huge, _) = PipTouch.transformed(free, 0.0, 0.0, 10.0, aspect, snap, snap)
+        assertThat(huge.scale).isEqualTo(PipPlacement.MAX_SCALE)
+        val (tiny, _) = PipTouch.transformed(free, 0.0, 0.0, 0.01, aspect, snap, snap)
+        assertThat(tiny.scale).isEqualTo(PipPlacement.MIN_SCALE)
+        val cornered = target(PipPlacement(Corner.BOTTOM_RIGHT, 0.3))
+        val (grown, snaps) = PipTouch.transformed(cornered, 0.005, -0.004, 1.5, aspect, snap, snap)
+        assertThat(grown).isEqualTo(PipPlacement(Corner.BOTTOM_RIGHT, 0.3 * 1.5))
+        assertThat(snaps.corner).isEqualTo(Corner.BOTTOM_RIGHT)
+    }
+
+    @Test
+    fun `near a corner's place the box goes back into that corner, near the middle it is centred`() {
+        val from = target(PipPlacement(Corner.TOP_LEFT, 0.3, Spot.CENTRE))
+        val corner = PipPlacement.cornerRect(Corner.TOP_RIGHT, room, from.rect.w, from.rect.h, aspect)
+        val (back, snaps) =
+            PipTouch.transformed(
+                from,
+                corner.x - from.rect.x + 0.004,
+                corner.y - from.rect.y - 0.003,
+                1.0,
+                aspect,
+                snap,
+                snap,
+            )
+        assertThat(back).isEqualTo(PipPlacement(Corner.TOP_RIGHT, 0.3))
+        assertThat(back.rectIn(room, aspect)).isEqualTo(corner)
+        assertThat(snaps.corner).isEqualTo(Corner.TOP_RIGHT)
+        val (centred, s2) = PipTouch.transformed(from, 0.006, 0.2, 1.0, aspect, snap, snap)
+        assertThat(centred.spot?.x).isEqualTo(0.5)
+        assertThat(centred.spot?.y).isNotEqualTo(0.5)
+        assertThat(s2).isEqualTo(PipTouch.Snaps(centreX = true))
+        val (both, s3) = PipTouch.transformed(from, -0.004, 0.008, 1.0, aspect, snap, snap)
+        assertThat(both.spot).isEqualTo(Spot.CENTRE)
+        assertThat(s3).isEqualTo(PipTouch.Snaps(centreX = true, centreY = true))
+    }
+
+    @Test
+    fun `a gesture starts once it moves or pinches past the touch slop`() {
+        assertThat(PlaceGestureMath.pastSlop(Offset(3f, 4f), 0f, 0f, 8f)).isFalse()
+        assertThat(PlaceGestureMath.pastSlop(Offset(4f, 6f), 0f, 0f, 8f)).isFalse()
+        assertThat(PlaceGestureMath.pastSlop(Offset(6f, 9f), 0f, 0f, 8f)).isTrue()
+        // A pinch, in or out, from where the fingers were when the second came down.
+        assertThat(PlaceGestureMath.pastSlop(Offset.Zero, 60f, 54f, 8f)).isFalse()
+        assertThat(PlaceGestureMath.pastSlop(Offset.Zero, 60f, 51f, 8f)).isTrue()
+        assertThat(PlaceGestureMath.pastSlop(Offset.Zero, 60f, 69f, 8f)).isTrue()
+    }
+
+    @Test
+    fun `placement edits share one merge key per item`() {
+        assertThat(pipMergeKey(ClipId("a"))).isEqualTo(pipMergeKey(ClipId("a")))
+        assertThat(pipMergeKey(ClipId("a"))).isNotEqualTo(pipMergeKey(ClipId("b")))
+    }
+}

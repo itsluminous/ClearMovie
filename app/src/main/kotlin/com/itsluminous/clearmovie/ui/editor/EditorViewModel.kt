@@ -1335,20 +1335,21 @@ class EditorViewModel
 
         private suspend fun loadNow(project: Project) {
             suggestShape(project)
-            // Only captions changed (a word typed, a colour picked, the box dragged): the files and the
+            // Only captions changed (a word typed, a colour picked, the box dragged), or where a picture in
+            // picture is (dragged, pinched, a corner or size chosen: cm-pip-touch): the files and the
             // media's state are as they were, so the new schedule is worked out straight away, without
             // looking anything up, and the players carry on.
             val cached = media
             val last = lastLoaded
             // (The same project again is a refresh, which must look the files up: never this way.)
-            if (!firstLoad && cached != null && last != null && project != last && project.withoutCaptions() == last.withoutCaptions()) {
+            if (!firstLoad && cached != null && last != null && project != last && project.withoutDrawing() == last.withoutDrawing()) {
                 val quick =
                     runCatching {
                         PreviewSchedule.of(
                             RenderPlanBuilder(cached.preset, loudnessFor(cached), soundPresence).build(project, shortSide = PREVIEW_HEIGHT),
                         )
                     }.getOrNull()
-                if (quick != null && engine.updateCaptions(quick)) {
+                if (quick != null && engine.updateDrawing(quick)) {
                     lastLoaded = project
                     uiState.update { it.copy(project = session.current ?: project, schedule = quick) }
                     // A picker asked to play the change (a caption's animation): play it now.
@@ -1394,8 +1395,8 @@ class EditorViewModel
             // A repaired preset file is a change even though the plan is the same.
             val files = set.presetStatus?.slots?.mapValues { (_, s) -> (s as? SlotStatus.Ready)?.binding?.file }
             if (!firstLoad && schedule == engine.schedule && files == loadedFiles) return
-            // Only captions changed (typing, styling, placing one): the players carry on as they are.
-            if (!firstLoad && files == loadedFiles && engine.updateCaptions(schedule)) return
+            // Only captions or picture-in-picture places changed: the players carry on as they are.
+            if (!firstLoad && files == loadedFiles && engine.updateDrawing(schedule)) return
             loadedFiles = files
             val start: Long
             val play: Boolean
@@ -1602,8 +1603,21 @@ class EditorViewModel
         }
     }
 
-/** The project without its caption rows: what the preview's players depend on. */
-internal fun Project.withoutCaptions(): Project {
+/**
+ * The project without its caption rows and with every picture in picture at one place (cm-pip-touch):
+ * what the preview's players depend on. The preview draws captions and places pictures in picture itself.
+ */
+internal fun Project.withoutDrawing(): Project {
     val text = tracks.filter { it.type == TrackType.TEXT }.map { it.id }.toSet()
-    return copy(tracks = tracks.filterNot { it.id in text }, stacking = stacking.filterNot { it in text })
+    val unplaced =
+        tracks.filterNot { it.id in text }.map { t ->
+            if (t.type !=
+                TrackType.VISUAL
+            ) {
+                t
+            } else {
+                t.copy(clips = t.clips.map { c -> (c as? MediaClip)?.withPip(PipPlacement.DEFAULT) ?: c })
+            }
+        }
+    return copy(tracks = unplaced, stacking = stacking.filterNot { it in text })
 }

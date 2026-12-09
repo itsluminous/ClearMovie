@@ -108,17 +108,78 @@ enum class Corner {
     BOTTOM_RIGHT,
 }
 
-/** Picture-in-picture placement inside the frame window: a corner and a width fraction. */
+/**
+ * Picture-in-picture placement inside the frame window (its room): a 16:9 box
+ * [scale] of the room's width, in [corner] (inset by 3% of the room's width)
+ * or, once dragged on the preview (cm-pip-touch), at [spot]. A placement
+ * with no spot is in its corner, exactly as before schema 12; choosing a
+ * corner again clears the spot.
+ */
 @Serializable
 data class PipPlacement(
     val corner: Corner = Corner.TOP_RIGHT,
     val scale: Double = DEFAULT_SCALE,
+    val spot: Spot? = null,
 ) {
+    /** In its [corner], not moved by hand. */
+    val inCorner: Boolean get() = spot == null
+
+    /**
+     * Its box in canvas units inside [room] (the frame window, or the whole
+     * canvas) on a canvas [canvasAspect] wide per unit of height. The export
+     * and the preview both draw it here.
+     */
+    fun rectIn(
+        room: NormRect,
+        canvasAspect: Double,
+    ): NormRect {
+        val (w, h) = sizeIn(room, canvasAspect)
+        spot?.let { return it.place(room, w, h) }
+        return cornerRect(corner, room, w, h, canvasAspect)
+    }
+
+    /** The width and height (canvas units) of a box [scale] of [room]'s width: 16:9 on the canvas, never past the room. */
+    fun sizeIn(
+        room: NormRect,
+        canvasAspect: Double,
+    ): Pair<Double, Double> = sizeAt(scale, room, canvasAspect)
+
     companion object {
         const val DEFAULT_SCALE = 0.35
         const val MIN_SCALE = 0.15
         const val MAX_SCALE = 0.9
         val DEFAULT = PipPlacement()
+
+        /** The inset from a corner, as a share of the room's width (the same distance in pixels each way). */
+        const val CORNER_INSET = 0.03
+
+        /** The width and height (canvas units) of a box [scale] of [room]'s width. */
+        fun sizeAt(
+            scale: Double,
+            room: NormRect,
+            canvasAspect: Double,
+        ): Pair<Double, Double> {
+            val w = (room.w * scale).coerceAtMost(room.w)
+            val h = (w * canvasAspect * 9.0 / 16.0).coerceAtMost(room.h)
+            return w to h
+        }
+
+        /** A box [w] x [h] in [corner] of [room], inset by [CORNER_INSET] of its width (as before schema 12). */
+        fun cornerRect(
+            corner: Corner,
+            room: NormRect,
+            w: Double,
+            h: Double,
+            canvasAspect: Double,
+        ): NormRect {
+            val mx = room.w * CORNER_INSET
+            val my = (mx * canvasAspect).coerceAtMost((room.h - h) / 2)
+            val left = corner == Corner.TOP_LEFT || corner == Corner.BOTTOM_LEFT
+            val top = corner == Corner.TOP_LEFT || corner == Corner.TOP_RIGHT
+            val x = if (left) room.x + mx else room.x + room.w - mx - w
+            val y = if (top) room.y + my else room.y + room.h - my - h
+            return NormRect(x.coerceAtLeast(room.x), y.coerceAtLeast(room.y), w, h)
+        }
     }
 }
 
