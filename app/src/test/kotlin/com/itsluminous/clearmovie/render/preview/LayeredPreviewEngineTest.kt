@@ -254,13 +254,7 @@ class LayeredPreviewEngineTest {
         // The phone rings: ExoPlayer holds MAIN back (focus lost for a moment) and keeps playWhenReady.
         holdBack(Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS)
         idle()
-        // Paused as Pause pauses: MAIN and the sounds at once, the frame once its paused picture is up (as Pause
-        // does), the state the button reads, and the flag.
-        assertThat(main().playWhenReady).isFalse()
-        assertThat(sounds().none { it.playWhenReady }).isTrue()
-        frame.firstFrame()
-        scope.advanceTimeBy(STILL_SETTLE_MS)
-        idle()
+        // Paused as Pause pauses: every player at once, the state the button reads, and the flag.
         assertThat(live().none { it.playWhenReady }).isTrue()
         assertThat(engine.isPlaying).isFalse()
         assertThat(engine.state.value.playing).isFalse()
@@ -296,14 +290,10 @@ class LayeredPreviewEngineTest {
         main().listeners.toList().forEach {
             it.onPlayWhenReadyChanged(false, Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS)
         }
-        // At once, not at the next tick: MAIN and the sounds stop, and the frame plays only to put its paused
-        // picture up, then stops.
+        // At once, not at the next tick: MAIN, the sounds and the frame stop.
         assertThat(main().playWhenReady).isFalse()
         assertThat(sounds().none { it.playWhenReady }).isTrue()
-        assertThat(frame.playWhenReady).isTrue()
-        frame.firstFrame()
-        scope.advanceTimeBy(STILL_SETTLE_MS)
-        idle()
+        assertThat(frame.playWhenReady).isFalse()
         assertThat(live().none { it.playWhenReady }).isTrue()
         assertThat(engine.state.value.playing).isFalse()
         assertThat(engine.pausedBySystem).isTrue()
@@ -318,18 +308,14 @@ class LayeredPreviewEngineTest {
         engine.load(schedule, resolver, startUs = 0, play = false)
         val frame = frameBehind()
         engine.play()
-        // The answer comes a moment later: paused as by the system, the button says Play, and nothing plays once
-        // the frame's paused picture is up.
+        // The answer comes a moment later: paused as by the system, the button says Play, and nothing plays.
         main().refused()
         idle()
         assertThat(main().playWhenReady).isFalse()
         assertThat(engine.state.value.playing).isFalse()
         assertThat(engine.pausedBySystem).isTrue()
         assertThat(sounds().none { it.playWhenReady }).isTrue()
-        frame.firstFrame()
-        scope.advanceTimeBy(STILL_SETTLE_MS)
-        idle()
-        assertThat(live().none { it.playWhenReady }).isTrue()
+        assertThat(frame.playWhenReady).isFalse()
         // The call over, Play plays.
         engine.play()
         assertThat(main().playWhenReady).isTrue()
@@ -379,9 +365,8 @@ class LayeredPreviewEngineTest {
         val p1 = project.mainSlot(ClipId("p1"))!!
         engine.seekTo((p1.startMs + 500) * 1000)
         main().playbackState = Player.STATE_READY
-        // MAIN and the sound stay stopped (the frame player plays on only to put its picture up, as on any paused seek).
-        assertThat(main().playWhenReady).isFalse()
-        assertThat(sounds().none { it.playWhenReady }).isTrue()
+        // Every player stays stopped, the frame's too, as on any paused seek.
+        assertThat(live().none { it.playWhenReady }).isTrue()
         assertThat(engine.isPlaying).isFalse()
         assertThat(engine.positionUs).isEqualTo((p1.startMs + 500) * 1000)
         engine.play()
@@ -390,7 +375,7 @@ class LayeredPreviewEngineTest {
     }
 
     @Test
-    fun `Play after the end starts again from the start, every player playing and none paused later by a still`() {
+    fun `Play after the end starts again from the start, every player playing and none paused later`() {
         engine.load(schedule, resolver, startUs = 0, play = false)
         engine.play()
         main().playbackState = Player.STATE_ENDED
@@ -399,7 +384,7 @@ class LayeredPreviewEngineTest {
         main().playbackState = Player.STATE_READY
         assertThat(engine.positionUs).isEqualTo(0)
         assertThat(engine.isPlaying).isTrue()
-        // Well past any still's timeout, the players are still playing.
+        // Seconds later, the players are still playing.
         scope.advanceTimeBy(5_000)
         idle()
         assertThat(main().playWhenReady).isTrue()
@@ -447,7 +432,7 @@ class LayeredPreviewEngineTest {
     }
 
     @Test
-    fun `a paused seek within a gap leaves the frame player in its silence, then puts its picture up`() {
+    fun `a paused seek within a gap leaves the frame player in its silence, then seeks it to its picture`() {
         engine.load(schedule, resolver, startUs = 0, play = false)
         val frame = overlays().single()
         val lane = schedule.overlays.single()
@@ -458,11 +443,11 @@ class LayeredPreviewEngineTest {
         assertThat(frame.seeks.size).isEqualTo(seeksAtLoad)
         assertThat(frame.playWhenReady).isFalse()
         assertThat(engine.state.value.overlayVisible).containsExactly(false)
-        // Onto the photo: the frame is sought there, and plays only to put its picture up.
+        // Onto the photo: the frame is sought there, and held there, paused.
         val p1 = project.mainSlot(ClipId("p1"))!!
         engine.seekTo((p1.startMs + 500) * 1000)
         assertThat(frame.seeks.last().first).isEqualTo(lane.indexAt((p1.startMs + 500) * 1000))
-        assertThat(frame.playWhenReady).isTrue()
+        assertThat(frame.playWhenReady).isFalse()
         assertThat(engine.state.value.overlayVisible).containsExactly(true)
     }
 
@@ -648,17 +633,25 @@ class LayeredPreviewEngineTest {
     }
 
     @Test
-    fun `a paused seek plays the frame player only until its first frame is on screen`() {
+    fun `a paused seek puts every follower at its moment and plays none of them, however late its first frame comes`() {
         engine.load(schedule, resolver, startUs = 0, play = false)
         val p1 = project.mainSlot(ClipId("p1"))!!
-        engine.seekTo((p1.startMs + 500) * 1000)
+        val at = (p1.startMs + 500) * 1000
+        engine.seekTo(at)
         val frame = overlays().single()
-        assertThat(frame.playWhenReady).isTrue()
-        assertThat(main().playWhenReady).isFalse()
+        val lane = schedule.overlays.single()
+        val i = lane.indexAt(at)
+        // Sought to the exact moment, and held there: played to put its picture up, it ran on for as long as the
+        // main thread was busy, past the playhead and into its next item (cm-two-pictures-paused).
+        assertThat(frame.seeks.last()).isEqualTo(i to (at - lane.entries[i].startUs) / 1000)
+        assertThat(live().none { it.playWhenReady }).isTrue()
+        val seeks = frame.seeks.size
+        scope.advanceTimeBy(3_500)
         frame.firstFrame()
-        scope.advanceTimeBy(400)
+        scope.advanceTimeBy(10_000)
         idle()
-        assertThat(frame.playWhenReady).isFalse()
+        assertThat(live().none { it.playWhenReady }).isTrue()
+        assertThat(frame.seeks.size).isEqualTo(seeks)
     }
 
     @Test
@@ -684,10 +677,5 @@ class LayeredPreviewEngineTest {
         main().transitionTo(i)
         main().currentPosition = 1000 // 1 s of file at 2x = 0.5 s of video
         assertThat(engine.positionUs).isEqualTo((v2.startMs + 500) * 1000)
-    }
-
-    private companion object {
-        /** More than the engine's wait after a paused frame's first picture before it stops that player. */
-        const val STILL_SETTLE_MS = 400L
     }
 }

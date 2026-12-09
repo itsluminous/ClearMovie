@@ -264,8 +264,6 @@ class LayeredPreviewEngine(
         pausedBySystem = false
         val p = main ?: return
         if (p.playbackState == Player.STATE_ENDED) seekTo(0)
-        // After the seek, which (stopped at the end) shows the frames' stills as a paused seek does.
-        stillPending.clear()
         p.playWhenReady = true
         // Each follower plays now, or waits for its next part (see keepInStep).
         sync(force = false)
@@ -416,7 +414,6 @@ class LayeredPreviewEngine(
     private fun videoOf(content: MainContent?): MediaRef? = (content as? MainContent.Video)?.media
 
     private fun releasePlayers() {
-        stillPending.clear()
         parked.clear()
         keyed.clear()
         wake?.cancel()
@@ -498,37 +495,18 @@ class LayeredPreviewEngine(
         parked.clear()
         wake?.cancel()
         wake = null
-        s.overlays.forEachIndexed { i, lane ->
-            val player = overlays.getOrNull(i) ?: return@forEachIndexed
-            // A player with video effects shows nothing after a seek until it plays, so a paused
-            // preview would lose the frame. It plays (silent: its sound is off) until the first
-            // frame is on screen, then stops again.
-            if (place(player, lane.entries, t) && paused) showStill(player)
-        }
+        // Paused, every follower is only sought, and held there: ExoPlayer puts the picture at that moment up
+        // by itself, a keyed frame's too. Played to put it up and stopped once it showed, a row ran on
+        // for as long as the main thread was busy (a second and more on a full-size phone): past the playhead,
+        // and past its item's end into the next, so a paused Two pictures part showed another video
+        // (cm-two-pictures-paused).
+        if (paused) (overlays + sounds + tail).forEach { it?.playWhenReady = false }
+        s.overlays.forEachIndexed { i, lane -> overlays.getOrNull(i)?.let { place(it, lane.entries, t) } }
         s.sounds.forEachIndexed { i, lane -> sounds.getOrNull(i)?.let { place(it, lane.entries, t) } }
         s.tailLane?.let { lane -> tail?.let { place(it, lane.entries, t) } }
         applyTailSpeed()
         // Playing on, each starts with MAIN, or waits for its next part (see keepInStep).
         if (!paused) keepInStep(t)
-    }
-
-    /** Followers playing only to show their first frame after a seek, with the request each is for. */
-    private val stillPending = mutableMapOf<PreviewPlayer, Int>()
-    private var stillRequests = 0
-
-    private fun showStill(player: PreviewPlayer) {
-        val request = ++stillRequests
-        stillPending[player] = request
-        player.playWhenReady = true
-        scope.launch {
-            delay(STILL_TIMEOUT_MS)
-            // Never left playing if no frame came (a file that can't be read, say). A later
-            // seek's request replaces this one, so only the latest one's timeout counts.
-            if (stillPending[player] == request && main?.playWhenReady != true) {
-                stillPending -= player
-                player.playWhenReady = false
-            }
-        }
     }
 
     /** Followers waiting, paused, at the start of their next part: the entry each waits at. */
@@ -602,29 +580,26 @@ class LayeredPreviewEngine(
     }
 
     /**
-     * Puts [player] at [t] (a seek, or MAIN paused); true when it plays
-     * something then. A keyed frame player already in its silence is left
-     * where it is when [t] is in a gap too: one moved within its silence
-     * while paused, then to its file, stayed buffering (for ten seconds and
-     * more, even while played to put its picture up), so the frame did not
-     * show in the paused preview (cm-preview-smooth).
+     * Puts [player] at [t] (a seek, or MAIN paused). A keyed frame player
+     * already in its silence is left where it is when [t] is in a gap too:
+     * one moved within its silence while paused, then to its file, stayed
+     * buffering (for ten seconds and more, even while played to put its
+     * picture up), so the frame did not show in the paused preview
+     * (cm-preview-smooth).
      */
     private fun place(
         player: PreviewPlayer,
         entries: List<LaneEntry>,
         t: Long,
-    ): Boolean {
+    ) {
         val i = entries.indexOfLast { it.startUs <= t }
         if (entries.getOrNull(i) is LaneEntry.Play) {
             seekLane(player, entries, t)
-            return true
+            return
         }
-        // In a gap: not playing on to put up a picture asked for before.
-        stillPending -= player
         player.playWhenReady = false
         val inSilence = entries.getOrNull(player.currentMediaItemIndex) !is LaneEntry.Play
         if (!(player in keyed && inSilence)) seekLane(player, entries, t)
-        return false
     }
 
     /** Puts [player] at the start of entry [at], unless it waits there already. */
@@ -843,19 +818,6 @@ class LayeredPreviewEngine(
             publish()
         }
 
-        override fun onRenderedFirstFrame() {
-            val request = stillPending[player] ?: return
-            // The frame is decoded, but still on its way through the keyer to the surface: stop a
-            // moment later, or the surface keeps showing nothing.
-            scope.launch {
-                delay(STILL_SETTLE_MS)
-                if (stillPending[player] == request) {
-                    stillPending -= player
-                    if (main?.playWhenReady != true) player.playWhenReady = false
-                }
-            }
-        }
-
         override fun onPlayerError(error: PlaybackException) {
             // A frame or sound that can't play is left out; MAIN keeps playing.
             stateFlow.value = stateFlow.value.copy(unavailable = stateFlow.value.unavailable + 1)
@@ -895,8 +857,6 @@ class LayeredPreviewEngine(
         /** How long before its next part a follower playing its silence is put, paused, at that part's start (see keepInStep). */
         const val PARK_AHEAD_US = 1_500_000L
         private const val WAKE_SLACK_MS = 20L
-        private const val STILL_TIMEOUT_MS = 10_000L
-        private const val STILL_SETTLE_MS = 300L
 
         internal fun gainOf(db: Double?): Float = if (db == null) 0f else GainEnvelope.dbToGain(db).coerceIn(0f, 1f)
 
