@@ -186,6 +186,25 @@ class PipShapeTest {
         }
         // It ends where it began.
         assertThat(abs(x - o.startX) + abs(y - o.startY)).isLessThan(1e-6)
+        // It closes as smoothly as it goes: the last valley turns straight into the first puff.
+        assertThat(angleBetween(heading!!, firstHeading(o))).isLessThan(1e-6)
+        // Every dent is about as deep as the others, and deep enough to read as a puff at a small size.
+        val dents = dentDepths(o, 225.0, 180.0)
+        assertThat(dents).hasSize(8)
+        for (d in dents) {
+            assertThat(d).isIn(
+                com.google.common.collect.Range
+                    .closed(0.06, 0.09),
+            )
+        }
+        assertThat(dents.max() - dents.min()).isLessThan(0.01)
+        // The puffs turn through about as much as each other, so none looks flatter.
+        val sweeps =
+            o.pieces
+                .filterIsInstance<PipOutline.Piece.Arc>()
+                .filter { it.sweepDeg > 0 }
+                .map { it.sweepDeg }
+        assertThat(sweeps.min() / sweeps.max()).isGreaterThan(0.6)
         // Its dents are soft: every valley is a round of its own, and none reaches past a quarter of the height in.
         val valleys = o.pieces.filterIsInstance<PipOutline.Piece.Arc>().filter { it.sweepDeg < 0 }
         assertThat(valleys).hasSize(8)
@@ -202,6 +221,35 @@ class PipShapeTest {
         assertThat(PipPlacement.DEFAULT.orientation).isEqualTo(PipOrientation.LANDSCAPE)
         assertThat(PipPlacement.DEFAULT.isLandscapeBox).isTrue()
         assertThat(PipPlacement(shape = PipShape.CIRCLE, orientation = PipOrientation.PORTRAIT).boxAspect).isEqualTo(1.0)
+    }
+
+    /** The way the outline sets off from its start (its first piece is a puff, turning clockwise). */
+    private fun firstHeading(o: PipOutline): Double {
+        val a = o.pieces.first() as PipOutline.Piece.Arc
+        return a.startDeg * PI / 180 + PI / 2
+    }
+
+    /**
+     * Each valley's depth as a share of the box's short side: how far its bottom lies in from the outer edges of
+     * the two puffs beside it, measured along the line from the box's middle through the valley.
+     */
+    private fun dentDepths(
+        o: PipOutline,
+        w: Double,
+        h: Double,
+    ): List<Double> {
+        val arcs = o.pieces.filterIsInstance<PipOutline.Piece.Arc>()
+        val puffs = arcs.filter { it.sweepDeg > 0 }
+        val valleys = arcs.filter { it.sweepDeg < 0 }
+        return valleys.mapIndexed { i, v ->
+            val d = kotlin.math.hypot(v.cx - w / 2, v.cy - h / 2)
+            val ux = (v.cx - w / 2) / d
+            val uy = (v.cy - h / 2) / d
+            val bottom = d - v.r
+            val top =
+                listOf(puffs[i], puffs[(i + 1) % puffs.size]).maxOf { p -> (p.cx - w / 2) * ux + (p.cy - h / 2) * uy + p.r }
+            (top - bottom) / minOf(w, h)
+        }
     }
 
     private data class Six(

@@ -141,10 +141,10 @@ data class PipOutline(
         private const val PUFFS = 8
 
         /** A puff's radius, as a share of the box's short side. */
-        private const val PUFF = 0.22
+        private const val PUFF = 0.19
 
         /** The round valley between two puffs, as a share of the box's short side: it keeps the border smooth there. */
-        private const val VALLEY = 0.07
+        private const val VALLEY = 0.05
 
         /** Points along the ellipse the puffs' middles lie on, for spacing them evenly by length. */
         private const val ELLIPSE_STEPS = 720

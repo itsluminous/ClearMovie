@@ -49,9 +49,9 @@ object PipShapeMask {
     }
 
     /**
-     * The preview's white border round [edge]: the edge widened by [borderPx] outside the shape (round, so it
-     * follows every curve), and half a pixel inside it, so the picture's clip, which softens its edge over about
-     * that half pixel, lies on white. Further in, nothing is white, as in the export, whose mask's border reaches
+     * The preview's white border round [edge]: the edge widened by [borderPx] and half a pixel outside the shape
+     * (round, so it follows every curve), and half a pixel inside it, so the picture's clip, which softens its edge
+     * over about that pixel, lies on white and [borderPx] of white shows past it. Further in, nothing is white, as in the export, whose mask's border reaches
      * as far in as its anti-aliased shape edge and no further. Made once, drawn on every frame.
      */
     class Ring(
@@ -59,7 +59,10 @@ object PipShapeMask {
         borderPx: Float,
         color: Int,
     ) {
-        private val outside = borderPaint(borderPx).apply { this.color = color }
+        // Half a pixel further out than the border's width: the picture's soft edge covers that much of it, so the
+        // white that shows past the picture is as wide as the border, and a border of about a pixel (a small
+        // phone's preview) never fades to a faint line.
+        private val outside = borderPaint(borderPx + OVERLAP_PX).apply { this.color = color }
         private val under =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE

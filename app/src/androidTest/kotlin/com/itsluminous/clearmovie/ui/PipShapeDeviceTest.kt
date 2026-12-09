@@ -231,6 +231,7 @@ class PipShapeDeviceTest {
                 for ((where, m) in listOf("export" to exported, "preview" to shown)) {
                     assertWithMessage("$where ${item.choice}: pixels on the right side of the edge").that(m.agree).isAtLeast(MIN_AGREE)
                     assertWithMessage("$where ${item.choice}: white border along the edge").that(m.borderFound).isAtLeast(MIN_BORDER)
+                    assertWithMessage("$where ${item.choice}: white border where the shape meets its box").that(m.borderSides).isEqualTo(4)
                     assertWithMessage("$where ${item.choice}: rings round, not stretched").that(abs(m.ringX - m.ringY)).isAtMost(
                         max(
                             2.0,
@@ -287,6 +288,8 @@ class PipShapeDeviceTest {
         val agree: Double,
         /** Of the edge points looked at, the share with a white border just outside them. */
         val borderFound: Double,
+        /** Of the shape's leftmost, rightmost, top and bottom points, how many have the border straight out from them. */
+        val borderSides: Int,
         /** The box's share that is picture. */
         val filled: Double,
         /** The first ring's radius across and down, in pixels: equal when the picture is not stretched. */
@@ -305,9 +308,10 @@ class PipShapeDeviceTest {
         val blurBeside: Boolean,
     ) {
         override fun toString() =
-            "agree=%.4f border=%.3f filled=%.4f ring=%.1fx%.1f centreOff=%.1f middle=%.0f%s sharp=%.3f".format(
+            "agree=%.4f border=%.3f sides=%d filled=%.4f ring=%.1fx%.1f centreOff=%.1f middle=%.0f%s sharp=%.3f".format(
                 agree,
                 borderFound,
+                borderSides,
                 filled,
                 ringX,
                 ringY,
@@ -411,9 +415,34 @@ class PipShapeDeviceTest {
             // than both the picture just inside it and what is just outside it, its white shared with its neighbours.
             val inside = luma(pixel(image, bx + mx - nx * 3, by + my - ny * 3))
             val outside = luma(pixel(image, bx + mx + nx * (border + 3), by + my + ny * (border + 3)))
-            val thin = border < 2 && brightest >= max(inside, outside) + THIN_BORDER_STEP
-            if (brightest >= WHITE_LUMA || thin) found++
+            if (bordered(brightest, inside, outside, border)) found++
         }
+        // Where the shape meets its box (its leftmost, rightmost, top and bottom), so a ring cut by the box's own
+        // bounds is caught: straight out from each, the border is there.
+        val extremes =
+            listOf(
+                edge.minBy { it.first } to (-1.0 to 0.0),
+                edge.maxBy { it.first } to (1.0 to 0.0),
+                edge.minBy { it.second } to (0.0 to -1.0),
+                edge.maxBy { it.second } to (0.0 to 1.0),
+            )
+        val sides =
+            extremes.count { (p, n) ->
+                val (ex, ey) = p
+                val (ux, uy) = n
+                var brightest = 0.0
+                var s = 0.0
+                while (s <= border + 2.0) {
+                    brightest = max(brightest, luma(pixel(image, bx + ex + ux * s, by + ey + uy * s)))
+                    s += 0.25
+                }
+                bordered(
+                    brightest,
+                    luma(pixel(image, bx + ex - ux * 3, by + ey - uy * 3)),
+                    luma(pixel(image, bx + ex + ux * (border + 3), by + ey + uy * (border + 3))),
+                    border,
+                )
+            }
         val (rx, ry, off) = rings(image, bx + bw / 2, by + bh / 2)
         // The middle, as a 5 x 5 patch's mean.
         val patch = (-2..2).flatMap { dy -> (-2..2).map { dx -> pixel(image, bx + bw / 2 + dx, by + bh / 2 + dy) } }
@@ -445,6 +474,7 @@ class PipShapeDeviceTest {
         return Match(
             agree.toDouble() / max(1, looked),
             found.toDouble() / max(1, tried),
+            sides,
             picture.toDouble() / max(1, cells),
             rx,
             ry,
@@ -455,6 +485,21 @@ class PipShapeDeviceTest {
             sharp,
             blurBeside,
         )
+    }
+
+    /**
+     * Whether the brightest pixel just outside an edge is its white border: white, or, for a border under two pixels
+     * wide (a small preview's, shared between neighbouring pixels on a curve), a good part of the way from the
+     * brighter of the two sides to white.
+     */
+    private fun bordered(
+        brightest: Double,
+        inside: Double,
+        outside: Double,
+        border: Double,
+    ): Boolean {
+        val side = max(inside, outside)
+        return brightest >= WHITE_LUMA || (border < 2 && brightest >= side + THIN_BORDER_SHARE * (255 - side))
     }
 
     /** The pixel at ([x], [y]) of [image], held inside it. */
@@ -626,8 +671,8 @@ class PipShapeDeviceTest {
         const val SATURATED = 90
         const val WHITE_LUMA = 215.0
 
-        /** How much brighter than either side a border under two pixels wide must be: well above the grey video's noise. */
-        const val THIN_BORDER_STEP = 8.0
+        /** How far from the brighter side towards white a border under two pixels wide must reach. */
+        const val THIN_BORDER_SHARE = 0.35
 
         /** The grey video behind is about 195; a blend of two rings is darker than this. */
         const val GREY_LUMA = 170.0
