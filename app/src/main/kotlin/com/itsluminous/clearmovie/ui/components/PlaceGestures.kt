@@ -48,6 +48,13 @@ interface PlaceGestureCallbacks {
 
     fun pivot(at: Offset) = Unit
 
+    /**
+     * A second finger came down at [middle] (the middle of the fingers) before the gesture started, on a touch the
+     * first finger claimed (cm-place-others): the layer may hold something else for the pinch, such as a small box the
+     * fingers are astride while the first one landed on the picture under it.
+     */
+    fun second(middle: Offset) = Unit
+
     fun end() = Unit
 }
 
@@ -100,7 +107,15 @@ fun Modifier.placeGestures(callbacks: () -> PlaceGestureCallbacks): Modifier =
                     if (fingersChanged) firstSpan = null
                     val span = event.calculateCentroidSize(useCurrent = true)
                     if (!fingersChanged && firstSpan == null && event.changes.count { it.pressed } > 1) firstSpan = span
-                    if (pivot == null && !fingersChanged && event.changes.count { it.pressed } > 1) {
+                    val pressed = event.changes.filter { it.pressed }
+                    // A second finger something else took (a caption's handle) is not one to hand over.
+                    val secondDown = event.changes.any { it.changedToDownIgnoreConsumed() }
+                    val secondTaken = event.changes.any { it.changedToDownIgnoreConsumed() && it.isConsumed }
+                    if (!started && secondDown && pressed.size == 2 && !secondTaken) {
+                        // Worked out here: calculateCentroid leaves out a finger in the event that brings it down.
+                        callbacks().second(pressed.fold(Offset.Zero) { sum, it -> sum + it.position } / 2f)
+                    }
+                    if (pivot == null && !fingersChanged && pressed.size > 1) {
                         pivot = event.calculateCentroid(useCurrent = true) - pan
                     }
                     // On such an event only how far the fingers moved counts.

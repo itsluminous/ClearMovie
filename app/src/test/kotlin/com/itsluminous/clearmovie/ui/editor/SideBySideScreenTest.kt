@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.domain.model.ClipId
@@ -253,6 +254,31 @@ class SideBySideScreenTest {
         h.actions.undo()
         compose.waitForIdle()
         assertThat(h.split()).isEqualTo(start)
+    }
+
+    @Test
+    fun `a pinch across the line whose first finger is on the main video zooms the main video, never the item beside it`() {
+        // cm-place-others: the middle of the fingers lands in the item's part, which a pinch never resizes.
+        val h = show()
+        h.state!!.selected = ClipId("v2")
+        compose.waitForIdle()
+        val start = h.split()
+        val t = target(h)
+        val size = previewSize()
+        val line = onLine(h)
+        // The line is upright here (side by side): the first finger well left of it, on the main video's part; the
+        // second further right, so their middle is in the item's part, past the line's 48 dp.
+        val reach = with(compose.density) { 48.dp.toPx() }
+        val first = line - Offset(reach * 1.2f, 0f)
+        val second = line + Offset(reach * 3.2f, 0f)
+        assertThat(t.split!!.side.across).isTrue()
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
+            pinch(first, first - Offset(80f, 0f), second, second + Offset(80f, 0f), durationMillis = 400)
+        }
+        compose.waitForIdle()
+        assertThat(h.split()).isEqualTo(start)
+        assertThat((h.project.clip(ClipId("v2")) as MediaClip).view?.zoom ?: 1.0).isGreaterThan(1.1)
+        assertThat(second.x - first.x).isLessThan((t.room.w * size.width).toFloat())
     }
 
     @Test

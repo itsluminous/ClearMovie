@@ -172,6 +172,22 @@ internal fun PlaceTouchLayer(
                 return hold.target != null
             }
 
+            // Fingers astride a small picture in picture or caption, the first one on the photo or frame under it: the pinch
+            // is the small one's, as a pinch astride a small box always was (cm-pip-touch). The line side by side, or a
+            // small item the first finger already holds, keeps the touch.
+            override fun second(middle: Offset) {
+                val first = hold.target ?: return
+                if (hold.line || first is PlaceTouch.Pip || first is PlaceTouch.Caption) return
+                val all = if (latestPlaying) targetsAt(latestPlayhead) else targets
+                val between = PlaceTouch.hit(all, middle.x / w, middle.y / h, touchPx / w, touchPx / h, selected)
+                // An item side by side is not resized by hand: a pinch across its line stays the main photo's.
+                if ((between is PlaceTouch.Pip || between is PlaceTouch.Caption) && !between.isSideBySide) {
+                    hold.target = between
+                    // A two-finger tap selects what is on top there, as a tap does.
+                    hold.tapTarget = PlaceTouch.hit(all, middle.x / w, middle.y / h, touchPx / w, touchPx / h)
+                }
+            }
+
             override fun tap(at: Offset) {
                 (hold.tapTarget ?: hold.target)?.let { onSelect(it.clipId) }
                 hold.target = null

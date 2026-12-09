@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.domain.model.ClipId
@@ -308,6 +309,51 @@ class PipTouchScreenTest {
         }
         compose.waitForIdle()
         assertThat(h.placement().scale).isGreaterThan(PipPlacement.MIN_SCALE * 1.5)
+    }
+
+    @Test
+    fun `a pinch astride a small picture whose first finger lands on the photo under it resizes the small one`() {
+        // cm-place-others: the photo under it (at 7 s, after the intro) can be held too, so the first finger alone would
+        // take the photo.
+        val small = project.setPip(pip, PipPlacement(Corner.TOP_RIGHT, PipPlacement.MIN_SCALE, Spot.CENTRE))
+        val h = EditorHarness(small, Fixtures.preset)
+        compose.setContent { h.At(ScreenSize.COMPACT) }
+        h.playheadUs = 7_000_000
+        compose.waitForIdle()
+        val c = h.boxCentre()
+        val r = PipTouch.targetsAt(h.project, Fixtures.preset, 7_000).single().rect
+        val size = compose.onNodeWithTag(PIP_TOUCH_TAG).fetchSemanticsNode().size
+        // Each finger just outside the box's 48 dp touch area, on the photo in the frame's window.
+        val apart = maxOf((r.w * size.width).toFloat(), with(compose.density) { 48.dp.toPx() }) / 2 + 12f
+        val all = PlaceTouch.targetsAt(h.project, Fixtures.preset, 7_000)
+        val main = all.filterIsInstance<PlaceTouch.Picture>().single()
+        val first = c - Offset(apart, 0f)
+        val touch = with(compose.density) { 48.dp.toPx() }
+        // The first finger alone holds the photo, not the small picture.
+        assertThat(
+            PlaceTouch.hit(
+                all,
+                first.x.toDouble() / size.width,
+                first.y.toDouble() / size.height,
+                touch / size.width.toDouble(),
+                touch / size.height.toDouble(),
+            ),
+        ).isInstanceOf(PlaceTouch.Picture::class.java)
+        assertThat(
+            PlaceTouch.hit(
+                listOf(main),
+                first.x.toDouble() / size.width,
+                first.y.toDouble() / size.height,
+                1e-9,
+                1e-9,
+            ),
+        ).isNotNull()
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
+            pinch(first, c - Offset(apart * 1.7f, 0f), c + Offset(apart, 0f), c + Offset(apart * 1.7f, 0f), durationMillis = 400)
+        }
+        compose.waitForIdle()
+        assertThat(h.placement().scale).isGreaterThan(PipPlacement.MIN_SCALE * 1.3)
+        assertThat((h.project.mainClips.first { it is MediaClip } as MediaClip).view).isNull()
     }
 
     @Test

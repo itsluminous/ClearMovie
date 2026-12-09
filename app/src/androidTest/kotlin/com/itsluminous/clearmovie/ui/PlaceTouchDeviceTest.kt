@@ -7,11 +7,17 @@ import android.util.Log
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.android.ComposeNotIdleException
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.percentOffset
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.media3.common.util.UnstableApi
@@ -39,10 +45,13 @@ import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.mainLayout
 import com.itsluminous.clearmovie.export.ExportHarness
 import com.itsluminous.clearmovie.render.RenderHarness
+import com.itsluminous.clearmovie.ui.editor.BAR_TAG
 import com.itsluminous.clearmovie.ui.editor.PIP_TOUCH_TAG
 import com.itsluminous.clearmovie.ui.editor.PlaceTouch
 import com.itsluminous.clearmovie.ui.editor.REDO_TAG
 import com.itsluminous.clearmovie.ui.editor.UNDO_TAG
+import com.itsluminous.clearmovie.ui.editor.barActionTag
+import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
 import com.itsluminous.clearmovie.ui.editor.timeline.clipTag
 import com.itsluminous.clearmovie.work.ExportOutcome
 import kotlinx.coroutines.runBlocking
@@ -177,6 +186,9 @@ class PlaceTouchDeviceTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             upright(scenario)
             compose.waitUntil(LAUNCH_TIMEOUT_MS) { notYetIfBusy { exists(clipTag(photo)) && exists(PIP_TOUCH_TAG) } }
+            // The whole video across the timeline, so every item is on screen to tap on a phone of any size (CI's is
+            // smaller than a Pixel's).
+            tapBar(EditAction.FIT_ALL)
             read { node(clipTag(photo)).performClick() }
             settle()
             Thread.sleep(SETTLE_MS * 2)
@@ -256,8 +268,9 @@ class PlaceTouchDeviceTest {
             Thread.sleep(SETTLE_MS)
             val videoScreen = shot("place-7-video")
 
-            // Back on the photo, for its screen.
-            read { node(clipTag(photo)).performClick() }
+            // Back on the photo, for its screen. Near its left end: on a narrow phone (CI's) the "+" before the selected
+            // video reaches over the photo's middle.
+            read { node(clipTag(photo)).performTouchInput { click(percentOffset(0.15f, 0.5f)) } }
             settle()
             Thread.sleep(SETTLE_MS * 2)
             val photoScreen = shot("place-8-photo-final")
@@ -331,6 +344,15 @@ class PlaceTouchDeviceTest {
         val bitmap = checkNotNull(automation.takeScreenshot())
         FileOutputStream(File(RenderHarness.outDir, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         return bitmap
+    }
+
+    private fun tapBar(action: EditAction) {
+        read {
+            val scroller = compose.onAllNodes(hasScrollToNodeAction() and hasAnyAncestor(hasTestTag(BAR_TAG)), useUnmergedTree = true)
+            if (scroller.fetchSemanticsNodes().isNotEmpty()) scroller.onFirst().performScrollToNode(hasTestTag(barActionTag(action)))
+            compose.onNodeWithTag(barActionTag(action)).performClick()
+        }
+        settle()
     }
 
     /** Gives the preview time to draw what the model now says. */
