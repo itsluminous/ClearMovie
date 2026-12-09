@@ -297,9 +297,12 @@ class RenderPlanBuilder(
         val (rect, clip) =
             when (placement) {
                 is Placement.Window -> placement.rect to true
+
                 // Side by side (cm-split-screen), a picture moves inside its part of the window, as the main row's do.
                 is Placement.Pip -> placement.rect to !placement.border
+
                 is Placement.Box -> placement.rect to false
+
                 Placement.FullFrame -> NormRect.FULL to false
             }
         return PictureMotion(durUs, rect, clip, animations.start, animations.end, animations.during, into, out).takeUnless { it.isStill }

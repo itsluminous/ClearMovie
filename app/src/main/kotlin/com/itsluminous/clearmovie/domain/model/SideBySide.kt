@@ -95,7 +95,8 @@ data class SideBySide(
         const val MAX_SHARE = 0.8
 
         /** [share] kept in range and rounded to a whole percent, as the panel shows it. */
-        fun clampShare(share: Double): Double = (Math.round(share.coerceIn(MIN_SHARE, MAX_SHARE) * 100) / 100.0).coerceIn(MIN_SHARE, MAX_SHARE)
+        fun clampShare(share: Double): Double =
+            (Math.round(share.coerceIn(MIN_SHARE, MAX_SHARE) * 100) / 100.0).coerceIn(MIN_SHARE, MAX_SHARE)
 
         /**
          * How a photo or video starts sharing the picture (cm-split-screen): half each, beside the main row's on the

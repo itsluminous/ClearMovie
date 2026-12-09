@@ -38,7 +38,11 @@ internal fun sideBySideSpans(
             .flatMap { track -> track.clips.filterIsInstance<MediaClip>().filter { it.pip?.sideBySide != null } }
             .map { clip ->
                 val split = clip.pip!!.sideBySide!!
-                Triple(clip.startMs * RenderPlanBuilder.US, minOf(clip.endMs * RenderPlanBuilder.US, totalUs), split.otherRect(roomOf(clip)))
+                Triple(
+                    clip.startMs * RenderPlanBuilder.US,
+                    minOf(clip.endMs * RenderPlanBuilder.US, totalUs),
+                    split.otherRect(roomOf(clip)),
+                )
             }.filter { (start, end, _) -> end > start }
     if (items.isEmpty()) return emptyList()
     val cuts = items.flatMap { listOf(it.first, it.second) }.distinct().sorted()
@@ -76,9 +80,13 @@ internal fun halvedBy(
     val mine = spans.filter { it.endUs > startUs && it.startUs < endUs }
     if (mine.isEmpty()) return listOf(part)
     // Where the part changes place, and where it goes from there (null: its own place).
-    var pieces = joined(listOf<Pair<Long, NormRect?>>(startUs to null) + mine.flatMap { span ->
-        listOfNotNull(maxOf(span.startUs, startUs) to span.mainRect, (span.endUs to null).takeIf { span.endUs < endUs })
-    })
+    var pieces =
+        joined(
+            listOf<Pair<Long, NormRect?>>(startUs to null) +
+                mine.flatMap { span ->
+                    listOfNotNull(maxOf(span.startUs, startUs) to span.mainRect, (span.endUs to null).takeIf { span.endUs < endUs })
+                },
+        )
     // A stretch too short for a piece of its own goes to the one before it (the first, to the one after it).
     while (pieces.size > 1) {
         val short = pieces.indices.firstOrNull { i -> (pieces.getOrNull(i + 1)?.first ?: endUs) - pieces[i].first < MIN_PIECE_US } ?: break

@@ -180,7 +180,11 @@ private fun Project.checkTrack(
     val where = "row ${track.id.value}"
     // Only a photo-and-video row shares the picture with the main row, and then all of its items do; none on another
     // picture-in-picture row does (cm-split-screen). A stored mismatch is repaired from the row on reading.
-    if (track.sideBySide != null && track.type != TrackType.VISUAL) fail(Violation.Rule.TRACK_ROLE, "$where: only photos and videos share the picture")
+    if (track.sideBySide != null &&
+        track.type != TrackType.VISUAL
+    ) {
+        fail(Violation.Rule.TRACK_ROLE, "$where: only photos and videos share the picture")
+    }
     if (track.type == TrackType.VISUAL &&
         track.clips.any { it is MediaClip && it.pip != null && (it.pip?.sideBySide != null) != track.sharesPicture }
     ) {

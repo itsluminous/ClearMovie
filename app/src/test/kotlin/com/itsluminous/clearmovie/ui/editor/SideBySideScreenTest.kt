@@ -27,17 +27,17 @@ import com.itsluminous.clearmovie.domain.model.ProjectFactory
 import com.itsluminous.clearmovie.domain.model.SequentialIds
 import com.itsluminous.clearmovie.domain.model.SideBySide
 import com.itsluminous.clearmovie.domain.model.SplitSide
-import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.TrackId
 import com.itsluminous.clearmovie.domain.model.TrackType
 import com.itsluminous.clearmovie.domain.model.addRow
 import com.itsluminous.clearmovie.domain.model.addSideBySideRow
+import com.itsluminous.clearmovie.domain.model.addToMain
 import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.domain.model.mainLayout
 import com.itsluminous.clearmovie.domain.model.moveClip
-import com.itsluminous.clearmovie.ui.editor.timeline.RowType
 import com.itsluminous.clearmovie.testing.ScreenSize
 import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
+import com.itsluminous.clearmovie.ui.editor.timeline.RowType
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,7 +87,12 @@ class SideBySideScreenTest {
 
     private fun target(h: EditorHarness) = PipTouch.targetsAt(h.project, Fixtures.preset, playMs).single { it.clipId == side }
 
-    private fun previewSize() = compose.onNodeWithTag(PIP_TOUCH_TAG).fetchSemanticsNode().size.toSize()
+    private fun previewSize() =
+        compose
+            .onNodeWithTag(PIP_TOUCH_TAG)
+            .fetchSemanticsNode()
+            .size
+            .toSize()
 
     /** A point on the line between the two, at [along] of the way along it, in pixels of the preview. */
     private fun onLine(
@@ -204,7 +209,13 @@ class SideBySideScreenTest {
         assertThat(h.state!!.selected).isEqualTo(side)
         drag(inside, Offset(200f, 100f))
         compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
-            pinch(inside - Offset(20f, 0f), inside - Offset(90f, 0f), inside + Offset(20f, 0f), inside + Offset(90f, 0f), durationMillis = 400)
+            pinch(
+                inside - Offset(20f, 0f),
+                inside - Offset(90f, 0f),
+                inside + Offset(20f, 0f),
+                inside + Offset(90f, 0f),
+                durationMillis = 400,
+            )
         }
         compose.waitForIdle()
         assertThat(h.split()).isEqualTo(start)

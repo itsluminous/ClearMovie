@@ -115,22 +115,52 @@ class SideBySideTest {
     @Test
     fun `an item on a Side by side row shares the picture, one on a small picture row does not, and a move changes it`() {
         val ids = SequentialIds("r")
-        val start = Fixtures.blankWith(Fixtures.video("a", 8000), ids = ids).addSideBySideRow(TrackId("side")).addRow(TrackType.VISUAL, id = TrackId("pip"))
+        val start =
+            Fixtures
+                .blankWith(
+                    Fixtures.video("a", 8000),
+                    ids = ids,
+                ).addSideBySideRow(TrackId("side"))
+                .addRow(TrackType.VISUAL, id = TrackId("pip"))
         val shared = start.addToTrack(TrackId("side"), Fixtures.photo("s", 2000, pip = PipPlacement(Corner.BOTTOM_LEFT, 0.4)), 1000, ids)
-        assertThat((shared.requireClip(ClipId("s")) as MediaClip).pip).isEqualTo(PipPlacement(Corner.BOTTOM_LEFT, 0.4, sideBySide = SideBySide(SplitSide.RIGHT)))
+        assertThat(
+            (shared.requireClip(ClipId("s")) as MediaClip).pip,
+        ).isEqualTo(PipPlacement(Corner.BOTTOM_LEFT, 0.4, sideBySide = SideBySide(SplitSide.RIGHT)))
         val moved = shared.moveClip(ClipId("s"), 1000, TrackId("pip"))
         assertThat((moved.requireClip(ClipId("s")) as MediaClip).pip).isEqualTo(PipPlacement(Corner.BOTTOM_LEFT, 0.4))
         // An upright video's starts at the bottom; a full Side by side row overflows to another one, made if need be.
-        val upright = start.setShape(CanvasShape.PORTRAIT).addToTrack(TrackId("side"), Fixtures.photo("s", 2000, pip = PipPlacement.DEFAULT), 1000, ids)
+        val upright =
+            start
+                .setShape(
+                    CanvasShape.PORTRAIT,
+                ).addToTrack(TrackId("side"), Fixtures.photo("s", 2000, pip = PipPlacement.DEFAULT), 1000, ids)
         assertThat((upright.requireClip(ClipId("s")) as MediaClip).pip?.sideBySide).isEqualTo(SideBySide(SplitSide.BOTTOM))
-        val busy = shared.addTimedClip(Fixtures.photo("t", 2000, pip = PipPlacement(sideBySide = SideBySide())).withStartMs(1500), ids = ids)
+        val busy =
+            shared.addTimedClip(
+                Fixtures.photo("t", 2000, pip = PipPlacement(sideBySide = SideBySide())).withStartMs(1500),
+                ids = ids,
+            )
         val t = busy.trackOf(ClipId("t"))!!
         assertThat(t.sharesPicture).isTrue()
         assertThat(t.id).isNotEqualTo(TrackId("side"))
         val smallOne = shared.addTimedClip(Fixtures.photo("u", 2000, pip = PipPlacement.DEFAULT).withStartMs(1500), ids = ids)
         assertThat(smallOne.trackOf(ClipId("u"))!!.id).isEqualTo(TrackId("pip"))
         // Only a photo-and-video row may share the picture.
-        assertThat(start.copy(tracks = start.tracks.map { if (it.type == TrackType.MAIN) it.copy(sideBySide = true) else it }).isValid).isFalse()
+        assertThat(
+            start
+                .copy(
+                    tracks =
+                        start.tracks.map {
+                            if (it.type ==
+                                TrackType.MAIN
+                            ) {
+                                it.copy(sideBySide = true)
+                            } else {
+                                it
+                            }
+                        },
+                ).isValid,
+        ).isFalse()
     }
 
     @Test
@@ -176,7 +206,13 @@ class SideBySideTest {
                         t.copy(
                             clips =
                                 t.clips.map {
-                                    if (it.id == ClipId("pip1")) (it as MediaClip).withPip(pip.copy(sideBySide = SideBySide(share = 0.05))) else it
+                                    if (it.id ==
+                                        ClipId("pip1")
+                                    ) {
+                                        (it as MediaClip).withPip(pip.copy(sideBySide = SideBySide(share = 0.05)))
+                                    } else {
+                                        it
+                                    }
                                 },
                         )
                     },

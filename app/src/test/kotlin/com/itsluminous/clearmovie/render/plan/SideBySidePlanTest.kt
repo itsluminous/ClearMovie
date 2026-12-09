@@ -60,7 +60,14 @@ class SideBySidePlanTest {
         return Fixtures
             .blankWith(*main, ids = ids)
             .addTimedClip(
-                VideoClip(ClipId("p"), Fixtures.media("p"), ms, startMs = startMs, fit = Fit.FIT_BARS, pip = PipPlacement(sideBySide = side)),
+                VideoClip(
+                    ClipId("p"),
+                    Fixtures.media("p"),
+                    ms,
+                    startMs = startMs,
+                    fit = Fit.FIT_BARS,
+                    pip = PipPlacement(sideBySide = side),
+                ),
                 ids = ids,
             )
     }
@@ -112,7 +119,9 @@ class SideBySidePlanTest {
     @Test
     fun `a small picture in picture leaves the main row whole and keeps its fit and border`() {
         val plan = RenderPlanBuilder().build(project(side = null))
-        assertThat(plan.pictures(LayerRole.MAIN).map { it.placement }.distinct()).containsExactly(Placement.Window(NormRect.FULL, Fit.FIT_BLUR))
+        assertThat(
+            plan.pictures(LayerRole.MAIN).map { it.placement }.distinct(),
+        ).containsExactly(Placement.Window(NormRect.FULL, Fit.FIT_BLUR))
         val p = plan.pictures(LayerRole.VISUAL).single().placement as Placement.Pip
         assertThat(p.border).isTrue()
         assertThat(p.fit).isEqualTo(Fit.FIT_BARS)
@@ -139,7 +148,12 @@ class SideBySidePlanTest {
         // Inside an item too: a 40 ms stretch between two shared ones shares with them, and one 30 ms long is not cut.
         val whole = RenderPlanBuilder().build(project(side = null)).pictures(LayerRole.MAIN).first()
         val pieces = halvedBy(whole, 0, listOf(SideBySideSpan(1_000_000, 2_000_000, theirs), SideBySideSpan(2_040_000, 3_000_000, theirs)))
-        assertThat(pieces.map { it.startUs to it.durationUs }).containsExactly(0L to 1_000_000L, 1_000_000L to 2_000_000L, 3_000_000L to 1_000_000L).inOrder()
+        assertThat(pieces.map { it.startUs to it.durationUs })
+            .containsExactly(
+                0L to 1_000_000L,
+                1_000_000L to 2_000_000L,
+                3_000_000L to 1_000_000L,
+            ).inOrder()
         assertThat(pieces.map { (it.placement as Placement.Window).rect }).containsExactly(NormRect.FULL, theirs, NormRect.FULL).inOrder()
         assertThat(halvedBy(whole, 0, listOf(SideBySideSpan(2_000_000, 2_030_000, theirs)))).containsExactly(whole)
         assertThat(halvedBy(whole.copy(placement = Placement.FullFrame), 0, listOf(SideBySideSpan(0, 4_000_000, theirs)))).hasSize(1)
@@ -152,10 +166,16 @@ class SideBySidePlanTest {
         var p =
             Fixtures
                 .blankWith(video("a", 8000), ids = ids)
-                .addTimedClip(VideoClip(ClipId("p"), Fixtures.media("p"), 4000, startMs = 1000, pip = PipPlacement(sideBySide = split)), ids = ids)
-                .addSideBySideRow(TrackId("upper"))
-                .addToTrack(TrackId("upper"), VideoClip(ClipId("q"), Fixtures.media("q"), 4000, pip = PipPlacement(sideBySide = top)), 3000, ids)
-                .bringToTop(TrackId("upper"))
+                .addTimedClip(
+                    VideoClip(ClipId("p"), Fixtures.media("p"), 4000, startMs = 1000, pip = PipPlacement(sideBySide = split)),
+                    ids = ids,
+                ).addSideBySideRow(TrackId("upper"))
+                .addToTrack(
+                    TrackId("upper"),
+                    VideoClip(ClipId("q"), Fixtures.media("q"), 4000, pip = PipPlacement(sideBySide = top)),
+                    3000,
+                    ids,
+                ).bringToTop(TrackId("upper"))
         val upper = top.otherRect(NormRect.FULL)
         val rects = { pr: Project ->
             RenderPlanBuilder().build(pr).pictures(LayerRole.MAIN).map { it.startUs to (it.placement as Placement.Window).rect }
@@ -179,7 +199,10 @@ class SideBySidePlanTest {
             ProjectFactory
                 .fromPreset(ProjectId("p"), preset, PresetMedia(introMs = 2000, frameMs = 4000, endingMs = 3000), ids)
                 .addToMain(listOf(PhotoClip(ClipId("a"), Fixtures.media("a"), 3000, rotation = Rotation.R90)), ids = ids)
-                .addTimedClip(PhotoClip(ClipId("p"), Fixtures.media("p"), 2000, startMs = 1000, pip = PipPlacement(sideBySide = split)), ids = ids)
+                .addTimedClip(
+                    PhotoClip(ClipId("p"), Fixtures.media("p"), 2000, startMs = 1000, pip = PipPlacement(sideBySide = split)),
+                    ids = ids,
+                )
         val plan = RenderPlanBuilder(preset).build(project)
         plan.assertGapFree()
         val window = frameWindow(project, preset)
@@ -200,7 +223,10 @@ class SideBySidePlanTest {
                 .blankWith(video("a"), video("b"), ids = ids)
                 .setTransition(ClipId("a"), Transition(TransitionKind.CROSSFADE, 1000))
                 .setAnimation(ClipId("b"), AnimSlot.END, Anim(AnimKind.FADE_OUT, 700))
-                .addTimedClip(VideoClip(ClipId("p"), Fixtures.media("p"), 3000, startMs = 2000, pip = PipPlacement(sideBySide = split)), ids = ids)
+                .addTimedClip(
+                    VideoClip(ClipId("p"), Fixtures.media("p"), 3000, startMs = 2000, pip = PipPlacement(sideBySide = split)),
+                    ids = ids,
+                )
         val plan = RenderPlanBuilder().build(project)
         plan.assertGapFree()
         // b (lane B) starts at 3 s under the transition, inside p's 2 to 5 s: its first piece shares the window.
@@ -212,7 +238,11 @@ class SideBySidePlanTest {
         assertThat(b.map { it.motion?.end }.distinct()).containsExactly(Anim(AnimKind.FADE_OUT, 700))
         // a's end is under the transition too, and cut at 2 s.
         val a = plan.pictures(LayerRole.MAIN)
-        assertThat(a.map { it.startUs to (it.placement as Placement.Window).rect }).containsExactly(0L to NormRect.FULL, 2_000_000L to theirs).inOrder()
+        assertThat(a.map { it.startUs to (it.placement as Placement.Window).rect })
+            .containsExactly(
+                0L to NormRect.FULL,
+                2_000_000L to theirs,
+            ).inOrder()
     }
 
     @Test
@@ -228,6 +258,8 @@ class SideBySidePlanTest {
         assertThat(small.differsOnlyInDrawing(a)).isFalse()
         assertThat(a.differsOnlyInDrawing(small)).isFalse()
         // The schedule's MAIN entries follow the plan's pieces, each with its own place.
-        assertThat(a.main.map { (it.placement as Placement.Window).rect }).containsExactly(NormRect.FULL, theirs, theirs, NormRect.FULL).inOrder()
+        assertThat(
+            a.main.map { (it.placement as Placement.Window).rect },
+        ).containsExactly(NormRect.FULL, theirs, theirs, NormRect.FULL).inOrder()
     }
 }

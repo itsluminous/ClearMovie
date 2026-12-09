@@ -280,7 +280,13 @@ class ProjectCodecTest {
         val small = fixture("rich-v13.json").replace(",\n            \"sideBySide\": true", "")
         assertThat(small).isNotEqualTo(fixture("rich-v13.json"))
         assertThat((ok(small).project.requireClip(ClipId("pip1")) as MediaClip).pip?.sideBySide).isNull()
-        val bare = fixture("rich-v13.json").replace(",\n                        \"sideBySide\": {\n                            \"side\": \"left\",\n                            \"share\": 0.4\n                        }", "")
+        val bare =
+            fixture(
+                "rich-v13.json",
+            ).replace(
+                ",\n                        \"sideBySide\": {\n                            \"side\": \"left\",\n                            \"share\": 0.4\n                        }",
+                "",
+            )
         assertThat(bare).isNotEqualTo(fixture("rich-v13.json"))
         assertThat((ok(bare).project.requireClip(ClipId("pip1")) as MediaClip).pip?.sideBySide).isEqualTo(SideBySide(SplitSide.RIGHT, 0.5))
     }
@@ -288,7 +294,11 @@ class ProjectCodecTest {
     @Test
     fun `a picture in picture with a share out of range, or a side this version does not know, is refused`() {
         val good = fixture("rich-v13.json")
-        for ((from, to) in listOf("\"share\": 0.4" to "\"share\": 0.95", "\"share\": 0.4" to "\"share\": 0.1", "\"side\": \"left\"" to "\"side\": \"middle\"")) {
+        for ((from, to) in listOf(
+            "\"share\": 0.4" to "\"share\": 0.95",
+            "\"share\": 0.4" to "\"share\": 0.1",
+            "\"side\": \"left\"" to "\"side\": \"middle\"",
+        )) {
             val text = good.replace(from, to)
             assertThat(text).isNotEqualTo(good)
             assertThat(failed(text)).isAnyOf(ProjectDecodeResult.Reason.INVALID, ProjectDecodeResult.Reason.MALFORMED)
@@ -392,7 +402,9 @@ class ProjectCodecTest {
         val result = ok(fixture("rich-v10.json"))
         assertThat(result.fromVersion).isEqualTo(10)
         assertThat(result.repaired).isTrue()
-        assertThat(result.project).isEqualTo(Fixtures.richProject(ids = Fixtures.v10Ids("g"), frameControls = false, pipSpot = false, pipSideBySide = false))
+        assertThat(
+            result.project,
+        ).isEqualTo(Fixtures.richProject(ids = Fixtures.v10Ids("g"), frameControls = false, pipSpot = false, pipSideBySide = false))
         assertThat(result.project.tracks.none { it.presetRole == PresetRole.FRAME_MUSIC }).isTrue()
     }
 

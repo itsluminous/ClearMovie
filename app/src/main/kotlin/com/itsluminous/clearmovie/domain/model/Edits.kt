@@ -361,7 +361,8 @@ fun Project.addRow(
  * "Add row" for photos and videos that share the picture with the main row's while both play (cm-split-screen): a
  * picture-in-picture row whose items are drawn side by side with them ([Track.sharesPicture]).
  */
-fun Project.addSideBySideRow(id: TrackId = RandomIds.trackId()): Project = withNewTrack(Track(id = id, type = TrackType.VISUAL, sideBySide = true))
+fun Project.addSideBySideRow(id: TrackId = RandomIds.trackId()): Project =
+    withNewTrack(Track(id = id, type = TrackType.VISUAL, sideBySide = true))
 
 /**
  * "Remove row", with its clips. MAIN and the preset frame row can't be removed this way (Show frame switches the

@@ -182,8 +182,10 @@ fun rowEndPlusTag(key: String) = "timeline_row_end_plus_$key"
 const val TRIM_START_TAG = "timeline_trim_start"
 const val TRIM_END_TAG = "timeline_trim_end"
 
-/** The kinds of row, for the header icon and name. */
-/** The kinds of row on screen. SIDE (cm-split-screen) is a photo-and-video row whose items share the picture with MAIN's. */
+/**
+ * The kinds of row, for the header icon and name. SIDE (cm-split-screen) is a photo-and-video row whose items share
+ * the picture with MAIN's.
+ */
 enum class RowType { MAIN, TEXT, FRAME, PIP, SIDE, MUSIC, VOICE, SOUND }
 
 /** Where a picture row is drawn: above [below] of the [count] picture rows (sound rows are mixed, not stacked). */
