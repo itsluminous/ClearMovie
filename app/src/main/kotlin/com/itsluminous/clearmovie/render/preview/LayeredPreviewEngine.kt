@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Looper
 import android.os.SystemClock
 import android.view.TextureView
+import android.view.View
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -147,6 +148,7 @@ class LayeredPreviewEngine(
         schedule = next
         loads++
         // The old players are gone; their surfaces go with them (new ones attach when the UI makes them).
+        sizeWatchers.keys.toList().forEach(::unwatchSize)
         overlaySurfaces.clear()
         var missing = 0
 
@@ -328,16 +330,81 @@ class LayeredPreviewEngine(
         val player = overlays.getOrNull(index)
         if (view != null && overlaySurfaces[index] === view && index in overlaysAttached) return
         overlaySurfaces[index]?.let { old -> if (old !== view) player?.clearVideoTextureView(old) }
+        if (sizeWatchers[index]?.first !== view) unwatchSize(index)
         if (view == null) {
             overlaySurfaces.remove(index)
             overlaysAttached -= index
         } else {
             overlaySurfaces[index] = view
+            watchSize(index, view)
             if (player != null) {
                 player.setVideoTextureView(view)
                 overlaysAttached += index
             }
         }
+    }
+
+    /** The listeners that see a row's surface change size (see [watchSize]), by row. */
+    private val sizeWatchers = mutableMapOf<Int, Pair<TextureView, View.OnLayoutChangeListener>>()
+
+    /** Rows whose surface changed size while paused, and the redraw that waits for the size to settle. */
+    private val redrawRows = mutableSetOf<Int>()
+    private var redraw: Job? = null
+
+    /**
+     * A row's surface laid out at another size while paused (a panel opened or closed, the preview shrunk or
+     * turned, a frame made smaller) keeps the picture drawn for the old size: a keyed frame's was drawn
+     * smaller than its surface, in a corner. Once the size settles, the row is drawn again at its moment.
+     */
+    private fun watchSize(
+        index: Int,
+        view: TextureView,
+    ) {
+        if (sizeWatchers[index] != null) return
+        val listener =
+            View.OnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+                if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) sizeChanged(index)
+            }
+        view.addOnLayoutChangeListener(listener)
+        sizeWatchers[index] = view to listener
+    }
+
+    private fun unwatchSize(index: Int) {
+        sizeWatchers.remove(index)?.let { (view, listener) -> view.removeOnLayoutChangeListener(listener) }
+    }
+
+    private fun sizeChanged(index: Int) {
+        if (isPlaying) return
+        redrawRows += index
+        redraw?.cancel()
+        redraw =
+            scope.launch {
+                delay(REDRAW_SETTLE_MS)
+                val rows = redrawRows.toList()
+                redrawRows.clear()
+                val s = schedule ?: return@launch
+                if (isPlaying) return@launch
+                val t = mainTimeUs()
+                rows.forEach { i ->
+                    val player = overlays.getOrNull(i) ?: return@forEach
+                    s.overlays.getOrNull(i)?.let { redrawAt(player, it.entries, t) }
+                }
+            }
+    }
+
+    /**
+     * Draws [player]'s picture at [t] again, paused. ExoPlayer ignores a seek to where a player already is, so it
+     * first steps a little way within the item, then comes back: the picture shown is the one at [t].
+     */
+    private fun redrawAt(
+        player: PreviewPlayer,
+        entries: List<LaneEntry>,
+        t: Long,
+    ) {
+        val e = entries.getOrNull(entries.indexOfLast { it.startUs <= t }) as? LaneEntry.Play ?: return
+        val away = if (t - REDRAW_STEP_US >= e.startUs) t - REDRAW_STEP_US else (t + REDRAW_STEP_US).coerceAtMost(e.endUs - 1)
+        if (away != t) seekLane(player, entries, away)
+        seekLane(player, entries, t)
     }
 
     /** Shows the transition tail on [view]; like [setMainSurface], safe to call on every update. */
@@ -372,6 +439,7 @@ class LayeredPreviewEngine(
 
     fun release() {
         checkMainThread()
+        sizeWatchers.keys.toList().forEach(::unwatchSize)
         releasePlayers()
         mainSurface = null
         tailSurface = null
@@ -414,6 +482,9 @@ class LayeredPreviewEngine(
     private fun videoOf(content: MainContent?): MediaRef? = (content as? MainContent.Video)?.media
 
     private fun releasePlayers() {
+        redraw?.cancel()
+        redraw = null
+        redrawRows.clear()
         parked.clear()
         keyed.clear()
         wake?.cancel()
@@ -857,6 +928,12 @@ class LayeredPreviewEngine(
         /** How long before its next part a follower playing its silence is put, paused, at that part's start (see keepInStep). */
         const val PARK_AHEAD_US = 1_500_000L
         private const val WAKE_SLACK_MS = 20L
+
+        /** How long a surface's size must stay the same before its row is drawn again at it (see watchSize). */
+        internal const val REDRAW_SETTLE_MS = 150L
+
+        /** How far a redraw steps within the item and back (see redrawAt): more than a frame at any speed. */
+        private const val REDRAW_STEP_US = 100_000L
 
         internal fun gainOf(db: Double?): Float = if (db == null) 0f else GainEnvelope.dbToGain(db).coerceIn(0f, 1f)
 

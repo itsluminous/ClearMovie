@@ -43,8 +43,10 @@ import kotlin.math.abs
  * then seconds.mp4. A row that was played to put its first frame up, and stopped by the main thread a moment
  * later, ran on while the main thread was busy: past the playhead, and past the item's end into seconds.mp4, so a
  * paused Two pictures part showed the wrong video. Here the main thread is held busy just after each paused seek,
- * then the block's place says which moment of clip_light the row shows. The main row and the frame are checked
- * too.
+ * then the block's place says which moment of clip_light the row shows. The main row and the frame (keyed, so
+ * drawn through video effects) are checked too. Last, with the playhead left where it is, the rows get new surfaces,
+ * then smaller ones and their size again, as when a panel opens and closes: a keyed frame paused through that kept
+ * a picture drawn for the smaller size, in a corner of its surface.
  */
 @UnstableApi
 @RunWith(AndroidJUnit4::class)
@@ -116,17 +118,27 @@ class PreviewPausedLaneDeviceTest {
                 return b
             }
 
-            // Paused at [clipMs] into clip_light, the main thread busy for [busyMs] right after the seek. With
-            // [newSurfaces], the playhead stays where it is and every row gets a new surface, as when the preview
-            // is laid out again.
+            // Paused at [clipMs] into clip_light, the main thread busy for [busyMs] right after the seek. Without a
+            // seek, the playhead stays where it is and every row gets a new surface, or its surface is made smaller
+            // and then its size again, as when the preview is laid out again (a panel opened and closed).
             fun check(
                 clipMs: Long,
                 busyMs: Long,
-                newSurfaces: Boolean = false,
+                change: Change = Change.SEEK,
             ) {
                 val atUs = light.startUs + clipMs * 1000
+                if (change == Change.RESIZED) {
+                    instrumentation.runOnMainSync {
+                        views.forEach {
+                            it.layoutParams =
+                                FrameLayout.LayoutParams(VIEW_W * 7 / 10, VIEW_H * 7 / 10)
+                        }
+                    }
+                    Thread.sleep(SETTLE_MS)
+                    instrumentation.runOnMainSync { views.forEach { it.layoutParams = FrameLayout.LayoutParams(VIEW_W, VIEW_H) } }
+                }
                 instrumentation.runOnMainSync {
-                    if (newSurfaces) {
+                    if (change == Change.NEW_SURFACES) {
                         views.indices.forEach { i ->
                             val old = views[i]
                             val fresh = TextureView(old.context).apply { isOpaque = false }
@@ -136,7 +148,7 @@ class PreviewPausedLaneDeviceTest {
                             engine.setOverlaySurface(i, fresh)
                             views[i] = fresh
                         }
-                    } else {
+                    } else if (change == Change.SEEK) {
                         engine.seekTo(atUs)
                     }
                     Thread.sleep(busyMs)
@@ -146,7 +158,7 @@ class PreviewPausedLaneDeviceTest {
                 val first = bitmapOf(views[side])
                 Thread.sleep(HOLD_MS)
                 val later = bitmapOf(views[side])
-                val name = "paused-lane-${clipMs}ms-busy${busyMs}ms${if (newSurfaces) "-new-surfaces" else ""}"
+                val name = "paused-lane-${clipMs}ms-busy${busyMs}ms-${change.name.lowercase()}"
                 later?.let { savePng(it, name) }
                 val shown = later?.let(::blockMs)
                 val held = first?.let(::blockMs)
@@ -162,14 +174,17 @@ class PreviewPausedLaneDeviceTest {
                 val frameEntry = schedule.overlays[frameLane].entries.last { it.startUs <= atUs } as LaneEntry.Play
                 val frameWant = ((frameEntry.clipStartUs + atUs - frameEntry.startUs) / 1000) % FRAME_PERIOD_MS
                 val frameShows = frameBitmap?.let(::frameBlockMs)
+                // Its red border at the right edge: the whole frame is drawn over the whole surface.
+                val frameEdge = frameBitmap?.let { RenderHarness.rgb(it, 0.995, 0.5, r = 1) }
                 val frameOk =
-                    frameBitmap?.let(::stripShown) == true &&
+                    frameEdge?.let { it[0] > 150 && it[1] < 80 } == true &&
+                        frameBitmap.let(::stripShown) &&
                         frameShows != null &&
                         abs(frameShows - frameWant) <= TOLERANCE_MS
-                val surfaces = if (newSurfaces) ", new surfaces" else ""
+                val surfaces = if (change == Change.SEEK) "" else ", ${change.name.lowercase().replace('_', ' ')}"
                 val line =
                     "paused lane at clip ${clipMs}ms, main thread busy ${busyMs}ms$surfaces: block says ${shown}ms (first look $held), " +
-                        "ground ${ground?.toList()}, main ${mainShown?.toList()}, frame at ${frameShows}ms of ${frameWant}ms, ${if (ok && frameOk) "right" else "WRONG"}"
+                        "ground ${ground?.toList()}, main ${mainShown?.toList()}, frame at ${frameShows}ms of ${frameWant}ms (edge ${frameEdge?.toList()}), ${if (ok && frameOk) "right" else "WRONG"}"
                 results += line
                 report(line)
                 if (!ok || !frameOk) failed = true
@@ -180,13 +195,16 @@ class PreviewPausedLaneDeviceTest {
             check(clipMs = 1500, busyMs = 3500)
             check(clipMs = 2700, busyMs = 1200)
             check(clipMs = 600, busyMs = 2000)
-            check(clipMs = 600, busyMs = 0, newSurfaces = true)
+            check(clipMs = 600, busyMs = 0, change = Change.NEW_SURFACES)
+            check(clipMs = 600, busyMs = 0, change = Change.RESIZED)
             instrumentation.runOnMainSync { engine.release() }
         }
         scope.cancel()
         val summary = "paused two pictures lane: ${results.joinToString("; ")}"
         assertWithMessage(summary).that(failed).isFalse()
     }
+
+    private enum class Change { SEEK, NEW_SURFACES, RESIZED }
 
     /** The moment of clip_light [b] shows, from where its block is (x = 200 px a second of 1280), or null if none. */
     private fun blockMs(b: Bitmap): Long? {

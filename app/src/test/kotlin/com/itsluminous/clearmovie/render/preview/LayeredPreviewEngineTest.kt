@@ -655,6 +655,88 @@ class LayeredPreviewEngineTest {
     }
 
     @Test
+    fun `a row's surface laid out at another size while paused is drawn again at the playhead once the size settles`() {
+        val view = TextureView(ApplicationProvider.getApplicationContext())
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        engine.setOverlaySurface(0, view)
+        val p1 = project.mainSlot(ClipId("p1"))!!
+        val at = (p1.startMs + 500) * 1000
+        engine.seekTo(at)
+        val frame = overlays().single()
+        val lane = schedule.overlays.single()
+        val i = lane.indexAt(at)
+        val exact = i to (at - lane.entries[i].startUs) / 1000
+        val seeks = frame.seeks.size
+        // A panel opens and closes: the surface is laid out smaller, then at its size again.
+        view.layout(0, 0, 200, 100)
+        scope.advanceTimeBy(LayeredPreviewEngine.REDRAW_SETTLE_MS / 2)
+        view.layout(0, 0, 400, 200)
+        idle()
+        // Not while the size still changes.
+        assertThat(frame.seeks.size).isEqualTo(seeks)
+        scope.advanceTimeBy(LayeredPreviewEngine.REDRAW_SETTLE_MS + 1)
+        idle()
+        // Once: a step away within the item, then back to the exact moment (ExoPlayer draws nothing for a seek to
+        // where a player already is), and nothing plays.
+        assertThat(frame.seeks.drop(seeks)).hasSize(2)
+        assertThat(
+            frame.seeks
+                .drop(seeks)
+                .first()
+                .first,
+        ).isEqualTo(i)
+        assertThat(
+            frame.seeks
+                .drop(seeks)
+                .first()
+                .second,
+        ).isNotEqualTo(exact.second)
+        assertThat(frame.seeks.last()).isEqualTo(exact)
+        assertThat(live().none { it.playWhenReady }).isTrue()
+        // The same size again draws nothing more.
+        view.layout(0, 0, 400, 200)
+        scope.advanceTimeBy(LayeredPreviewEngine.REDRAW_SETTLE_MS + 1)
+        idle()
+        assertThat(frame.seeks.drop(seeks)).hasSize(2)
+    }
+
+    @Test
+    fun `a surface laid out at another size while playing is left to the playing row`() {
+        val view = TextureView(ApplicationProvider.getApplicationContext())
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        engine.setOverlaySurface(0, view)
+        engine.play()
+        val frame = overlays().single()
+        val seeks = frame.seeks.size
+        view.layout(0, 0, 200, 100)
+        scope.advanceTimeBy(LayeredPreviewEngine.REDRAW_SETTLE_MS + 1)
+        idle()
+        assertThat(frame.seeks.size).isEqualTo(seeks)
+    }
+
+    @Test
+    fun `a new load or release stops watching the old surfaces`() {
+        val view = TextureView(ApplicationProvider.getApplicationContext())
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        engine.setOverlaySurface(0, view)
+        engine.release()
+        val seeks = made.sumOf { it.seeks.size }
+        view.layout(0, 0, 200, 100)
+        scope.advanceTimeBy(LayeredPreviewEngine.REDRAW_SETTLE_MS + 1)
+        idle()
+        assertThat(made.sumOf { it.seeks.size }).isEqualTo(seeks)
+        // A new load, the same view not attached again: its size changes draw nothing either.
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        engine.setOverlaySurface(0, view)
+        engine.load(schedule, resolver, startUs = 0, play = false)
+        val reloaded = made.sumOf { it.seeks.size }
+        view.layout(0, 0, 300, 150)
+        scope.advanceTimeBy(LayeredPreviewEngine.REDRAW_SETTLE_MS + 1)
+        idle()
+        assertThat(made.sumOf { it.seeks.size }).isEqualTo(reloaded)
+    }
+
+    @Test
     fun `surfaces attach to the players, a new load makes new players, and release frees them all`() {
         val view = TextureView(ApplicationProvider.getApplicationContext())
         engine.setMainSurface(view)
