@@ -155,13 +155,13 @@ class PipTouchScreenTest {
     }
 
     @Test
-    fun `a tap on it selects it, and a touch elsewhere or away from its time changes nothing`() {
+    fun `a tap on it selects it, and a touch elsewhere or away from its time leaves it where it is`() {
         val h = show()
         compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput { click(h.boxCentre()) }
         compose.waitForIdle()
         assertThat(h.state!!.selected).isEqualTo(pip)
         assertThat(h.canUndo).isFalse()
-        val before = h.project
+        val before = h.placement()
         // The far corner of the preview, away from the box.
         drag(
             Offset(
@@ -173,13 +173,14 @@ class PipTouchScreenTest {
             ),
             Offset(100f, -50f),
         )
-        assertThat(h.project).isEqualTo(before)
-        // Before its time it is not on the picture: a drag where it would be changes nothing.
+        // What is there (the frame's border, cm-place-others) may move; the picture in picture does not.
+        assertThat(h.placement()).isEqualTo(before)
+        // Before its time it is not on the picture: a drag where it would be leaves it alone.
         val at = h.boxCentre()
         h.playheadUs = 1_000_000
         compose.waitForIdle()
         drag(at, Offset(-200f, 0f))
-        assertThat(h.project).isEqualTo(before)
+        assertThat(h.placement()).isEqualTo(before)
     }
 
     @Test

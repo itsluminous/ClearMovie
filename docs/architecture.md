@@ -785,7 +785,7 @@ the screen; the playhead is saved by `EditorViewModel`.
   following again; a move from it under twice the touch slop is still a tap,
   a longer one scrolls (`GestureStart.HINT`, never a scrub), and TalkBack
   offers it as a button.
-- **Picture in picture by touch** (cm-pip-touch). `PipTouchLayer` is the box
+- **Picture in picture by touch** (cm-pip-touch). `PlaceTouchLayer` is the box
   round the preview and what is drawn over it. A finger on a picture in
   picture showing at the playhead (`PipTouch.targetsAt`, the top row first,
   each box held over at least 48 dp, the selected one kept out of the system's
@@ -827,7 +827,7 @@ the screen; the playhead is saved by `EditorViewModel`.
   bottom, Swap places, and the share; each shows at once, and the visit is
   one undo step that Cancel takes back. Changing the video's shape between
   wide and upright lays every one out again (`setShape`). While the video is
-  paused, `PipTouchLayer` draws the line between the two with a grip, and
+  paused, `PlaceTouchLayer` draws the line between the two with a grip, and
   only then a drag within 24 dp of it moves it (`PipTouch.lineHit`,
   `movedLine`), settling at the middle with a tick, without changing what is
   selected; a drag or pinch on the item's part only selects it. Where two
@@ -856,6 +856,32 @@ the screen; the playhead is saved by `EditorViewModel`.
   would not fit), each a choice applied at once as one undo step. An item
   on a Two pictures row has no Shape: it fills its part, and its shape
   waits, kept, for when it is a small picture again.
+- **Captions, frames, photos and videos by touch** (cm-place-others). The same
+  `PlaceTouchLayer` holds everything showing at the playhead
+  (`PlaceTouch.targetsAt`, top first: captions, pictures in picture, frames,
+  then the photo or video on MAIN; rows under MAIN offer nothing but a
+  Two pictures item's part). While a Two pictures item plays, the photo or
+  video on MAIN is held, zoomed and moved in its own part, cropped to fill it
+  (`halvedBy` keeps its `view`). A touch
+  holds the selected item when it is on it, else the top one; a frame is held
+  by its border, outside its picture area (through which the photo under it is
+  held), or anywhere once selected. A photo or video zooms (1x to 4x) and moves
+  inside its window as a `PictureView` (`zoom`, and a `Spot` across the room
+  beside it, or the overhang of a picture bigger than its window), so a filled
+  picture always covers its window and a fitted one stays inside it; the
+  export applies it in `PlacementGeometry` (content and source rectangles) and
+  the preview with a scale and offset in the same window, a still from its
+  bitmap and a video's surface alike. A frame moves and shrinks (30% to 100%)
+  as a `FramePlace` on the canvas, and its picture area moves with it
+  (`placedFrameRect`, `frameAreaOnCanvas`), so the photos under it follow. A
+  caption's box and words grow together (`CaptionPlaces.pinched`, about its
+  middle, within the room a resize has); its handles stay with
+  `CaptionBoxOverlay`, which leaves the body to the layer. Each gesture is one
+  undo step (`placeMergeKey`, or `captionBoxMergeKey`), and Position on a frame,
+  photo or video (`PlacePanel`) does the same with taps, one visit one step.
+  Both fields are optional (schema 15): none is the picture as before, and
+  normal is stored as none. Moving any of them needs no player reload
+  (`withoutDrawing`, `differsOnlyInDrawing`).
 - **Edits.** The bar's actions and the panels change the model through
   `EditSession` (one undo step each, 50 kept; a change from elsewhere is a
   step too). "+" opens a chooser: photos and videos from the gallery, a text

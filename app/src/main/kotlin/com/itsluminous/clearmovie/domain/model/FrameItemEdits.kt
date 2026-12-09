@@ -276,6 +276,18 @@ private fun OverlayClip.copyCount(): Long {
     return 1 + (durationMs - first + pass - 1) / pass
 }
 
+/**
+ * Where frame [clipId] is drawn (cm-place-others): moved and made smaller, always inside the picture, its picture area
+ * with it. Its usual size in the middle is stored as no place, so it is exactly as before.
+ */
+fun Project.setFramePlace(
+    clipId: ClipId,
+    place: FramePlace?,
+): Project {
+    require(place?.isValid != false) { "Size or place out of range" }
+    return updateFrame(clipId) { it.copy(place = place?.takeUnless { p -> p.isPlain }) }
+}
+
 private fun Project.requireFrame(clipId: ClipId): OverlayClip = requireNotNull(clip(clipId) as? OverlayClip) { "Only frames can do that" }
 
 /** Frame [clipId] changed in place, then normalised (a frame that follows the video is placed on its span again). */

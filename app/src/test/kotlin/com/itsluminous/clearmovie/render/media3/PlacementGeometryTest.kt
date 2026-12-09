@@ -3,8 +3,10 @@ package com.itsluminous.clearmovie.render.media3
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PictureView
 import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.domain.model.Rotation
+import com.itsluminous.clearmovie.domain.model.Spot
 import com.itsluminous.clearmovie.render.plan.Placement
 import org.junit.Test
 
@@ -235,5 +237,104 @@ class PlacementGeometryTest {
     @Test(expected = IllegalArgumentException::class)
     fun `zero sizes are refused`() {
         PlacementGeometry.of(Placement.FullFrame, 0, 10, 1920, 1080)
+    }
+
+    @Test
+    fun `a zoomed and moved picture keeps its window filled and shows the part its place says`() {
+        // cm-place-others: a 16:9 picture filling a 16:9 canvas, zoomed twice, its left edge at the window's.
+        val full = NormRect.FULL
+        val view = PictureView(2.0, Spot(0.0, 1.0))
+        val g = PlacementGeometry.of(Placement.Window(full, Fit.FILL_CROP, Rotation.R0, view), 1920, 1080, 1920, 1080)
+        assertThat(g.content).isEqualTo(full)
+        // The left half across, the bottom half down.
+        assertThat(g.source.x).isWithin(1e-9).of(0.0)
+        assertThat(g.source.w).isWithin(1e-9).of(0.5)
+        assertThat(g.source.y).isWithin(1e-9).of(0.5)
+        assertThat(g.source.h).isWithin(1e-9).of(0.5)
+        // A plain view is the picture as before, to the last digit.
+        val plain = PlacementGeometry.of(Placement.Window(window, Fit.FIT_BLUR, Rotation.R90, PictureView.PLAIN), 1080, 1920, 1920, 1080)
+        assertThat(plain).isEqualTo(PlacementGeometry.of(Placement.Window(window, Fit.FIT_BLUR, Rotation.R90), 1080, 1920, 1920, 1080))
+    }
+
+    @Test
+    fun `a zoomed picture in a window with no size is drawn as its fit gives it, never as NaN`() {
+        for (fit in Fit.entries) {
+            for (empty in listOf(NormRect(0.2, 0.2, 0.0, 0.5), NormRect(0.2, 0.2, 0.5, 0.0))) {
+                val zoomed =
+                    PlacementGeometry.of(
+                        Placement.Window(empty, fit, Rotation.R0, PictureView(2.0, Spot(0.1, 0.9))),
+                        640,
+                        480,
+                        1920,
+                        1080,
+                    )
+                val plain = PlacementGeometry.of(Placement.Window(empty, fit, Rotation.R0), 640, 480, 1920, 1080)
+                assertThat(zoomed).isEqualTo(plain)
+                for (r in listOf(zoomed.content, zoomed.source, zoomed.window)) {
+                    assertThat(listOf(r.x, r.y, r.w, r.h).all { it.isFinite() }).isTrue()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a fitted picture moves inside its window, and zoomed past it is clipped by the window, its surround kept`() {
+        // A portrait picture fitted with bars in the 2.25:1 window, moved to the window's left edge.
+        val left =
+            PlacementGeometry.of(
+                Placement.Window(window, Fit.FIT_BARS, Rotation.R0, PictureView(1.0, Spot(0.0, 0.5))),
+                1080,
+                1920,
+                1920,
+                1080,
+            )
+        assertThat(left.content.x).isWithin(1e-9).of(window.x)
+        assertThat(left.source).isEqualTo(NormRect.FULL)
+        assertThat(left.window).isEqualTo(window)
+        assertThat(left.mode).isEqualTo(PlacementGeometry.Mode.BARS)
+        // Zoomed four times, it is taller than the window: the window clips it, and its top part shows.
+        val big =
+            PlacementGeometry.of(
+                Placement.Window(window, Fit.FIT_BLUR, Rotation.R0, PictureView(4.0, Spot(0.5, 0.0))),
+                1080,
+                1920,
+                1920,
+                1080,
+            )
+        assertThat(big.content.y).isWithin(1e-9).of(window.y)
+        assertThat(big.content.h).isWithin(1e-9).of(window.h)
+        assertThat(big.source.y).isWithin(1e-9).of(0.0)
+        assertThat(big.source.h).isWithin(1e-9).of(0.25)
+        val plain = PlacementGeometry.of(Placement.Window(window, Fit.FIT_BLUR), 1080, 1920, 1920, 1080)
+        assertThat(big.background).isEqualTo(plain.background)
+        assertThat(big.mode).isEqualTo(PlacementGeometry.Mode.BLUR)
+    }
+
+    @Test
+    fun `a turned picture is zoomed and moved as it shows, turned`() {
+        // A 16:9 picture turned a quarter is 9:16; filling the 16:9 canvas, it is as wide as the canvas and much taller.
+        val g =
+            PlacementGeometry.of(
+                Placement.Window(NormRect.FULL, Fit.FILL_CROP, Rotation.R90, PictureView(1.0, Spot(0.5, 0.0))),
+                1920,
+                1080,
+                1920,
+                1080,
+            )
+        assertThat(g.quarterTurns).isEqualTo(1)
+        assertThat(g.content).isEqualTo(NormRect.FULL)
+        // Its top shows: the source starts at the top of the turned picture, as wide as it.
+        assertThat(g.source.y).isWithin(1e-9).of(0.0)
+        assertThat(g.source.w).isWithin(1e-9).of(1.0)
+        assertThat(g.source.h).isWithin(1e-6).of((1080.0 / 1920) * (1080.0 / 1920))
+        val bottom =
+            PlacementGeometry.of(
+                Placement.Window(NormRect.FULL, Fit.FILL_CROP, Rotation.R90, PictureView(1.0, Spot(0.5, 1.0))),
+                1920,
+                1080,
+                1920,
+                1080,
+            )
+        assertThat(bottom.source.y + bottom.source.h).isWithin(1e-9).of(1.0)
     }
 }

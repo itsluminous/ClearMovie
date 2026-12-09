@@ -2,6 +2,7 @@ package com.itsluminous.clearmovie.ui.components
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculateCentroidSize
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
@@ -27,7 +28,11 @@ import kotlin.math.abs
  * fingers pinch, [start] is called, then [change] with the pan (in pixels)
  * and the zoom since the gesture started on every move, and [end] once,
  * however the gesture ends (lifted, or cancelled). [change] returns false to
- * end the gesture early (the box it moved is gone).
+ * end the gesture early (the box it moved is gone). Once a gesture has two
+ * fingers down, [pivot] is called once, after [start], with the point the
+ * zoom is about (cm-place-others): the middle of the fingers then, less the
+ * pan up to that moment, so a zoom about it and the whole pan keep what is
+ * between the fingers there.
  */
 interface PlaceGestureCallbacks {
     fun claim(at: Offset): Boolean
@@ -40,6 +45,8 @@ interface PlaceGestureCallbacks {
         pan: Offset,
         zoom: Float,
     ): Boolean
+
+    fun pivot(at: Offset) = Unit
 
     fun end() = Unit
 }
@@ -75,6 +82,9 @@ fun Modifier.placeGestures(callbacks: () -> PlaceGestureCallbacks): Modifier =
             var firstSpan: Float? = null
             var started = false
             var lifted = false
+            // Where the zoom is about, once two fingers are down: told to the callbacks once, after start.
+            var pivot: Offset? = null
+            var pivotSent = false
             try {
                 while (true) {
                     val event = awaitPointerEvent()
@@ -90,6 +100,9 @@ fun Modifier.placeGestures(callbacks: () -> PlaceGestureCallbacks): Modifier =
                     if (fingersChanged) firstSpan = null
                     val span = event.calculateCentroidSize(useCurrent = true)
                     if (!fingersChanged && firstSpan == null && event.changes.count { it.pressed } > 1) firstSpan = span
+                    if (pivot == null && !fingersChanged && event.changes.count { it.pressed } > 1) {
+                        pivot = event.calculateCentroid(useCurrent = true) - pan
+                    }
                     // On such an event only how far the fingers moved counts.
                     val past =
                         if (fingersChanged) {
@@ -107,6 +120,10 @@ fun Modifier.placeGestures(callbacks: () -> PlaceGestureCallbacks): Modifier =
                         callbacks().start(at)
                     }
                     if (started) {
+                        pivot?.takeUnless { pivotSent }?.let {
+                            pivotSent = true
+                            callbacks().pivot(it)
+                        }
                         event.consumeMoves()
                         if (!callbacks().change(pan, zoom)) break
                     }

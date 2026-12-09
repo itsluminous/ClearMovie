@@ -277,7 +277,10 @@ object RectDrag {
  * of the timeline's selection outline (cm-selection-glow), at this box's own
  * thickness, a 2 dp cream line between 1 dp dark keylines with the soft
  * glow outside, and handles with a dark ring round a cream centre;
- * otherwise the theme's primary colour, as a tool's box.
+ * otherwise the theme's primary colour, as a tool's box. Without [body]
+ * (cm-place-others) a touch on the body is left to the parent, which moves
+ * and pinches the box itself ([placeGestures]), and a touch on a handle is
+ * taken at once, so the parent leaves it alone.
  */
 @Composable
 fun ResizableRect(
@@ -289,6 +292,7 @@ fun ResizableRect(
     vertical: Boolean = true,
     selection: Boolean = false,
     gestureKey: Any? = null,
+    body: Boolean = true,
     onDragStart: (RectGrip) -> Unit = {},
     onDragEnd: () -> Unit = {},
     onDrag: (grip: RectGrip, dx: Double, dy: Double) -> Unit,
@@ -390,6 +394,10 @@ fun ResizableRect(
                                 inset,
                                 dotReach,
                             ) ?: return@awaitEachGesture
+                        if (!body) {
+                            if (grip == RectGrip.BODY) return@awaitEachGesture
+                            down.consume()
+                        }
                         var total = Offset.Zero
                         val first =
                             awaitTouchSlopOrCancellation(down.id) { change, over ->

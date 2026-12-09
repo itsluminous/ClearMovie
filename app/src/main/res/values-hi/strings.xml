@@ -612,6 +612,16 @@
     <string name="pip_shape_hint">तस्वीर इस आकृति में भर जाती है, अपनी जगह पर रहती है, और लगभग पहले जितनी ही बड़ी रहती है।</string>
     <string name="pip_shape_circle">गोल</string>
     <string name="pip_shape_cloud">बादल</string>
+    <!-- cm-place-others: Position for a frame, photo or video, beside dragging and pinching it on the preview. -->
+    <string name="place_across">बाएँ-दाएँ</string>
+    <string name="place_up_down">ऊपर-नीचे</string>
+    <string name="place_left">बाएँ</string>
+    <string name="place_right">दाएँ</string>
+    <string name="place_zoom">ज़ूम: %1$d%%</string>
+    <string name="place_reset">पहले जैसा करें</string>
+    <string name="place_frame_hint">आप इसे बड़ी तस्वीर पर एक उँगली से खिसका भी सकते हैं, और दो उँगलियों को पास लाकर छोटा, या फैलाकर फिर से बड़ा कर सकते हैं।</string>
+    <string name="place_picture_hint">आप बड़ी तस्वीर पर दो उँगलियाँ फैलाकर इसे ज़ूम भी कर सकते हैं, और एक उँगली से खिसकाकर इसका दूसरा हिस्सा दिखा सकते हैं।</string>
+    <string name="place_picture_title">ज़ूम और जगह</string>
     <string name="move_row_busy">इस समय भरी है, इसलिए नई पंक्ति में जाएगा</string>
     <string name="move_new_row">नई पंक्ति</string>
     <string name="move_new_row_body">इसका समय वही रहेगा</string>

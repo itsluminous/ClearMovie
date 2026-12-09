@@ -11,9 +11,9 @@
     "hi-Latn": "Frame ek video hai jisme ek rangeen screen hoti hai, jaise green screen, jo aapki photos aur videos ke upar chalta hai taaki woh uske beech se dikhein. Kisi bhi pal se aap doosra frame laga sakte hain, aur badal sakte hain ki har frame kya kare."
   },
   "keywords": {
-    "en": "frame overlay green screen border another second frame video colour area loop",
-    "hi": "फ़्रेम हरी स्क्रीन दूसरा फ़्रेम वीडियो रंग जगह दोहराएँ",
-    "hi-Latn": "frame green screen doosra frame video rang jagah loop"
+    "en": "frame overlay green screen border another second frame video colour area loop move smaller size position",
+    "hi": "फ़्रेम हरी स्क्रीन दूसरा फ़्रेम वीडियो रंग जगह दोहराएँ खिसकाना छोटा आकार",
+    "hi-Latn": "frame green screen doosra frame video rang jagah loop khiskana chhota size"
   },
   "blocks": [
     {
@@ -184,6 +184,79 @@
         "en": "[[action_move_earlier]] and [[action_move_later]] move the frame half a second at a time. A frame you added also has [[bar_move_to_row]]. [[bar_delete]] takes the frame out. [[action_undo]] [[icon:undo]] at the top brings it back.",
         "hi": "[[action_move_earlier]] और [[action_move_later]] फ़्रेम को एक बार में आधा सेकंड खिसकाते हैं। आपके जोड़े हुए फ़्रेम में [[bar_move_to_row]] भी होता है। [[bar_delete]] फ़्रेम को निकाल देता है। ऊपर [[action_undo]] [[icon:undo]] उसे वापस लाता है।",
         "hi-Latn": "[[action_move_earlier]] aur [[action_move_later]] frame ko ek baar me aadha second khiskaate hain. Aapke jode hue frame me [[bar_move_to_row]] bhi hota hai. [[bar_delete]] frame ko nikaal deta hai. Upar [[action_undo]] [[icon:undo]] use wapas laata hai."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "move-frame",
+      "title": {
+        "en": "Move a frame, or make it smaller",
+        "hi": "फ़्रेम को खिसकाइए, या छोटा कीजिए",
+        "hi-Latn": "Frame ko khiskaiye, ya chhota kariye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the times above the rows at a moment when the frame shows in the big picture.",
+            "hi": "पंक्तियों के ऊपर लिखे समय पर, किसी ऐसे पल पर दबाइए जब फ़्रेम बड़ी तस्वीर में दिख रहा हो।",
+            "hi-Latn": "Rows ke upar likhe time par, kisi aise pal par dabaiye jab frame badi tasveer me dikh raha ho."
+          }
+        },
+        {
+          "text": {
+            "en": "Tap the frame on its row.",
+            "hi": "उसकी पंक्ति पर फ़्रेम को दबाइए।",
+            "hi-Latn": "Uski row par frame ko dabaiye."
+          },
+          "result": {
+            "en": "The frame gets a cream border on its row and in the big picture.",
+            "hi": "फ़्रेम के चारों ओर उसकी पंक्ति पर और बड़ी तस्वीर में क्रीम रंग का किनारा आ जाएगा।",
+            "hi-Latn": "Frame ke chaaron taraf uski row par aur badi tasveer me cream rang ka kinaara aa jaayega."
+          }
+        },
+        {
+          "text": {
+            "en": "Put two fingers on the big picture, away from the words, and move them together.",
+            "hi": "बड़ी तस्वीर पर, शब्दों से हटकर, दो उँगलियाँ रखिए और उन्हें पास लाइए।",
+            "hi-Latn": "Badi tasveer par, shabdon se hatkar, do ungliyan rakhiye aur unhe paas laaiye."
+          },
+          "result": {
+            "en": "The frame gets smaller, and your photos and videos inside it get smaller with it. If the video was playing, it stops.",
+            "hi": "फ़्रेम छोटा हो जाएगा, और उसके अंदर आपकी फ़ोटो और वीडियो भी उसके साथ छोटे हो जाएँगे। अगर वीडियो चल रहा था, तो रुक जाएगा।",
+            "hi-Latn": "Frame chhota ho jaayega, aur uske andar aapki photos aur videos bhi uske saath chhote ho jaayenge. Agar video chal raha tha, toh ruk jaayega."
+          }
+        },
+        {
+          "text": {
+            "en": "Put one finger on the big picture, away from the words, and slide the frame to where you want it.",
+            "hi": "बड़ी तस्वीर पर, शब्दों से हटकर, एक उँगली रखिए और फ़्रेम को वहाँ खिसकाइए जहाँ आप उसे चाहते हैं।",
+            "hi-Latn": "Badi tasveer par, shabdon se hatkar, ek ungli rakhiye aur frame ko wahan khiskaiye jahan aap use chahte hain."
+          },
+          "result": {
+            "en": "It moves with your finger and stays inside the picture. Near the middle it settles there by itself.",
+            "hi": "वह आपकी उँगली के साथ चलेगा और तस्वीर के अंदर ही रहेगा। बीच के पास वह अपने आप वहीं टिक जाएगा।",
+            "hi-Latn": "Woh aapki ungli ke saath chalega aur tasveer ke andar hi rahega. Beech ke paas woh apne aap wahin tik jaayega."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "While the frame has its border, your fingers move the frame wherever they are on the big picture, also on a photo. Words and small photos on top still move by themselves. To work on the photo instead, tap it on the big picture first. Moving two fingers apart makes the frame bigger again, up to its full size. Without tapping it first, you can also hold the frame by its edge, outside its picture area.",
+        "hi": "जब तक फ़्रेम के चारों ओर किनारा है, बड़ी तस्वीर पर उँगलियाँ कहीं भी हों, वे फ़्रेम को ही खिसकाती हैं, फ़ोटो पर भी। ऊपर रखे शब्द और छोटी फ़ोटो फिर भी अपने आप खिसकते हैं। फ़ोटो को बदलना हो, तो पहले उसे बड़ी तस्वीर पर दबाइए। दो उँगलियाँ दूर ले जाने से फ़्रेम फिर बड़ा होता है, अपने पूरे आकार तक। पहले दबाए बिना भी, आप फ़्रेम को उसके किनारे से, उसकी तस्वीर वाली जगह के बाहर, पकड़ सकते हैं।",
+        "hi-Latn": "Jab tak frame ke chaaron taraf kinaara hai, badi tasveer par ungliyan kahin bhi hon, woh frame ko hi khiskaati hain, photo par bhi. Upar rakhe shabd aur chhoti photo phir bhi khud khisakte hain. Photo ko badalna ho, toh pehle use badi tasveer par dabaiye. Do ungliyan door le jaane se frame phir bada hota hai, apne poore size tak. Pehle dabaye bina bhi, aap frame ko uske kinaare se, uski tasveer wali jagah ke bahar, pakad sakte hain."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If you find buttons easier, tap the frame, then [[action_position]] at the bottom: the size line, and [[place_left]], [[caption_place_middle]], [[place_right]], [[caption_place_top]] and [[caption_place_bottom]] do the same. [[place_reset]] puts it back at its full size in the middle. [[action_undo]] [[icon:undo]] at the top takes back the last pinch or slide, or a whole visit to [[action_position]].",
+        "hi": "अगर आपको बटन आसान लगें, तो फ़्रेम दबाइए, फिर नीचे [[action_position]]: आकार की लाइन, और [[place_left]], [[caption_place_middle]], [[place_right]], [[caption_place_top]] और [[caption_place_bottom]] वही काम करते हैं। [[place_reset]] उसे पूरे आकार में बीच में वापस रख देता है। ऊपर [[action_undo]] [[icon:undo]] आख़िरी बार उँगलियों से किया बदलाव, या [[action_position]] में किया पूरा बदलाव, वापस ले लेता है।",
+        "hi-Latn": "Agar aapko buttons aasaan lagein, toh frame dabaiye, phir neeche [[action_position]]: size ki line, aur [[place_left]], [[caption_place_middle]], [[place_right]], [[caption_place_top]] aur [[caption_place_bottom]] wahi kaam karte hain. [[place_reset]] use poore size me beech me wapas rakh deta hai. Upar [[action_undo]] [[icon:undo]] aakhri baar ungliyon se kiya badlav, ya [[action_position]] me kiya poora badlav, wapas le leta hai."
       }
     }
   ]

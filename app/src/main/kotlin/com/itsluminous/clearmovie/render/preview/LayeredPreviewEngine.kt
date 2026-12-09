@@ -118,7 +118,9 @@ class LayeredPreviewEngine(
     /**
      * Takes [next] in place of the loaded schedule when the two differ only in
      * what the preview draws itself (a caption typed, styled, moved or added, a
-     * picture in picture moved or resized), without reloading any player, so
+     * picture in picture moved or resized, the line between two pictures side
+     * by side moved, a frame moved or made smaller, a photo or video zoomed or
+     * moved: see [PreviewSchedule.differsOnlyInDrawing]), without reloading any player, so
      * the change shows at once and the picture never blinks. False, and
      * nothing changes, when anything else differs: then [load] it.
      */

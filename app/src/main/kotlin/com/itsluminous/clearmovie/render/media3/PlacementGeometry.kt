@@ -2,6 +2,7 @@ package com.itsluminous.clearmovie.render.media3
 
 import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PictureView
 import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.domain.model.Rotation
 import com.itsluminous.clearmovie.render.plan.Placement
@@ -66,7 +67,8 @@ data class PlacementGeometry(
                 }
 
                 is Placement.Window -> {
-                    window(placement.rect, placement.fit, placement.rotation, inputWidth, inputHeight, canvasWidth, canvasHeight)
+                    val g = window(placement.rect, placement.fit, placement.rotation, inputWidth, inputHeight, canvasWidth, canvasHeight)
+                    placement.view?.takeUnless { it.isPlain }?.let { viewed(g, it, placement.rect, placement.fit) } ?: g
                 }
 
                 is Placement.Pip -> {
@@ -110,6 +112,32 @@ data class PlacementGeometry(
                     PlacementGeometry(content, FULL, rect, cover, mode, turns)
                 }
             }
+        }
+
+        /**
+         * [plain] (the picture by its fit alone, centred in [window]) zoomed and moved by [view] (cm-place-others): the
+         * picture lands at [PictureView.rectIn], the window clips it, and the part of the picture that shows fills
+         * what is left. A picture that covers its window still covers it, so a filled one has nothing around it.
+         */
+        private fun viewed(
+            plain: PlacementGeometry,
+            view: PictureView,
+            window: NormRect,
+            fit: Fit,
+        ): PlacementGeometry {
+            // A window or picture with no size has nothing to zoom: drawn as its fit gives it, never as NaN.
+            if (!(plain.source.w > 0.0 && plain.source.h > 0.0 && plain.content.w > 0.0 && plain.content.h > 0.0)) return plain
+            // The whole picture at its fitted size, in canvas units: the plain content widened by the part cropped off.
+            val fitW = plain.content.w / plain.source.w
+            val fitH = plain.content.h / plain.source.h
+            val at = view.rectIn(window, fitW, fitH)
+            val left = max(at.x, window.x)
+            val top = max(at.y, window.y)
+            val right = min(at.x + at.w, window.x + window.w)
+            val bottom = min(at.y + at.h, window.y + window.h)
+            val content = if (fit == Fit.FILL_CROP) window else NormRect(left, top, max(0.0, right - left), max(0.0, bottom - top))
+            val source = NormRect((content.x - at.x) / at.w, (content.y - at.y) / at.h, content.w / at.w, content.h / at.h)
+            return plain.copy(content = content, source = source)
         }
 
         /** The centred part of a pw x ph picture that covers a dw x dh box at the same aspect. */

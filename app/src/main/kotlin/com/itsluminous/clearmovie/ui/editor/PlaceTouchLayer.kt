@@ -1,0 +1,545 @@
+package com.itsluminous.clearmovie.ui.editor
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import com.itsluminous.clearmovie.domain.model.CaptionStyle
+import com.itsluminous.clearmovie.domain.model.CaptionStyleOverride
+import com.itsluminous.clearmovie.domain.model.ClipId
+import com.itsluminous.clearmovie.domain.model.FramePlace
+import com.itsluminous.clearmovie.domain.model.MediaClip
+import com.itsluminous.clearmovie.domain.model.MediaRef
+import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.OverlayClip
+import com.itsluminous.clearmovie.domain.model.PictureView
+import com.itsluminous.clearmovie.domain.model.PipPlacement
+import com.itsluminous.clearmovie.domain.model.Preset
+import com.itsluminous.clearmovie.domain.model.Project
+import com.itsluminous.clearmovie.domain.model.SideBySide
+import com.itsluminous.clearmovie.domain.model.TextClip
+import com.itsluminous.clearmovie.domain.model.setCaptionStyle
+import com.itsluminous.clearmovie.domain.model.setFramePlace
+import com.itsluminous.clearmovie.domain.model.setPip
+import com.itsluminous.clearmovie.domain.model.setView
+import com.itsluminous.clearmovie.ui.components.PlaceGestureCallbacks
+import com.itsluminous.clearmovie.ui.components.RectDrag
+import com.itsluminous.clearmovie.ui.components.RectGrip
+import com.itsluminous.clearmovie.ui.components.ResizableRect
+import com.itsluminous.clearmovie.ui.components.placeGestures
+
+/** Test tag of the box round the preview that moves and resizes what it shows by touch (cm-pip-touch, cm-place-others). */
+const val PIP_TOUCH_TAG = "editor_preview_pip_touch"
+
+/**
+ * What shows on the preview placed by touch (cm-pip-touch, cm-place-others):
+ * the box that holds the preview and what is drawn over it ([content], a
+ * caption's box among them). A finger on a caption, a picture in picture, a
+ * frame's border or the photo or video in its picture area drags it, and two
+ * fingers pinch it bigger or smaller (also when they come down astride a
+ * small one), live, each gesture one undo step (or part of the Position
+ * panel's visit while that is open for the item, [panelFor]); a tap on one
+ * selects it. When things overlap, the touch holds the selected item when it
+ * is on it, else the one drawn on top ([PlaceTouch.hit]). A gesture pauses
+ * the video and selects the item it holds. What it moves stays inside the
+ * picture: a picture in picture inside the frame window, a caption where a
+ * drag of its box may take it, a frame inside the canvas, a photo or video
+ * covering its picture area (or, fitted, inside it). Each snaps to its room's
+ * middle lines (drawn while it is held), with a light tick of the phone. The
+ * selected picture in picture, frame, photo or video has the selection
+ * outline while the video is paused (a caption has its own box and handles,
+ * which keep the touches they take: [content] sees a touch first). Without
+ * [enabled] (or a [project]) it takes no touch and draws nothing, but
+ * [content] stays where it is, so the preview is never made again when it is
+ * switched. [captionWindow] is the window a caption is kept inside, as for
+ * its box on the preview, and [pictureAspects] the photos' and videos' own shapes (width over height).
+ *
+ * Side by side (cm-split-screen), the line between the item and the main row's pictures shows with a grip while the
+ * video is paused (or while it is held), and a drag of it gives one part more room; it comes before anything else a
+ * touch could hold. A drag or pinch on the item's own part moves nothing (a tap selects it), and the main row's photo
+ * or video is zoomed and moved in its own part.
+ */
+@Composable
+internal fun PlaceTouchLayer(
+    project: Project?,
+    preset: Preset?,
+    playheadMs: Long,
+    playing: Boolean,
+    selected: ClipId?,
+    panelFor: ClipId?,
+    captionWindow: NormRect,
+    /** Whether the selected item is on the main row: its Side by side partner's line then shows (cm-split-screen). */
+    mainSelected: Boolean = false,
+    pictureAspects: Map<MediaRef, Double>,
+    callbacks: EditorCallbacks,
+    onSelect: (ClipId) -> Unit,
+    onPause: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    val active = enabled && project != null
+    // The preview's own canvas shape (its plan is made at PREVIEW_HEIGHT), so a box is held where it is drawn.
+    val aspect = project?.shape?.size(EditorViewModel.PREVIEW_HEIGHT)?.let { (w, h) -> w.toDouble() / h } ?: 1.0
+
+    fun targetsAt(ms: Long): List<PlaceTouch.Target> =
+        if (active) PlaceTouch.targetsAt(project, preset, ms, aspect) { pictureAspects[it] } else emptyList()
+    // While the video plays, only what the selected picture in picture needs is worked out on each tick (as before);
+    // everything a touch can hold is worked out when a touch comes down. Paused, it is kept for the outline.
+    val targets =
+        remember(project, preset, if (playing) null else playheadMs, active, pictureAspects) {
+            if (playing) emptyList() else targetsAt(playheadMs)
+        }
+    val playingPips =
+        remember(project, preset, if (playing) playheadMs else null, active) {
+            if (playing && active) {
+                PipTouch.targetsAt(project, preset, playheadMs, aspect).map(PlaceTouch::Pip)
+            } else {
+                emptyList()
+            }
+        }
+    val latestPlayhead by rememberUpdatedState(playheadMs)
+    val latestPlaying by rememberUpdatedState(playing)
+    val hold = remember { Hold() }
+    var held by remember { mutableStateOf<ClipId?>(null) }
+    var snaps by remember { mutableStateOf(PipTouch.Snaps()) }
+    var captionSnapped by remember { mutableStateOf<NormRect?>(null) }
+    var captionArea by remember { mutableStateOf<NormRect?>(null) }
+    val density = LocalDensity.current
+    val haptics = LocalHapticFeedback.current
+    val renderer = rememberCaptionRenderer()
+    val touchPx = with(density) { RectDrag.BODY_MIN.toPx() }
+    val snapPx = with(density) { SNAP.toPx() }
+    // Side by side (cm-split-screen): the line between the two pictures shows, with a grip, whenever the video is
+    // paused and two share the picture (or while it is held), and only then can it be dragged. The top one's line.
+    var lineHeld by remember { mutableStateOf<ClipId?>(null) }
+    val lineTarget =
+        (targets + playingPips)
+            .firstNotNullOfOrNull { (it as? PlaceTouch.Pip)?.pip?.takeIf { p -> p.split != null } }
+            ?.takeIf { !playing || it.clipId == lineHeld }
+    val canvasAspect = project?.shape?.aspect ?: 1.0
+    val gestures =
+        object : PlaceGestureCallbacks {
+            private val w get() =
+                hold.size.width
+                    .coerceAtLeast(1)
+                    .toDouble()
+            private val h get() =
+                hold.size.height
+                    .coerceAtLeast(1)
+                    .toDouble()
+
+            /** Where a caption may go: as for its box on the preview (CaptionBoxOverlay). */
+            private fun captionRooms(defaults: CaptionStyle): Pair<NormRect, NormRect> =
+                CaptionPlaces.safeArea(captionWindow, defaults.box, canvasAspect) to
+                    CaptionPlaces.safeArea(captionWindow, null, canvasAspect)
+
+            override fun claim(at: Offset): Boolean {
+                if (!active) return false
+                hold.line = false
+                // The line between two pictures side by side (cm-split-screen) comes first: it sits on both.
+                PipTouch.lineHit(listOfNotNull(lineTarget), at.x / w, at.y / h, touchPx / 2 / w, touchPx / 2 / h)?.let {
+                    hold.target = PlaceTouch.Pip(it)
+                    hold.tapTarget = null
+                    hold.line = true
+                    return true
+                }
+                val all = if (latestPlaying) targetsAt(latestPlayhead) else targets
+                // A drag or pinch moves the selected item when it is under the fingers; a tap selects what is on top.
+                hold.target = PlaceTouch.hit(all, at.x / w, at.y / h, touchPx / w, touchPx / h, selected)
+                hold.tapTarget = PlaceTouch.hit(all, at.x / w, at.y / h, touchPx / w, touchPx / h)
+                return hold.target != null
+            }
+
+            override fun tap(at: Offset) {
+                (hold.tapTarget ?: hold.target)?.let { onSelect(it.clipId) }
+                hold.target = null
+                hold.tapTarget = null
+                hold.line = false
+            }
+
+            override fun start(at: Offset) {
+                val target = hold.target ?: return
+                // Side by side, the item's part is not moved or resized by hand: only its line is, and a touch on the
+                // part only selects it.
+                if (target.isSideBySide && !hold.line) return
+                hold.tapTarget = null
+                hold.applied = null
+                hold.focus = at.x / w to at.y / h
+                // Where it already sits counts as no snap: only a line, corner or middle it reaches is felt.
+                if (hold.line) {
+                    lineHeld = target.clipId
+                    hold.middle = (target as PlaceTouch.Pip).pip.split?.share == SideBySide.DEFAULT_SHARE
+                } else {
+                    hold.snaps = moved(target, 0.0, 0.0, 1.0).second
+                }
+                held = target.clipId
+                onPause()
+                // A drag of the line keeps a main-row item (or this item) selected, so its bar stays.
+                if (!hold.line || (selected != target.clipId && !mainSelected)) onSelect(target.clipId)
+                // A run of edits left from before (its panel closed some other way) is not this gesture's.
+                if (panelFor != target.clipId) callbacks.endMerge()
+            }
+
+            // A photo or video zooms about the middle of the fingers (it came down at the first finger, or the
+            // middle of two that came down together).
+            override fun pivot(at: Offset) {
+                hold.focus = at.x / w to at.y / h
+            }
+
+            /** [target] panned and pinched, as the edit that puts it there, and the lines it snapped to. */
+            private fun moved(
+                target: PlaceTouch.Target,
+                panX: Double,
+                panY: Double,
+                zoom: Double,
+            ): Pair<Placed, PipTouch.Snaps> {
+                val sx = snapPx / w
+                val sy = snapPx / h
+                return when (target) {
+                    is PlaceTouch.Pip -> {
+                        if (hold.line) {
+                            val (split, middle) = PipTouch.movedLine(target.pip, panX, panY, sx, sy)
+                            // A light tick when the line settles in the middle, half each, as a box's snap is felt.
+                            if (middle && !hold.middle) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            hold.middle = middle
+                            Placed.Pip(target.clipId, target.pip.placement.copy(sideBySide = split)) to PipTouch.Snaps()
+                        } else {
+                            val (next, snapped) = PipTouch.transformed(target.pip, panX, panY, zoom, aspect, sx, sy)
+                            Placed.Pip(target.clipId, next) to snapped
+                        }
+                    }
+
+                    is PlaceTouch.Frame -> {
+                        val (next, snapped) = PlaceTouch.framed(target, panX, panY, zoom, sx, sy)
+                        Placed.Frame(target.clipId, next) to snapped
+                    }
+
+                    is PlaceTouch.Picture -> {
+                        val (fx, fy) = hold.focus ?: (target.shown.x + target.shown.w / 2 to target.shown.y + target.shown.h / 2)
+                        val (next, snapped) = PlaceTouch.viewed(target, panX, panY, zoom, sx, sy, fx, fy)
+                        Placed.Picture(target.clipId, next) to snapped
+                    }
+
+                    is PlaceTouch.Caption -> {
+                        val (safe, inner) = captionRooms(target.defaults)
+                        val (box, size, snapped) =
+                            CaptionPlaces.pinched(target.style.box, target.style.sizePx, zoom, panX, panY, inner, safe, target.defaults.box)
+                        hold.captionSnap = target.defaults.box.takeIf { snapped }
+                        hold.captionArea = CaptionPlaces.dragBounds(box, RectGrip.BODY, inner, safe, target.defaults.box)
+                        Placed.Caption(target.clipId, target.defaults, target.style.copy(box = box, sizePx = size)) to PipTouch.Snaps()
+                    }
+                }
+            }
+
+            override fun change(
+                pan: Offset,
+                zoom: Float,
+            ): Boolean {
+                val target = hold.target ?: return false
+                // Side by side, a drag or pinch on the item's part moves nothing.
+                if (target.isSideBySide && !hold.line) return false
+                val (next, snapped) = moved(target, pan.x / w, pan.y / h, zoom.toDouble())
+                snaps = snapped
+                captionSnapped = hold.captionSnap
+                captionArea = hold.captionArea
+                // A light tick when the box settles on a middle line or into a corner, so the snap is felt as well as seen.
+                if (PipTouch.reaches(hold.snaps, snapped)) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                hold.snaps = snapped
+                if (next == hold.applied) return true
+                hold.applied = next
+                if (callbacks.editMerged(next.key) { next.applyTo(this) }) return true
+                // No step because the item is already there (another hand moved it): the gesture carries on. Refused (the
+                // item went away under the fingers): it ends, rather than ask again on every move.
+                return project?.let { next.isIn(it) } == true
+            }
+
+            override fun end() {
+                val target = hold.target
+                val applied = hold.applied
+                hold.target = null
+                hold.applied = null
+                hold.line = false
+                held = null
+                lineHeld = null
+                snaps = PipTouch.Snaps()
+                captionSnapped = null
+                captionArea = null
+                hold.captionSnap = null
+                hold.captionArea = null
+                hold.focus = null
+                if (target == null) return
+                // A caption moved somewhere with more room (off the strip into the picture) holds its words again, as after
+                // a drag of its box.
+                val caption = (target as? PlaceTouch.Caption)
+                val clip = caption?.let { project?.clip(it.clipId) as? TextClip }
+                if (caption != null && clip != null && applied is Placed.Caption) {
+                    val (safe, inner) = captionRooms(caption.defaults)
+                    val b = applied.style.box
+                    val bounds = CaptionPlaces.dragBounds(b, RectGrip.BOTTOM, inner, safe, caption.defaults.box)
+                    val grown = CaptionPlaces.grown(b, renderer.boxHeightFor(clip.text, applied.style, b.w), bounds)
+                    if (grown != b) {
+                        val fitted = applied.copy(style = applied.style.copy(box = grown))
+                        callbacks.editMerged(fitted.key) { fitted.applyTo(this) }
+                    }
+                }
+                if (panelFor != target.clipId) callbacks.endMerge()
+            }
+        }
+    val latest by rememberUpdatedState(gestures)
+    Box(
+        modifier
+            .onSizeChanged { hold.size = it }
+            .testTag(PIP_TOUCH_TAG)
+            .placeGestures { latest },
+    ) {
+        content()
+        val outlined =
+            targets
+                .firstOrNull { it.clipId == (held ?: selected) && it !is PlaceTouch.Caption }
+                ?.takeIf { !playing || held != null }
+        if (outlined != null) {
+            // Drawn as the selected item is on the timeline: an unbroken cream line with a glow (cm-selection-glow).
+            ResizableRect(outlined.rect, enabled = false, selection = true) { _, _, _ -> }
+        }
+        val room = targets.firstOrNull { it.clipId == held }?.room
+        if (room != null && (snaps.centreX || snaps.centreY)) SnapGuides(room, snaps)
+        // While a caption is held: where it may go, and the preset's place when it sits there, as a drag of its box shows.
+        if (captionArea != null || captionSnapped != null) CaptionGuides(captionArea, captionSnapped)
+        lineTarget?.let { t -> SplitLine(t.room, t.split!!) }
+        // The selected or held picture in picture or caption, at the screen's edge, would start the system's Back swipe
+        // instead of a drag: it is kept out of it while the video is paused (and a selected picture in picture while it
+        // plays too; a drag pauses it, and the rest are worked out then). A frame or a photo fills most of the
+        // preview, so keeping it out would take the Back swipe away there; it keeps it, as every other place does.
+        // Side by side, only the line is dragged: the line that shows is kept out of it, not the item's part.
+        (targets + playingPips)
+            .firstOrNull { it.clipId == (held ?: selected) && (it is PlaceTouch.Pip || it is PlaceTouch.Caption) && !it.isSideBySide }
+            ?.let { GestureExclusion(it.rect, touchPx) }
+        lineTarget?.let { t -> GestureExclusion(lineBox(t.room, t.split!!), touchPx) }
+    }
+}
+
+/**
+ * One gesture's edit: where it puts the item it holds ([applyTo]), as one undo step per gesture under [key], the
+ * Position panel's too.
+ */
+private sealed interface Placed {
+    val key: String
+
+    fun applyTo(project: Project): Project
+
+    /** Whether [project] already has the item where this puts it. */
+    fun isIn(project: Project): Boolean
+
+    data class Pip(
+        val id: ClipId,
+        val pip: PipPlacement,
+    ) : Placed {
+        override val key get() = pipMergeKey(id)
+
+        override fun applyTo(project: Project) = project.setPip(id, pip)
+
+        override fun isIn(project: Project) = (project.clip(id) as? MediaClip)?.pip == pip
+    }
+
+    data class Frame(
+        val id: ClipId,
+        val place: FramePlace,
+    ) : Placed {
+        override val key get() = placeMergeKey(id)
+
+        override fun applyTo(project: Project) = project.setFramePlace(id, place)
+
+        override fun isIn(project: Project) = (project.clip(id) as? OverlayClip)?.place == place.takeUnless { it.isPlain }
+    }
+
+    data class Picture(
+        val id: ClipId,
+        val view: PictureView,
+    ) : Placed {
+        override val key get() = placeMergeKey(id)
+
+        override fun applyTo(project: Project) = project.setView(id, view)
+
+        override fun isIn(project: Project) = (project.clip(id) as? MediaClip)?.view == view.takeUnless { it.isPlain }
+    }
+
+    data class Caption(
+        val id: ClipId,
+        val defaults: CaptionStyle,
+        val style: CaptionStyle,
+    ) : Placed {
+        override val key get() = captionBoxMergeKey(id)
+
+        override fun applyTo(project: Project) = project.setCaptionStyle(id, CaptionStyleOverride.between(defaults, style))
+
+        override fun isIn(project: Project) = (project.clip(id) as? TextClip)?.style?.resolve(defaults) == style
+    }
+}
+
+/**
+ * Where a held caption may go ([area], dashed) and the preset's own caption place while it sits there ([snapped]), as a
+ * drag of its box draws them (CaptionBoxDrag).
+ */
+@Composable
+private fun CaptionGuides(
+    area: NormRect?,
+    snapped: NormRect?,
+) {
+    Canvas(Modifier.fillMaxSize()) {
+        fun NormRect.at() = Offset((x * size.width).toFloat(), (y * size.height).toFloat())
+
+        fun NormRect.sized() =
+            androidx.compose.ui.geometry
+                .Size((w * size.width).toFloat(), (h * size.height).toFloat())
+        if (area != null) {
+            val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx()))
+            drawRect(Color.White.copy(alpha = 0.5f), area.at(), area.sized(), style = Stroke(1.dp.toPx(), pathEffect = dash))
+        }
+        if (snapped != null) drawRect(Color.White, snapped.at(), snapped.sized(), style = Stroke(2.dp.toPx()))
+    }
+}
+
+/** Keeps [rect] (at least [minPx] each way) out of the system's edge gestures. */
+@Composable
+private fun GestureExclusion(
+    rect: NormRect,
+    minPx: Float,
+) {
+    Box(
+        Modifier.fillMaxSize().systemGestureExclusion { coordinates ->
+            val w = coordinates.size.width
+            val h = coordinates.size.height
+            val padX = ((minPx - rect.w * w) / 2).coerceAtLeast(0.0)
+            val padY = ((minPx - rect.h * h) / 2).coerceAtLeast(0.0)
+            Rect(
+                (rect.x * w - padX).toFloat(),
+                (rect.y * h - padY).toFloat(),
+                ((rect.x + rect.w) * w + padX).toFloat(),
+                ((rect.y + rect.h) * h + padY).toFloat(),
+            )
+        },
+    )
+}
+
+/** The middle lines of the room a held box snapped to (the frame window, or the canvas for a frame), dashed, white over a dark line so they show on any picture. */
+@Composable
+private fun SnapGuides(
+    room: NormRect,
+    snaps: PipTouch.Snaps,
+) {
+    Canvas(Modifier.fillMaxSize()) {
+        val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
+        val left = (room.x * size.width).toFloat()
+        val top = (room.y * size.height).toFloat()
+        val right = ((room.x + room.w) * size.width).toFloat()
+        val bottom = ((room.y + room.h) * size.height).toFloat()
+        for ((colour, width) in listOf(Color.Black.copy(alpha = 0.5f) to 3.dp.toPx(), Color.White to 1.dp.toPx())) {
+            if (snaps.centreX) {
+                val x = (left + right) / 2
+                drawLine(colour, Offset(x, top), Offset(x, bottom), width, pathEffect = dash)
+            }
+            if (snaps.centreY) {
+                val y = (top + bottom) / 2
+                drawLine(colour, Offset(left, y), Offset(right, y), width, pathEffect = dash)
+            }
+        }
+    }
+}
+
+/** The gesture's target, the edit last applied and its snap, and the box's size, kept out of composition (they change on every move). */
+private class Hold {
+    var target: PlaceTouch.Target? = null
+    var applied: Placed? = null
+
+    /** The preset's caption place, while the held caption sits on it, and where the held caption may go. */
+    var captionSnap: NormRect? = null
+    var captionArea: NormRect? = null
+
+    /** What a tap selects: the item on top under the finger. */
+    var tapTarget: PlaceTouch.Target? = null
+
+    /** True when the touch holds a side-by-side item's line (cm-split-screen), and whether that line is at the middle now. */
+    var line = false
+    var middle = false
+
+    /** Where the gesture started, in canvas units: a photo or video zooms about it. */
+    var focus: Pair<Double, Double>? = null
+    var snaps = PipTouch.Snaps()
+    var size: IntSize = IntSize.Zero
+}
+
+/** Whether this is an item sharing the picture side by side (cm-split-screen): only its line moves by hand. */
+private val PlaceTouch.Target.isSideBySide: Boolean get() = (this as? PlaceTouch.Pip)?.pip?.split != null
+
+/** Where [split]'s line is in [room]: a box with no width (or height) along it. */
+private fun lineBox(
+    room: NormRect,
+    split: SideBySide,
+): NormRect {
+    val at = split.lineAt(room)
+    return if (split.side.across) NormRect(at, room.y, 0.0, room.h) else NormRect(room.x, at, room.w, 0.0)
+}
+
+/**
+ * The line between a side-by-side item and the main row (cm-split-screen): white over a dark line, so it shows on any
+ * picture, with a rounded grip at its middle that says it can be dragged. Drawing only: TalkBack sets the share with
+ * the slider in the item's two-pictures panel.
+ */
+@Composable
+private fun SplitLine(
+    room: NormRect,
+    split: SideBySide,
+) {
+    Canvas(Modifier.fillMaxSize().testTag(SPLIT_LINE_TAG)) {
+        val box = lineBox(room, split)
+        val start = Offset((box.x * size.width).toFloat(), (box.y * size.height).toFloat())
+        val end = Offset(((box.x + box.w) * size.width).toFloat(), ((box.y + box.h) * size.height).toFloat())
+        drawLine(Color.Black.copy(alpha = 0.5f), start, end, 4.dp.toPx())
+        drawLine(Color.White, start, end, 2.dp.toPx())
+        val middle = (start + end) / 2f
+        val long = GRIP_LENGTH.toPx()
+        val thick = GRIP_THICKNESS.toPx()
+        val gripSize = if (split.side.across) Size(thick, long) else Size(long, thick)
+        val topLeft = middle - Offset(gripSize.width / 2, gripSize.height / 2)
+        val outline = 1.dp.toPx()
+        drawRoundRect(
+            Color.Black.copy(alpha = 0.5f),
+            topLeft - Offset(outline, outline),
+            Size(gripSize.width + 2 * outline, gripSize.height + 2 * outline),
+            CornerRadius(thick / 2 + outline),
+        )
+        drawRoundRect(Color.White, topLeft, gripSize, CornerRadius(thick / 2))
+    }
+}
+
+/** Test tag of the line between two pictures side by side, drawn while one is selected (cm-split-screen). */
+const val SPLIT_LINE_TAG = "editor_preview_split_line"
+
+/** The grip on that line: long along it, thin across it. */
+private val GRIP_LENGTH = 40.dp
+private val GRIP_THICKNESS = 10.dp
+
+/** How close to a corner's place or the window's middle line a box snaps to it. */
+private val SNAP = 12.dp

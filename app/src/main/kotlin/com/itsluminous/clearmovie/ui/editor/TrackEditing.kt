@@ -426,7 +426,7 @@ internal fun onTimedAction(
         }
 
         EditAction.POSITION -> {
-            openPipPlace(id, state, actions)
+            openPipPlace(id, state, actions, if (clip is OverlayClip) Panel.PLACE else Panel.PIP_PLACE)
         }
 
         EditAction.SIDE_BY_SIDE -> {
@@ -542,14 +542,18 @@ private fun soundName(
     clip: Clip,
 ): Int = project?.trackOf(clip.id)?.let { rowLook(rowTypeOf(it)).second } ?: R.string.timeline_row_sound
 
-/** Opens the Position panel on [id] (cm-pip-touch): a new visit, whose choices are one undo step, never joined to an earlier one. */
-private fun openPipPlace(
+/**
+ * Opens the Position panel on [id] (cm-pip-touch; [panel] is [Panel.PLACE] for a frame or a MAIN photo or video,
+ * cm-place-others): a new visit, whose choices are one undo step, never joined to an earlier one.
+ */
+internal fun openPipPlace(
     id: ClipId,
     state: EditorScreenState,
     actions: EditorActions,
+    panel: Panel = Panel.PIP_PLACE,
 ) {
     actions.endMerge()
-    state.panel = OpenPanel(Panel.PIP_PLACE, id)
+    state.panel = OpenPanel(panel, id)
 }
 
 /**

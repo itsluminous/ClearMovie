@@ -308,6 +308,7 @@ fun EditPanel(
     maxHeight: Dp = 420.dp,
     captionWindow: NormRect = NormRect.FULL,
     captionVisit: EditorScreenState? = null,
+    placeRoom: (ClipId) -> Pair<Boolean, Boolean> = { true to true },
 ) {
     val close = { onPanel(null) }
     val clip = open.clipId?.let { project.clip(it) }
@@ -483,6 +484,10 @@ fun EditPanel(
 
                     Panel.PIP_SHAPE -> {
                         (clip as? MediaClip)?.takeIf { it.pip != null }?.let { PipShapePanel(it, callbacks, close) }
+                    }
+
+                    Panel.PLACE -> {
+                        clip?.let { PlacePanel(it, callbacks, close, placeRoom(it.id)) }
                     }
 
                     Panel.MOVE_TO_ROW -> {

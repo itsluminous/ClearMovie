@@ -677,6 +677,16 @@
     <string name="pip_shape_hint">The picture fills the shape, and keeps its place and about the same size.</string>
     <string name="pip_shape_circle">Circle</string>
     <string name="pip_shape_cloud">Cloud</string>
+    <!-- cm-place-others: Position for a frame, photo or video, beside dragging and pinching it on the preview. -->
+    <string name="place_across">Left and right</string>
+    <string name="place_up_down">Up and down</string>
+    <string name="place_left">Left</string>
+    <string name="place_right">Right</string>
+    <string name="place_zoom">Zoom: %1$d%%</string>
+    <string name="place_reset">Back to normal</string>
+    <string name="place_frame_hint">You can also slide it with one finger on the big picture, and pinch it with two fingers to make it smaller, or bigger again.</string>
+    <string name="place_picture_hint">You can also pinch it with two fingers on the big picture to zoom in, and slide it with one finger to show another part.</string>
+    <string name="place_picture_title">Zoom and place</string>
     <string name="move_row_busy">Busy at this time, so it goes on a new row</string>
     <string name="move_new_row">A new row</string>
     <string name="move_new_row_body">It keeps its time</string>

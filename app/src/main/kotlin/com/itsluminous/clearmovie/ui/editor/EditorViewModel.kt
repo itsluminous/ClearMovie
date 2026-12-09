@@ -158,6 +158,11 @@ data class EditorUi(
     val framesWithSound: Set<MediaRef> = emptySet(),
     /** Delete was confirmed and is under way (cm-delete-project): Export and the menu do nothing. */
     val deleting: Boolean = false,
+    /**
+     * The MAIN photos' and videos' own shapes, width over height as shown before the user turns them, once read
+     * (cm-place-others): a drag on the preview moves the picture with the finger.
+     */
+    val pictureAspects: Map<MediaRef, Double> = emptyMap(),
 ) {
     /** MAIN in play order: intro, the user's items, ending. */
     val slots: List<MainSlot> get() = project?.mainLayout().orEmpty()
@@ -645,6 +650,14 @@ class EditorViewModel
         /** What the editor knows of each file's sound: its videos', and its frames' (cm-frame-item-controls). */
         private val soundPresence = SoundPresence { videoHasSound[it] ?: frameHasSound[it] }
         private val frameLoudness = mutableMapOf<MediaRef, Double>()
+
+        /**
+         * The photos and videos whose shape [lookAtPictures] has read, is reading, or could not read this visit
+         * (cm-place-others); and how many times each slow one timed out. Declared before `init`.
+         */
+        private val pictureTried = mutableSetOf<MediaRef>()
+        private val pictureTimeouts = mutableMapOf<MediaRef, Int>()
+        private val pictureReading = mutableSetOf<MediaRef>()
         private var measuring: Job? = null
 
         /**
@@ -715,6 +728,9 @@ class EditorViewModel
             // A frame that looked silent may be readable now (access granted, a file put back): look again.
             frameHasSound.entries.removeAll { !it.value }
             presetSoundUnread.clear()
+            // A photo or video whose shape could not be read may be readable now: look again (cm-place-others).
+            pictureTried.retainAll(uiState.value.pictureAspects.keys + pictureReading)
+            pictureTimeouts.clear()
             // A preset part may have been bound to another file (the repair screen): read it again.
             videoHasSound = videoHasSound.filterKeys { it !is MediaRef.Preset }
             // Links picked before a process death are taken in again, once.
@@ -1256,6 +1272,44 @@ class EditorViewModel
         }
 
         /**
+         * Reads, in the background, the shape of each MAIN photo and video not read yet (cm-place-others), for the
+         * preview's touch layer. One that is slow to read is asked again on the next load, up to [PICTURE_TRIES] times;
+         * one that can't be read is asked again on [refresh] only (access changed, or the editor came back), so a
+         * missing file is not opened again on every edit. Until it is read, a drag on it takes it to fill its window.
+         */
+        private fun lookAtPictures(project: Project) {
+            val wanted =
+                project.mainClips
+                    .filter { it is PhotoClip || it is VideoClip }
+                    .map { it as MediaClip }
+                    .filter { it.media !in pictureTried }
+                    .distinctBy { it.media }
+            if (wanted.isEmpty()) return
+            pictureTried += wanted.map { it.media }
+            pictureReading += wanted.map { it.media }
+            viewModelScope.launch {
+                for (clip in wanted) {
+                    val read =
+                        withTimeoutOrNull(
+                            SUGGEST_TIMEOUT_MS,
+                        ) { listOf(probe.shownSize(projectId, clip.media, isPhoto = clip is PhotoClip)) }
+                    // Read (or given up on): a refresh from now on may ask for it again.
+                    pictureReading -= clip.media
+                    if (read == null) {
+                        // Slow this time: asked again on the next load, a few times.
+                        val timeouts = (pictureTimeouts[clip.media] ?: 0) + 1
+                        pictureTimeouts[clip.media] = timeouts
+                        if (timeouts < PICTURE_TRIES) pictureTried -= clip.media
+                        continue
+                    }
+                    // Not readable now: kept as tried until [refresh].
+                    val (w, h) = read.single()?.takeIf { (w, h) -> w > 0 && h > 0 } ?: continue
+                    uiState.update { it.copy(pictureAspects = it.pictureAspects + (clip.media to w.toDouble() / h)) }
+                }
+            }
+        }
+
+        /**
          * Looks, quickly, whether each frame's file has a sound track; and returns the frames that have one. The
          * preset's own frame file has sound when its loudness was measured as it was bound, else it is looked at
          * through the resolver, as the intro is (cm-frame-item-controls). An older project that keeps its frame music
@@ -1372,6 +1426,7 @@ class EditorViewModel
             loadedResolver.value = set.resolver
             val withSound = framesWithSound(project, set)
             lookAtVideos(project, set)
+            lookAtPictures(project)
             val table = loudnessFor(set)
             val schedule =
                 runCatching {
@@ -1572,6 +1627,9 @@ class EditorViewModel
             /** How long the first-time shape question waits for the first item's size. */
             const val SUGGEST_TIMEOUT_MS = 3_000L
 
+            /** How many times a photo's or video's shape that is slow to read is asked for in one visit (cm-place-others). */
+            const val PICTURE_TRIES = 3
+
             /** How long Back or Delete waits for a clip from another app to be saved and placed. */
             const val OTHER_APP_SETTLE_MS = 8_000L
 
@@ -1607,14 +1665,28 @@ class EditorViewModel
     }
 
 /**
- * The project without its caption rows and with every picture in picture at one place (cm-pip-touch):
- * what the preview's players depend on. The preview draws captions and places pictures in picture itself.
+ * The project without its caption rows and with every picture in picture, photo, video and frame at one place
+ * (cm-pip-touch, cm-place-others): what the preview's players depend on. The preview draws captions and places
+ * those itself.
  */
 internal fun Project.withoutDrawing(): Project {
     val text = tracks.filter { it.type == TrackType.TEXT }.map { it.id }.toSet()
-    val unplaced = tracks.filterNot { it.id in text }.map { if (it.type == TrackType.VISUAL) it.unplaced() else it }
+    val unplaced = tracks.filterNot { it.id in text }.map { it.unplaced() }
     return copy(tracks = unplaced, stacking = stacking.filterNot { it in text })
 }
 
-/** A picture-in-picture row with every item at one place. */
-private fun Track.unplaced(): Track = copy(clips = clips.map { (it as? MediaClip)?.withPip(PipPlacement.DEFAULT) ?: it })
+/**
+ * A row with every item at one place: each picture in picture in its corner, each photo and video unzoomed and each
+ * frame where it usually is (cm-place-others).
+ */
+private fun Track.unplaced(): Track =
+    copy(
+        clips =
+            clips.map {
+                when (it) {
+                    is MediaClip -> it.withPip(it.pip?.let { PipPlacement.DEFAULT }).withView(null)
+                    is OverlayClip -> it.copy(place = null)
+                    else -> it
+                }
+            },
+    )

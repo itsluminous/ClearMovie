@@ -325,7 +325,12 @@ sealed interface MediaClip : MainClip {
     val rotation: Rotation
     val pip: PipPlacement?
 
+    /** On MAIN, how it is zoomed and moved in its picture area (cm-place-others); null as its fill or fit gives it. */
+    val view: PictureView?
+
     fun withPip(pip: PipPlacement?): MediaClip
+
+    fun withView(view: PictureView?): MediaClip
 
     fun withFit(fit: Fit): MediaClip
 
@@ -344,6 +349,7 @@ data class PhotoClip(
     override val pip: PipPlacement? = null,
     override val transitionToNext: Transition? = null,
     override val animations: Animations = Animations.NONE,
+    override val view: PictureView? = null,
 ) : MediaClip {
     override fun withStartMs(ms: Long) = copy(startMs = ms)
 
@@ -354,6 +360,8 @@ data class PhotoClip(
     override fun withTransition(transition: Transition?) = copy(transitionToNext = transition)
 
     override fun withPip(pip: PipPlacement?) = copy(pip = pip)
+
+    override fun withView(view: PictureView?) = copy(view = view)
 
     override fun withFit(fit: Fit) = copy(fit = fit)
 
@@ -387,6 +395,7 @@ data class VideoClip(
     override val transitionToNext: Transition? = null,
     override val animations: Animations = Animations.NONE,
     val hasSound: Boolean? = null,
+    override val view: PictureView? = null,
 ) : MediaClip {
     override val durationMs: Long get() = speed.timelineMs((trimEndMs - trimStartMs) * loops)
 
@@ -399,6 +408,8 @@ data class VideoClip(
     override fun withTransition(transition: Transition?) = copy(transitionToNext = transition)
 
     override fun withPip(pip: PipPlacement?) = copy(pip = pip)
+
+    override fun withView(view: PictureView?) = copy(view = view)
 
     override fun withFit(fit: Fit) = copy(fit = fit)
 
@@ -556,6 +567,9 @@ data class TextClip(
  * never set one for (photos then fill the canvas); on the preset frame, null
  * means the preset's own window.
  *
+ * [place] (cm-place-others) is where it is drawn once moved or made smaller
+ * on the preview or with Position: null where it always was.
+ *
  * Its sound is the frame video's own (cm-frame-audio): it plays under the
  * video like music, at [volumeDb], with [fadeInMs] and [fadeOutMs], in step
  * with its picture, lowered while people talk as its row's Lower for talk
@@ -591,6 +605,7 @@ data class OverlayClip(
     val rotation: Rotation = Rotation.R0,
     val fadeInMs: Long = 0,
     val fadeOutMs: Long = 0,
+    val place: FramePlace? = null,
 ) : Clip {
     /** The part of its file it plays, in file ms. */
     val partMs: Long get() = trimEndMs - trimStartMs

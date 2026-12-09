@@ -236,6 +236,8 @@ private fun Project.checkTrack(
             ) {
                 fail(Violation.Rule.CLIP_KIND, "$where: MAIN-only item")
             }
+            // A zoom and place in the frame's window is a MAIN photo's or video's (cm-place-others).
+            if (it is MediaClip && it.view != null) fail(Violation.Rule.CLIP_KIND, "$where: ${it.id.value} is zoomed off MAIN")
         }
         val sorted = track.clips.sortedBy { it.startMs }
         if (sorted != track.clips) fail(Violation.Rule.OVERLAP, "$where: clips out of time order")
@@ -348,6 +350,7 @@ private fun Project.checkClipRanges(
             }
             clip.key?.let { if (!(it.tolerance in 0.0..1.0 && it.softness in 0.0..1.0)) bad("key") }
             clip.area?.let { if (!KeyMath.isUsableArea(it)) bad("picture area") }
+            clip.place?.let { if (!it.isValid) bad("frame place") }
             if (!clip.volumeDb.isFinite() || clip.volumeDb !in Limits.MIN_VOLUME_DB..Limits.MAX_VOLUME_DB) bad("volume")
             clip.soundLufs?.let { if (!it.isFinite() || it !in Limits.MIN_LUFS..Limits.MAX_LUFS) bad("loudness") }
         }
@@ -383,6 +386,7 @@ private fun Project.checkClipRanges(
         clip.pip?.let { if (!(it.scale.isFinite() && it.scale in PipPlacement.MIN_SCALE..PipPlacement.MAX_SCALE)) bad("picture size") }
         clip.pip?.spot?.let { if (!it.isValid) bad("picture place") }
         clip.pip?.sideBySide?.let { if (!it.isValid) bad("picture share") }
+        clip.view?.let { if (!it.isValid) bad("picture zoom") }
     }
     val style =
         when (clip) {

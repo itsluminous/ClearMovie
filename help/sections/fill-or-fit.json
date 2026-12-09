@@ -11,9 +11,9 @@
     "hi-Latn": "Jab koi photo ya video aapke video se alag shape ka ho, jaise chaude video me lambi photo, toh chuniye ki woh poori tasveer bhare ya poora dikhe."
   },
   "keywords": {
-    "en": "fill fit crop black bars blur blurred background edges cut off",
-    "hi": "भरें फ़िट काली पट्टियाँ धुंधला किनारे कटना",
-    "hi-Latn": "fill fit bharein kaali pattiyan dhundhla crop kinaare"
+    "en": "fill fit crop black bars blur blurred background edges cut off zoom pinch move part",
+    "hi": "भरें फ़िट काली पट्टियाँ धुंधला किनारे कटना ज़ूम बड़ा खिसकाना हिस्सा",
+    "hi-Latn": "fill fit bharein kaali pattiyan dhundhla crop kinaare zoom bada khiskana hissa"
   },
   "blocks": [
     {
@@ -72,6 +72,75 @@
         "en": "If the last choice is cut off at the bottom of the box, slide the box up with your finger to see it.",
         "hi": "अगर डिब्बे में नीचे आख़िरी विकल्प कटा हुआ दिखे, तो उँगली से डिब्बे को ऊपर खिसकाइए।",
         "hi-Latn": "Agar dabbe me neeche aakhri option kata hua dikhe, toh ungli se dabbe ko upar khiskaiye."
+      }
+    },
+    {
+      "type": "sub",
+      "id": "zoom-photo",
+      "title": {
+        "en": "Zoom in on a photo or video, or show another part of it",
+        "hi": "किसी फ़ोटो या वीडियो को ज़ूम कीजिए, या उसका दूसरा हिस्सा दिखाइए",
+        "hi-Latn": "Kisi photo ya video ko zoom kariye, ya uska doosra hissa dikhaiye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Tap the times above the rows at a moment when the photo or video shows in the big picture.",
+            "hi": "पंक्तियों के ऊपर लिखे समय पर, किसी ऐसे पल पर दबाइए जब वह फ़ोटो या वीडियो बड़ी तस्वीर में दिख रहा हो।",
+            "hi-Latn": "Rows ke upar likhe time par, kisi aise pal par dabaiye jab woh photo ya video badi tasveer me dikh raha ho."
+          }
+        },
+        {
+          "text": {
+            "en": "To zoom in, put two fingers on it in the big picture and move them apart. To zoom out again, move them together.",
+            "hi": "ज़ूम करने के लिए, बड़ी तस्वीर में उस पर दो उँगलियाँ रखिए और उन्हें एक-दूसरे से दूर ले जाइए। वापस छोटा करने के लिए, उन्हें पास लाइए।",
+            "hi-Latn": "Zoom karne ke liye, badi tasveer me us par do ungliyan rakhiye aur unhe ek doosre se door le jaaiye. Wapas chhota karne ke liye, unhe paas laaiye."
+          },
+          "result": {
+            "en": "It gets bigger inside its place in the picture, around your fingers, up to four times its size. If the video was playing, it stops.",
+            "hi": "वह तस्वीर में अपनी जगह के अंदर, आपकी उँगलियों के आसपास, अपने चार गुना तक बड़ा हो जाएगा। अगर वीडियो चल रहा था, तो रुक जाएगा।",
+            "hi-Latn": "Woh tasveer me apni jagah ke andar, aapki ungliyon ke aaspaas, apne chaar guna tak bada ho jaayega. Agar video chal raha tha, toh ruk jaayega."
+          }
+        },
+        {
+          "text": {
+            "en": "Put one finger on it and slide it until the part you want shows.",
+            "hi": "उस पर एक उँगली रखिए और उसे तब तक खिसकाइए जब तक आपका चाहा हुआ हिस्सा न दिखे।",
+            "hi-Latn": "Us par ek ungli rakhiye aur use tab tak khiskaiye jab tak aapka chaha hua hissa na dikhe."
+          },
+          "result": {
+            "en": "It moves with your finger. A photo or video that fills its place never moves so far that its edge shows. One shown whole moves inside its place.",
+            "hi": "वह आपकी उँगली के साथ चलेगी। अपनी जगह भरने वाली फ़ोटो या वीडियो इतना कभी नहीं खिसकता कि उसका किनारा दिखे। पूरा दिखने वाला अपनी जगह के अंदर ही खिसकता है।",
+            "hi-Latn": "Woh aapki ungli ke saath chalegi. Apni jagah bharne wali photo ya video itna kabhi nahi khisakta ki uska kinaara dikhe. Poora dikhne wala apni jagah ke andar hi khisakta hai."
+          }
+        }
+      ]
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "With [[fit_fill]], a tall photo in a wide video can be slid up and down without zooming, to choose which part shows.",
+        "hi": "[[fit_fill]] के साथ, चौड़े वीडियो में लंबी फ़ोटो को बिना ज़ूम किए ऊपर-नीचे खिसकाकर चुन सकते हैं कि कौन सा हिस्सा दिखे।",
+        "hi-Latn": "[[fit_fill]] ke saath, chaude video me lambi photo ko bina zoom kiye upar-neeche khiskaakar chun sakte hain ki kaun sa hissa dikhe."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "While a photo or video on a [[side_by_side_title]] row plays, the main one is shown in its own part of the picture, and it zooms and slides there the same way.",
+        "hi": "जब [[side_by_side_title]] पंक्ति की कोई फ़ोटो या वीडियो चल रहा हो, तब मुख्य फ़ोटो या वीडियो तस्वीर के अपने हिस्से में दिखता है, और वहीं इसी तरह ज़ूम होता और खिसकता है।",
+        "hi-Latn": "Jab [[side_by_side_title]] row ki koi photo ya video chal raha ho, tab mukhya photo ya video tasveer ke apne hisse me dikhta hai, aur wahin isi tarah zoom hota aur khisakta hai."
+      }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "If you find buttons easier, tap the photo or video, then [[action_position]] at the bottom: the zoom line, and [[place_left]], [[caption_place_middle]], [[place_right]], [[caption_place_top]] and [[caption_place_bottom]] do the same. [[place_reset]] shows it as it was. [[action_undo]] [[icon:undo]] at the top takes back the last pinch or slide, or a whole visit to [[action_position]].",
+        "hi": "अगर आपको बटन आसान लगें, तो फ़ोटो या वीडियो दबाइए, फिर नीचे [[action_position]]: ज़ूम की लाइन, और [[place_left]], [[caption_place_middle]], [[place_right]], [[caption_place_top]] और [[caption_place_bottom]] वही काम करते हैं। [[place_reset]] उसे पहले जैसा दिखाता है। ऊपर [[action_undo]] [[icon:undo]] आख़िरी बार उँगलियों से किया बदलाव, या [[action_position]] में किया पूरा बदलाव, वापस ले लेता है।",
+        "hi-Latn": "Agar aapko buttons aasaan lagein, toh photo ya video dabaiye, phir neeche [[action_position]]: zoom ki line, aur [[place_left]], [[caption_place_middle]], [[place_right]], [[caption_place_top]] aur [[caption_place_bottom]] wahi kaam karte hain. [[place_reset]] use pehle jaisa dikhata hai. Upar [[action_undo]] [[icon:undo]] aakhri baar ungliyon se kiya badlav, ya [[action_position]] me kiya poora badlav, wapas le leta hai."
       }
     }
   ]

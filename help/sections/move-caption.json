@@ -1,9 +1,9 @@
 {
   "id": "move-caption",
   "title": {
-    "en": "Move the words, or make their box wider",
-    "hi": "शब्दों को खिसकाइए, या उनका डिब्बा चौड़ा कीजिए",
-    "hi-Latn": "Shabdon ko khiskaiye, ya unka dabba chauda kariye"
+    "en": "Move the words, change their size, or make their box wider",
+    "hi": "शब्दों को खिसकाइए, उनका आकार बदलिए, या उनका डिब्बा चौड़ा कीजिए",
+    "hi-Latn": "Shabdon ko khiskaiye, unka size badliye, ya unka dabba chauda kariye"
   },
   "summary": {
     "en": "Put the words exactly where you want them on the picture with your finger, for example away from a face.",
@@ -11,9 +11,9 @@
     "hi-Latn": "Ungli se shabdon ko tasveer par theek wahan rakhiye jahan aap chahein, jaise kisi chehre se hatkar."
   },
   "keywords": {
-    "en": "move drag caption box wider narrower handle position place",
-    "hi": "खिसकाना कैप्शन डिब्बा चौड़ा पतला जगह",
-    "hi-Latn": "khiskana move caption dabba chauda patla jagah"
+    "en": "move drag caption box wider narrower handle position place pinch bigger smaller size",
+    "hi": "खिसकाना कैप्शन डिब्बा चौड़ा पतला जगह बड़ा छोटा आकार",
+    "hi-Latn": "khiskana move caption dabba chauda patla jagah bada chhota size"
   },
   "blocks": [
     {
@@ -43,6 +43,18 @@
             "hi-Latn": "Shabd aapki ungli ke saath chalenge, aur ungli uthane par wahin rahenge."
           },
           "image": "move-caption-box"
+        },
+        {
+          "text": {
+            "en": "To make the words bigger or smaller, put two fingers on them and move the fingers apart or together.",
+            "hi": "शब्दों को बड़ा या छोटा करने के लिए, उन पर दो उँगलियाँ रखिए और उँगलियों को एक-दूसरे से दूर ले जाइए या पास लाइए।",
+            "hi-Latn": "Shabdon ko bada ya chhota karne ke liye, un par do ungliyan rakhiye aur ungliyon ko ek doosre se door le jaaiye ya paas laaiye."
+          },
+          "result": {
+            "en": "The words and their box grow or shrink together, so the words stay on the same lines.",
+            "hi": "शब्द और उनका डिब्बा साथ-साथ बड़े या छोटे होंगे, ताकि शब्द उन्हीं लाइनों में रहें।",
+            "hi-Latn": "Shabd aur unka dabba saath-saath bade ya chhote honge, taaki shabd unhi lines me rahein."
+          }
         },
         {
           "text": {

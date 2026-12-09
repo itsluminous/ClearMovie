@@ -180,9 +180,10 @@ data class TimedFacts(
  * The bar's actions per selection, most-used first (ARCHITECTURE section
  * 11.2). A photo offers Fill or fit second, after its length (cm-fit-type),
  * then Add caption (section 11.2's "Add text"), then Rotate
- * (cm-rotate-video). A video, MAIN or picture in picture, has Split right
+ * (cm-rotate-video), then Position (cm-place-others: zoom and place it in its
+ * picture area, as a drag and pinch on the preview do). A video, MAIN or picture in picture, has Split right
  * after Trim, then Add caption, Rotate and Fill or fit
- * (cm-split-all-audio-video): Rotate stays fourth on every photo and video
+ * (cm-split-all-audio-video), then Position: Rotate stays fourth on every photo and video
  * bar, so it is in the same place on each and whole without scrolling on a
  * 360 dp phone at the default text size, which shows four and a half
  * buttons (at 1.3x text and larger the buttons widen and it is half shown);
@@ -232,14 +233,15 @@ object ClipActions {
                 }
 
                 SelectionKind.PHOTO -> {
-                    listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE).map(::BarAction) +
-                        shared + effects + listOf(EditAction.REPLACE, EditAction.DUPLICATE).map(::BarAction) +
+                    listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.POSITION)
+                        .map(::BarAction) + shared + effects + listOf(EditAction.REPLACE, EditAction.DUPLICATE).map(::BarAction) +
                         moves + BarAction(EditAction.DELETE)
                 }
 
                 SelectionKind.VIDEO -> {
                     listOf(BarAction(EditAction.TRIM), BarAction(EditAction.SPLIT, canSplit)) +
-                        listOf(EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.FIT).map(::BarAction) + shared + effects +
+                        listOf(EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.FIT, EditAction.POSITION).map(::BarAction) + shared +
+                        effects +
                         listOf(
                             EditAction.VOLUME,
                             EditAction.SPEED,
@@ -299,7 +301,8 @@ object ClipActions {
                 )
             }
         val delete = listOf(BarAction(EditAction.DELETE))
-        val frameLook = listOf(BarAction(EditAction.KEY_COLOUR), BarAction(EditAction.PICTURE_AREA))
+        // A frame's look, then Position (cm-place-others): where it shows and how big, as a drag and pinch on the preview.
+        val frameLook = listOf(BarAction(EditAction.KEY_COLOUR), BarAction(EditAction.PICTURE_AREA), BarAction(EditAction.POSITION))
         val trim = listOf(BarAction(EditAction.TRIM)) + listOfNotNull(facts.split?.let { BarAction(EditAction.SPLIT, it) })
         val replace = listOf(BarAction(EditAction.REPLACE))
         val list =

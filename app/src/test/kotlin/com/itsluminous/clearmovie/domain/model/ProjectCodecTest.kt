@@ -39,11 +39,11 @@ class ProjectCodecTest {
      * frame music row, which reading moves onto the frame: cm-frame-item-controls).
      */
     private fun current(name: String): String =
-        if (name == "rich") codec.encode(Fixtures.richProject(legacy = true)) else fixture("$name-v14.json")
+        if (name == "rich") codec.encode(Fixtures.richProject(legacy = true)) else fixture("$name-v15.json")
 
     @Test
     fun `golden fixtures round-trip byte for byte`() {
-        for (name in listOf("rich-v14.json", "blank-v14.json")) {
+        for (name in listOf("rich-v15.json", "blank-v15.json")) {
             val text = fixture(name)
             assertThat(codec.encode(ok(text).project)).isEqualTo(text)
         }
@@ -228,14 +228,14 @@ class ProjectCodecTest {
             assertThat(result.repaired).isFalse()
         }
         val rich = ok(fixture("rich-v11.json")).project
-        assertThat(rich).isEqualTo(Fixtures.richProject(pipSpot = false, pipSideBySide = false, pipShape = false))
+        assertThat(rich).isEqualTo(Fixtures.richProject(pipSpot = false, pipSideBySide = false, pipShape = false, placed = false))
         val pip = (rich.requireClip(ClipId("pip1")) as MediaClip).pip
         assertThat(pip).isEqualTo(PipPlacement(Corner.BOTTOM_LEFT, 0.3))
         assertThat(pip?.inCorner).isTrue()
-        assertThat(codec.encode(ok(fixture("blank-v11.json")).project)).isEqualTo(fixture("blank-v14.json"))
+        assertThat(codec.encode(ok(fixture("blank-v11.json")).project)).isEqualTo(fixture("blank-v15.json"))
         // Written back at the current schema with no spot, and read again: the same project.
         val saved = codec.encode(rich)
-        assertThat(saved).startsWith("{\n    \"schemaVersion\": 14,")
+        assertThat(saved).startsWith("{\n    \"schemaVersion\": ${ProjectMigrations.CURRENT_VERSION},")
         assertThat(saved).doesNotContain("\"spot\"")
         assertThat(ok(saved).project).isEqualTo(rich)
     }
@@ -250,13 +250,13 @@ class ProjectCodecTest {
             assertThat(result.repaired).isFalse()
         }
         val rich = ok(fixture("rich-v12.json")).project
-        assertThat(rich).isEqualTo(Fixtures.richProject(pipSideBySide = false, pipShape = false))
+        assertThat(rich).isEqualTo(Fixtures.richProject(pipSideBySide = false, pipShape = false, placed = false))
         val pip = (rich.requireClip(ClipId("pip1")) as MediaClip).pip
         assertThat(pip).isEqualTo(PipPlacement(Corner.BOTTOM_LEFT, 0.3, Spot(0.25, 0.6)))
         assertThat(pip?.sideBySide).isNull()
-        assertThat(codec.encode(ok(fixture("blank-v12.json")).project)).isEqualTo(fixture("blank-v14.json"))
+        assertThat(codec.encode(ok(fixture("blank-v12.json")).project)).isEqualTo(fixture("blank-v15.json"))
         val saved = codec.encode(rich)
-        assertThat(saved).startsWith("{\n    \"schemaVersion\": 14,")
+        assertThat(saved).startsWith("{\n    \"schemaVersion\": 15,")
         assertThat(saved).doesNotContain("\"sideBySide\"")
         assertThat(ok(saved).project).isEqualTo(rich)
     }
@@ -272,15 +272,15 @@ class ProjectCodecTest {
             assertThat(result.repaired).isFalse()
         }
         val rich = ok(fixture("rich-v13.json")).project
-        assertThat(rich).isEqualTo(Fixtures.richProject(pipShape = false))
+        assertThat(rich).isEqualTo(Fixtures.richProject(pipShape = false, placed = false))
         val pip = (rich.requireClip(ClipId("pip1")) as MediaClip).pip!!
         assertThat(pip).isEqualTo(PipPlacement(Corner.BOTTOM_LEFT, 0.3, Spot(0.25, 0.6), SideBySide(SplitSide.LEFT, 0.4)))
         assertThat(pip.shape).isEqualTo(PipShape.RECTANGLE)
         assertThat(pip.orientation).isEqualTo(PipOrientation.LANDSCAPE)
-        assertThat(codec.encode(ok(fixture("blank-v13.json")).project)).isEqualTo(fixture("blank-v14.json"))
+        assertThat(codec.encode(ok(fixture("blank-v13.json")).project)).isEqualTo(fixture("blank-v15.json"))
         // Written back with its shape spelt out, and read again: the same project.
         val saved = codec.encode(rich)
-        assertThat(saved).startsWith("{\n    \"schemaVersion\": 14,")
+        assertThat(saved).startsWith("{\n    \"schemaVersion\": 15,")
         assertThat(saved).contains("\"shape\": \"rectangle\"")
         assertThat(saved).contains("\"orientation\": \"landscape\"")
         assertThat(ok(saved).project).isEqualTo(rich)
@@ -300,8 +300,8 @@ class ProjectCodecTest {
 
     @Test
     fun `a picture-in-picture shape this version does not know is refused`() {
-        val text = fixture("rich-v14.json").replace("\"shape\": \"cloud\"", "\"shape\": \"star\"")
-        assertThat(text).isNotEqualTo(fixture("rich-v14.json"))
+        val text = fixture("rich-v15.json").replace("\"shape\": \"cloud\"", "\"shape\": \"star\"")
+        assertThat(text).isNotEqualTo(fixture("rich-v15.json"))
         assertThat(failed(text)).isEqualTo(ProjectDecodeResult.Reason.MALFORMED)
     }
 
@@ -321,23 +321,23 @@ class ProjectCodecTest {
     fun `a stored item whose side does not match its row reads as its row shows it`() {
         // A small picture row's item stored with a side is shown small; a Two pictures row's item stored without one
         // shares the picture as the video's shape suits.
-        val small = fixture("rich-v14.json").replace(",\n            \"sideBySide\": true", "")
-        assertThat(small).isNotEqualTo(fixture("rich-v14.json"))
+        val small = fixture("rich-v15.json").replace(",\n            \"sideBySide\": true", "")
+        assertThat(small).isNotEqualTo(fixture("rich-v15.json"))
         assertThat((ok(small).project.requireClip(ClipId("pip1")) as MediaClip).pip?.sideBySide).isNull()
         val bare =
             fixture(
-                "rich-v14.json",
+                "rich-v15.json",
             ).replace(
                 ",\n                        \"sideBySide\": {\n                            \"side\": \"left\",\n                            \"share\": 0.4\n                        }",
                 "",
             )
-        assertThat(bare).isNotEqualTo(fixture("rich-v14.json"))
+        assertThat(bare).isNotEqualTo(fixture("rich-v15.json"))
         assertThat((ok(bare).project.requireClip(ClipId("pip1")) as MediaClip).pip?.sideBySide).isEqualTo(SideBySide(SplitSide.RIGHT, 0.5))
     }
 
     @Test
     fun `a picture in picture with a share out of range, or a side this version does not know, is refused`() {
-        val good = fixture("rich-v14.json")
+        val good = fixture("rich-v15.json")
         for ((from, to) in listOf(
             "\"share\": 0.4" to "\"share\": 0.95",
             "\"share\": 0.4" to "\"share\": 0.1",
@@ -355,7 +355,7 @@ class ProjectCodecTest {
 
     @Test
     fun `a dragged picture in picture keeps its place through a save`() {
-        val rich = Fixtures.richProject()
+        val rich = Fixtures.richProject(placed = false)
         val dragged = rich.setPip(ClipId("pip1"), PipPlacement(Corner.TOP_RIGHT, 0.55, Spot(1.0, 0.0)))
         assertThat(ok(codec.encode(dragged)).project).isEqualTo(dragged)
         // Back in a corner, the place is gone from the file.
@@ -365,12 +365,97 @@ class ProjectCodecTest {
 
     @Test
     fun `a picture in picture placed outside its room is refused`() {
-        val text = fixture("rich-v14.json").replace("\"x\": 0.25,", "\"x\": 1.5,")
-        assertThat(text).isNotEqualTo(fixture("rich-v14.json"))
+        // Only the picture in picture's spot (the photo's zoomed view has an "x" of 0.25 too).
+        val pip = "\"scale\": 0.3,\n                        \"spot\": {\n                            \"x\": "
+        val text = fixture("rich-v15.json").replace(pip + "0.25,", pip + "1.5,")
+        assertThat(text).isNotEqualTo(fixture("rich-v15.json"))
+        assertThat(text).contains("\"zoom\": 1.5,\n                        \"spot\": {\n                            \"x\": 0.25,")
         assertThat(failed(text)).isEqualTo(ProjectDecodeResult.Reason.INVALID)
         assertThrows(IllegalArgumentException::class.java) {
             Fixtures.richProject().setPip(ClipId("pip1"), PipPlacement(Corner.TOP_LEFT, 0.3, Spot(-0.1, 0.5)))
         }
+    }
+
+    @Test
+    fun `a schema 14 project reads exactly as before, nothing zoomed or moved, and saves at the current schema`() {
+        // cm-place-others: schema 15 lets a photo or video on MAIN be zoomed and moved (`view`) and a frame be moved and
+        // made smaller (`place`). A schema 14 one has neither, so every picture and frame is drawn as before.
+        for (name in listOf("rich", "blank")) {
+            val result = ok(fixture("$name-v14.json"))
+            assertThat(result.fromVersion).isEqualTo(14)
+            assertThat(result.repaired).isFalse()
+        }
+        val rich = ok(fixture("rich-v14.json")).project
+        assertThat(rich).isEqualTo(Fixtures.richProject(placed = false))
+        assertThat(
+            rich.tracks
+                .flatMap { it.clips }
+                .filterIsInstance<MediaClip>()
+                .all { it.view == null },
+        ).isTrue()
+        assertThat(
+            rich.tracks
+                .flatMap { it.clips }
+                .filterIsInstance<OverlayClip>()
+                .all { it.place == null },
+        ).isTrue()
+        assertThat(codec.encode(ok(fixture("blank-v14.json")).project)).isEqualTo(fixture("blank-v15.json"))
+        val saved = codec.encode(rich)
+        assertThat(saved).startsWith("{\n    \"schemaVersion\": 15,")
+        assertThat(saved).doesNotContain("\"view\"")
+        assertThat(saved).doesNotContain("\"place\"")
+        assertThat(ok(saved).project).isEqualTo(rich)
+    }
+
+    @Test
+    fun `a zoomed photo and a moved frame keep their places through a save, and back to normal leaves the file`() {
+        val rich = Fixtures.richProject()
+        val placed =
+            rich
+                .setView(
+                    ClipId("photo1"),
+                    PictureView(3.0, Spot(0.0, 0.5)),
+                ).setFramePlace(ClipId("sparkle2"), FramePlace(0.3, Spot(0.5, 1.0)))
+        assertThat(ok(codec.encode(placed)).project).isEqualTo(placed)
+        val normal =
+            placed
+                .setView(ClipId("photo1"), null)
+                .setView(ClipId("video1"), PictureView.PLAIN)
+                .setFramePlace(ClipId("sparkle"), FramePlace())
+                .setFramePlace(ClipId("sparkle2"), null)
+        val text = codec.encode(normal)
+        assertThat(text).doesNotContain("\"view\"")
+        assertThat(text).doesNotContain("\"place\"")
+    }
+
+    @Test
+    fun `a zoom or a frame place out of range is refused`() {
+        val current = fixture("rich-v15.json")
+        for ((from, to) in listOf(
+            "\"zoom\": 1.5," to "\"zoom\": 0.5,",
+            "\"zoom\": 1.5," to "\"zoom\": 9.0,",
+            "\"scale\": 0.6," to "\"scale\": 1.2,",
+            "\"scale\": 0.6," to "\"scale\": 0.1,",
+            "\"zoom\": 1.5," to "\"zoom\": 1e308,",
+            // The place's spot (the only "y": 0.0), and the view's (its "x" follows its zoom), outside 0..1.
+            "\"y\": 0.0\n" to "\"y\": -0.1\n",
+            "\"zoom\": 1.5,\n                        \"spot\": {\n                            \"x\": 0.25," to
+                "\"zoom\": 1.5,\n                        \"spot\": {\n                            \"x\": 1.5,",
+            // A zoom on a picture in picture (here one side by side): only a photo or video on MAIN has one.
+            "\"orientation\": \"portrait\"\n                    }," to
+                "\"orientation\": \"portrait\"\n                    },\n" +
+                "                    \"view\": {\n                        \"zoom\": 2.0\n                    },",
+        )) {
+            val text = current.replace(from, to)
+            assertWithMessage(to).that(text).isNotEqualTo(current)
+            assertWithMessage(to).that(failed(text)).isEqualTo(ProjectDecodeResult.Reason.INVALID)
+        }
+        val rich = Fixtures.richProject()
+        assertThrows(IllegalArgumentException::class.java) { rich.setView(ClipId("photo1"), PictureView(0.9)) }
+        assertThrows(IllegalArgumentException::class.java) { rich.setView(ClipId("photo1"), PictureView(2.0, Spot(1.2, 0.0))) }
+        assertThrows(IllegalArgumentException::class.java) { rich.setFramePlace(ClipId("sparkle"), FramePlace(1.5)) }
+        // Only a photo or video on MAIN is zoomed this way: a picture in picture is moved as a whole.
+        assertThrows(IllegalArgumentException::class.java) { rich.setView(ClipId("pip1"), PictureView(2.0)) }
     }
 
     @Test
@@ -435,8 +520,8 @@ class ProjectCodecTest {
     fun `the rich fixture is the project the test builds`() {
         // If the model changes shape, this fails before the byte comparison
         // hides why; regenerate the fixture only for an intended change.
-        assertThat(ok(fixture("rich-v14.json")).project).isEqualTo(Fixtures.richProject())
-        assertThat(codec.encode(Fixtures.richProject())).isEqualTo(fixture("rich-v14.json"))
+        assertThat(ok(fixture("rich-v15.json")).project).isEqualTo(Fixtures.richProject())
+        assertThat(codec.encode(Fixtures.richProject())).isEqualTo(fixture("rich-v15.json"))
     }
 
     @Test
@@ -455,6 +540,7 @@ class ProjectCodecTest {
                 pipSpot = false,
                 pipSideBySide = false,
                 pipShape = false,
+                placed = false,
             ),
         )
         assertThat(result.project.tracks.none { it.presetRole == PresetRole.FRAME_MUSIC }).isTrue()
@@ -467,7 +553,7 @@ class ProjectCodecTest {
             val result = ok(fixture(name))
             assertThat(result.fromVersion).isEqualTo(1)
             assertThat(result.repaired).isEqualTo(name.startsWith("rich"))
-            assertThat(codec.encode(result.project)).startsWith("{\n    \"schemaVersion\": 14,")
+            assertThat(codec.encode(result.project)).startsWith("{\n    \"schemaVersion\": 15,")
         }
         val rich = ok(fixture("rich-v1.json")).project
         assertThat(rich).isEqualTo(Fixtures.richProjectV1())
@@ -481,7 +567,7 @@ class ProjectCodecTest {
         assertThat(ok(codec.encode(rich)).project).isEqualTo(rich)
         // The app's chain starts at schema 1.
         assertThat(ProjectMigrations().oldestVersion).isEqualTo(1)
-        assertThat(ProjectMigrations.CURRENT_VERSION).isEqualTo(14)
+        assertThat(ProjectMigrations.CURRENT_VERSION).isEqualTo(15)
     }
 
     @Test
@@ -576,7 +662,7 @@ class ProjectCodecTest {
         // The file as stored is repaired too, but only for its spoken ending (cm-ending-audio).
         assertThat(ok(rich).project).isEqualTo(Fixtures.richProjectV1())
         // The same at the current schema, where nothing else needs repairing: only a stale span is flagged.
-        val current = fixture("rich-v14.json")
+        val current = fixture("rich-v15.json")
         val staleNow =
             current.replace(
                 "\"startMs\": 6500,\n                    \"durationMs\": 21933",
@@ -593,7 +679,7 @@ class ProjectCodecTest {
         // cm-ending-audio: its spoken ending's held frame leaves MAIN; cm-frame-item-controls: its frame music row
         // moves onto the frame. Pinned here so a later change to the migration shows; regenerate only for an
         // intended change.
-        val golden = fixture("rich-v9-read-v14.json")
+        val golden = fixture("rich-v9-read-v15.json")
         for (v in listOf(2, 3, 5, 6, 7, 8, 9)) {
             assertWithMessage("rich-v$v").that(codec.encode(ok(fixture("rich-v$v.json")).project)).isEqualTo(golden)
         }
@@ -662,7 +748,7 @@ class ProjectCodecTest {
 
     @Test
     fun `a project from a newer app is refused`() {
-        val newer = fixture("blank-v14.json").replace("\"schemaVersion\": 14", "\"schemaVersion\": 15")
+        val newer = fixture("blank-v15.json").replace("\"schemaVersion\": 15", "\"schemaVersion\": 16")
         assertThat(failed(newer)).isEqualTo(ProjectDecodeResult.Reason.NEWER_VERSION)
     }
 

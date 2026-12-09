@@ -59,6 +59,7 @@ import androidx.media3.common.util.UnstableApi
 import com.itsluminous.clearmovie.domain.model.ArgbColor
 import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PictureView
 import com.itsluminous.clearmovie.domain.model.PipOutline
 import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.domain.model.Rotation
@@ -308,6 +309,8 @@ private fun PlacedPicture(
     val rect = (placement as? Placement.Window)?.rect ?: NormRect.FULL
     val fit = (placement as? Placement.Window)?.fit
     val rotation = (placement as? Placement.Window)?.rotation ?: Rotation.R0
+    // Zoomed and moved in its window (cm-place-others), as the export's PlacementGeometry does it.
+    val view = (placement as? Placement.Window)?.view?.takeUnless { it.isPlain }
     val isVideo = picture.content is MainContent.Video
     val winW = w * rect.w.toFloat()
     val winH = h * rect.h.toFloat()
@@ -322,6 +325,9 @@ private fun PlacedPicture(
         } else {
             surfaceFit(videoAspect, rotation, winW, winH, fit)
         }
+    // The video as it shows, turned, at its fit: its whole window until its shape is known.
+    val shown = if (fit == null || videoAspect == null) winW to winH else shownFit(videoAspect, rotation, winW, winH, fit)
+    val moved = view?.let { viewShift(it, shown.first, shown.second, winW, winH) }
     var surfaceView by remember { mutableStateOf<TextureView?>(null) }
     Box(
         Modifier.fillMaxSize().drawWithContent {
@@ -351,6 +357,10 @@ private fun PlacedPicture(
                     translationY = (h * f.dy).toPx()
                     // Hidden, the layer is still drawn, faintly (see HIDDEN_ALPHA), so its surface keeps taking frames.
                     alpha = if (picture.showsAt(t)) f.alpha else HIDDEN_ALPHA
+                    // Cut to its window before it moves, as the export cuts the picture before its motion: a picture
+                    // bigger than its window (zoomed, cm-place-others, or cropped to fill) never slides or shrinks its
+                    // hidden part into view.
+                    clip = true
                 },
             ) {
                 if (fit == Fit.FIT_BLUR) {
@@ -372,12 +382,14 @@ private fun PlacedPicture(
                             val sized = fit == null || fit == Fit.FILL_CROP || videoAspect != null
                             alpha = if (isVideo && picture.surfaceReady && sized) 1f else HIDDEN_ALPHA
                             rotationZ = rotation.degrees.toFloat()
-                            scaleX = laid.scale
-                            scaleY = laid.scale
+                            scaleX = laid.scale * (moved?.zoom ?: 1f)
+                            scaleY = laid.scale * (moved?.zoom ?: 1f)
+                            translationX = moved?.dx?.toPx() ?: 0f
+                            translationY = moved?.dy?.toPx() ?: 0f
                         },
                 ) { surfaceView = it }
                 val still = picture.content as? MainContent.Still
-                if (still != null) Still(still.source, fit ?: Fit.FILL_CROP, rotation, stills, resolver, rect)
+                if (still != null) Still(still.source, fit ?: Fit.FILL_CROP, rotation, stills, resolver, rect, view)
                 Box(
                     Modifier.fillMaxSize().drawBehind {
                         val f = picture.motionAt(now())
@@ -492,6 +504,7 @@ private fun Still(
     stills: StillLoader,
     resolver: MediaResolver?,
     window: NormRect,
+    view: PictureView? = null,
 ) {
     when (source) {
         is Source.Card -> {
@@ -500,6 +513,11 @@ private fun Still(
 
         is Source.Photo, is Source.VideoFrame -> {
             val bitmap by produceState<Bitmap?>(null, source, resolver) { value = resolver?.let { stills.load(source, it) } }
+            val b = bitmap
+            if (b != null && view != null && b.width > 0 && b.height > 0) {
+                ViewedStill(b, fit, rotation, view)
+                return
+            }
             bitmap?.let {
                 // Laid out unturned at the size it has once turned (a quarter turn swaps the sides), then turned,
                 // so it covers or fits the window as the export's does.
@@ -522,6 +540,71 @@ private fun Still(
             Unit
         }
     }
+}
+
+/**
+ * A photo (or a video's still) zoomed and moved in its window by [view] (cm-place-others): laid out whole at its
+ * fitted size, unturned, then turned, zoomed and moved, so the window around it clips it as the export's does.
+ */
+@Composable
+private fun ViewedStill(
+    bitmap: Bitmap,
+    fit: Fit,
+    rotation: Rotation,
+    view: PictureView,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val turned = rotation == Rotation.R90 || rotation == Rotation.R270
+        val (sw, sh) = shownFit(bitmap.width.toFloat() / bitmap.height, rotation, maxWidth, maxHeight, fit)
+        val moved = viewShift(view, sw, sh, maxWidth, maxHeight)
+        Image(
+            bitmap.asImageBitmap(),
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier =
+                Modifier
+                    .requiredSize(if (turned) sh else sw, if (turned) sw else sh)
+                    .graphicsLayer {
+                        rotationZ = rotation.degrees.toFloat()
+                        scaleX = moved.zoom
+                        scaleY = moved.zoom
+                        translationX = moved.dx.toPx()
+                        translationY = moved.dy.toPx()
+                    },
+        )
+    }
+}
+
+/** How far a picture shown [shownW] x [shownH] by its fit moves from the middle of its [winW] x [winH] window, and its zoom. */
+internal data class ViewShift(
+    val zoom: Float,
+    val dx: Dp,
+    val dy: Dp,
+)
+
+/** [ViewShift] for [view]: the picture zoomed about its middle, then moved so it sits as [PictureView.rectIn] puts it. */
+internal fun viewShift(
+    view: PictureView,
+    shownW: Dp,
+    shownH: Dp,
+    winW: Dp,
+    winH: Dp,
+): ViewShift {
+    val zoom = view.zoom.toFloat()
+    return ViewShift(zoom, (winW - shownW * zoom) * (view.spot.x.toFloat() - 0.5f), (winH - shownH * zoom) * (view.spot.y.toFloat() - 0.5f))
+}
+
+/** The size a picture of [aspect] (width over height, unturned) shows at once turned by [rotation] and fitted by [fit] into [winW] x [winH]. */
+internal fun shownFit(
+    aspect: Float,
+    rotation: Rotation,
+    winW: Dp,
+    winH: Dp,
+    fit: Fit,
+): Pair<Dp, Dp> {
+    val turned = rotation == Rotation.R90 || rotation == Rotation.R270
+    val (lw, lh) = fitted(aspect, rotation, winW, winH, fit)
+    return if (turned) lh to lw else lw to lh
 }
 
 /**

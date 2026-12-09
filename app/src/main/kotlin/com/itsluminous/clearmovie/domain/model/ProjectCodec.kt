@@ -62,9 +62,11 @@ class ProjectMigrations(
          * side by side or one above the other (`sideBySide`). 14
          * (cm-pip-shapes): a picture-in-picture item's `shape` (a rectangle, a
          * circle or a cloud) and its rectangle's `orientation` (landscape or
-         * portrait).
+         * portrait). 15 (cm-place-others): a photo or video on MAIN zoomed
+         * and moved in its picture area (`view`), and a frame moved or made
+         * smaller (`place`).
          */
-        const val CURRENT_VERSION = 14
+        const val CURRENT_VERSION = 15
 
         /**
          * 1 to 2: nothing to rewrite. A version 1 caption has no `attachedTo`,
@@ -141,6 +143,12 @@ class ProjectMigrations(
          * rectangle it always was, at the same place and size. An older app
          * refuses a version 14 file rather than show a circle or a cloud as
          * a rectangle without a word.
+         *
+         * 14 to 15: nothing to rewrite. An older photo or video has no
+         * `view` and an older frame no `place`, so each is drawn where and
+         * as large as before, in the preview and in the export. An older app
+         * refuses a version 15 file rather than show a picture the user
+         * zoomed, or a frame the user moved, as it was without a word.
          */
         val APP_STEPS: Map<Int, (JsonObject) -> JsonObject> =
             mapOf(
@@ -157,6 +165,7 @@ class ProjectMigrations(
                 11 to { old -> old },
                 12 to { old -> old },
                 13 to { old -> old },
+                14 to { old -> old },
             )
     }
 }

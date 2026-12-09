@@ -239,7 +239,7 @@ class EditorScreenTest {
                 listOf(EditAction.TRIM, EditAction.SPLIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.FIT),
             )
             selectItem(h, "p1", zoomIns = 0)
-            assertBarOrder(listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.TRANSITION))
+            assertBarOrder(listOf(EditAction.DURATION, EditAction.FIT, EditAction.ADD_CAPTION, EditAction.ROTATE, EditAction.POSITION))
             selectItem(
                 h,
                 project.mainClips

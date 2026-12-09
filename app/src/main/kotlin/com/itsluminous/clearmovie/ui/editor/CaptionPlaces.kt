@@ -1,6 +1,7 @@
 package com.itsluminous.clearmovie.ui.editor
 
 import com.itsluminous.clearmovie.domain.model.CanvasShape
+import com.itsluminous.clearmovie.domain.model.CaptionStyle
 import com.itsluminous.clearmovie.domain.model.NormRect
 import com.itsluminous.clearmovie.render.media3.CaptionBitmapRenderer
 import com.itsluminous.clearmovie.ui.components.RectDrag
@@ -169,6 +170,39 @@ object CaptionPlaces {
             snapped = true
         }
         return NormRect(x, y, w, h).rounded() to snapped
+    }
+
+    /**
+     * A caption moved by ([dx], [dy]) and pinched by [zoom] on the preview (cm-place-others), from its box [from] and
+     * words [sizePx] big: its box and its words grow or shrink together about the box's middle, so the words wrap as
+     * they did, the middle follows the fingers, and the box stays where a drag may take it ([dragBounds]). It grows no
+     * bigger than the room a resize has ([dragBounds] for a corner) and the largest size, and shrinks no smaller than
+     * [MIN_PINCH_PX] (or its size, when smaller). Returns the box, the size, and whether the box snapped to [usual].
+     */
+    fun pinched(
+        from: NormRect,
+        sizePx: Int,
+        zoom: Double,
+        dx: Double,
+        dy: Double,
+        inner: NormRect,
+        safe: NormRect,
+        usual: NormRect,
+    ): Triple<NormRect, Int, Boolean> {
+        if (abs(zoom - 1.0) < STILL_ZOOM || sizePx <= 0) {
+            val (box, snapped) = dragged(from, dx, dy, dragBounds(from, RectGrip.BODY, inner, safe, usual), usual)
+            return Triple(box, sizePx, snapped)
+        }
+        val room = dragBounds(from, RectGrip.BOTTOM_RIGHT, inner, safe, usual)
+        val most = minOf(CaptionStyle.MAX_SIZE_PX.toDouble() / sizePx, room.w / from.w, room.h / from.h).coerceAtLeast(1.0)
+        val least = minOf(1.0, MIN_PINCH_PX.toDouble() / sizePx)
+        val size = Math.round(sizePx * zoom.coerceIn(least, most)).toInt().coerceIn(minOf(sizePx, MIN_PINCH_PX), CaptionStyle.MAX_SIZE_PX)
+        val f = size.toDouble() / sizePx
+        val w = minOf(from.w * f, room.w)
+        val h = minOf(from.h * f, room.h)
+        val scaled = NormRect(from.x + from.w / 2 - w / 2, from.y + from.h / 2 - h / 2, w, h)
+        val (box, snapped) = dragged(scaled, dx, dy, dragBounds(scaled, RectGrip.BODY, inner, safe, usual), usual)
+        return Triple(box, size, snapped)
     }
 
     /**
@@ -343,6 +377,12 @@ object CaptionPlaces {
     }
 
     private const val EPS = 1e-6
+
+    /** A pinch nearer than this to no zoom at all moves the caption only. */
+    private const val STILL_ZOOM = 1e-3
+
+    /** The smallest a pinch makes a caption's words (at 1080 lines): still easy to read. */
+    const val MIN_PINCH_PX = 24
 
     /** Boxes are stored to 1/10000 of the canvas, so two boxes this close are the same place. */
     private const val TOLERANCE = 1.5e-4

@@ -153,7 +153,7 @@ object Fixtures {
     /**
      * A project that uses every clip kind, media reference, anchor and
      * optional field at least once: the source of the golden fixture
-     * `fixtures/project/rich-v14.json`. With [legacy] its ids are the ones
+     * `fixtures/project/rich-v15.json`. With [legacy] its ids are the ones
      * the golden files of schemas 1 to 9 have ([legacyIds]); [ids] gives
      * others (the schema 10 file's, [v10Ids]). With [frameControls] (only
      * schemas 11 and later have them, cm-frame-item-controls) the user's frame
@@ -162,9 +162,11 @@ object Fixtures {
      * later have it, cm-pip-touch) the picture in picture was dragged off its
      * corner; with [pipSideBySide] (only schemas 13 and later have it,
      * cm-split-screen) its row is a Two pictures row, and it shares the
-     * picture on the left. With [pipShape] (only schema 14 has it,
-     * cm-pip-shapes) it is a cloud, its rectangle's way kept as portrait,
-     * waiting for when it is a small picture again.
+     * picture on the left. With [pipShape] (only schemas 14 and later have
+     * it, cm-pip-shapes) it is a cloud, its rectangle's way kept as portrait,
+     * waiting for when it is a small picture again. With [placed] (only
+     * schema 15 has it, cm-place-others) a video on MAIN is zoomed and moved
+     * in its picture area, and the user's frame is made smaller and moved.
      */
     fun richProject(
         legacy: Boolean = false,
@@ -173,6 +175,7 @@ object Fixtures {
         pipSpot: Boolean = !legacy,
         pipSideBySide: Boolean = !legacy,
         pipShape: Boolean = !legacy,
+        placed: Boolean = !legacy,
     ): Project {
         val pipRow = TrackId("pip")
         val overlayRow = TrackId("overlay")
@@ -259,6 +262,14 @@ object Fixtures {
                             ).normalized()
                     val pip = checkNotNull((shared.requireClip(ClipId("pip1")) as MediaClip).pip)
                     shared.setPip(ClipId("pip1"), pip.copy(sideBySide = SideBySide(SplitSide.LEFT, 0.4)))
+                }
+            }.let { p ->
+                if (!placed) {
+                    p
+                } else {
+                    p
+                        .setView(ClipId("video1"), PictureView(1.5, Spot(0.25, 1.0)))
+                        .setFramePlace(ClipId("sparkle"), FramePlace(0.6, Spot(1.0, 0.0)))
                 }
             }.assertValid()
     }

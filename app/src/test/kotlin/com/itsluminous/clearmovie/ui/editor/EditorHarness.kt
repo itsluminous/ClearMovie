@@ -117,6 +117,9 @@ class EditorHarness(
     /** The note about items that open again only with full photo access, as the view model works it out. */
     var noAccess by mutableStateOf<NoAccessNote?>(null)
 
+    /** The photos' and videos' own shapes, as the view model reads them (cm-place-others). */
+    var pictureAspects by mutableStateOf(emptyMap<com.itsluminous.clearmovie.domain.model.MediaRef, Double>())
+
     private fun ui(): EditorUi =
         EditorUi(
             project = project,
@@ -127,6 +130,7 @@ class EditorHarness(
             framesWithSound = framesWithSound,
             missing = missing,
             noAccess = noAccess,
+            pictureAspects = pictureAspects,
         )
 
     /** The voice choice the screen is given (cm-voice-toggle); none by default, as in previews. */

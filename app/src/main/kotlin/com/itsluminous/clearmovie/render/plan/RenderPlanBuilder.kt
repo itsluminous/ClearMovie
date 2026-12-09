@@ -9,6 +9,7 @@ import com.itsluminous.clearmovie.domain.model.CardClip
 import com.itsluminous.clearmovie.domain.model.EndingClip
 import com.itsluminous.clearmovie.domain.model.EndingKind
 import com.itsluminous.clearmovie.domain.model.Fit
+import com.itsluminous.clearmovie.domain.model.FramePlace
 import com.itsluminous.clearmovie.domain.model.IntroClip
 import com.itsluminous.clearmovie.domain.model.MainSlot
 import com.itsluminous.clearmovie.domain.model.MediaClip
@@ -185,7 +186,8 @@ class RenderPlanBuilder(
             }
     }
 
-    private fun windowRect(project: Project): NormRect = frameWindow(project, preset)
+    // Where the preset frame shows it, moved or made smaller with it (cm-place-others).
+    private fun windowRect(project: Project): NormRect = frameWindow(project, preset, placed = true)
 
     /** Where photos and videos shown from [startMs] to [endMs] go: see [pictureWindow]. */
     private fun windowFor(
@@ -257,12 +259,12 @@ class RenderPlanBuilder(
             }
 
             is PhotoClip -> {
-                listOf(picture(durUs, Source.Photo(clip.media), Placement.Window(window, clip.fit, clip.rotation)))
+                listOf(picture(durUs, Source.Photo(clip.media), Placement.Window(window, clip.fit, clip.rotation, clip.view)))
             }
 
             is VideoClip -> {
                 videoCopies(clip, durUs).map { (offset, length) ->
-                    picture(length, videoSource(clip), Placement.Window(window, clip.fit, clip.rotation), offset)
+                    picture(length, videoSource(clip), Placement.Window(window, clip.fit, clip.rotation, clip.view), offset)
                 }
             }
 
@@ -433,8 +435,9 @@ class RenderPlanBuilder(
         clip: OverlayClip,
     ): Placement {
         val box = if (track.presetRole == PresetRole.FRAME) ctx.frameBox else NormRect.FULL
-        if (clip.rotation == Rotation.R0) return if (box == NormRect.FULL) Placement.FullFrame else Placement.Box(box)
-        return Placement.Box(frameRect(box, clip.rotation, ctx.project.shape.aspect), clip.rotation)
+        val rect = placedFrameRect(box, clip.rotation, ctx.project.shape.aspect, clip.place)
+        if (clip.rotation == Rotation.R0 && rect == NormRect.FULL) return Placement.FullFrame
+        return Placement.Box(rect, clip.rotation)
     }
 
     /**
@@ -1083,11 +1086,15 @@ internal fun Speed.sourceUs(timelineUs: Long): Long = timelineUs * numerator / d
  * Where photos and videos are drawn: the preset frame's window while the
  * frame row is on, else the whole canvas. Captions are placed inside it too.
  * A frame made for another shape than the video's is drawn at its own shape,
- * centred ([frameBox]), and its window with it.
+ * centred ([frameBox]), and its window with it. With [placed], where the frame
+ * was moved or made smaller (cm-place-others) moves the window with it; captions
+ * keep to the window where the frame usually is, since they are placed on the
+ * canvas, not on the frame.
  */
 fun frameWindow(
     project: Project,
     preset: Preset?,
+    placed: Boolean = false,
 ): NormRect {
     val frame = preset?.frame ?: return NormRect.FULL
     val row =
@@ -1095,7 +1102,15 @@ fun frameWindow(
     // The preset frame's own picture area for this video (cm-frame-area), else the preset's, turned with it.
     val clip = row.clips.firstOrNull { it is OverlayClip && it.area != null } as? OverlayClip ?: row.clips.firstOrNull() as? OverlayClip
     val area = clip?.area ?: frame.contentRect
-    return frameAreaOnCanvas(area, frameBox(project, preset), clip?.rotation ?: Rotation.R0, project.shape.aspect)
+    return frameAreaOnCanvas(
+        area,
+        frameBox(project, preset),
+        clip?.rotation ?: Rotation.R0,
+        project.shape.aspect,
+        clip?.place?.takeIf {
+            placed
+        },
+    )
 }
 
 /**
@@ -1117,7 +1132,7 @@ fun pictureWindow(
     preset: Preset?,
     startMs: Long,
     endMs: Long,
-    fallback: NormRect = frameWindow(project, preset),
+    fallback: NormRect = frameWindow(project, preset, placed = true),
 ): NormRect {
     var best: NormRect? = null
     var bestOverlap = 0L
@@ -1131,9 +1146,15 @@ fun pictureWindow(
             val area =
                 if (track.presetRole == PresetRole.FRAME) {
                     val frame = preset?.frame ?: continue
-                    frameAreaOnCanvas(clip.area ?: frame.contentRect, frameBox(project, preset), clip.rotation, project.shape.aspect)
+                    frameAreaOnCanvas(
+                        clip.area ?: frame.contentRect,
+                        frameBox(project, preset),
+                        clip.rotation,
+                        project.shape.aspect,
+                        clip.place,
+                    )
                 } else {
-                    frameAreaOnCanvas(clip.area ?: continue, NormRect.FULL, clip.rotation, project.shape.aspect)
+                    frameAreaOnCanvas(clip.area ?: continue, NormRect.FULL, clip.rotation, project.shape.aspect, clip.place)
                 }
             // Later in the stacking is drawn on top, so it wins a tie.
             if (overlap >= bestOverlap) {
@@ -1148,7 +1169,7 @@ fun pictureWindow(
 
 /**
  * Where a frame turned by [rotation] is drawn (cm-frame-item-controls), when unturned it fills [box] on a canvas
- * [canvasAspect] wide per unit of height: [box] itself for no turn or a half turn; for a quarter turn, its picture
+ * [canvasAspect] wide per unit of height, before it is moved or made smaller ([placedFrameRect]): [box] itself for no turn or a half turn; for a quarter turn, its picture
  * (taken to have [box]'s shape, as it is stretched into it) turned, at the largest size that shows all of it,
  * centred on the canvas.
  */
@@ -1170,13 +1191,14 @@ fun frameRect(
 
 /**
  * A frame's picture [area] (in units of its own picture, before it is turned) on the canvas, where the frame drawn in
- * [box] and turned by [rotation] shows it: turned with the picture, then placed in [frameRect].
+ * [box], turned by [rotation] and at [place] shows it: turned with the picture, then placed in [placedFrameRect].
  */
 fun frameAreaOnCanvas(
     area: NormRect,
     box: NormRect,
     rotation: Rotation,
     canvasAspect: Double,
+    place: FramePlace? = null,
 ): NormRect {
     val turned =
         when (rotation) {
@@ -1185,7 +1207,21 @@ fun frameAreaOnCanvas(
             Rotation.R180 -> NormRect(1 - area.x - area.w, 1 - area.y - area.h, area.w, area.h)
             Rotation.R270 -> NormRect(area.y, 1 - area.x - area.w, area.h, area.w)
         }
-    return turned.within(frameRect(box, rotation, canvasAspect))
+    return turned.within(placedFrameRect(box, rotation, canvasAspect, place))
+}
+
+/**
+ * Where a frame is drawn: at [frameRect], or, once it was moved or made smaller (cm-place-others), at its [place] on
+ * the canvas, always inside it. Its picture area goes with it ([frameAreaOnCanvas]).
+ */
+fun placedFrameRect(
+    box: NormRect,
+    rotation: Rotation,
+    canvasAspect: Double,
+    place: FramePlace?,
+): NormRect {
+    val usual = frameRect(box, rotation, canvasAspect)
+    return place?.rectIn(usual) ?: usual
 }
 
 /** Where the preset's frame is drawn on the video: the whole canvas, or its own shape centred on a canvas of another. */

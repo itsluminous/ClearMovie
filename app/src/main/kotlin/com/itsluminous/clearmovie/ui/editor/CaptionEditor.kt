@@ -952,7 +952,8 @@ fun captionBoxMergeKey(id: ClipId) = "caption-box:${id.value}"
 /**
  * The caption's box over the preview: while its editor is open ([editing],
  * part of the visit's undo step), or while it is selected and shows at the
- * playhead (each drag one undo step). A cream outline, as the selected item
+ * playhead (each drag one undo step; its body is then moved and pinched by
+ * the preview's touch layer, cm-place-others). A cream outline, as the selected item
  * has on the timeline, that the user drags to move the caption, inside the
  * frame window's safe area, snapping to the preset's place, with handles
  * on its edges and corners to change its size (cm-caption-box). The Place
@@ -982,6 +983,8 @@ internal fun CaptionBoxOverlay(
         dragKey = caption.id,
         modifier = modifier,
         draggable = draggable,
+        // Only selected, the box's body is moved and pinched by the preview's touch layer (cm-place-others).
+        bodyDrag = editing,
         // A drag while the caption is only selected is one undo step; in the editor it joins the visit.
         onDragEnd = { if (!editing) callbacks.endMerge() },
     ) { next ->
@@ -999,8 +1002,10 @@ internal fun CaptionBoxOverlay(
  * action) ends. A resize keeps the words ([text], or the sample when blank)
  * at their size: the box is never made shorter than they need at its new
  * width ([CaptionPlaces.resized]), measured by the export's own renderer.
- * With [showSample] (no words yet) a faint sample shows the style. The
- * caption editor and the preset's caption style editor both use it.
+ * With [showSample] (no words yet) a faint sample shows the style. Without
+ * [bodyDrag] its body is left to the preview's touch layer, which moves and
+ * pinches it (cm-place-others); its handles stay here. The caption editor
+ * and the preset's caption style editor both use it.
  */
 @Composable
 internal fun CaptionBoxDrag(
@@ -1013,6 +1018,7 @@ internal fun CaptionBoxDrag(
     inner: NormRect = safe,
     text: String = "",
     draggable: Boolean = true,
+    bodyDrag: Boolean = true,
     onDragEnd: () -> Unit = {},
     onBox: (NormRect) -> Unit,
 ) {
@@ -1129,6 +1135,7 @@ internal fun CaptionBoxDrag(
             // Drawn as the selected item is on the timeline: an unbroken cream line with a glow (cm-selection-glow).
             selection = true,
             gestureKey = dragKey,
+            body = bodyDrag,
             vertical = CaptionPlaces.dragBounds(box, RectGrip.BOTTOM, inner, safe, usual).h > box.h + 1e-4,
             onDragStart = {
                 start = latest.box

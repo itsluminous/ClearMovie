@@ -143,10 +143,10 @@ What ClearMovie on `main` does:
   (trim, split, rotate, fill or fit, speed, loop, photo duration, volume, text, transition,
   animation, replace, delete). It scrolls sideways when there are more. A video's toolbar
   starts with Trim, Split, Add caption, Rotate and Fill or fit, and a photo's with Duration,
-  Fill or fit, Add caption and Rotate. A frame's toolbar has its own buttons first (Show
-  frame on the preset's frame, then Colour and Area), then Trim, Split, Rotate, Speed,
-  Loop, Replace, Duplicate, Earlier, Later and Delete. A frame with sound also has Volume,
-  Fade and Lower for talk. Loop is a switch: on, the frame
+  Fill or fit, Add caption and Rotate. Both then have Position. A frame's toolbar has its own
+  buttons first (Show frame on the preset's frame, then Colour, Area and Position), then Trim,
+  Split, Rotate, Speed, Loop, Replace, Duplicate, Earlier, Later and Delete. A frame with sound
+  also has Volume, Fade and Lower for talk. Loop is a switch: on, the frame
   repeats to fill its time, and off, it plays once. Duplicate puts a copy right after the
   frame, and is greyed out when the frame already runs to the end of the video.
 - **Replace** - on music, a sound, a picture-in-picture photo or video, or a frame, Replace
@@ -181,9 +181,20 @@ What ClearMovie on `main` does:
   the bar of either one, chooses Side by side or Top and bottom, swaps their places and sets the
   room with a slider. When the second one ends, the main photos and videos fill the picture
   again. Both keep their own sound.
+- **Frames, photos and videos where you want them** - the same slide and pinch work on the
+  rest of the picture. On a photo or video, two fingers zoom it inside the frame's window and
+  one finger shows another part of it. One that fills the window never moves so far that its
+  edge shows. On a frame's border, or anywhere once the frame is selected, two fingers make the
+  frame smaller and one finger moves it, with its window and the photos in it. A tap selects
+  the item on top. A slide or pinch moves the selected item when your fingers are on it, and
+  otherwise the item on top. While a Two pictures item plays, the main photo or video zooms and
+  moves in its own part of the picture. Position at
+  the bottom does the same with a size or zoom slider, Left, Middle and Right, Top, Middle and
+  Bottom, and Back to normal.
 - **Captions** - start from the preset's position, font and size, then change any of
   them. Drag a caption's box to move it, or a handle on its edge to make it wider or
-  narrower; the words wrap again at their size. Hindi (Devanagari) and English fonts are
+  narrower; the words wrap again at their size. Pinch the words with two fingers to make
+  them and their box bigger or smaller together. Hindi (Devanagari) and English fonts are
   included.
 - **Transitions and animations** - crossfades, fades, wipes, slides and zooms between
   items, and gentle zooms or fade-ins on single items, each with a live preview.
@@ -311,6 +322,7 @@ What has shipped, and what is still to come:
 - [x] Picture in picture placed by touch: slide it on the preview, pinch it to resize, or use Position's corners and size
 - [x] Two photos or videos side by side, or one above the other, with a line you drag to share the space
 - [x] Picture in picture as a landscape or portrait rectangle, a circle or a cloud, with its border following the shape
+- [x] Captions, frames, photos and videos placed by touch too: slide and pinch them on the preview, or use Position
 - [x] Audio overlay with volume, fade and automatic ducking
 - [x] Lower for talk: choose how low music, a frame's sound or your videos' sound goes under the layers above it
 - [x] Trim handles at both ends of a selected item, just outside it when it is very thin

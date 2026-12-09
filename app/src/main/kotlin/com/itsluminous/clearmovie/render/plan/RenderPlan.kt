@@ -7,6 +7,7 @@ import com.itsluminous.clearmovie.domain.model.Fit
 import com.itsluminous.clearmovie.domain.model.KeySpec
 import com.itsluminous.clearmovie.domain.model.MediaRef
 import com.itsluminous.clearmovie.domain.model.NormRect
+import com.itsluminous.clearmovie.domain.model.PictureView
 import com.itsluminous.clearmovie.domain.model.PipShape
 import com.itsluminous.clearmovie.domain.model.Rotation
 import com.itsluminous.clearmovie.domain.model.Speed
@@ -186,11 +187,15 @@ sealed interface Placement {
     /** The whole canvas, stretched (the intro, a video ending, the frame). */
     data object FullFrame : Placement
 
-    /** Into the frame window (or the whole canvas without a frame), by [fit] (R11). */
+    /**
+     * Into the frame window (or the whole canvas without a frame), by [fit] (R11), zoomed and moved in it by [view]
+     * (cm-place-others; null or plain: as its fit alone gives it).
+     */
     data class Window(
         val rect: NormRect,
         val fit: Fit,
         val rotation: Rotation = Rotation.R0,
+        val view: PictureView? = null,
     ) : Placement
 
     /**

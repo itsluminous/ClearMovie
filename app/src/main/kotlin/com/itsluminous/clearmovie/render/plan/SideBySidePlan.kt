@@ -81,8 +81,41 @@ internal fun piecesBy(
     placeIn: (SideBySideSpan?) -> Placement?,
 ): List<VisualSegment.Picture> {
     val endUs = startUs + part.durationUs
+    val pieces = pieceStarts(startUs, endUs, spans) ?: return listOf(part)
+    return pieces.mapIndexed { i, (at, span) ->
+        val until = pieces.getOrNull(i + 1)?.first ?: endUs
+        val piece = part.trimmedFront(at - startUs).copy(durationUs = until - at)
+        placeIn(span)?.let { piece.copy(placement = it) } ?: piece
+    }
+}
+
+/**
+ * The stretch of [spans] a picture playing from [startUs] to [endUs] is drawn in at [us], as [piecesBy] cuts it (a
+ * sliver too short for a piece of its own keeps its neighbour's place): null where it has its own place. The editor's
+ * touch layer holds the picture where the export draws it with this (cm-place-others).
+ */
+internal fun spanAt(
+    startUs: Long,
+    endUs: Long,
+    spans: List<SideBySideSpan>,
+    us: Long,
+): SideBySideSpan? = pieceStarts(startUs, endUs, spans)?.lastOrNull { it.first <= us }?.second
+
+/** Every place a picture playing from [startUs] to [endUs] is drawn in, as [piecesBy] cuts it: null is its own place. */
+internal fun spansOver(
+    startUs: Long,
+    endUs: Long,
+    spans: List<SideBySideSpan>,
+): List<SideBySideSpan?> = pieceStarts(startUs, endUs, spans)?.map { it.second } ?: listOf(null)
+
+/** Where a picture from [startUs] to [endUs] changes place, and the stretch it is in from there; null when it never does. */
+private fun pieceStarts(
+    startUs: Long,
+    endUs: Long,
+    spans: List<SideBySideSpan>,
+): List<Pair<Long, SideBySideSpan?>>? {
     val mine = spans.filter { it.endUs > startUs && it.startUs < endUs }
-    if (mine.isEmpty()) return listOf(part)
+    if (mine.isEmpty()) return null
     // Where the part changes place, and the stretch it is in from there (null: its own place).
     var pieces =
         joined(
@@ -102,16 +135,13 @@ internal fun piecesBy(
                 joined(pieces.filterIndexed { i, _ -> i != short })
             }
     }
-    return pieces.mapIndexed { i, (at, span) ->
-        val until = pieces.getOrNull(i + 1)?.first ?: endUs
-        val piece = part.trimmedFront(at - startUs).copy(durationUs = until - at)
-        placeIn(span)?.let { piece.copy(placement = it) } ?: piece
-    }
+    return pieces
 }
 
 /**
  * [part] of a main-row photo, video or card (placed in the frame window) as the pieces [spans] draw in their part
- * of the window, cover-cropped, and the rest at its own place. See [piecesBy].
+ * of the window, cover-cropped, and the rest at its own place. A photo or video zoomed and moved in its window
+ * (cm-place-others) is zoomed and moved the same way in its part. See [piecesBy].
  */
 internal fun halvedBy(
     part: VisualSegment.Picture,
@@ -119,7 +149,11 @@ internal fun halvedBy(
     spans: List<SideBySideSpan>,
 ): List<VisualSegment.Picture> {
     val window = part.placement as? Placement.Window ?: return listOf(part)
-    return piecesBy(part, startUs, spans) { span -> span?.let { Placement.Window(it.mainRect, Fit.FILL_CROP, window.rotation) } }
+    return piecesBy(
+        part,
+        startUs,
+        spans,
+    ) { span -> span?.let { Placement.Window(it.mainRect, Fit.FILL_CROP, window.rotation, window.view) } }
 }
 
 /**

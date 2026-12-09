@@ -610,6 +610,19 @@ fun Project.setPip(
     }
 }
 
+/**
+ * How a MAIN photo or video is zoomed and moved in its picture area (cm-place-others); a plain view is stored as
+ * none, so the item is exactly as before.
+ */
+fun Project.setView(
+    clipId: ClipId,
+    view: PictureView?,
+): Project {
+    require(view?.isValid != false) { "Zoom or place out of range" }
+    require(main.clips.any { it.id == clipId }) { "Only photos and videos on the main row are zoomed this way" }
+    return updateTyped<MediaClip>(clipId, "photos and videos") { it.withView(view?.takeUnless { v -> v.isPlain }) }
+}
+
 /** Volume of a video's own sound, of a sound clip, or of a frame video's own sound (cm-frame-audio). */
 fun Project.setVolume(
     clipId: ClipId,
@@ -1075,7 +1088,7 @@ fun Project.duplicateClip(
 /**
  * "Replace" on a MAIN photo, video or card: [replacement] takes its place
  * and its id (so it stays selected), with the transition into the next item,
- * the fit and, for an item of the same kind, the animations. A photo's
+ * the fit, the zoom and place in its window and, for an item of the same kind, the animations. A photo's
  * length comes from the replacement; a video plays whole.
  */
 fun Project.replaceMainItem(
@@ -1089,7 +1102,9 @@ fun Project.replaceMainItem(
     requireContentClip(old)
     requireContentClip(replacement)
     var next = (replacement.withId(old.id) as MainClip).withTransition(old.transitionToNext)
-    if (old is MediaClip && next is MediaClip) next = next.withFit(old.fit)
+    // Its fill or fit, and its zoom and place in the frame's window (cm-place-others), as a picture-in-picture item keeps
+    // its corner and size: a zoom and place fit any picture, since they never show past its edge.
+    if (old is MediaClip && next is MediaClip) next = next.withFit(old.fit).withView(old.view)
     if (old::class == next::class) next = next.withAnimations(old.animations) as MainClip
     val placed = clips.toMutableList().apply { set(i, next.withStartMs(0)) }
     return withTrackClips(main.id, placed).normalized()

@@ -236,13 +236,15 @@ class RowGeometryTest {
             assertThat(gone.drop(2)).isEqualTo(shown - EditAction.REPLACE - EditAction.DELETE)
         }
         // cm-frame-area: a frame's Screen colour and Picture area follow Show frame, and lead an added frame's bar;
-        // cm-frame-item-controls: then a video's controls, without those that place a picture among the photos.
+        // cm-frame-item-controls: then a video's controls, without those that place a picture among the photos; cm-place-others:
+        // Position after its look.
         val frame = ClipActions.forTimed(SelectionKind.FRAME, facts.copy(frameOn = false, split = true, loop = false))
         assertThat(frame.map { it.action })
             .containsExactly(
                 EditAction.FRAME_ON,
                 EditAction.KEY_COLOUR,
                 EditAction.PICTURE_AREA,
+                EditAction.POSITION,
                 EditAction.TRIM,
                 EditAction.SPLIT,
                 EditAction.ROTATE,
@@ -260,7 +262,7 @@ class RowGeometryTest {
         assertThat(sounding).containsAtLeast(EditAction.ROTATE, EditAction.VOLUME, EditAction.FADE, EditAction.SPEED).inOrder()
         assertThat(sounding).containsAtLeast(EditAction.DUPLICATE, EditAction.LOWER_MUSIC, EditAction.MOVE_EARLIER).inOrder()
         val overlay = ClipActions.forTimed(SelectionKind.OVERLAY, facts.copy(canDuplicate = false)).map { it.action }
-        assertThat(overlay.take(2)).containsExactly(EditAction.KEY_COLOUR, EditAction.PICTURE_AREA).inOrder()
+        assertThat(overlay.take(3)).containsExactly(EditAction.KEY_COLOUR, EditAction.PICTURE_AREA, EditAction.POSITION).inOrder()
         assertThat(overlay).containsAtLeast(EditAction.DUPLICATE, EditAction.MOVE_TO_ROW, EditAction.DELETE).inOrder()
         assertThat(
             ClipActions

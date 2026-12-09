@@ -620,6 +620,16 @@
     <string name="pip_shape_hint">Tasveer is shape mein bhar jaati hai, apni jagah par rehti hai, aur lagbhag pehle jitni hi badi rehti hai.</string>
     <string name="pip_shape_circle">Gol</string>
     <string name="pip_shape_cloud">Baadal</string>
+    <!-- cm-place-others: Position for a frame, photo or video, beside dragging and pinching it on the preview. -->
+    <string name="place_across">Left-right</string>
+    <string name="place_up_down">Upar-neeche</string>
+    <string name="place_left">Left</string>
+    <string name="place_right">Right</string>
+    <string name="place_zoom">Zoom: %1$d%%</string>
+    <string name="place_reset">Pehle jaisa karein</string>
+    <string name="place_frame_hint">Aap ise badi tasveer par ek ungli se khiska bhi sakte hain, aur do ungliyan paas la kar chhota, ya phaila kar phir se bada kar sakte hain.</string>
+    <string name="place_picture_hint">Aap badi tasveer par do ungliyan phaila kar ise zoom bhi kar sakte hain, aur ek ungli se khiska kar iska doosra hissa dikha sakte hain.</string>
+    <string name="place_picture_title">Zoom aur jagah</string>
     <string name="move_row_busy">Is samay bhari hai, isliye nayi row me jaayega</string>
     <string name="move_new_row">Nayi row</string>
     <string name="move_new_row_body">Iska samay wahi rahega</string>

@@ -75,26 +75,28 @@ data class PreviewSchedule(
     /**
      * True when this schedule and [other] play the same pictures and sounds and
      * differ at most in their captions (and so in where caption layers sit in
-     * [layerOrder]) and in where picture-in-picture items are drawn (their
-     * rectangles, cm-pip-touch) and where the main row's pictures are drawn in
-     * the frame window (their rectangles, as when the line between two videos
-     * side by side is moved, cm-split-screen): the players need no reload,
-     * since the preview places all of them itself.
+     * [layerOrder]) and in where things are drawn: picture-in-picture
+     * rectangles (cm-pip-touch), the main row's pictures in the frame window
+     * (as when the line between two videos side by side is moved,
+     * cm-split-screen), and frames, photos and videos moved, made smaller or
+     * zoomed (cm-place-others). The players need no reload, since the preview
+     * places all of it itself.
      */
     fun differsOnlyInDrawing(other: PreviewSchedule): Boolean =
+        unplaced().copy(captions = other.captions, layerOrder = other.layerOrder) == other.unplaced() &&
+            layerOrder.filterNot { it is LayerRef.Captions } == other.layerOrder.filterNot { it is LayerRef.Captions }
+
+    /**
+     * This schedule with every place the preview draws itself left out: picture-in-picture rectangles, where a frame
+     * is drawn, and where (and how zoomed) the photos and videos are in their window (cm-split-screen, cm-place-others).
+     */
+    private fun unplaced(): PreviewSchedule =
         copy(
-            captions = other.captions,
-            layerOrder = other.layerOrder,
-            overlays = other.overlays,
-            main = other.main,
-            tail = other.tail,
-            tailLane = other.tailLane,
-        ) == other &&
-            layerOrder.filterNot { it is LayerRef.Captions } == other.layerOrder.filterNot { it is LayerRef.Captions } &&
-            overlays.map { it.unplaced() } == other.overlays.map { it.unplaced() } &&
-            main.map { it.unplaced() } == other.main.map { it.unplaced() } &&
-            tail.map { it.unplaced() } == other.tail.map { it.unplaced() } &&
-            tailLane?.unplaced() == other.tailLane?.unplaced()
+            main = main.map { it.unplaced() },
+            tail = tail.map { it.unplaced() },
+            tailLane = tailLane?.unplaced(),
+            overlays = overlays.map { it.unplaced() },
+        )
 
     /** One drawn layer: the MAIN row, an overlay lane by index, or the captions of one text row. */
     sealed interface LayerRef {
@@ -187,7 +189,7 @@ data class PreviewSchedule(
         /** Whether anything on this row is drawn at all. */
         val drawsAnything: Boolean get() = stills.isNotEmpty() || entries.any { it is LaneEntry.Play }
 
-        /** This lane with every picture-in-picture (and frame window) rectangle left out: what its player depends on. */
+        /** This lane with every place the preview draws itself left out ([Placement.unplaced]): what its player depends on. */
         internal fun unplaced(): Lane =
             copy(
                 entries = entries.map { e -> if (e is LaneEntry.Play) e.copy(placement = e.placement.unplaced()) else e },
@@ -259,19 +261,6 @@ data class PreviewSchedule(
     }
 
     companion object {
-        /** A placement with its rectangle (and shape) left out, for [differsOnlyInDrawing]: the preview places these itself. */
-        private fun Placement.unplaced(): Placement =
-            when (this) {
-                // A picture in picture's shape too (cm-pip-shapes): the preview cuts it itself.
-                is Placement.Pip -> copy(rect = NormRect.FULL, shape = PipShape.RECTANGLE)
-
-                is Placement.Window -> copy(rect = NormRect.FULL)
-
-                else -> this
-            }
-
-        private fun PictureMotion.unplaced(): PictureMotion = copy(rect = NormRect.FULL)
-
         /** No item is shorter than this in a player playlist; shorter slivers merge into a neighbour. */
         const val MIN_ENTRY_US = 1_000L
 
@@ -638,3 +627,19 @@ data class PreviewSchedule(
         private val DEFAULT_STYLE = CaptionStyle.STANDARD
     }
 }
+
+/** [this] without where (and in what shape) it is drawn: what a player depends on (cm-pip-touch, cm-pip-shapes, cm-place-others). */
+internal fun Placement.unplaced(): Placement =
+    when (this) {
+        // A picture in picture's shape too (cm-pip-shapes): the preview cuts it itself.
+        is Placement.Pip -> copy(rect = NormRect.FULL, shape = PipShape.RECTANGLE)
+
+        is Placement.Window -> copy(rect = NormRect.FULL, view = null)
+
+        is Placement.Box -> copy(rect = NormRect.FULL)
+
+        Placement.FullFrame -> Placement.Box(NormRect.FULL)
+    }
+
+/** [this] without the window it moves in (a frame moved or made smaller moves the photos' window with it). */
+private fun PictureMotion.unplaced(): PictureMotion = copy(rect = NormRect.FULL)

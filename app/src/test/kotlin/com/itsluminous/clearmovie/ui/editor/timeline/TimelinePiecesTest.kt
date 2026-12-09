@@ -30,6 +30,7 @@ class TimelinePiecesTest {
                 EditAction.FIT,
                 EditAction.ADD_CAPTION,
                 EditAction.ROTATE,
+                EditAction.POSITION,
                 EditAction.TRANSITION,
                 EditAction.ANIMATION,
                 EditAction.REPLACE,
@@ -38,7 +39,8 @@ class TimelinePiecesTest {
                 EditAction.MOVE_RIGHT,
                 EditAction.DELETE,
             ).inOrder()
-        // cm-split-all-audio-video: Split right after Trim, Fill or fit after Add caption (and Rotate, kept fourth).
+        // cm-split-all-audio-video: Split right after Trim, Fill or fit after Add caption (and Rotate, kept fourth); then
+        // Position (cm-place-others).
         assertThat(order(SelectionKind.VIDEO))
             .containsExactly(
                 EditAction.TRIM,
@@ -46,6 +48,7 @@ class TimelinePiecesTest {
                 EditAction.ADD_CAPTION,
                 EditAction.ROTATE,
                 EditAction.FIT,
+                EditAction.POSITION,
                 EditAction.TRANSITION,
                 EditAction.ANIMATION,
                 EditAction.VOLUME,

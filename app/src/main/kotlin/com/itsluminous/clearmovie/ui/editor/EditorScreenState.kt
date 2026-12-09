@@ -74,6 +74,9 @@ enum class Panel {
     /** A picture-in-picture item's shape (cm-pip-shapes). */
     PIP_SHAPE,
 
+    /** Where a frame sits and how big, or how a MAIN photo or video is zoomed and moved (cm-place-others). */
+    PLACE,
+
     /** "Move to another row". */
     MOVE_TO_ROW,
 

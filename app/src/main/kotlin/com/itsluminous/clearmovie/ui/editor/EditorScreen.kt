@@ -415,21 +415,25 @@ fun EditorScreen(
                 playheadMs in it.startMs until it.endMs &&
                 project?.trackOf(it.id)?.enabled != false
         }
-    // The Position or Side by side panel's item (cm-pip-touch, cm-split-screen): a drag or pinch on it, or a drag of
-    // the line between it and the main row, joins that visit's undo step. However the panel closes (Done, Back,
-    // another item selected), its visit ends: the next change is a step of its own.
-    val pipPanelFor = state.panel?.takeIf { it.panel == Panel.PIP_PLACE || it.panel == Panel.SIDE_BY_SIDE }?.clipId
+    // The Position or Side by side panel's item (cm-pip-touch, cm-split-screen, cm-place-others): a drag or pinch on
+    // it, or a drag of the line between it and the main row, joins that visit's undo step. However the panel closes
+    // (Done, Back, another item selected), its visit ends: the next change is a step of its own.
+    val pipPanelFor =
+        state.panel?.takeIf { it.panel == Panel.PIP_PLACE || it.panel == Panel.SIDE_BY_SIDE || it.panel == Panel.PLACE }?.clipId
     var pipVisit by rememberSaveable { mutableStateOf(pipPanelFor?.value) }
     LaunchedEffect(pipPanelFor) {
         // Only that visit's run: a gesture on another item, which closed the panel, has a run of its own by now.
-        pipVisit?.takeIf { it != pipPanelFor?.value }?.let { actions.endMerge(pipMergeKey(ClipId(it))) }
+        pipVisit?.takeIf { it != pipPanelFor?.value }?.let {
+            actions.endMerge(pipMergeKey(ClipId(it)))
+            actions.endMerge(placeMergeKey(ClipId(it)))
+        }
         pipVisit = pipPanelFor?.value
     }
     val previewWithBox: @Composable (Modifier) -> Unit = { m ->
-        // Picture in picture dragged and pinched on the preview (cm-pip-touch): not in the caption editor, whose box
-        // takes the preview, nor while a voice is recorded. One place for the preview either way, so it is never made
-        // again when that changes.
-        PipTouchLayer(
+        // Captions, pictures in picture, frames, photos and videos dragged and pinched on the preview (cm-pip-touch,
+        // cm-place-others): not in the caption editor, whose box takes the preview, nor while a voice is recorded. One
+        // place for the preview either way, so it is never made again when that changes.
+        PlaceTouchLayer(
             project = project,
             preset = ui.preset,
             playheadMs = playheadMs,
@@ -437,7 +441,8 @@ fun EditorScreen(
             selected = state.selected,
             panelFor = pipPanelFor,
             mainSelected = project?.main?.clips?.any { it.id == state.selected } == true,
-            avoid = selectedCaption?.let { c -> project?.let { c.style.resolve(it.captionDefaults).box } },
+            captionWindow = captionWindow,
+            pictureAspects = ui.pictureAspects,
             callbacks = actions,
             onSelect = { id ->
                 state.selected = id
@@ -694,6 +699,10 @@ fun EditorScreen(
                         project.sideBySideWith(id, playheadMs)?.let { openSideBySide(it.id, state, actions) }
                     }
 
+                    EditAction.POSITION -> {
+                        openPipPlace(id, state, actions, Panel.PLACE)
+                    }
+
                     EditAction.EDIT_TEXT -> {
                         state.panel = OpenPanel(Panel.CARD_TEXT, id)
                     }
@@ -893,6 +902,7 @@ fun EditorScreen(
                                     },
                                 captionWindow = captionWindow,
                                 captionVisit = state,
+                                placeRoom = { id -> project?.let { placeRoomOf(it, ui.preset, id, ui.pictureAspects) } ?: (true to true) },
                             )
                         } else {
                             val timedClip = selectedClip?.takeIf { selectedSlot == null }
