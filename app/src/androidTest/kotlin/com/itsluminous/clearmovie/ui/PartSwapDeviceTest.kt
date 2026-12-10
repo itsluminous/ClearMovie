@@ -62,6 +62,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.math.abs
 
 /**
  * Two pictures swapped by holding one part and sliding it to the other side, in the real app
@@ -147,6 +148,17 @@ class PartSwapDeviceTest {
         heldShot: String,
     ) {
         val (left, top) = read { node(PIP_TOUCH_TAG).fetchSemanticsNode().boundsInWindow.let { it.left to it.top } }
+        // The line the finger goes past, drawn faint over the card while held, in pixels along the slide.
+        val across = abs(to.x - from.x) > abs(to.y - from.y)
+        val along = { o: Offset -> if (across) o.x else o.y }
+        val (w, hgt) = previewPx()
+        val pair = target(if (across) FIRST_MS + 1 else SECOND_MS + 1)
+        val guide = (pair.split!!.lineAt(pair.room) * (if (across) w else hgt)).toFloat()
+        val guideReach =
+            12f *
+                InstrumentationRegistry
+                    .getInstrumentation()
+                    .targetContext.resources.displayMetrics.density
         var holdMs = 0L
         read {
             node(PIP_TOUCH_TAG).performTouchInput {
@@ -161,8 +173,11 @@ class PartSwapDeviceTest {
             val at = from + (to - from) * (i / STEPS.toFloat())
             read { node(PIP_TOUCH_TAG).performTouchInput { moveTo(at) } }
             runCatching { compose.waitForIdle() }
-            // A little off the finger along the line, inside the card (the card trails the finger by the touch slop).
-            val probe = at - (to - from) * (0.05f)
+            // A little behind the finger along the slide, inside the card (the card trails the finger by the touch
+            // slop), and off the faint line drawn over it while held.
+            // Two places behind the finger, far enough apart that one of them is clear of the line.
+            val way = (to - from) / (to - from).getDistance()
+            val probe = listOf(0.5f, 2.6f).map { at - way * (it * guideReach) }.first { abs(along(it) - guide) >= guideReach }
             val seen = onScreen(checkNotNull(automation.takeScreenshot()), left + probe.x, top + probe.y)
             RenderHarness.report("PARTSWAP $heldShot step $i card=${seen.toList()}")
             assertWithMessage("the card shows the held picture at step $i")
