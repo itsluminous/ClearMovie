@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -41,6 +42,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -160,6 +162,7 @@ internal fun PlaceTouchLayer(
     val haptics = LocalHapticFeedback.current
     val renderer = rememberCaptionRenderer()
     val touchPx = with(density) { RectDrag.BODY_MIN.toPx() }
+    val touchSlop = LocalViewConfiguration.current.touchSlop
     val snapPx = with(density) { SNAP.toPx() }
     // Side by side (cm-split-screen): the line between the two pictures shows, with a grip, whenever the video is
     // paused and two share the picture (or while it is held), and only then can it be dragged. The top one's line.
@@ -241,9 +244,12 @@ internal fun PlaceTouchLayer(
                 // finger before it moves makes it a pinch of what the touch held before.
                 hold.beforeHold = hold.target
                 hold.target = null
+                hold.cardShift = Offset.Zero
+                // Paused at once: the part held is the one at this moment, so the video must not run on past it.
+                onPause()
                 if (panelFor != part.pair.clipId) callbacks.endMerge()
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                liftedState.value = Lifted(part.start, part.start, part.start, part.room)
+                liftedState.value = Lifted(part.start, part.start, part.start, part.room, part.split)
                 return true
             }
 
@@ -253,7 +259,12 @@ internal fun PlaceTouchLayer(
                 if (!hold.swapMoved) {
                     hold.swapMoved = true
                     hold.tapTarget = null
-                    onPause()
+                    // The finger only starts to carry the part once it is past the touch slop: the card starts from
+                    // there, with no jump.
+                    val from = Offset((part.fromX * w).toFloat(), (part.fromY * h).toFloat())
+                    val moved = at - from
+                    val length = moved.getDistance()
+                    hold.cardShift = if (length > touchSlop) moved * ((length - touchSlop) / length) - moved else Offset.Zero
                     // As a drag of the line: the item's or a main-row item's bar stays; else the held one is selected.
                     if (selected != pair && !mainSelected) onSelect(part.heldId)
                 }
@@ -270,13 +281,16 @@ internal fun PlaceTouchLayer(
                         haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
                     }
                 }
-                liftedState.value = Lifted(PartSwap.lifted(part, x, y), part.start, part.partOf(part.layout(hold.swapped)), part.room)
+                val card = PartSwap.lifted(part, (at.x + hold.cardShift.x) / w, (at.y + hold.cardShift.y) / h)
+                liftedState.value = Lifted(card, part.start, part.partOf(part.layout(hold.swapped)), part.room, part.split)
             }
 
             override fun unhold() {
                 // A second finger before the held one moved: a pinch, as before, and no part is lifted.
+                val part = hold.swap
                 hold.swap = null
-                liftedState.value = null
+                // The lifted part settles back into its place, as after a hold, rather than vanish.
+                if (part != null) liftedState.value = liftedState.value?.copy(settleTo = part.start)
                 hold.target = hold.beforeHold
                 hold.beforeHold = null
             }
@@ -629,6 +643,9 @@ private class Hold {
     var swapMoved = false
     var beforeHold: PlaceTouch.Target? = null
 
+    /** How far the lifted card lags the finger: the touch slop it moved before it carried the part. */
+    var cardShift = Offset.Zero
+
     /** Where the gesture started, in canvas units: a photo or video zooms about it. */
     var focus: Pair<Double, Double>? = null
     var snaps = PipTouch.Snaps()
@@ -657,26 +674,34 @@ private fun SplitLine(
     room: NormRect,
     split: SideBySide,
 ) {
-    Canvas(Modifier.fillMaxSize().testTag(SPLIT_LINE_TAG)) {
-        val box = lineBox(room, split)
-        val start = Offset((box.x * size.width).toFloat(), (box.y * size.height).toFloat())
-        val end = Offset(((box.x + box.w) * size.width).toFloat(), ((box.y + box.h) * size.height).toFloat())
-        drawLine(Color.Black.copy(alpha = 0.5f), start, end, 4.dp.toPx())
-        drawLine(Color.White, start, end, 2.dp.toPx())
-        val middle = (start + end) / 2f
-        val long = GRIP_LENGTH.toPx()
-        val thick = GRIP_THICKNESS.toPx()
-        val gripSize = if (split.side.across) Size(thick, long) else Size(long, thick)
-        val topLeft = middle - Offset(gripSize.width / 2, gripSize.height / 2)
-        val outline = 1.dp.toPx()
-        drawRoundRect(
-            Color.Black.copy(alpha = 0.5f),
-            topLeft - Offset(outline, outline),
-            Size(gripSize.width + 2 * outline, gripSize.height + 2 * outline),
-            CornerRadius(thick / 2 + outline),
-        )
-        drawRoundRect(Color.White, topLeft, gripSize, CornerRadius(thick / 2))
-    }
+    Canvas(Modifier.fillMaxSize().testTag(SPLIT_LINE_TAG)) { drawSplitLine(room, split, grip = true) }
+}
+
+/** [SplitLine]'s drawing: the line, and with [grip] the grip at its middle. */
+private fun DrawScope.drawSplitLine(
+    room: NormRect,
+    split: SideBySide,
+    grip: Boolean,
+) {
+    val box = lineBox(room, split)
+    val start = Offset((box.x * size.width).toFloat(), (box.y * size.height).toFloat())
+    val end = Offset(((box.x + box.w) * size.width).toFloat(), ((box.y + box.h) * size.height).toFloat())
+    drawLine(Color.Black.copy(alpha = 0.5f), start, end, 4.dp.toPx())
+    drawLine(Color.White, start, end, 2.dp.toPx())
+    if (!grip) return
+    val middle = (start + end) / 2f
+    val long = GRIP_LENGTH.toPx()
+    val thick = GRIP_THICKNESS.toPx()
+    val gripSize = if (split.side.across) Size(thick, long) else Size(long, thick)
+    val topLeft = middle - Offset(gripSize.width / 2, gripSize.height / 2)
+    val outline = 1.dp.toPx()
+    drawRoundRect(
+        Color.Black.copy(alpha = 0.5f),
+        topLeft - Offset(outline, outline),
+        Size(gripSize.width + 2 * outline, gripSize.height + 2 * outline),
+        CornerRadius(thick / 2 + outline),
+    )
+    drawRoundRect(Color.White, topLeft, gripSize, CornerRadius(thick / 2))
 }
 
 /** Test tag of the line between two pictures side by side, drawn while one is selected (cm-split-screen). */
@@ -699,14 +724,17 @@ private data class Lifted(
     val start: NormRect,
     val live: NormRect,
     val room: NormRect,
+    /** The two as they were when the finger was held: the line the finger goes past to swap them. */
+    val split: SideBySide,
     val settleTo: NormRect? = null,
 )
 
 /**
  * The held part, lifted: its own picture (from [picture], the preview as drawn), a little bigger than its place where
- * the frame window has room, moved with the finger and kept inside the window, with a soft shadow under it and the
- * selection outline round it. The place its picture is taken from is covered with a plain dark grey, an empty slot.
- * Once the finger lifts it slides into its place and the lift goes, then it is taken away.
+ * the frame window has room (else as big as fits, the same shape), moved with the finger and kept inside the window,
+ * with a soft shadow under it and the selection outline round it. The place its picture is taken from is covered with a
+ * plain dark grey, an empty slot, and the line to go past to swap the two is drawn. Once the finger lifts it slides
+ * into its place and the lift goes, then it is taken away.
  */
 @Composable
 private fun LiftedPart(
@@ -749,6 +777,9 @@ private fun LiftedPart(
             Offset((live.x * size.width).toFloat(), (live.y * size.height).toFloat()),
             Size((live.w * size.width).toFloat(), (live.h * size.height).toFloat()),
         )
+        // Where the finger goes past to swap the two: the line as it was when the finger was held, under the card and
+        // without its grip, since it cannot be dragged now.
+        if (lifted.settleTo == null) drawSplitLine(lifted.room, lifted.split, grip = false)
         // A little bigger while lifted, about its middle, as far as the frame window has room, and inside it by a margin
         // that keeps it off a frame's border drawn over the window's edge (it settles back to its place exactly).
         val room = lifted.room
@@ -757,9 +788,12 @@ private fun LiftedPart(
         val roomT = (room.y * size.height).toFloat() + margin
         val roomR = ((room.x + room.w) * size.width).toFloat() - margin
         val roomB = ((room.y + room.h) * size.height).toFloat() - margin
-        val grow = 1f + (LIFT_SCALE - 1f) * lift
-        val w = ((rect.w * size.width).toFloat() * grow).coerceIn(1f, maxOf(1f, roomR - roomL))
-        val h = ((rect.h * size.height).toFloat() * grow).coerceIn(1f, maxOf(1f, roomB - roomT))
+        val rw = (rect.w * size.width).toFloat().coerceAtLeast(1f)
+        val rh = (rect.h * size.height).toFloat().coerceAtLeast(1f)
+        // One scale both ways, so the picture keeps its shape: a little bigger, or as big as fits inside the margin.
+        val grow = minOf(1f + (LIFT_SCALE - 1f) * lift, (roomR - roomL) / rw, (roomB - roomT) / rh).coerceAtLeast(0.1f)
+        val w = rw * grow
+        val h = rh * grow
         val l = (((rect.x + rect.w / 2) * size.width).toFloat() - w / 2).coerceIn(roomL, maxOf(roomL, roomR - w))
         val top = (((rect.y + rect.h / 2) * size.height).toFloat() - h / 2).coerceIn(roomT, maxOf(roomT, roomB - h))
         drawIntoCanvas {
@@ -771,6 +805,7 @@ private fun LiftedPart(
         // Its own picture, from where the preview draws it now, scaled into the lifted box.
         val shape = RoundRect(l, top, l + w, top + h, corner)
         clipPath(Path().apply { addRoundRect(shape) }) {
+            // The live place and the card's own place have the same size (each part keeps its size when swapped).
             val sx = w / (live.w * size.width).toFloat().coerceAtLeast(1f)
             val sy = h / (live.h * size.height).toFloat().coerceAtLeast(1f)
             translate(l, top) {

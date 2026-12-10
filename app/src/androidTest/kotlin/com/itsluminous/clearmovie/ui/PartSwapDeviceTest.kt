@@ -136,12 +136,17 @@ class PartSwapDeviceTest {
         return Offset(((r.x + r.w / 2) * w).toFloat(), ((r.y + r.h / 2) * hgt).toFloat())
     }
 
-    /** [from] held still past the hold time, slid to [to] step by step, and lifted, with a screenshot while held. */
+    /**
+     * [from] held still past the hold time, slid to [to] step by step, and lifted, with a screenshot while held. At every
+     * step the lifted card under the finger shows the held part's own picture, one of seconds.mp4's colours, never the
+     * grey of the other part: no frame flashes the other picture as the two swap.
+     */
     private fun holdAndSlide(
         from: Offset,
         to: Offset,
         heldShot: String,
     ) {
+        val (left, top) = read { node(PIP_TOUCH_TAG).fetchSemanticsNode().boundsInWindow.let { it.left to it.top } }
         var holdMs = 0L
         read {
             node(PIP_TOUCH_TAG).performTouchInput {
@@ -152,8 +157,18 @@ class PartSwapDeviceTest {
         }
         // The phone's touch-and-hold time, waited out on the test's clock, which the gesture's own wait runs on.
         compose.mainClock.advanceTimeBy(holdMs)
-        read { node(PIP_TOUCH_TAG).performTouchInput { for (i in 1..STEPS) moveTo(from + (to - from) * (i / STEPS.toFloat())) } }
-        runCatching { compose.waitForIdle() }
+        for (i in 1..STEPS) {
+            val at = from + (to - from) * (i / STEPS.toFloat())
+            read { node(PIP_TOUCH_TAG).performTouchInput { moveTo(at) } }
+            runCatching { compose.waitForIdle() }
+            // A little off the finger along the line, inside the card (the card trails the finger by the touch slop).
+            val probe = at - (to - from) * (0.05f)
+            val seen = onScreen(checkNotNull(automation.takeScreenshot()), left + probe.x, top + probe.y)
+            RenderHarness.report("PARTSWAP $heldShot step $i card=${seen.toList()}")
+            assertWithMessage("the card shows the held picture at step $i")
+                .that((0L..9L).any { RenderHarness.close(seen, secondColour(it), COLOUR_TOLERANCE) })
+                .isTrue()
+        }
         assertWithMessage("the held part is drawn lifted").that(exists(LIFTED_PART_TAG)).isTrue()
         shot(heldShot)
         read { node(PIP_TOUCH_TAG).performTouchInput { up() } }
