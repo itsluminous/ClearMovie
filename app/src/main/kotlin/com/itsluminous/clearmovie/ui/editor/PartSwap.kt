@@ -10,21 +10,21 @@ import com.itsluminous.clearmovie.domain.model.SplitSide
  * pure so it is unit-tested. Rectangles and places are in canvas units (0..1 each way).
  *
  * A finger held still on either part, then moved, carries that part with it along the line between the two (across
- * for side by side, up and down for top and bottom). Once the part's middle, moved with the finger, is past the
- * middle of the picture by [BAND] of its length, toward the other side, the two have swapped places, as Swap places
- * does; back past the middle by as much, they are as they were. Between the two, nothing changes, so a finger that
- * rests on the middle does not swap them back and forth.
+ * for side by side, up and down for top and bottom). Once the finger is past that line, where it was when the finger
+ * was held, by [BAND] of the picture's length, the two have swapped places, as Swap places does. Back past it by as
+ * much, they are as they were. Between the two nothing changes, so a finger resting on the line does not swap them
+ * back and forth. At half each, the line is the middle of the picture.
  */
 internal object PartSwap {
     /**
      * A part held: [pair] is the Two pictures item as it was when the finger was held still at ([fromX], [fromY]),
-     * [onItem] whether the finger is on that item's own part (else on the main row's), and [heldId] the item whose
-     * picture is under the finger (null when the main row shows no photo or video there).
+     * [onItem] whether the finger is on that item's own part (else on the main row's photo or video), and [heldId] the
+     * item whose picture is under the finger.
      */
     data class Hold(
         val pair: PipTouch.Target,
         val onItem: Boolean,
-        val heldId: ClipId?,
+        val heldId: ClipId,
         val fromX: Double,
         val fromY: Double,
     ) {
@@ -52,9 +52,10 @@ internal object PartSwap {
     /**
      * What a finger held still at ([x], [y]) holds of [targets] (as [PlaceTouch.targetsAt] gives them, top first):
      * a part of the Two pictures pair on top, when that part, the item's or the main row's photo or video, is what
-     * shows on top there. Null when no two share the picture, the finger is off them, or a caption, a small picture
-     * in picture or a frame is on top there (that one keeps the touch, as before). [minW] x [minH] is the least a box
-     * is held over, as for [PlaceTouch.hit].
+     * shows on top there. Null when no two share the picture, the finger is off them, the main row shows no photo or
+     * video there (a touch there is not claimed, so it is never held), or a caption, a small picture in picture or a
+     * frame is on top there (that one keeps the touch, as before). [minW] x [minH] is the least a box is held over, as
+     * for [PlaceTouch.hit].
      */
     fun heldAt(
         targets: List<PlaceTouch.Target>,
@@ -74,7 +75,6 @@ internal object PartSwap {
             when {
                 top is PlaceTouch.Pip && top.clipId == pair.clipId -> pair.clipId
                 top is PlaceTouch.Picture -> top.clipId
-                top == null && !onItem -> null
                 else -> return null
             }
         // The item's part is the item's: a photo under it, which only shows in the other part, is not what is held.
@@ -95,12 +95,9 @@ internal object PartSwap {
         val room = hold.room
         val length = if (hold.across) room.w else room.h
         if (length <= 0.0 || !x.isFinite() || !y.isFinite()) return were
-        val start = hold.start
-        val middle =
-            if (hold.across) start.x + start.w / 2 + (x - hold.fromX) else start.y + start.h / 2 + (y - hold.fromY)
-        val roomMiddle = if (hold.across) room.x + room.w / 2 else room.y + room.h / 2
-        // How far past the picture's middle the part is, toward the side it did not start on, in parts of its length.
-        val past = (middle - roomMiddle) / length * (if (hold.startsFirst) 1.0 else -1.0)
+        val finger = if (hold.across) x else y
+        // How far past the line the finger is, toward the side it did not start on, in parts of the picture's length.
+        val past = (finger - hold.split.lineAt(room)) / length * (if (hold.startsFirst) 1.0 else -1.0)
         return when {
             past > BAND -> true
             past < -BAND -> false
@@ -132,8 +129,8 @@ internal object PartSwap {
     ): NormRect = hold.partOf(hold.layout(swapped))
 
     /**
-     * How far past the picture's middle (in parts of its length) the held part's middle goes before the two swap, and
-     * back before they swap back. Less than half the smallest part (10%), so even the biggest part can get there.
+     * How far past the line (in parts of the picture's length) the finger goes before the two swap, and back before
+     * they swap back: on a phone held upright, about 16 dp across a side-by-side picture.
      */
     const val BAND = 0.04
 

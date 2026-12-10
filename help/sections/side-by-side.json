@@ -159,14 +159,14 @@
       "steps": [
         {
           "text": {
-            "en": "Put a finger on one of the two in the big picture and hold it still for a moment.",
-            "hi": "बड़ी तस्वीर में दोनों में से एक पर उँगली रखिए और उसे एक पल के लिए बिना हिलाए दबाए रखिए।",
-            "hi-Latn": "Badi tasveer me dono me se ek par ungli rakhiye aur use ek pal ke liye bina hilaaye dabaaye rakhiye."
+            "en": "Put a finger on one of the two in the big picture, away from the line between them, and hold it still for a moment.",
+            "hi": "बड़ी तस्वीर में दोनों में से एक पर, दोनों के बीच की लाइन से हटकर, उँगली रखिए और उसे एक पल के लिए बिना हिलाए दबाए रखिए।",
+            "hi-Latn": "Badi tasveer me dono me se ek par, dono ke beech ki line se hatkar, ungli rakhiye aur use ek pal ke liye bina hilaaye dabaaye rakhiye."
           },
           "result": {
-            "en": "The phone buzzes briefly, and that one lifts a little, with a bright border and two arrows in its middle. The video stops if it was playing.",
-            "hi": "फ़ोन हल्का सा काँपेगा, और वह थोड़ा ऊपर उठ जाएगा, उसके चारों ओर चमकीला किनारा और बीच में दो तीर होंगे। वीडियो चल रहा हो, तो रुक जाएगा।",
-            "hi-Latn": "Phone halka sa kaanpega, aur woh thoda upar uth jaayega, uske chaaron taraf chamkila kinaara aur beech me do teer honge. Video chal raha ho, toh ruk jaayega."
+            "en": "The phone buzzes briefly, and that one lifts a little, with a bright border round it. The video stops if it was playing.",
+            "hi": "फ़ोन हल्का सा काँपेगा, और वह थोड़ा ऊपर उठ जाएगा, उसके चारों ओर चमकीला किनारा होगा। वीडियो चल रहा हो, तो रुक जाएगा।",
+            "hi-Latn": "Phone halka sa kaanpega, aur woh thoda upar uth jaayega, uske chaaron taraf chamkila kinaara hoga. Video chal raha ho, toh ruk jaayega."
           }
         },
         {
@@ -176,9 +176,9 @@
             "hi-Latn": "Ungli uthaaye bina use doosri taraf khiskaiye."
           },
           "result": {
-            "en": "Past the middle of the picture, the two change places, and the phone buzzes lightly. Slide back past the middle to put them back.",
-            "hi": "तस्वीर के बीच से आगे जाते ही दोनों की जगह बदल जाएगी, और फ़ोन हल्का सा काँपेगा। वापस बीच से पीछे खिसकाने पर वे फिर पहले जैसे हो जाएँगे।",
-            "hi-Latn": "Tasveer ke beech se aage jaate hi dono ki jagah badal jaayegi, aur phone halka sa kaanpega. Wapas beech se peeche khiskaane par woh phir pehle jaise ho jaayenge."
+            "en": "It moves with your finger. Once your finger is past the line between the two, they change places, and the phone buzzes lightly. Slide back past the line to put them back.",
+            "hi": "वह आपकी उँगली के साथ खिसकेगा। उँगली दोनों के बीच की लाइन से आगे जाते ही दोनों की जगह बदल जाएगी, और फ़ोन हल्का सा काँपेगा। वापस लाइन से पीछे खिसकाने पर वे फिर पहले जैसे हो जाएँगे।",
+            "hi-Latn": "Woh aapki ungli ke saath khiskega. Ungli dono ke beech ki line se aage jaate hi dono ki jagah badal jaayegi, aur phone halka sa kaanpega. Wapas line se peeche khiskaane par woh phir pehle jaise ho jaayenge."
           }
         },
         {

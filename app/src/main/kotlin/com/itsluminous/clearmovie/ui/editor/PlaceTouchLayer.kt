@@ -9,34 +9,41 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.itsluminous.clearmovie.R
 import com.itsluminous.clearmovie.domain.model.CaptionStyle
 import com.itsluminous.clearmovie.domain.model.CaptionStyleOverride
 import com.itsluminous.clearmovie.domain.model.ClipId
@@ -63,7 +70,6 @@ import com.itsluminous.clearmovie.ui.components.SelectionOutline
 import com.itsluminous.clearmovie.ui.components.drawSelectionOutline
 import com.itsluminous.clearmovie.ui.components.glowPaint
 import com.itsluminous.clearmovie.ui.components.placeGestures
-import com.itsluminous.clearmovie.ui.editor.timeline.TimelineGestureArbiter
 import com.itsluminous.clearmovie.ui.theme.LocalMediaColors
 
 /** Test tag of the box round the preview that moves and resizes what it shows by touch (cm-pip-touch, cm-place-others). */
@@ -97,11 +103,12 @@ const val PIP_TOUCH_TAG = "editor_preview_pip_touch"
  * touch could hold. A drag or pinch on the item's own part moves nothing (a tap selects it), and the main row's photo
  * or video is zoomed and moved in its own part.
  *
- * A finger held still on either part for the timeline's hold time, then moved, lifts that part and carries it along
- * the line (cm-two-pictures-drag-swap): past the middle of the picture the two swap places, as Swap places does, with a
- * light tick, and back past it they swap back. Once the finger lifts, the lifted part settles into its place. The
- * whole hold is one undo step, and none when the two end as they began. A drag that moves before the hold time, a
- * pinch, and a touch on the line work as before.
+ * A finger held still on either part for the phone's touch-and-hold time lifts that part, which then follows the
+ * finger along the line between the two, its own picture with it (cm-two-pictures-drag-swap). Once the finger is past
+ * that line the two swap places, as Swap places does, with a light tick, and back past it they swap back. Once the
+ * finger lifts, the lifted part settles into its place. The whole hold is one undo step, and none when the two end as
+ * they began; a hold lifted without moving is a tap. A drag that moves before the hold time, a pinch (a second finger
+ * on a hold that has not moved yet too), and a touch on the line work as before.
  */
 @Composable
 internal fun PlaceTouchLayer(
@@ -158,8 +165,11 @@ internal fun PlaceTouchLayer(
     // paused and two share the picture (or while it is held), and only then can it be dragged. The top one's line.
     var lineHeld by remember { mutableStateOf<ClipId?>(null) }
     // A part of two pictures held to be swapped (cm-two-pictures-drag-swap): where it is drawn, lifted, and where it
-    // settles once the finger lifts.
-    var lifted by remember { mutableStateOf<Lifted?>(null) }
+    // settles once the finger lifts. Read in composition only by LiftedPart, which changes on every move; the layer
+    // reads only whether one is lifted.
+    val liftedState = remember { mutableStateOf<Lifted?>(null) }
+    val isLifted by remember { derivedStateOf { liftedState.value != null } }
+    val picture = rememberGraphicsLayer()
     val lineTarget =
         (targets + playingPips)
             .firstNotNullOfOrNull { (it as? PlaceTouch.Pip)?.pip?.takeIf { p -> p.split != null } }
@@ -183,6 +193,8 @@ internal fun PlaceTouchLayer(
 
             override fun claim(at: Offset): Boolean {
                 if (!active) return false
+                // A part still settling from the last hold settles at once: the line shows, and can be held, again.
+                if (liftedState.value?.settleTo != null) liftedState.value = null
                 hold.line = false
                 // The line between two pictures side by side (cm-split-screen) comes first: it sits on both.
                 PipTouch.lineHit(listOfNotNull(lineTarget), at.x / w, at.y / h, touchPx / 2 / w, touchPx / 2 / h)?.let {
@@ -218,35 +230,55 @@ internal fun PlaceTouchLayer(
                 if (!active || hold.line) return false
                 val all = if (latestPlaying) targetsAt(latestPlayhead) else targets
                 val part = PartSwap.heldAt(all, at.x / w, at.y / h, touchPx / w, touchPx / h) ?: return false
-                val pair = part.pair.clipId
+                // Another item's panel is open (its Position, say): the touch stays that item's gesture, as before, so
+                // the panel's Cancel still takes back its whole visit.
+                if (panelFor != null && panelFor != part.pair.clipId) return false
                 hold.swap = part
                 hold.swapped = false
                 hold.swapEdited = false
+                hold.swapMoved = false
+                // Lifted where it was held without moving, the touch is a tap: hold.tapTarget stays for it. A second
+                // finger before it moves makes it a pinch of what the touch held before.
+                hold.beforeHold = hold.target
                 hold.target = null
-                hold.tapTarget = null
-                onPause()
-                // As a drag of the line: the item's or a main-row item's bar stays; else the held one is selected.
-                if (selected != pair && !mainSelected) part.heldId?.let(onSelect)
-                if (panelFor != pair) callbacks.endMerge()
+                if (panelFor != part.pair.clipId) callbacks.endMerge()
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                lifted = Lifted(part.start, part.across)
+                liftedState.value = Lifted(part.start, part.start, part.start, part.room)
                 return true
             }
 
             override fun drag(at: Offset) {
                 val part = hold.swap ?: return
+                val pair = part.pair.clipId
+                if (!hold.swapMoved) {
+                    hold.swapMoved = true
+                    hold.tapTarget = null
+                    onPause()
+                    // As a drag of the line: the item's or a main-row item's bar stays; else the held one is selected.
+                    if (selected != pair && !mainSelected) onSelect(part.heldId)
+                }
                 val x = at.x / w
                 val y = at.y / h
-                lifted = lifted?.copy(rect = PartSwap.lifted(part, x, y))
                 val swapped = PartSwap.swappedAt(part, x, y, hold.swapped)
-                if (swapped == hold.swapped) return
-                val next = Placed.Pip(part.pair.clipId, part.pair.placement.copy(sideBySide = part.layout(swapped)))
-                // Refused (the item went away under the finger): the parts stay as they are, and so does the tick.
-                if (!callbacks.editMerged(next.key) { next.applyTo(this) } && project?.let { next.isIn(it) } != true) return
-                hold.swapped = swapped
-                hold.swapEdited = true
-                // A light tick as the two change places, as a snap is felt.
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                if (swapped != hold.swapped) {
+                    val next = Placed.Pip(pair, part.pair.placement.copy(sideBySide = part.layout(swapped)))
+                    // Refused (the item went away under the finger): the parts stay as they are, with no tick.
+                    if (callbacks.editMerged(next.key) { next.applyTo(this) } || project?.let { next.isIn(it) } == true) {
+                        hold.swapped = swapped
+                        hold.swapEdited = true
+                        // A light tick as the two change places, as a threshold crossed is felt.
+                        haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                    }
+                }
+                liftedState.value = Lifted(PartSwap.lifted(part, x, y), part.start, part.partOf(part.layout(hold.swapped)), part.room)
+            }
+
+            override fun unhold() {
+                // A second finger before the held one moved: a pinch, as before, and no part is lifted.
+                hold.swap = null
+                liftedState.value = null
+                hold.target = hold.beforeHold
+                hold.beforeHold = null
             }
 
             override fun tap(at: Offset) {
@@ -363,7 +395,7 @@ internal fun PlaceTouchLayer(
                     } else if (panelFor != pair) {
                         callbacks.endMerge()
                     }
-                    lifted = lifted?.copy(settleTo = PartSwap.settled(part, hold.swapped))
+                    liftedState.value = liftedState.value?.copy(settleTo = PartSwap.settled(part, hold.swapped))
                     return
                 }
                 val target = hold.target
@@ -402,13 +434,23 @@ internal fun PlaceTouchLayer(
         modifier
             .onSizeChanged { hold.size = it }
             .testTag(PIP_TOUCH_TAG)
-            .placeGestures(holdMs = TimelineGestureArbiter.LONG_PRESS_MS) { latest },
+            .placeGestures(hold = true) { latest },
     ) {
-        content()
+        // The preview, kept in [picture] as it is drawn while a part is lifted, so the lifted part can draw its own picture.
+        Box(
+            Modifier.fillMaxSize().drawWithContent {
+                if (isLifted) {
+                    picture.record { this@drawWithContent.drawContent() }
+                    drawLayer(picture)
+                } else {
+                    drawContent()
+                }
+            },
+        ) { content() }
         val outlined =
             targets
                 .firstOrNull { it.clipId == (held ?: selected) && it !is PlaceTouch.Caption }
-                ?.takeIf { (!playing || held != null) && lifted == null }
+                ?.takeIf { (!playing || held != null) && !isLifted }
         if (outlined != null) {
             // Drawn as the selected item is on the timeline: an unbroken cream line with a glow (cm-selection-glow).
             ResizableRect(outlined.rect, enabled = false, selection = true) { _, _, _ -> }
@@ -417,8 +459,8 @@ internal fun PlaceTouchLayer(
         if (room != null && (snaps.centreX || snaps.centreY)) SnapGuides(room, snaps)
         // While a caption is held: where it may go, and the preset's place when it sits there, as a drag of its box shows.
         if (captionArea != null || captionSnapped != null) CaptionGuides(captionArea, captionSnapped)
-        lineTarget?.takeIf { lifted == null }?.let { t -> SplitLine(t.room, t.split!!) }
-        lifted?.let { LiftedPart(it) { lifted = null } }
+        lineTarget?.takeIf { !isLifted }?.let { t -> SplitLine(t.room, t.split!!) }
+        if (isLifted) LiftedPart(liftedState, picture)
         // The selected or held picture in picture or caption, at the screen's edge, would start the system's Back swipe
         // instead of a drag: it is kept out of it while the video is paused (and a selected picture in picture while it
         // plays too; a drag pauses it, and the rest are worked out then). A frame or a photo fills most of the
@@ -583,6 +625,10 @@ private class Hold {
     var swapped = false
     var swapEdited = false
 
+    /** Whether the held finger has moved since the hold, and what the touch held before it was held still. */
+    var swapMoved = false
+    var beforeHold: PlaceTouch.Target? = null
+
     /** Where the gesture started, in canvas units: a photo or video zooms about it. */
     var focus: Pair<Double, Double>? = null
     var snaps = PipTouch.Snaps()
@@ -644,25 +690,30 @@ private val GRIP_THICKNESS = 10.dp
 private val SNAP = 12.dp
 
 /**
- * A part of two pictures held to be swapped (cm-two-pictures-drag-swap): drawn at [rect], [across] when the two are
- * side by side, and, once the finger has lifted, settling into [settleTo].
+ * A part of two pictures held to be swapped (cm-two-pictures-drag-swap): drawn at [rect]; [start] is where it was
+ * held, [live] where its picture is drawn on the preview now (its own place, swapped or not), and [settleTo], once the
+ * finger has lifted, where it settles.
  */
 private data class Lifted(
     val rect: NormRect,
-    val across: Boolean,
+    val start: NormRect,
+    val live: NormRect,
+    val room: NormRect,
     val settleTo: NormRect? = null,
 )
 
 /**
- * The held part, lifted: a little smaller than its place, with a soft shadow under it, a light veil over the picture
- * under it, the selection outline round it and the swap sign in its middle, so it reads as picked up and the picture
- * shows through. Once the finger lifts it slides into its place and the lift goes, then [settled] is called.
+ * The held part, lifted: its own picture (from [picture], the preview as drawn), a little bigger than its place where
+ * the frame window has room, moved with the finger and kept inside the window, with a soft shadow under it and the
+ * selection outline round it. The place its picture is taken from is covered with a plain dark grey, an empty slot.
+ * Once the finger lifts it slides into its place and the lift goes, then it is taken away.
  */
 @Composable
 private fun LiftedPart(
-    lifted: Lifted,
-    settled: () -> Unit,
+    state: MutableState<Lifted?>,
+    picture: GraphicsLayer,
 ) {
+    val lifted = state.value ?: return
     val media = LocalMediaColors.current
     val density = LocalDensity.current
     val glow = remember(media, density) { glowPaint(media, with(density) { SelectionOutline.GLOW.toPx() }) }
@@ -671,56 +722,64 @@ private fun LiftedPart(
             Paint().apply {
                 asFrameworkPaint().apply {
                     isAntiAlias = true
-                    color = Color.Black.copy(alpha = 0.45f).toArgb()
+                    color = Color.Black.toArgb()
                     maskFilter = BlurMaskFilter(with(density) { LIFT_SHADOW.toPx() }, BlurMaskFilter.Blur.NORMAL)
                 }
             }
         }
-    val sign = painterResource(if (lifted.across) R.drawable.ic_swap_horiz else R.drawable.ic_swap_vert)
     val settle = remember { Animatable(0f) }
     // Where the part was when the finger lifted: it slides from there.
     val from = remember(lifted.settleTo) { lifted.rect }
-    val latestSettled by rememberUpdatedState(settled)
     LaunchedEffect(lifted.settleTo) {
         if (lifted.settleTo == null) return@LaunchedEffect
         settle.snapTo(0f)
         settle.animateTo(1f, tween(SETTLE_MS))
-        latestSettled()
+        if (state.value?.settleTo == lifted.settleTo) state.value = null
     }
     val t = if (lifted.settleTo == null) 0f else settle.value
     val rect = lifted.settleTo?.let { lerp(from, it, t.toDouble()) } ?: lifted.rect
     // How lifted it is: fully while held, none once settled.
     val lift = 1f - t
     Canvas(Modifier.fillMaxSize().testTag(LIFTED_PART_TAG)) {
-        val inset = LIFT_INSET.toPx() * lift
-        val l = (rect.x * size.width).toFloat() + inset
-        val top = (rect.y * size.height).toFloat() + inset
-        val w = ((rect.w * size.width).toFloat() - 2 * inset).coerceAtLeast(1f)
-        val h = ((rect.h * size.height).toFloat() - 2 * inset).coerceAtLeast(1f)
-        val corner = LIFT_CORNER.toPx()
+        val corner = CornerRadius(LIFT_CORNER.toPx())
+        val live = lifted.live
+        // The place its picture is taken from: an empty slot while it is held away from it.
+        drawRect(
+            VACATED.copy(alpha = VACATED.alpha * lift),
+            Offset((live.x * size.width).toFloat(), (live.y * size.height).toFloat()),
+            Size((live.w * size.width).toFloat(), (live.h * size.height).toFloat()),
+        )
+        // A little bigger while lifted, about its middle, as far as the frame window has room, and inside it by a margin
+        // that keeps it off a frame's border drawn over the window's edge (it settles back to its place exactly).
+        val room = lifted.room
+        val margin = LIFT_MARGIN.toPx() * lift
+        val roomL = (room.x * size.width).toFloat() + margin
+        val roomT = (room.y * size.height).toFloat() + margin
+        val roomR = ((room.x + room.w) * size.width).toFloat() - margin
+        val roomB = ((room.y + room.h) * size.height).toFloat() - margin
+        val grow = 1f + (LIFT_SCALE - 1f) * lift
+        val w = ((rect.w * size.width).toFloat() * grow).coerceIn(1f, maxOf(1f, roomR - roomL))
+        val h = ((rect.h * size.height).toFloat() * grow).coerceIn(1f, maxOf(1f, roomB - roomT))
+        val l = (((rect.x + rect.w / 2) * size.width).toFloat() - w / 2).coerceIn(roomL, maxOf(roomL, roomR - w))
+        val top = (((rect.y + rect.h / 2) * size.height).toFloat() - h / 2).coerceIn(roomT, maxOf(roomT, roomB - h))
         drawIntoCanvas {
-            shadow.asFrameworkPaint().alpha = (lift * 115).toInt()
-            it.nativeCanvas.drawRoundRect(
-                l,
-                top + LIFT_DROP.toPx() * lift,
-                l + w,
-                top + h + LIFT_DROP.toPx() * lift,
-                corner,
-                corner,
-                shadow.asFrameworkPaint(),
-            )
+            val paint = shadow.asFrameworkPaint()
+            paint.alpha = (SHADOW_ALPHA * lift * 255).toInt()
+            val drop = LIFT_DROP.toPx() * lift
+            it.nativeCanvas.drawRoundRect(l, top + drop, l + w, top + h + drop, corner.x, corner.y, paint)
         }
-        drawRoundRect(Color.White.copy(alpha = 0.18f * lift), Offset(l, top), Size(w, h), CornerRadius(corner))
-        drawSelectionOutline(Offset(l, top), Size(w, h), corner, SelectionOutline.LINE.toPx(), media, glow)
-        val r = SIGN_DISC.toPx() / 2
-        val middle = Offset(l + w / 2, top + h / 2)
-        if (lift > 0f && w > 2 * r && h > 2 * r) {
-            drawCircle(Color.Black.copy(alpha = 0.55f * lift), r, middle)
-            val icon = SIGN.toPx()
-            translate(middle.x - icon / 2, middle.y - icon / 2) {
-                with(sign) { draw(Size(icon, icon), alpha = lift, colorFilter = ColorFilter.tint(Color.White)) }
+        // Its own picture, from where the preview draws it now, scaled into the lifted box.
+        val shape = RoundRect(l, top, l + w, top + h, corner)
+        clipPath(Path().apply { addRoundRect(shape) }) {
+            val sx = w / (live.w * size.width).toFloat().coerceAtLeast(1f)
+            val sy = h / (live.h * size.height).toFloat().coerceAtLeast(1f)
+            translate(l, top) {
+                scale(sx, sy, Offset.Zero) {
+                    translate(-(live.x * size.width).toFloat(), -(live.y * size.height).toFloat()) { drawLayer(picture) }
+                }
             }
         }
+        drawSelectionOutline(Offset(l, top), Size(w, h), corner.x, SelectionOutline.LINE.toPx(), media, glow)
     }
 }
 
@@ -733,15 +792,19 @@ private fun lerp(
 /** Test tag of a held part of two pictures, lifted (cm-two-pictures-drag-swap). */
 const val LIFTED_PART_TAG = "editor_preview_lifted_part"
 
-/** How a held part is lifted: drawn this much inside its place, its shadow this far down and this soft. */
-private val LIFT_INSET = 6.dp
-private val LIFT_DROP = 4.dp
-private val LIFT_SHADOW = 12.dp
+/**
+ * How a held part is lifted: this much bigger, at least this far inside the frame window, its shadow this far down,
+ * this soft and this dark, its corners this round.
+ */
+private const val LIFT_SCALE = 1.04f
+private val LIFT_MARGIN = 8.dp
+private val LIFT_DROP = 8.dp
+private val LIFT_SHADOW = 16.dp
+private const val SHADOW_ALPHA = 0.6f
 private val LIFT_CORNER = 8.dp
 
-/** The swap sign on a held part: a 24 dp icon on a 40 dp dark disc. */
-private val SIGN = 24.dp
-private val SIGN_DISC = 40.dp
+/** The empty slot a held part's picture is taken from: a plain dark grey that hides what is under it. */
+private val VACATED = Color(0xFF303030)
 
 /** How long a held part takes to settle into its place once the finger lifts. */
 private const val SETTLE_MS = 200

@@ -52,7 +52,6 @@ import com.itsluminous.clearmovie.ui.editor.PIP_TOUCH_TAG
 import com.itsluminous.clearmovie.ui.editor.PipTouch
 import com.itsluminous.clearmovie.ui.editor.barActionTag
 import com.itsluminous.clearmovie.ui.editor.timeline.EditAction
-import com.itsluminous.clearmovie.ui.editor.timeline.TimelineGestureArbiter
 import com.itsluminous.clearmovie.ui.editor.timeline.clipTag
 import com.itsluminous.clearmovie.work.ExportOutcome
 import kotlinx.coroutines.runBlocking
@@ -67,9 +66,9 @@ import java.io.FileOutputStream
 /**
  * Two pictures swapped by holding one part and sliding it to the other side, in the real app
  * (cm-two-pictures-drag-swap). The main row plays seconds.mp4 (one flat colour per second) and a Two pictures row
- * clip_light.mp4 (grey 200) on the right, then seconds.mp4's first 3 s at the bottom. The main row's part of each
- * is held and slid across: the left one to the right, the top one down. Each swaps, as one undo step, the preview
- * draws them swapped, and the saved video has each part where the preview showed it.
+ * clip_light.mp4 (grey 200) twice: on the right, then at the bottom. The main row's part of each is held and slid
+ * across: the left one to the right, the top one down. Each swaps, the preview draws them swapped (grey where the
+ * main row's colour was), and the saved video has each part where the preview showed it.
  */
 @UnstableApi
 @RunWith(AndroidJUnit4::class)
@@ -104,9 +103,8 @@ class PartSwapDeviceTest {
                             row,
                             VideoClip(
                                 second,
-                                seconds,
-                                sourceDurationMs = 10_000,
-                                trimEndMs = 3000,
+                                light,
+                                sourceDurationMs = 3000,
                                 pip = PipPlacement.DEFAULT.copy(sideBySide = SideBySide(SplitSide.BOTTOM, 0.5)),
                             ),
                             SECOND_MS,
@@ -144,14 +142,16 @@ class PartSwapDeviceTest {
         to: Offset,
         heldShot: String,
     ) {
+        var holdMs = 0L
         read {
             node(PIP_TOUCH_TAG).performTouchInput {
+                holdMs = viewConfiguration.longPressTimeoutMillis + 100
                 down(from)
-                advanceEventTime(TimelineGestureArbiter.LONG_PRESS_MS + 100)
+                advanceEventTime(holdMs)
             }
         }
-        // The hold is waited out on the test's clock, which the gesture's own wait runs on.
-        compose.mainClock.advanceTimeBy(TimelineGestureArbiter.LONG_PRESS_MS + 100)
+        // The phone's touch-and-hold time, waited out on the test's clock, which the gesture's own wait runs on.
+        compose.mainClock.advanceTimeBy(holdMs)
         read { node(PIP_TOUCH_TAG).performTouchInput { for (i in 1..STEPS) moveTo(from + (to - from) * (i / STEPS.toFloat())) } }
         runCatching { compose.waitForIdle() }
         assertWithMessage("the held part is drawn lifted").that(exists(LIFTED_PART_TAG)).isTrue()
@@ -191,10 +191,7 @@ class PartSwapDeviceTest {
             settle()
             val stacked = checkNotNull(split(second))
             assertThat(stacked).isEqualTo(SideBySide(SplitSide.TOP, 0.5))
-            val stackedScreen =
-                drawn("part-swap-4-swapped-top", SECOND_MS + 1, stacked) { c ->
-                    (0L..2L).any { RenderHarness.close(c, secondColour(it), COLOUR_TOLERANCE) }
-                }
+            val stackedScreen = drawn("part-swap-4-swapped-top", SECOND_MS + 1, stacked)
 
             // The export, with what the editor saved.
             val outcome = runBlocking { h.pipeline().run(project.id, ExportQuality.GOOD, "part-swap") {} }
@@ -206,7 +203,7 @@ class PartSwapDeviceTest {
             val mainStart = project.mainLayout().first { it.clip is VideoClip }.startMs
             for ((name, atMs, split, screen, own) in listOf(
                 Check("first", FIRST_MS + 1500, across, acrossScreen, LIGHT),
-                Check("second", SECOND_MS + 1500, stacked, stackedScreen, secondColour(1)),
+                Check("second", SECOND_MS + 1500, stacked, stackedScreen, LIGHT),
             )) {
                 val frame = RenderHarness.frameAt(kept, atMs * 1000)
                 RenderHarness.savePng(frame, "part-swap-export-t${atMs}ms")
@@ -220,12 +217,14 @@ class PartSwapDeviceTest {
                         "PARTSWAP $name at ${atMs}ms part $part: export=${exported.toList()} preview=${shown.toList()} want=${want.toList()}",
                     )
                     assertWithMessage("export, $name").that(RenderHarness.close(exported, want, COLOUR_TOLERANCE)).isTrue()
-                    // The preview shows the moment the timeline tap put the playhead at, one of seconds.mp4's colours.
+                    // The item's part is grey where the main row's colour was before the swap. The main row's part shows the
+                    // moment the timeline tap put the playhead at: one of seconds.mp4's colours, never the grey.
                     val shownRight =
-                        if (want === own && own === LIGHT) {
+                        if (want === own) {
                             RenderHarness.close(shown, LIGHT, COLOUR_TOLERANCE)
                         } else {
-                            (0L..9L).any { RenderHarness.close(shown, secondColour(it), COLOUR_TOLERANCE) }
+                            (0L..9L).any { RenderHarness.close(shown, secondColour(it), COLOUR_TOLERANCE) } &&
+                                !RenderHarness.close(shown, LIGHT, COLOUR_TOLERANCE)
                         }
                     assertWithMessage("preview, $name").that(shownRight).isTrue()
                 }

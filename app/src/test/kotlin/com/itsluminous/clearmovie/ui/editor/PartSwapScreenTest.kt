@@ -24,7 +24,6 @@ import com.itsluminous.clearmovie.domain.model.addToTrack
 import com.itsluminous.clearmovie.domain.model.mainLayout
 import com.itsluminous.clearmovie.domain.model.setPip
 import com.itsluminous.clearmovie.testing.ScreenSize
-import com.itsluminous.clearmovie.ui.editor.timeline.TimelineGestureArbiter
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -86,6 +85,17 @@ class PartSwapScreenTest {
 
     private fun middle(r: NormRect) = px(r.x + r.w / 2, r.y + r.h / 2)
 
+    /** The phone's touch-and-hold time, waited out on the test's clock, which the gesture's own wait runs on. */
+    private fun waitOutHold() {
+        var holdMs = 0L
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
+            holdMs = viewConfiguration.longPressTimeoutMillis + 100
+            advanceEventTime(holdMs)
+        }
+        compose.mainClock.advanceTimeBy(holdMs)
+        compose.waitForIdle()
+    }
+
     /** Held still at [from] for longer than the hold time, then moved to [to]. */
     private fun holdAndSlide(
         from: Offset,
@@ -94,11 +104,8 @@ class PartSwapScreenTest {
     ) {
         compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
             down(from)
-            advanceEventTime(TimelineGestureArbiter.LONG_PRESS_MS + 100)
         }
-        // The hold time is waited out on the test's clock, as the gesture's own wait runs on it.
-        compose.mainClock.advanceTimeBy(TimelineGestureArbiter.LONG_PRESS_MS + 100)
-        compose.waitForIdle()
+        waitOutHold()
         compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
             for (i in 1..8) moveTo(from + (to - from) * (i / 8f))
         }
@@ -161,11 +168,8 @@ class PartSwapScreenTest {
         val bottom = middle(split.ownRect(t.room))
         compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
             down(top)
-            advanceEventTime(TimelineGestureArbiter.LONG_PRESS_MS + 100)
         }
-        // The hold time is waited out on the test's clock, as the gesture's own wait runs on it.
-        compose.mainClock.advanceTimeBy(TimelineGestureArbiter.LONG_PRESS_MS + 100)
-        compose.waitForIdle()
+        waitOutHold()
         compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput { for (i in 1..8) moveTo(top + (bottom - top) * (i / 8f)) }
         compose.waitForIdle()
         assertThat(h.split()).isEqualTo(SideBySide(SplitSide.TOP, 0.5))
@@ -221,5 +225,65 @@ class PartSwapScreenTest {
         compose.waitForIdle()
         assertThat(h.split()).isEqualTo(start)
         assertThat(h.canUndo).isFalse()
+    }
+
+    @Test
+    fun `a second finger on a hold that has not moved yet makes it a pinch of the main video, as before`() {
+        val h = show()
+        h.state!!.selected = ClipId("v2")
+        compose.waitForIdle()
+        val t = target(h)
+        val start = h.split()
+        val left = middle(start.otherRect(t.room))
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput { down(0, left) }
+        waitOutHold()
+        compose.onNodeWithTag(LIFTED_PART_TAG).assertExists()
+        val other = left + Offset(0f, 120f)
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
+            down(1, other)
+            for (i in 1..10) {
+                updatePointerTo(0, left - Offset(0f, 8f * i))
+                updatePointerTo(1, other + Offset(0f, 8f * i))
+                move()
+            }
+            up(0)
+            up(1)
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag(LIFTED_PART_TAG).assertDoesNotExist()
+        assertThat(h.split()).isEqualTo(start)
+        assertThat((h.project.clip(ClipId("v2")) as MediaClip).view?.zoom ?: 1.0).isGreaterThan(1.1)
+    }
+
+    @Test
+    fun `a hold lifted where it was held is a tap, which selects what is on top, and swaps and saves nothing`() {
+        val h = show()
+        h.state!!.selected = ClipId("v2")
+        compose.waitForIdle()
+        val t = target(h)
+        val start = h.split()
+        val right = middle(start.ownRect(t.room))
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput { down(right) }
+        waitOutHold()
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput { up() }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        compose.onNodeWithTag(LIFTED_PART_TAG).assertDoesNotExist()
+        assertThat(h.split()).isEqualTo(start)
+        assertThat(h.state!!.selected).isEqualTo(side)
+        assertThat(h.canUndo).isFalse()
+    }
+
+    @Test
+    fun `with another item's panel open, a hold does not swap, so that panel's Cancel still takes back its visit`() {
+        val h = show()
+        h.state!!.selected = ClipId("v2")
+        h.state!!.panel = OpenPanel(Panel.PLACE, ClipId("v2"))
+        compose.waitForIdle()
+        val t = target(h)
+        val start = h.split()
+        holdAndSlide(middle(start.otherRect(t.room)), middle(start.ownRect(t.room)))
+        compose.onNodeWithTag(LIFTED_PART_TAG).assertDoesNotExist()
+        assertThat(h.split()).isEqualTo(start)
     }
 }

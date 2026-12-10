@@ -35,11 +35,15 @@ import kotlin.math.abs
  * pan up to that moment, so a zoom about it and the whole pan keep what is
  * between the fingers there.
  *
- * With a hold time (cm-two-pictures-drag-swap), a first finger that stays
- * within the touch slop that long, with no second finger down, is offered to
- * [hold]: true makes the touch a held drag, which follows that finger alone
- * ([drag] with where it is now, on every move) until it lifts, then [end];
- * false lets the touch carry on as before (a drag after it is a drag).
+ * With [placeGestures]'s hold on (cm-two-pictures-drag-swap), a first
+ * finger that stays within the touch slop for the phone's touch-and-hold
+ * time, with no second finger down, is offered to [hold] where it is then:
+ * true makes the touch a held drag. Once that finger moves past the touch
+ * slop, [drag] is called with where it is, on every move, other fingers left
+ * out, until it lifts; then [end]. Lifted before it moved, the hold is [end]
+ * and then a [tap]. A second finger that comes down before it moved gives the
+ * hold up ([unhold]), and the touch carries on as before, as a pinch. False
+ * from [hold] lets the touch carry on as before (a drag after it is a drag).
  */
 interface PlaceGestureCallbacks {
     fun claim(at: Offset): Boolean
@@ -62,11 +66,14 @@ interface PlaceGestureCallbacks {
      */
     fun second(middle: Offset) = Unit
 
-    /** The first finger stayed still at [at] for the hold time, alone: true takes the touch as a held drag. */
+    /** The first finger stayed still, at [at] now, for the hold time, alone: true takes the touch as a held drag. */
     fun hold(at: Offset): Boolean = false
 
-    /** In a held drag, the finger moved to [at], in pixels of the layer. */
+    /** In a held drag, the held finger is at [at], in pixels of the layer, past the touch slop from where it was held. */
     fun drag(at: Offset) = Unit
+
+    /** A second finger came down on a held drag before the held finger moved: the touch is no longer held. */
+    fun unhold() = Unit
 
     fun end() = Unit
 }
@@ -80,14 +87,15 @@ interface PlaceGestureCallbacks {
  * and it leaves a touch it does not [claim][PlaceGestureCallbacks.claim]
  * unconsumed, so the others work as before. [callbacks] is read on every
  * event, so the caller hands over its newest (through rememberUpdatedState)
- * and the gesture in progress carries on with it. With [holdMs], a finger
- * held still that long may start a held drag ([PlaceGestureCallbacks.hold]).
+ * and the gesture in progress carries on with it. With [hold], a finger held
+ * still for the phone's touch-and-hold time may start a held drag
+ * ([PlaceGestureCallbacks.hold]).
  */
 fun Modifier.placeGestures(
-    holdMs: Long? = null,
+    hold: Boolean = false,
     callbacks: () -> PlaceGestureCallbacks,
 ): Modifier =
-    pointerInput(holdMs) {
+    pointerInput(hold) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             // A touch something on the preview already took (a caption's handle) is not one to claim.
@@ -105,9 +113,11 @@ fun Modifier.placeGestures(
             // Where the zoom is about, once two fingers are down: told to the callbacks once, after start.
             var pivot: Offset? = null
             var pivotSent = false
-            // Whether only the first finger has been down, and whether the touch became a held drag.
+            // Whether only the first finger has been down, where it is, and whether the touch became a held drag.
             var alone = first
+            var last = down.position
             var held = false
+            var dragged = false
 
             // One event of the touch, as before: false when the gesture goes on.
             fun step(event: PointerEvent): Boolean {
@@ -159,21 +169,35 @@ fun Modifier.placeGestures(
                     if (!callbacks().change(pan, zoom)) return true
                 }
                 if (event.changes.count { it.pressed } > 1) alone = false
+                event.changes.firstOrNull { it.id == down.id }?.let { last = it.position }
                 return false
             }
             try {
                 var over = false
-                // A finger held still, alone, for [holdMs] may make this a held drag (cm-two-pictures-drag-swap).
-                if (holdMs != null && first) {
+                // A finger held still, alone, for the touch-and-hold time may make this a held drag
+                // (cm-two-pictures-drag-swap).
+                if (hold && first) {
                     val waited =
-                        withTimeoutOrNull(holdMs) {
+                        withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                             while (!over && !started && alone) over = step(awaitPointerEvent())
                         }
-                    held = waited == null && callbacks().hold(at)
+                    held = waited == null && callbacks().hold(last)
                 }
                 if (held) {
-                    followHeld(down.id, callbacks)
-                    lifted = true
+                    when (val ended = followHeld(down.id, last, slop, callbacks)) {
+                        is Held.Lifted -> {
+                            lifted = true
+                            dragged = ended.dragged
+                        }
+
+                        is Held.Second -> {
+                            // Not held any more: the touch goes on as before, from the event that brought the finger down.
+                            held = false
+                            callbacks().unhold()
+                            over = step(ended.event)
+                            while (!over) over = step(awaitPointerEvent())
+                        }
+                    }
                 } else {
                     while (!over) over = step(awaitPointerEvent())
                 }
@@ -181,25 +205,46 @@ fun Modifier.placeGestures(
                 // A cancelled gesture (the system took the touch) throws out of the loop: never a tap.
                 if (started || held) callbacks().end()
             }
-            if (lifted && !started && !held) callbacks().tap(at)
+            // A held finger lifted where it was held is a tap too, once the hold has ended.
+            if (lifted && !started && (!held || !dragged)) callbacks().tap(at)
         }
     }
 
+/** How a held drag ended: its finger [Lifted] (after it [dragged], or where it was held), or a [Second] finger came down first. */
+private sealed interface Held {
+    data class Lifted(
+        val dragged: Boolean,
+    ) : Held
+
+    data class Second(
+        val event: PointerEvent,
+    ) : Held
+}
+
 /**
- * A held drag (cm-two-pictures-drag-swap): [finger]'s place on each move, until it lifts. Other fingers are left
- * out, and every move is taken, so nothing under the layer scrolls meanwhile.
+ * A held drag (cm-two-pictures-drag-swap): once [finger] is past [slop] from [from], its place on each move, until it
+ * lifts. Every move is taken meanwhile, so nothing under the layer scrolls. Before it moved, a second finger coming down
+ * ends it, with that event.
  */
 private suspend fun AwaitPointerEventScope.followHeld(
     finger: PointerId,
+    from: Offset,
+    slop: Float,
     callbacks: () -> PlaceGestureCallbacks,
-) {
+): Held {
+    var dragged = false
     while (true) {
         val event = awaitPointerEvent()
         val change = event.changes.firstOrNull { it.id == finger }
-        if (change == null || !change.pressed) return
+        if (change == null || !change.pressed) return Held.Lifted(dragged)
+        if (!dragged && event.changes.any { it.id != finger && it.changedToDownIgnoreConsumed() && !it.isConsumed }) {
+            return Held.Second(event)
+        }
+        if (!dragged && (change.position - from).getDistance() > slop) dragged = true
+        // Read before the moves are taken: a taken move reads as none.
         val moved = change.positionChanged()
         event.consumeMoves()
-        if (moved) callbacks().drag(change.position)
+        if (dragged && moved) callbacks().drag(change.position)
     }
 }
 

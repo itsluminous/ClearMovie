@@ -180,8 +180,9 @@ What ClearMovie on `main` does:
   line between the two to give one more room, from 20% to 80% of the picture. Two pictures, in
   the bar of either one, chooses Side by side or Top and bottom, swaps their places and sets the
   room with a slider. To swap them by hand, hold either one still for a moment, then slide it to
-  the other side: past the middle they change places, with a light buzz. When the second one ends, the main photos and videos fill the picture
-  again. Both keep their own sound.
+  the other side: once your finger is past the line between them, they change places, with a
+  light buzz. When the second one ends, the main photos and videos fill the picture again. Both
+  keep their own sound.
 - **Frames, photos and videos where you want them** - the same slide and pinch work on the
   rest of the picture. On a photo or video, two fingers zoom it inside the frame's window and
   one finger shows another part of it. One that fills the window never moves so far that its
