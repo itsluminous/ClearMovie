@@ -124,7 +124,7 @@ What ClearMovie on `main` does:
   plus as many text, music, voice, picture-in-picture and frame rows as you want. Each row has an
   icon, rows can be rearranged, and you choose which one shows on top. A new
   picture-in-picture row starts over every other picture, the frame included. Only
-  captions that already show over all the pictures stay over it. The timeline opens at
+  captions that show over all the pictures stay over it. The timeline opens at
   the start, with about 10 seconds across a phone held upright, so a 3-second photo shows as
   one whole picture. Pinch to zoom, or use the zoom buttons. Fit all shows the whole video,
   and Spread all, which then takes its place, goes back to the zoom the video opened with.
