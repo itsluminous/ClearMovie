@@ -286,4 +286,34 @@ class PartSwapScreenTest {
         compose.onNodeWithTag(LIFTED_PART_TAG).assertDoesNotExist()
         assertThat(h.split()).isEqualTo(start)
     }
+
+    @Test
+    fun `with the item on 70 percent on the left, the main part held swaps once the finger is past the line, and back`() {
+        val unequal = project.setPip(side, PipPlacement.DEFAULT.copy(sideBySide = SideBySide(SplitSide.LEFT, 0.7)))
+        val h = show(unequal)
+        val t = target(h)
+        val start = h.split()
+        val line = start.lineAt(t.room)
+        val y = t.room.y + t.room.h / 2
+        val right = px(t.room.x + t.room.w * 0.85, y)
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput { down(right) }
+        waitOutHold()
+        // Left of the line by a little less than the band: not yet.
+        val before = px(line - t.room.w * PartSwap.BAND * 0.5, y)
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput { for (i in 1..8) moveTo(right + (before - right) * (i / 8f)) }
+        compose.waitForIdle()
+        assertThat(h.split()).isEqualTo(start)
+        val past = px(line - t.room.w * PartSwap.BAND * 2, y)
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput { for (i in 1..4) moveTo(before + (past - before) * (i / 4f)) }
+        compose.waitForIdle()
+        // Each keeps its size: the item now takes the right 70%.
+        assertThat(h.split()).isEqualTo(SideBySide(SplitSide.RIGHT, 0.7))
+        compose.onNodeWithTag(PIP_TOUCH_TAG).performTouchInput {
+            for (i in 1..8) moveTo(past + (right - past) * (i / 8f))
+            up()
+        }
+        compose.waitForIdle()
+        assertThat(h.split()).isEqualTo(start)
+        assertThat(h.canUndo).isFalse()
+    }
 }

@@ -1,5 +1,7 @@
 package com.itsluminous.clearmovie.ui.editor
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import com.itsluminous.clearmovie.domain.model.ClipId
 import com.itsluminous.clearmovie.domain.model.NormRect
 import com.itsluminous.clearmovie.domain.model.SideBySide
@@ -127,6 +129,82 @@ internal object PartSwap {
         hold: Hold,
         swapped: Boolean,
     ): NormRect = hold.partOf(hold.layout(swapped))
+
+    /**
+     * How far the lifted card lags a finger that is at [at] (pixels) on its first move past the touch [slop] from
+     * where it was held, [from]: the slop along the way it moved, so the card starts where the finger passed the slop
+     * and does not jump. Added to the finger for the rest of the hold. None when it has not moved past the slop.
+     */
+    fun cardShift(
+        from: Offset,
+        at: Offset,
+        slop: Float,
+    ): Offset {
+        val moved = at - from
+        val length = moved.getDistance()
+        if (!length.isFinite() || length <= slop || length <= 0f) return Offset.Zero
+        return moved * (-slop / length)
+    }
+
+    /**
+     * Where the lifted card is drawn (pixels), [lift] of the way lifted (1 held, 0 settled): [Card.picture] is the held
+     * part's picture, [rect] scaled about its middle by one factor both ways, up to [maxScale] along the line it moves
+     * on as far as [room] (the frame window) has room, and never smaller than its place. [Card.box] is what shows of it,
+     * the card's edge: the picture inside [room] by [margin] across the line too, where it is cut rather than shrunk.
+     * At [lift] 0 both are [rect] exactly.
+     */
+    fun card(
+        rect: Rect,
+        room: Rect,
+        across: Boolean,
+        lift: Float,
+        margin: Float,
+        maxScale: Float,
+    ): Card {
+        val l = lift.coerceIn(0f, 1f)
+        val along = if (across) rect.width else rect.height
+        val roomAlong = if (across) room.width else room.height
+        val fit = if (along > 0f) (roomAlong - 2 * margin) / along else 1f
+        val scale = 1f + (minOf(maxScale, fit).coerceAtLeast(1f) - 1f) * l
+        val w = rect.width * scale
+        val h = rect.height * scale
+        val cx = rect.center.x
+        val cy = rect.center.y
+        val picture = Rect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+        val inset = margin * l
+        val inner = Rect(room.left + inset, room.top + inset, room.right - inset, room.bottom - inset)
+        // Moved inside the window by the margin along the line, then cut to it across the line.
+        val dx = if (across) shiftInto(picture.left, picture.right, inner.left, inner.right) else 0f
+        val dy = if (across) 0f else shiftInto(picture.top, picture.bottom, inner.top, inner.bottom)
+        val moved = picture.translate(dx, dy)
+        val box =
+            if (across) {
+                Rect(moved.left, maxOf(moved.top, inner.top), moved.right, minOf(moved.bottom, inner.bottom))
+            } else {
+                Rect(maxOf(moved.left, inner.left), moved.top, minOf(moved.right, inner.right), moved.bottom)
+            }
+        return Card(moved, if (box.width > 0f && box.height > 0f) box else moved)
+    }
+
+    /** The lifted card: [picture] where the held part's picture is drawn, [box] the part of it that shows. */
+    data class Card(
+        val picture: Rect,
+        val box: Rect,
+    )
+
+    /** How far to move [start]..[end] so it lies inside [lo]..[hi] (its middle on theirs when it is longer). */
+    private fun shiftInto(
+        start: Float,
+        end: Float,
+        lo: Float,
+        hi: Float,
+    ): Float =
+        when {
+            end - start > hi - lo -> (lo + hi) / 2 - (start + end) / 2
+            start < lo -> lo - start
+            end > hi -> hi - end
+            else -> 0f
+        }
 
     /**
      * How far past the line (in parts of the picture's length) the finger goes before the two swap, and back before

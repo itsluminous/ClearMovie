@@ -1,5 +1,7 @@
 package com.itsluminous.clearmovie.ui.editor
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import com.google.common.truth.Truth.assertThat
 import com.itsluminous.clearmovie.domain.model.CaptionStyle
 import com.itsluminous.clearmovie.domain.model.ClipId
@@ -174,5 +176,60 @@ class PartSwapTest {
         assertThat(PartSwap.swappedAt(h, 0.9, 0.5, were = true)).isTrue()
         val ok = held(split, onItem = true)
         assertThat(PartSwap.swappedAt(ok, Double.POSITIVE_INFINITY, ok.fromY, were = false)).isFalse()
+    }
+
+    @Test
+    fun `the card starts where the finger passed the touch slop, with no jump, and keeps that lag both ways`() {
+        val from = Offset(100f, 200f)
+        assertThat(PartSwap.cardShift(from, from + Offset(5f, 0f), slop = 8f)).isEqualTo(Offset.Zero)
+        val shift = PartSwap.cardShift(from, from + Offset(20f, 0f), slop = 8f)
+        assertThat(shift.x).isWithin(1e-4f).of(-8f)
+        assertThat(shift.y).isWithin(1e-4f).of(0f)
+        // On that first move the card has moved what the finger moved past the slop.
+        assertThat((from + Offset(20f, 0f) + shift - from).x).isWithin(1e-4f).of(12f)
+        // A diagonal first move: the slop along it.
+        assertThat(PartSwap.cardShift(from, from + Offset(30f, 40f), slop = 10f).getDistance()).isWithin(1e-4f).of(10f)
+        assertThat(PartSwap.cardShift(from, from, slop = 0f)).isEqualTo(Offset.Zero)
+    }
+
+    @Test
+    fun `side by side, the lifted card is a little bigger along the line, never smaller, and cut inside the window across it`() {
+        val room = Rect(0f, 0f, 400f, 200f)
+        val half = Rect(0f, 0f, 200f, 200f)
+        val card = PartSwap.card(half, room, across = true, lift = 1f, margin = 8f, maxScale = 1.04f)
+        // One factor both ways: 4% bigger, the same shape.
+        assertThat(card.picture.width).isWithin(1e-3f).of(208f)
+        assertThat(card.picture.height).isWithin(1e-3f).of(208f)
+        // Moved inside the window by the margin along the line.
+        assertThat(card.picture.left).isWithin(1e-3f).of(8f)
+        // What shows is cut 8 dp inside the window across the line, never past its edge.
+        assertThat(card.box.top).isWithin(1e-3f).of(8f)
+        assertThat(card.box.bottom).isWithin(1e-3f).of(192f)
+        assertThat(card.box.left).isEqualTo(card.picture.left)
+        assertThat(card.box.right).isEqualTo(card.picture.right)
+        // Settled: exactly its place.
+        val settled = PartSwap.card(half, room, across = true, lift = 0f, margin = 8f, maxScale = 1.04f)
+        assertThat(settled.picture).isEqualTo(half)
+        assertThat(settled.box).isEqualTo(half)
+    }
+
+    @Test
+    fun `top and bottom, and a part with no room to grow, the card keeps its size and shape and stays inside`() {
+        val room = Rect(0f, 0f, 400f, 300f)
+        val bottom = Rect(0f, 150f, 400f, 300f)
+        val card = PartSwap.card(bottom, room, across = false, lift = 1f, margin = 8f, maxScale = 1.04f)
+        assertThat(card.picture.height / card.picture.width).isWithin(1e-4f).of(150f / 400f)
+        assertThat(card.picture.height).isAtLeast(150f)
+        assertThat(card.box.left).isWithin(1e-3f).of(8f)
+        assertThat(card.box.right).isWithin(1e-3f).of(392f)
+        assertThat(card.box.bottom).isAtMost(292f + 1e-3f)
+        // An 80% part along the line still has room to grow 4%; one that fills the window less its margins does not
+        // grow, and is never smaller than its place.
+        val big = PartSwap.card(Rect(0f, 0f, 400f, 240f), room, across = false, lift = 1f, margin = 8f, maxScale = 1.04f)
+        assertThat(big.picture.height).isWithin(1e-3f).of(240f * 1.04f)
+        val full = PartSwap.card(Rect(0f, 0f, 400f, 296f), room, across = false, lift = 1f, margin = 8f, maxScale = 1.04f)
+        assertThat(full.picture.height).isWithin(1e-3f).of(296f)
+        // Longer than the window less its margins: centred on it.
+        assertThat(full.picture.center.y).isWithin(1e-3f).of(150f)
     }
 }
