@@ -123,8 +123,8 @@ What ClearMovie on `main` does:
 - **A timeline that stays simple** - photos and videos on one row you reorder by dragging,
   plus as many text, music, voice, picture-in-picture and frame rows as you want. Each row has an
   icon, rows can be rearranged, and you choose which one shows on top. A new
-  picture-in-picture row starts over the pictures already there, a frame too, and under
-  the captions that show over all of them. The timeline opens at
+  picture-in-picture row starts over every other picture, the frame included. Only
+  captions that already show over all the pictures stay over it. The timeline opens at
   the start, with about 10 seconds across a phone held upright, so a 3-second photo shows as
   one whole picture. Pinch to zoom, or use the zoom buttons. Fit all shows the whole video,
   and Spread all, which then takes its place, goes back to the zoom the video opened with.
@@ -319,7 +319,7 @@ What has shipped, and what is still to come:
 **Editing**
 - [x] Drag-to-reorder main row, with Move left and Move right buttons as well
 - [x] Several rows of each kind (text, music, picture in picture, frame), with type icons, rearranging, and "Show on top" / "Send backward"
-- [x] A new picture-in-picture row starts over the other pictures, a frame too, and under the captions over them
+- [x] A new picture-in-picture row starts over every other picture and the frame, and under captions that show over all of them
 - [x] "+" at the end of each row, and before and after a selected photo or video, to insert photos, videos, text cards or music
 - [x] Timeline that opens with about 10 seconds across a phone held upright, with pinch to zoom, zoom buttons, Fit all, and Spread all back to that opening zoom
 - [x] Tap an item on the timeline to go to that moment
