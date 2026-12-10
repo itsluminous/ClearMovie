@@ -20,7 +20,8 @@ import com.itsluminous.clearmovie.domain.model.VideoClip
 import com.itsluminous.clearmovie.domain.model.addText
 import com.itsluminous.clearmovie.domain.model.addTimedClip
 import com.itsluminous.clearmovie.domain.model.addToMain
-import com.itsluminous.clearmovie.domain.model.bringToTop
+import com.itsluminous.clearmovie.domain.model.bringForward
+import com.itsluminous.clearmovie.domain.model.sendBackward
 import com.itsluminous.clearmovie.domain.model.setSpeed
 import com.itsluminous.clearmovie.domain.model.setTransition
 import com.itsluminous.clearmovie.render.plan.PreviewSchedule.LaneEntry
@@ -187,9 +188,10 @@ class PreviewScheduleTest {
         val pipIndex = s.overlays.indexOfFirst { it.trackId == pipRow }
         val frameIndex = s.overlays.indexOfFirst { it.trackId == frameRow }
         val lane = s.overlays[pipIndex]
-        // Drawn above MAIN and under the frame, as the stacking says (a new picture-in-picture row's default).
+        // Drawn above MAIN and over the frame, as the stacking says (a new picture-in-picture row starts on top of the
+        // pictures, cm-pip-row-on-top).
         assertThat(s.layerOrder.first()).isEqualTo(LayerRef.Main)
-        assertThat(s.layerOrder.indexOf(LayerRef.Overlay(pipIndex))).isLessThan(s.layerOrder.indexOf(LayerRef.Overlay(frameIndex)))
+        assertThat(s.layerOrder.indexOf(LayerRef.Overlay(pipIndex))).isGreaterThan(s.layerOrder.indexOf(LayerRef.Overlay(frameIndex)))
         val play = lane.entries.filterIsInstance<LaneEntry.Play>().single()
         // A timed item's start is the video's own time.
         assertThat(play.startUs).isEqualTo(1_000_000)
@@ -200,11 +202,12 @@ class PreviewScheduleTest {
         assertThat(lane.stillAt(4_500_000)).isNull()
         // The video's own sound plays too, in a lane of its own.
         assertThat(s.sounds.map { it.trackId }).contains(pipRow)
-        // Shown on top: now drawn after the frame.
-        val top = schedule(p.bringToTop(pipRow))
-        val pipTop = top.overlays.indexOfFirst { it.trackId == pipRow }
-        val frameTop = top.overlays.indexOfFirst { it.trackId == frameRow }
-        assertThat(top.layerOrder.indexOf(LayerRef.Overlay(pipTop))).isGreaterThan(top.layerOrder.indexOf(LayerRef.Overlay(frameTop)))
+        // Sent backward: now drawn before the frame, and brought forward again, after it.
+        val back = schedule(p.sendBackward(pipRow))
+        val pipBack = back.overlays.indexOfFirst { it.trackId == pipRow }
+        val frameBack = back.overlays.indexOfFirst { it.trackId == frameRow }
+        assertThat(back.layerOrder.indexOf(LayerRef.Overlay(pipBack))).isLessThan(back.layerOrder.indexOf(LayerRef.Overlay(frameBack)))
+        assertThat(schedule(p.sendBackward(pipRow).bringForward(pipRow)).layerOrder).isEqualTo(s.layerOrder)
     }
 
     @Test

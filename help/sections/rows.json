@@ -103,6 +103,14 @@
       }
     },
     {
+      "type": "note",
+      "text": {
+        "en": "A new [[timeline_row_pip]] row starts on top of the other pictures, the frame too, so its small photos and videos are not hidden behind it. Words stay over it. To show it under the frame, tap the row's small picture, then [[bar_send_backward]].",
+        "hi": "नई [[timeline_row_pip]] पंक्ति बाक़ी तस्वीरों के ऊपर शुरू होती है, फ़्रेम के ऊपर भी, ताकि उसकी छोटी फ़ोटो और वीडियो फ़्रेम के पीछे न छिपें। शब्द उसके ऊपर ही रहते हैं। उसे फ़्रेम के नीचे दिखाने के लिए, पंक्ति की छोटी तस्वीर दबाइए, फिर [[bar_send_backward]]।",
+        "hi-Latn": "Nayi [[timeline_row_pip]] row baaki tasveeron ke upar shuru hoti hai, frame ke upar bhi, taaki uske chhote photos aur videos frame ke peeche na chhupein. Shabd uske upar hi rehte hain. Use frame ke neeche dikhane ke liye, row ki chhoti tasveer dabaiye, phir [[bar_send_backward]]."
+      }
+    },
+    {
       "type": "sub",
       "id": "remove-row",
       "title": {

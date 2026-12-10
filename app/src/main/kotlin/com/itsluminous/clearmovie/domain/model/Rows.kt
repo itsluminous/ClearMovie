@@ -20,11 +20,12 @@ internal fun Project.screenIndexForNewTrack(type: TrackType): Int {
 
 /**
  * The stacking position (an index into the bottom-first [Project.stacking])
- * for a new visual row of [type]: TEXT on top of everything, OVERLAY just under
- * the lowest TEXT row above MAIN, VISUAL just above MAIN.
+ * for new row [row]: TEXT on top of everything, OVERLAY just under the lowest
+ * TEXT row above MAIN, a picture-in-picture row on top of every picture row
+ * (cm-pip-row-on-top) and a Two pictures row just above MAIN.
  */
-internal fun Project.stackIndexForNewTrack(type: TrackType): Int =
-    when (type) {
+internal fun Project.stackIndexForNewTrack(row: Track): Int =
+    when (row.type) {
         TrackType.TEXT -> {
             stacking.size
         }
@@ -37,7 +38,15 @@ internal fun Project.stackIndexForNewTrack(type: TrackType): Int =
         }
 
         TrackType.VISUAL -> {
-            stackIndex(main.id) + 1
+            if (row.sharesPicture) {
+                // A Two pictures row shares the main row's picture inside the frame's window (cm-split-screen), so it
+                // stays where the main row's photos and videos are drawn: under the frame.
+                stackIndex(main.id) + 1
+            } else {
+                // Over the highest picture row (photos and videos, frames, other small pictures), and under the
+                // caption rows above all of them, so their words stay readable (cm-pip-row-on-top).
+                stacking.indexOfLast { track(it)?.type != TrackType.TEXT } + 1
+            }
         }
 
         TrackType.MAIN -> {
@@ -57,7 +66,7 @@ internal fun Project.withNewTrack(track: Track): Project {
     val newTracks = tracks.toMutableList().apply { add(screen, track) }
     val newStacking =
         if (track.type.isVisual) {
-            stacking.toMutableList().apply { add(stackIndexForNewTrack(track.type), track.id) }
+            stacking.toMutableList().apply { add(stackIndexForNewTrack(track), track.id) }
         } else {
             stacking
         }

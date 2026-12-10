@@ -221,7 +221,9 @@ object Fixtures {
                 ids,
             ).addRow(TrackType.AUDIO, AudioRole.VOICE, id = voiceRow)
             .addToTrack(voiceRow, AudioClip(ClipId("hello"), media("hello"), 0, 2000, 2500, fadeInMs = 200, fadeOutMs = 300), 9000, ids)
-            .sendBackward(pipRow)
+            // Under the photos and videos, as the stored fixtures have it (a new picture-in-picture row starts on
+            // top, cm-pip-row-on-top).
+            .sendToBottom(pipRow)
             .moveRow(voiceRow, 0)
             .let { p ->
                 if (!frameControls) {

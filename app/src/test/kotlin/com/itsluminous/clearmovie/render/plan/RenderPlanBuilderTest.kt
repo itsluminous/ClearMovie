@@ -163,14 +163,17 @@ class RenderPlanBuilderTest {
                 .addTimedClip(PhotoClip(ClipId("pip"), media("pip"), 2000, startMs = 2000, pip = PipPlacement.DEFAULT), ids = ids)
                 .addTimedClip(TextClip(ClipId("cap"), 2000, 2000, "Hi"), ids = ids)
         val roles = { p: Project -> RenderPlanBuilder(preset).build(p).visual.map { it.role } }
-        assertThat(roles(project)).containsExactly(LayerRole.MAIN, LayerRole.VISUAL, LayerRole.OVERLAY, LayerRole.TEXT).inOrder()
+        // A new picture-in-picture row starts over the frame, under the captions (cm-pip-row-on-top).
+        assertThat(roles(project)).containsExactly(LayerRole.MAIN, LayerRole.OVERLAY, LayerRole.VISUAL, LayerRole.TEXT).inOrder()
         val text = project.tracks.first { it.type == TrackType.TEXT && it.clips.isNotEmpty() }.id
         // Moving rows on screen changes nothing.
         val moved = project.moveRow(text, project.tracks.lastIndex)
         assertThat(roles(moved)).isEqualTo(roles(project))
+        val pipRow = project.tracks.single { it.type == TrackType.VISUAL }.id
+        project = project.sendBackward(pipRow)
+        assertThat(roles(project)).containsExactly(LayerRole.MAIN, LayerRole.VISUAL, LayerRole.OVERLAY, LayerRole.TEXT).inOrder()
         project = project.sendBackward(text)
         assertThat(roles(project)).containsExactly(LayerRole.MAIN, LayerRole.VISUAL, LayerRole.TEXT, LayerRole.OVERLAY).inOrder()
-        val pipRow = project.tracks.single { it.type == TrackType.VISUAL }.id
         assertThat(
             roles(project.bringToTop(pipRow)),
         ).containsExactly(LayerRole.MAIN, LayerRole.TEXT, LayerRole.OVERLAY, LayerRole.VISUAL).inOrder()

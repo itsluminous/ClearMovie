@@ -96,7 +96,10 @@ Android types, so all of it is tested on the JVM.
   TEXT, OVERLAY (frames) and AUDIO (music, voice or effect), as many of each
   as wanted. A new row goes on screen directly above the rows of its type, and
   into `stacking` by type: text on top, frames under the lowest text row,
-  picture in picture just above MAIN.
+  picture in picture over the highest picture row (MAIN, a frame or another
+  picture in picture) and so under only the text rows above every picture
+  (cm-pip-row-on-top), and a Two pictures row just above MAIN, where it shares
+  the main row's picture under the frame. Opening a project never restacks it.
 - **Clips.** MAIN clips (`PhotoClip`, `VideoClip`, `CardClip`, `IntroClip`,
   `EndingClip`) have no start time: `Timeline` derives it from their order. Every
   other clip has a start time, and clips on one row never overlap.

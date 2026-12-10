@@ -32,8 +32,8 @@ class StackingTest {
         val p = project()
         val text = p.tracks.first { it.type == TrackType.TEXT }.id
         val frame = p.byRole(PresetRole.FRAME).id
-        // VISUAL just above MAIN; OVERLAY just under the lowest TEXT row; TEXT on top.
-        assertThat(p.stacking).containsExactly(p.main.id, TrackId("pip"), frame, TrackId("ov"), text).inOrder()
+        // Picture in picture over every picture row (cm-pip-row-on-top); OVERLAY just under the lowest TEXT row; TEXT on top.
+        assertThat(p.stacking).containsExactly(p.main.id, frame, TrackId("pip"), TrackId("ov"), text).inOrder()
         val withText = p.addRow(TrackType.TEXT, id = TrackId("t2"))
         assertThat(withText.stacking.last()).isEqualTo(TrackId("t2"))
         // With no text row at all, an overlay goes on top.

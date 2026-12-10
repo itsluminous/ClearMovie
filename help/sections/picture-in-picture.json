@@ -305,6 +305,14 @@
         "hi": "छोटी फ़ोटो को ज़्यादा देर दिखाने के लिए, उसे दबाइए, फिर [[action_duration]], जैसे किसी भी फ़ोटो के लिए। बाद में एक और छोटी फ़ोटो जोड़नी हो, तो पंक्ति के दाएँ सिरे पर उसका प्लस [[icon:add]] दबाइए।",
         "hi-Latn": "Chhoti photo ko zyada der dikhane ke liye, use dabaiye, phir [[action_duration]], jaise kisi bhi photo ke liye. Baad me ek aur chhoti photo jodni ho, toh row ke right end par uska plus [[icon:add]] dabaiye."
       }
+    },
+    {
+      "type": "note",
+      "text": {
+        "en": "A new [[timeline_row_pip]] row is drawn over the frame and your other photos and videos, and under the words. To change what covers what, tap the row's small picture, then [[bar_send_backward]] or [[bar_bring_forward]].",
+        "hi": "नई [[timeline_row_pip]] पंक्ति फ़्रेम और आपकी बाक़ी फ़ोटो और वीडियो के ऊपर, और शब्दों के नीचे दिखती है। कौन किसके ऊपर दिखे, यह बदलने के लिए पंक्ति की छोटी तस्वीर दबाइए, फिर [[bar_send_backward]] या [[bar_bring_forward]]।",
+        "hi-Latn": "Nayi [[timeline_row_pip]] row frame aur aapke baaki photos aur videos ke upar, aur shabdon ke neeche dikhti hai. Kaun kiske upar dikhe, yeh badalne ke liye row ki chhoti tasveer dabaiye, phir [[bar_send_backward]] ya [[bar_bring_forward]]."
+      }
     }
   ]
 }
