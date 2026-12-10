@@ -260,6 +260,9 @@ class PipRowOnTopDeviceTest {
         name: String,
         onTop: Boolean,
     ): String {
+        // The export reads the saved project: wait until the editor has saved the order the preview shows.
+        val shown = open().stacking
+        compose.waitUntil(TIMEOUT_MS) { runBlocking { h.app.projectRepository.read(project.id) }?.stacking == shown }
         val outcome = runBlocking { h.pipeline().run(project.id, ExportQuality.SMALL, name) {} }
         val done = (outcome as ExportOutcome.Done).done
         h.exported(done.uri)

@@ -309,9 +309,9 @@
     {
       "type": "note",
       "text": {
-        "en": "A new [[timeline_row_pip]] row is drawn over the frame and your other photos and videos, and under the words. To change what covers what, tap the row's small picture, then [[bar_send_backward]] or [[bar_bring_forward]].",
-        "hi": "नई [[timeline_row_pip]] पंक्ति फ़्रेम और आपकी बाक़ी फ़ोटो और वीडियो के ऊपर, और शब्दों के नीचे दिखती है। कौन किसके ऊपर दिखे, यह बदलने के लिए पंक्ति की छोटी तस्वीर दबाइए, फिर [[bar_send_backward]] या [[bar_bring_forward]]।",
-        "hi-Latn": "Nayi [[timeline_row_pip]] row frame aur aapke baaki photos aur videos ke upar, aur shabdon ke neeche dikhti hai. Kaun kiske upar dikhe, yeh badalne ke liye row ki chhoti tasveer dabaiye, phir [[bar_send_backward]] ya [[bar_bring_forward]]."
+        "en": "A new [[timeline_row_pip]] row shows over your other photos and videos, and over a frame too if your video has one. Words that show over all the pictures stay over it. To change what covers what, tap the small picture at the left of the row, then [[bar_send_backward]] or [[bar_bring_forward]] at the bottom.",
+        "hi": "नई [[timeline_row_pip]] पंक्ति आपकी बाक़ी फ़ोटो और वीडियो के ऊपर दिखती है, और अगर फ़्रेम है तो उसके ऊपर भी। जो शब्द सारी तस्वीरों के ऊपर दिखते हैं, वे उसके ऊपर ही रहते हैं। कौन किसके ऊपर दिखे, यह बदलने के लिए पंक्ति के बाईं तरफ़ की छोटी तस्वीर दबाइए, फिर नीचे [[bar_send_backward]] या [[bar_bring_forward]] दबाइए।",
+        "hi-Latn": "Nayi [[timeline_row_pip]] row aapke baaki photos aur videos ke upar dikhti hai, aur frame ho toh uske upar bhi. Jo shabd saari tasveeron ke upar dikhte hain, woh uske upar hi rehte hain. Kaun kiske upar dikhe, yeh badalne ke liye row ke left side ki chhoti tasveer dabaiye, phir neeche [[bar_send_backward]] ya [[bar_bring_forward]] dabaiye."
       }
     }
   ]

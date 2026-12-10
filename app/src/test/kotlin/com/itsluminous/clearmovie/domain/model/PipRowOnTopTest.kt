@@ -129,6 +129,7 @@ class PipRowOnTopTest {
         assertThat(editor.project).isEqualTo(added)
     }
 
+    /** A guard, not a test of the rule: opening a video never runs it, and must keep it that way. */
     @Test
     fun `a saved video opens with its own order, its picture-in-picture row still under the photos and videos`() {
         val text = requireNotNull(javaClass.getResource("/fixtures/project/rich-v16.json")).readText()
