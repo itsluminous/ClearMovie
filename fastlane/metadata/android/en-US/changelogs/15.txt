@@ -1,0 +1,1 @@
+While the video is stopped, the preview now shows the moment the timeline marks, as the saved video does. Before, a Two pictures part, a small photo or video over your video, or a frame could play on for a moment, even into the next video on its row. A frame also shows at its full size again soon after a box at the bottom closes.
