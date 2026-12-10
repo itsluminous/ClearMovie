@@ -11,9 +11,9 @@
     "hi-Latn": "Apni mukhya photos aur videos ke bagal me, ya unke upar ya neeche, ek doosri photo ya video chalaiye, dono poore size me, jaise ek hi samay par baat karte do log."
   },
   "keywords": {
-    "en": "side by side split screen two videos together top bottom beside divider line share half",
-    "hi": "अगल-बगल स्प्लिट स्क्रीन दो वीडियो साथ ऊपर नीचे बगल लाइन आधा हिस्सा",
-    "hi-Latn": "agal-bagal side by side split screen do videos saath upar neeche bagal line aadha hissa"
+    "en": "side by side split screen two videos together top bottom beside divider line share half swap places change sides drag hold",
+    "hi": "अगल-बगल स्प्लिट स्क्रीन दो वीडियो साथ ऊपर नीचे बगल लाइन आधा हिस्सा जगह बदलिए दबाकर खिसकाइए",
+    "hi-Latn": "agal-bagal side by side split screen do videos saath upar neeche bagal line aadha hissa jagah badliye swap dabakar khiskaiye"
   },
   "blocks": [
     {
@@ -141,6 +141,56 @@
             "en": "The two change size as you slide, each still filling its part. Near the middle the line settles there, half each.",
             "hi": "खिसकाते समय दोनों का आकार बदलता जाएगा, और हर एक अपना हिस्सा भरता रहेगा। बीच के पास लाइन वहीं टिक जाएगी, आधा-आधा।",
             "hi-Latn": "Khiskaate samay dono ka size badalta jaayega, aur har ek apna hissa bharta rahega. Beech ke paas line wahin tik jaayegi, aadha-aadha."
+          }
+        }
+      ]
+    },
+    {
+      "type": "sub",
+      "id": "side-by-side-swap",
+      "title": {
+        "en": "Swap the two by sliding one across",
+        "hi": "एक को दूसरी तरफ़ खिसकाकर दोनों की जगह बदलिए",
+        "hi-Latn": "Ek ko doosri taraf khiskakar dono ki jagah badliye"
+      }
+    },
+    {
+      "type": "steps",
+      "steps": [
+        {
+          "text": {
+            "en": "Put a finger on one of the two in the big picture and hold it still for a moment.",
+            "hi": "बड़ी तस्वीर में दोनों में से एक पर उँगली रखिए और उसे एक पल के लिए बिना हिलाए दबाए रखिए।",
+            "hi-Latn": "Badi tasveer me dono me se ek par ungli rakhiye aur use ek pal ke liye bina hilaaye dabaaye rakhiye."
+          },
+          "result": {
+            "en": "The phone buzzes briefly, and that one lifts a little, with a bright border and two arrows in its middle. The video stops if it was playing.",
+            "hi": "फ़ोन हल्का सा काँपेगा, और वह थोड़ा ऊपर उठ जाएगा, उसके चारों ओर चमकीला किनारा और बीच में दो तीर होंगे। वीडियो चल रहा हो, तो रुक जाएगा।",
+            "hi-Latn": "Phone halka sa kaanpega, aur woh thoda upar uth jaayega, uske chaaron taraf chamkila kinaara aur beech me do teer honge. Video chal raha ho, toh ruk jaayega."
+          }
+        },
+        {
+          "text": {
+            "en": "Without lifting your finger, slide it to the other side.",
+            "hi": "उँगली उठाए बिना उसे दूसरी तरफ़ खिसकाइए।",
+            "hi-Latn": "Ungli uthaaye bina use doosri taraf khiskaiye."
+          },
+          "result": {
+            "en": "Past the middle of the picture, the two change places, and the phone buzzes lightly. Slide back past the middle to put them back.",
+            "hi": "तस्वीर के बीच से आगे जाते ही दोनों की जगह बदल जाएगी, और फ़ोन हल्का सा काँपेगा। वापस बीच से पीछे खिसकाने पर वे फिर पहले जैसे हो जाएँगे।",
+            "hi-Latn": "Tasveer ke beech se aage jaate hi dono ki jagah badal jaayegi, aur phone halka sa kaanpega. Wapas beech se peeche khiskaane par woh phir pehle jaise ho jaayenge."
+          }
+        },
+        {
+          "text": {
+            "en": "Lift your finger.",
+            "hi": "उँगली उठाइए।",
+            "hi-Latn": "Ungli uthaiye."
+          },
+          "result": {
+            "en": "The lifted one settles into its place. [[action_undo]] [[icon:undo]] at the top puts the two back.",
+            "hi": "उठा हुआ हिस्सा अपनी जगह पर बैठ जाएगा। ऊपर [[action_undo]] [[icon:undo]] दबाने पर दोनों फिर पहले जैसे हो जाएँगे।",
+            "hi-Latn": "Utha hua hissa apni jagah par baith jaayega. Upar [[action_undo]] [[icon:undo]] dabane par dono phir pehle jaise ho jaayenge."
           }
         }
       ]

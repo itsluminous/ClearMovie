@@ -674,7 +674,7 @@
     <string name="pip_size">Size: %1$d%%</string>
     <string name="pip_touch_hint">You can also drag it on the big picture, and pinch it with two fingers to make it bigger or smaller.</string>
     <string name="side_by_side_title">Two pictures</string>
-    <string name="side_by_side_hint">Photos and videos on a Two pictures row are shown with the main ones in the big picture while both play. You can also drag the line between the two on the big picture.</string>
+    <string name="side_by_side_hint">Photos and videos on a Two pictures row are shown with the main ones in the big picture while both play. You can also drag the line between the two on the big picture, or hold one of them still and slide it to the other side to swap them.</string>
     <string name="side_by_side_across">Side by side</string>
     <string name="side_by_side_across_body">Next to each other</string>
     <string name="side_by_side_stacked">Top and bottom</string>

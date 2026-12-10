@@ -179,7 +179,8 @@ What ClearMovie on `main` does:
   square video, one above the other on an upright one, each cropped to fill its part. Drag the
   line between the two to give one more room, from 20% to 80% of the picture. Two pictures, in
   the bar of either one, chooses Side by side or Top and bottom, swaps their places and sets the
-  room with a slider. When the second one ends, the main photos and videos fill the picture
+  room with a slider. To swap them by hand, hold either one still for a moment, then slide it to
+  the other side: past the middle they change places, with a light buzz. When the second one ends, the main photos and videos fill the picture
   again. Both keep their own sound.
 - **Frames, photos and videos where you want them** - the same slide and pinch work on the
   rest of the picture. On a photo or video, two fingers zoom it inside the frame's window and
@@ -327,7 +328,7 @@ What has shipped, and what is still to come:
 - [x] Photo duration
 - [x] Fill or fit on every photo and video (picture in picture too): fill the frame window (default), fit with a blurred background, or fit with black bars
 - [x] Picture in picture placed by touch: slide it on the preview, pinch it to resize, or use Position's corners and size
-- [x] Two photos or videos side by side, or one above the other, with a line you drag to share the space
+- [x] Two photos or videos side by side, or one above the other, with a line you drag to share the space, and either one held and slid across to swap them
 - [x] Picture in picture as a landscape or portrait rectangle, a circle or a cloud, with its border following the shape
 - [x] Captions, frames, photos and videos placed by touch too: slide and pinch them on the preview, or use Position
 - [x] Audio overlay with volume, fade and automatic ducking

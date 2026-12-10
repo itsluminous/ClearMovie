@@ -617,7 +617,7 @@
     <string name="pip_size">Size: %1$d%%</string>
     <string name="pip_touch_hint">Aap ise badi tasveer par ungli se khiska bhi sakte hain, aur do ungliyon se phaila kar ya sikod kar ise bada ya chhota kar sakte hain.</string>
     <string name="side_by_side_title">Do tasveerein</string>
-    <string name="side_by_side_hint">Do tasveerein row ki photos aur videos, dono ke chalte samay, mukhya photos aur videos ke saath badi tasveer me dikhti hain. Aap badi tasveer par dono ke beech ki line ko khiska bhi sakte hain.</string>
+    <string name="side_by_side_hint">Do tasveerein row ki photos aur videos, dono ke chalte samay, mukhya photos aur videos ke saath badi tasveer me dikhti hain. Aap badi tasveer par dono ke beech ki line ko khiska bhi sakte hain, ya kisi ek ko dabakar rakhiye aur doosri taraf khiskaiye, toh dono ki jagah badal jaayegi.</string>
     <string name="side_by_side_across">Agal-bagal</string>
     <string name="side_by_side_across_body">Ek doosre ke bagal me</string>
     <string name="side_by_side_stacked">Upar-neeche</string>

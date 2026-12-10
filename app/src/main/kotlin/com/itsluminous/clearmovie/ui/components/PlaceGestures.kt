@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -33,6 +34,12 @@ import kotlin.math.abs
  * zoom is about (cm-place-others): the middle of the fingers then, less the
  * pan up to that moment, so a zoom about it and the whole pan keep what is
  * between the fingers there.
+ *
+ * With a hold time (cm-two-pictures-drag-swap), a first finger that stays
+ * within the touch slop that long, with no second finger down, is offered to
+ * [hold]: true makes the touch a held drag, which follows that finger alone
+ * ([drag] with where it is now, on every move) until it lifts, then [end];
+ * false lets the touch carry on as before (a drag after it is a drag).
  */
 interface PlaceGestureCallbacks {
     fun claim(at: Offset): Boolean
@@ -55,6 +62,12 @@ interface PlaceGestureCallbacks {
      */
     fun second(middle: Offset) = Unit
 
+    /** The first finger stayed still at [at] for the hold time, alone: true takes the touch as a held drag. */
+    fun hold(at: Offset): Boolean = false
+
+    /** In a held drag, the finger moved to [at], in pixels of the layer. */
+    fun drag(at: Offset) = Unit
+
     fun end() = Unit
 }
 
@@ -67,20 +80,20 @@ interface PlaceGestureCallbacks {
  * and it leaves a touch it does not [claim][PlaceGestureCallbacks.claim]
  * unconsumed, so the others work as before. [callbacks] is read on every
  * event, so the caller hands over its newest (through rememberUpdatedState)
- * and the gesture in progress carries on with it.
+ * and the gesture in progress carries on with it. With [holdMs], a finger
+ * held still that long may start a held drag ([PlaceGestureCallbacks.hold]).
  */
-fun Modifier.placeGestures(callbacks: () -> PlaceGestureCallbacks): Modifier =
-    pointerInput(Unit) {
+fun Modifier.placeGestures(
+    holdMs: Long? = null,
+    callbacks: () -> PlaceGestureCallbacks,
+): Modifier =
+    pointerInput(holdMs) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             // A touch something on the preview already took (a caption's handle) is not one to claim.
             if (down.isConsumed) return@awaitEachGesture
-            val at =
-                if (callbacks().claim(down.position)) {
-                    down.position
-                } else {
-                    secondFingerClaim(callbacks) ?: return@awaitEachGesture
-                }
+            val first = callbacks().claim(down.position)
+            val at = if (first) down.position else secondFingerClaim(callbacks) ?: return@awaitEachGesture
             down.consume()
             val slop = viewConfiguration.touchSlop
             var pan = Offset.Zero
@@ -92,64 +105,103 @@ fun Modifier.placeGestures(callbacks: () -> PlaceGestureCallbacks): Modifier =
             // Where the zoom is about, once two fingers are down: told to the callbacks once, after start.
             var pivot: Offset? = null
             var pivotSent = false
+            // Whether only the first finger has been down, and whether the touch became a held drag.
+            var alone = first
+            var held = false
+
+            // One event of the touch, as before: false when the gesture goes on.
+            fun step(event: PointerEvent): Boolean {
+                if (event.changes.none { it.pressed }) {
+                    lifted = true
+                    return true
+                }
+                pan += event.calculatePan()
+                zoom *= event.calculateZoom()
+                // An event that brings a finger down or lifts one leaves that finger out of the spread, which would
+                // then read as a pinch: the fingers' spread is measured again from the next event.
+                val fingersChanged = event.changes.any { it.changedToDownIgnoreConsumed() || it.changedToUpIgnoreConsumed() }
+                if (fingersChanged) firstSpan = null
+                val span = event.calculateCentroidSize(useCurrent = true)
+                if (!fingersChanged && firstSpan == null && event.changes.count { it.pressed } > 1) firstSpan = span
+                val pressed = event.changes.filter { it.pressed }
+                // A second finger something else took (a caption's handle) is not one to hand over.
+                val secondDown = event.changes.any { it.changedToDownIgnoreConsumed() }
+                val secondTaken = event.changes.any { it.changedToDownIgnoreConsumed() && it.isConsumed }
+                if (!started && secondDown && pressed.size == 2 && !secondTaken) {
+                    // Worked out here: calculateCentroid leaves out a finger in the event that brings it down.
+                    callbacks().second(pressed.fold(Offset.Zero) { sum, it -> sum + it.position } / 2f)
+                }
+                if (pivot == null && !fingersChanged && pressed.size > 1) {
+                    pivot = event.calculateCentroid(useCurrent = true) - pan
+                }
+                // On such an event only how far the fingers moved counts.
+                val past =
+                    if (fingersChanged) {
+                        pan.getDistance() > slop
+                    } else {
+                        PlaceGestureMath.pastSlop(
+                            pan,
+                            firstSpan ?: span,
+                            span,
+                            slop,
+                        )
+                    }
+                if (!started && past) {
+                    started = true
+                    callbacks().start(at)
+                }
+                if (started) {
+                    pivot?.takeUnless { pivotSent }?.let {
+                        pivotSent = true
+                        callbacks().pivot(it)
+                    }
+                    event.consumeMoves()
+                    if (!callbacks().change(pan, zoom)) return true
+                }
+                if (event.changes.count { it.pressed } > 1) alone = false
+                return false
+            }
             try {
-                while (true) {
-                    val event = awaitPointerEvent()
-                    if (event.changes.none { it.pressed }) {
-                        lifted = true
-                        break
-                    }
-                    pan += event.calculatePan()
-                    zoom *= event.calculateZoom()
-                    // An event that brings a finger down or lifts one leaves that finger out of the spread, which would
-                    // then read as a pinch: the fingers' spread is measured again from the next event.
-                    val fingersChanged = event.changes.any { it.changedToDownIgnoreConsumed() || it.changedToUpIgnoreConsumed() }
-                    if (fingersChanged) firstSpan = null
-                    val span = event.calculateCentroidSize(useCurrent = true)
-                    if (!fingersChanged && firstSpan == null && event.changes.count { it.pressed } > 1) firstSpan = span
-                    val pressed = event.changes.filter { it.pressed }
-                    // A second finger something else took (a caption's handle) is not one to hand over.
-                    val secondDown = event.changes.any { it.changedToDownIgnoreConsumed() }
-                    val secondTaken = event.changes.any { it.changedToDownIgnoreConsumed() && it.isConsumed }
-                    if (!started && secondDown && pressed.size == 2 && !secondTaken) {
-                        // Worked out here: calculateCentroid leaves out a finger in the event that brings it down.
-                        callbacks().second(pressed.fold(Offset.Zero) { sum, it -> sum + it.position } / 2f)
-                    }
-                    if (pivot == null && !fingersChanged && pressed.size > 1) {
-                        pivot = event.calculateCentroid(useCurrent = true) - pan
-                    }
-                    // On such an event only how far the fingers moved counts.
-                    val past =
-                        if (fingersChanged) {
-                            pan.getDistance() > slop
-                        } else {
-                            PlaceGestureMath.pastSlop(
-                                pan,
-                                firstSpan ?: span,
-                                span,
-                                slop,
-                            )
+                var over = false
+                // A finger held still, alone, for [holdMs] may make this a held drag (cm-two-pictures-drag-swap).
+                if (holdMs != null && first) {
+                    val waited =
+                        withTimeoutOrNull(holdMs) {
+                            while (!over && !started && alone) over = step(awaitPointerEvent())
                         }
-                    if (!started && past) {
-                        started = true
-                        callbacks().start(at)
-                    }
-                    if (started) {
-                        pivot?.takeUnless { pivotSent }?.let {
-                            pivotSent = true
-                            callbacks().pivot(it)
-                        }
-                        event.consumeMoves()
-                        if (!callbacks().change(pan, zoom)) break
-                    }
+                    held = waited == null && callbacks().hold(at)
+                }
+                if (held) {
+                    followHeld(down.id, callbacks)
+                    lifted = true
+                } else {
+                    while (!over) over = step(awaitPointerEvent())
                 }
             } finally {
                 // A cancelled gesture (the system took the touch) throws out of the loop: never a tap.
-                if (started) callbacks().end()
+                if (started || held) callbacks().end()
             }
-            if (lifted && !started) callbacks().tap(at)
+            if (lifted && !started && !held) callbacks().tap(at)
         }
     }
+
+/**
+ * A held drag (cm-two-pictures-drag-swap): [finger]'s place on each move, until it lifts. Other fingers are left
+ * out, and every move is taken, so nothing under the layer scrolls meanwhile.
+ */
+private suspend fun AwaitPointerEventScope.followHeld(
+    finger: PointerId,
+    callbacks: () -> PlaceGestureCallbacks,
+) {
+    while (true) {
+        val event = awaitPointerEvent()
+        val change = event.changes.firstOrNull { it.id == finger }
+        if (change == null || !change.pressed) return
+        val moved = change.positionChanged()
+        event.consumeMoves()
+        if (moved) callbacks().drag(change.position)
+    }
+}
 
 /**
  * Watches, without taking anything, a touch whose first finger missed: when a
