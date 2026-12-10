@@ -262,6 +262,7 @@ class PipRowOnTopDeviceTest {
     ): String {
         // The export reads the open project's latest edits (ProjectRepository.read), so it saves what the preview shows.
         val outcome = runBlocking { h.pipeline().run(project.id, ExportQuality.SMALL, name) {} }
+        assertWithMessage("export $name: $outcome").that(outcome).isInstanceOf(ExportOutcome.Done::class.java)
         val done = (outcome as ExportOutcome.Done).done
         h.exported(done.uri)
         val kept = h.keep(done.uri, "$name.mp4")
